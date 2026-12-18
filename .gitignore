@@ -1,0 +1,20 @@
+# Dependencias y herramientas locales
+node_modules/
+tmp/
+
+# Entorno y secretos
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Sistema y editores
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+
+# Registros
+*.log

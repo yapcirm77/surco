@@ -1,0 +1,383 @@
+# Surco — Planificador de cultivos
+
+**Surco** es una aplicación web instalable (PWA) en español para planificar un huerto o una pequeña finca de hortalizas: parcelas y bancales, mapa de campo, cultivos y variedades, siembras, semillas y plantones, semillero real, stock de semillas, cosechas reales, ventas de Huerto Mercadillo, clima local, mano de obra y costes, edición por lotes, exportaciones CSV/PDF, duplicado de temporada, tareas repetibles, copias automáticas, notas con fotos, rotaciones y tareas. Funciona sin conexión, guarda todos los datos en el propio dispositivo y puede leer las ventas de Huerto Mercadillo mediante una conexión local en el mismo navegador.
+
+**Estado:** proyecto en evolución continua; se actualiza con mejoras y funciones nuevas.
+
+**Última actualización:** reducción de las asociaciones a 5 ejemplos representativos con comentario y lista plegable, con migración para estados existentes; el agricultor puede añadir, editar o eliminar sus propias asociaciones. Se mantiene la revisión del Excel de rotaciones en la documentación. El arrastre de siembras en el **Mapa de campo** con dedo o cursor en iPad ya no se queda atascado ni deja el indicador de arrastre visible; el formulario de siembra en iPad ya no se cierra al pulsar **Intro** en Filas u otro campo numérico; eliminación de parcelas directamente desde la cabecera del mapa, con confirmación y retirada de sus bancales y siembras, y botón **Nueva parcela** en el propio mapa; conexión local con Huerto Mercadillo para recibir sus facturas simplificadas y normales y los productos en el mismo navegador, con actualización y retirada de ventas anuladas; nueva sección **Clima** con perfil manual u Open-Meteo, heladas históricas, previsión de siete días, avisos y ventanas de cultivo; sincronización WebDAV compartida entre varios dispositivos o personas, con fusión por entidad, borrados y sincronización automática; y PWA móvil con barra inferior de cinco accesos, menú **Más**, formularios en hoja inferior, áreas seguras y campos de 16 px. Se mantiene la importación de la copia JSON de Huerto Mercadillo y la suma de ingresos al informe de temporada.
+
+Está inspirada en la filosofía de **QROP** y **Brinjel**, herramientas libres creadas por y para horticultores, pero es un desarrollo independiente y original.
+
+![Resumen de temporada](docs/dashboard.png)
+
+## Qué incluye
+
+- **Resumen de temporada**: superficie planificada, cultivos, tareas pendientes, próximas cosechas, reparto por familias y alertas de rotación.
+- **Arranque guiado**: primera bienvenida con elección explícita entre datos de ejemplo o huerto vacío; asistente de tres pasos con nombre del huerto, primera parcela/bancal y primera siembra.
+- **Parcelas y bancales**: parcelas con color y notas; bancales con largo, ancho y superficie calculada, creación por lotes de bancales iguales, copia rápida de un bancal y lista de bancales plegable por parcela.
+- **Mapa de campo**: tablero visual con las parcelas colocadas por posición; arrastra las parcelas desde el asa, mueve las siembras entre bancales, edita o elimina una parcela desde su cabecera y crea parcelas o siembras desde el propio mapa. Incluye reorganización automática en cuadrícula.
+- **Catálogo editable**: 59 cultivos de ejemplo con iconos ilustrados propios, familia botánica, días de semillero, días hasta cosecha, duración de cosecha, marco de plantación, rendimiento estimado, precio de venta orientativo y datos de semillas (semillas por gramo, semillas por golpe, reserva, celdas por bandeja y pérdida de semillero); 21 variedades. Al actualizar la app, incorpora automáticamente los cultivos y variedades nuevos sin sobrescribir los editados. Incluye 5 asociaciones de ejemplo con comentario y el agricultor puede añadir las suyas.
+- **Plan de cultivos**:
+  - cronograma anual con barras de semillero, crecimiento y cosecha;
+  - vista de lista en tabla (escritorio) y tarjetas (móvil);
+  - fechas calculadas automáticamente;
+  - tipo de inicio por siembra: siembra directa, plántula hecha en casa o plántula comprada;
+  - la longitud de la siembra se ajusta al largo del bancal elegido al crear o duplicar una siembra;
+  - plantas, superficie y rendimiento estimados;
+  - duplicar, editar y eliminar siembras;
+  - selección y edición por lotes: mover a bancal, cambiar temporada, desplazar fechas y eliminar;
+  - exportar CSV del plan filtrado, imprimir o guardar en PDF y duplicar la temporada completa;
+  - búsqueda y filtro por parcela.
+- **Semillas y plantones**: listas generadas a partir de las siembras de la temporada:
+  - semillas a comprar, con gramos y número de semillas;
+  - plántulas a producir en semillero, con plantas a iniciar y bandejas necesarias;
+  - plantones a comprar, para las siembras de plántula comprada;
+  - stock de semillas por lote, con gramos o semillas, proveedor y caducidad; el stock se descuenta de la compra;
+  - semilleros reales con bandejas, celdas, semillas sembradas, nacidas, trasplantadas y trasplante previsto;
+  - búsqueda por cultivo, variedad o familia y botón **Imprimir / PDF**.
+- **Cosechas**: registro de lo recolectado por siembra:
+  - fecha, cantidad, unidad, precio de venta, calidad, tiempo de trabajo y notas;
+  - resumen de kilos, tiempo total y cosechas por cultivo;
+  - comparación del rendimiento real con el estimado de cada siembra;
+  - filtro por temporada activa o historial completo, búsqueda, edición, borrado, **Exportar CSV** e **Imprimir / PDF**.
+- **Ventas de Huerto Mercadillo**: conexión local con Huerto Mercadillo en el mismo dispositivo (facturas simplificadas y normales, productos, actualización y retirada de anulados) e importación de la copia JSON; asignación de productos a cultivos y variedades, resumen por factura, producto, cultivo, mes y forma de pago, y suma de ingresos en el informe de temporada.
+- **Cuaderno**:
+  - notas fechadas con título, texto, vínculo opcional a una siembra y foto opcional;
+  - compresión automática de la foto y visor ampliado;
+  - búsqueda por título, texto, siembra o fecha y filtro por notas con o sin foto;
+  - edición y borrado; las notas de una siembra eliminada se conservan como notas históricas;
+   - las fotos se guardan en IndexedDB y las copias JSON incluyen las notas y las fotos.
+- **Mano de obra y costes**:
+  - labores con fecha, descripción, vínculo opcional a una siembra, minutos y tarifa horaria propia;
+  - gastos con categoría, descripción, importe y vínculo opcional a una siembra;
+  - valoración automática del tiempo registrado en cosechas con la tarifa general de Ajustes;
+  - resumen de horas, mano de obra, otros costes, coste total y coste por kilo cuando hay kilos registrados;
+  - agrupación por cultivo y por categoría; los gastos sin siembra se muestran como generales;
+  - exportación CSV del detalle y del trabajo de cosecha, e **Imprimir / PDF**;
+  - ingresos, margen bruto y rentabilidad por cultivo y bancal;
+  - las labores y costes de una siembra eliminada se conservan como históricos.
+- **Informe de temporada**: gráficos de rendimiento, coste por cultivo, evolución mensual de cosechas y tareas completadas; tablas de plan, cosechas, costes, notas y rentabilidad; impresión o PDF único con todos los datos de la temporada.
+- **Calendario mensual** con semilleros, siembras, trasplantes, plantaciones, cosechas y tareas; filtros por parcela y tipo; detalle al pulsar un día.
+- **Clima local**:
+  - perfil con Open-Meteo o con fechas introducidas a mano;
+  - cálculo histórico de la última y la primera helada, con fechas probables y seguras;
+  - previsión de siete días con mínima, máxima, lluvia y viento;
+  - avisos de helada, calor intenso y lluvia fuerte;
+  - ventanas orientativas de semillero, trasplante, siembra directa y otoño para los cultivos de la temporada;
+  - aviso en el formulario de siembra y en el calendario, sin bloquear ni cambiar fechas automáticamente.
+- **Rotaciones**: historial de las cuatro últimas temporadas por bancal y avisos cuando una familia se repite antes del plazo configurado.
+- **Suelo y agronomía**: descanso o abono verde por bancal, 5 asociaciones de ejemplo con comentario y lista plegable para no alargar la página, asoleamiento del bancal y necesidades del cultivo; Surco avisa al planificar una siembra y el agricultor puede añadir sus propias asociaciones.
+- **Tareas**:
+  - generadas automáticamente a partir de cada siembra: siembra en semillero o directa, trasplante, plantación (si la plántula es comprada), inicio y fin de cosecha;
+  - tareas de itinerarios generadas con fechas relativas a los hitos de cada siembra;
+  - tareas manuales independientes;
+  - vista de lista agrupada (vencidas, hoy, próximos 7 días, más adelante, completadas) y vista semanal;
+  - repetición diaria, semanal, quincenal o mensual, con fecha límite opcional;
+  - posponer un día o una semana, fechas de realización visibles y filtros de hoy, atrasadas y próximos 7 días;
+  - exportación de tareas pendientes a `.ics` para el calendario del móvil;
+  - edición y borrado de tareas manuales.
+- **Itinerarios y tareas personalizadas**:
+  - plantillas de tareas con un hito de la siembra y un desplazamiento de días antes o después;
+  - hitos disponibles: siembra en semillero, paso al bancal, inicio y fin de cosecha;
+  - aplicación a una o varias siembras de la temporada activa;
+  - las fechas se recalculan automáticamente si cambia la siembra o el itinerario;
+  - creación, edición, duplicado y borrado de itinerarios y tareas;
+  - las tareas generadas aparecen en Tareas, en el calendario y en el resumen.
+- **Ajustes**: nombre de la finca, años mínimos antes de repetir familia, instalación de la app, exportación/importación de copia JSON, copias automáticas locales con restauración, solicitud de almacenamiento persistente, sincronización WebDAV cifrada opcional y compartida, restauración de datos de ejemplo y vaciado de la planificación.
+- **PWA**: manifest, iconos, service worker, instalación desde el navegador, uso sin conexión, botón **Actualizar app** y atajos a Plan, Tareas, Ventas, Cosechas y Clima.
+- **Responsive**: escritorio con barra lateral; móvil con menú desplegable, barra inferior de cinco accesos, botón **Más**, formularios en hoja inferior, áreas seguras y controles táctiles más grandes.
+- **Accesibilidad y teclado**: foco visible, diálogos con foco atrapado, reducción de movimiento, ayuda con `?` y atajos `Alt+1`–`Alt+6`, `Alt+N` y `Alt+T`.
+- **Todo local por defecto**: no hay backend ni cuentas; la sincronización WebDAV es opcional y se configura con un servidor propio. Varias personas pueden compartir la misma URL y frase; la fusión es por entidad y los borrados se propagan. El clima solo usa Open-Meteo cuando el usuario busca un municipio o actualiza la previsión. La conexión con Huerto Mercadillo es local y no sale del navegador.
+- **Licencia**: MIT. El texto completo está en [`LICENSE`](LICENSE).
+
+| Plan de cultivos (escritorio) | Plan de cultivos (móvil) |
+| --- | --- |
+| ![Cronograma del plan](docs/plan.png) | ![Plan en móvil](docs/plan-movil.png) |
+
+| Edición por lotes | Duplicar temporada |
+| --- | --- |
+| ![Edición por lotes](docs/plan-lote.png) | ![Duplicar temporada](docs/duplicar-temporada.png) |
+
+| Bienvenida | Asistente de inicio |
+| --- | --- |
+| ![Bienvenida de Surco](docs/onboarding.png) | ![Asistente de inicio de Surco](docs/onboarding-paso.png) |
+
+| Informe de temporada | Gráficos del informe |
+| --- | --- |
+| ![Informe de temporada](docs/informe.png) | ![Gráficos del informe](docs/informe-graficos.png) |
+
+| Descanso y abonos verdes | Asociaciones de cultivos |
+| --- | --- |
+| ![Descanso y abonos verdes](docs/soil.png) | ![Asociaciones de cultivos](docs/associations.png) |
+
+| Asoleamiento en el mapa | Ayuda de teclado |
+| --- | --- |
+| ![Asoleamiento en el mapa](docs/map.png) | ![Ayuda de teclado](docs/ayuda-teclado.png) |
+
+| Semillas y plantones (escritorio) | Semillas y plantones (móvil) |
+| --- | --- |
+| ![Semillas y plantones](docs/semillas.png) | ![Semillas y plantones en móvil](docs/semillas-movil.png) |
+
+| Semillero real y stock | Semillas a comprar |
+| --- | --- |
+| ![Semillero real y stock](docs/semillas-stock.png) | ![Semillas a comprar](docs/semillas-listas.png) |
+
+| Tareas (escritorio) | Tareas (móvil) |
+| --- | --- |
+| ![Tareas](docs/tareas.png) | ![Tareas en móvil](docs/tareas-movil.png) |
+
+| Copias y sincronización | Ajustes (móvil) |
+| --- | --- |
+| ![Copias y sincronización](docs/ajustes-sincronizacion.png) | ![Ajustes en móvil](docs/ajustes-movil.png) |
+
+| Itinerarios (escritorio) | Itinerarios (móvil) |
+| --- | --- |
+| ![Itinerarios](docs/itinerarios.png) | ![Itinerarios en móvil](docs/itinerarios-movil.png) |
+
+| Cuaderno (escritorio) | Cuaderno (móvil) |
+| --- | --- |
+| ![Cuaderno](docs/cuaderno.png) | ![Cuaderno en móvil](docs/cuaderno-movil.png) |
+
+| Mapa de campo (escritorio) | Mapa de campo (móvil) |
+| --- | --- |
+| ![Mapa de campo](docs/map.png) | ![Mapa de campo en móvil](docs/map-movil.png) |
+
+| Mano de obra y costes (escritorio) | Mano de obra y costes (móvil) |
+| --- | --- |
+| ![Mano de obra y costes](docs/costes.png) | ![Mano de obra y costes en móvil](docs/costes-movil.png) |
+
+## Documentación en PDF
+
+- [**Documentación técnica**](docs/Surco-Documentacion.pdf): para qué sirve Surco, modelos en los que se inspira, funcionalidades, arquitectura, modelo de datos, calidad, limitaciones y referencias.
+- [**Manual de usuario**](docs/Surco-Manual-Usuario.pdf): guía práctica paso a paso, desde la bienvenida y el asistente de inicio hasta las siembras, semillas y plantones con semillero real y stock, tareas repetibles, itinerarios, cosechas, mano de obra y costes, rentabilidad, informe de temporada, clima local, agronomía del suelo, edición por lotes, exportaciones, duplicado de temporada, copias automáticas, sincronización WebDAV, cuaderno con fotos en IndexedDB y atajos de teclado.
+- [**Comparación con el Excel de rotaciones**](docs/COMPARACION-ROTACION-EXCEL.md): contraste de las fichas, marcos, familias, semilleros, abonos verdes y asociaciones del libro del Rincón con el catálogo de Surco.
+
+Los PDF incluyen portada, índice con números de página, marcadores y numeración, y están actualizados a la versión 1.10.0. Las fuentes HTML/CSS usadas para generarlos están en `docs/pdf-src/`.
+
+## Arrancar la aplicación
+
+### Windows
+
+Haz doble clic en **`iniciar.cmd`** (en la carpeta `surco`). El script:
+
+1. Busca Node.js en el equipo (también reconoce el Node incluido en el entorno de trabajo).
+2. Arranca el servidor local.
+3. Abre el navegador en la URL que muestre la terminal (por defecto `http://127.0.0.1:4173/`).
+
+### Manualmente
+
+Necesitas **Node.js 18 o superior**:
+
+```bash
+node serve.mjs --open
+```
+
+o, si prefieres arrancar sin abrir el navegador:
+
+```bash
+node serve.mjs
+# o, si tienes npm o pnpm:
+npm start
+pnpm start
+```
+
+La dirección por defecto es `http://127.0.0.1:4173/`. Si el puerto está ocupado, el servidor prueba los siguientes y muestra la URL resultante. Se puede cambiar con la variable de entorno `PORT` y el host con `HOST`.
+
+> **Importante:** no abras `index.html` haciendo doble clic. La aplicación usa módulos ES, rutas y un service worker, por lo que debe servirse por HTTP/HTTPS. El servidor local incluido sirve para `localhost` o `127.0.0.1`; para usarla desde otro dispositivo con instalación PWA necesitarás servirla por HTTPS (o un túnel).
+
+## Instalar como aplicación
+
+Surco se puede instalar como app de escritorio o móvil:
+
+- **Chrome / Edge en ordenador**: abre la URL que muestre la terminal (por defecto `http://127.0.0.1:4173/`). Si el navegador ofrece la instalación, aparecerá el botón **Instalar** en la barra superior o en la barra lateral. También puedes usar el icono de instalar de la barra de direcciones o el menú **⋮ → Instalar Surco**.
+- **Android**: en Chrome, menú **⋮ → Instalar app** o **Añadir a pantalla de inicio**.
+- **iPhone / iPad**: en Safari, **Compartir → Añadir a pantalla de inicio**.
+
+En **Ajustes → Instalar y usar sin conexión** hay un botón con instrucciones. Cuando la app está instalada, el botón de instalación desaparece.
+
+La instalación y el modo sin conexión requieren `localhost`, `127.0.0.1` o HTTPS. En `localhost` o `127.0.0.1` se puede probar el service worker tal cual.
+
+## Uso rápido
+
+Al abrir Surco por primera vez, elige entre **probar con datos de ejemplo** o **empezar tu huerto desde cero**. La segunda opción abre un asistente de tres pasos: nombre del huerto, primera parcela/bancal y primera siembra.
+
+1. **Temporada**: usa las flechas `‹ ›` de la barra superior para cambiar el año que estás planificando. Al abrir la app por primera vez, la temporada activa es el año actual o el siguiente si ya estamos en otoño.
+2. **Parcelas**: crea una parcela y sus bancales. Las medidas se usan para calcular superficie, número de plantas y rendimiento; puedes indicar su asoleamiento y planificar descansos o abonos verdes.
+3. **Mapa**: abre **Mapa**, arrastra las parcelas desde el asa para colocarlas y mueve las siembras entre bancales arrastrando sus chips. **Reorganizar** devuelve las parcelas a una cuadrícula de dos columnas.
+4. **Catálogo**: revisa los cultivos que vienen por defecto, edítalos o crea los tuyos. Cada cultivo puede tener varias variedades, sus datos de semillas y semillero, un precio de venta orientativo y su necesidad de sol. En la sección de asociaciones puedes indicar qué cultivos se llevan bien o mal.
+5. **Plan de cultivos**: pulsa **Nueva siembra** y elige cultivo, variedad (opcional), bancal, tipo de inicio, fecha y días. Surco calcula:
+   - tipo de inicio: siembra directa, plántula hecha en casa (semillero) o plántula comprada;
+   - trasplante = siembra + días en semillero (si son 0, es siembra directa o plantación de plántula comprada);
+   - inicio de cosecha = trasplante (o siembra/plantación directa) + días hasta cosecha;
+   - fin de cosecha = inicio + duración de cosecha;
+   - plantas = `suelo(largo en cm / distancia entre plantas)` × filas;
+   - superficie = largo × ancho del bancal;
+   - rendimiento estimado = superficie × rendimiento del cultivo.
+   Con **Seleccionar** puedes editar varias siembras a la vez; **Exportar CSV** descarga la vista filtrada, **Imprimir / PDF** genera una tabla imprimible y **Duplicar temporada** copia el plan a otro año.
+6. **Calendario**: revisa el mes, filtra por parcela o tipo y pulsa un día para ver el detalle.
+7. **Tareas**: las tareas de cada siembra aparecen solas. Márcalas como hechas o añade tareas manuales. Puedes cambiar entre lista y semana.
+8. **Itinerarios**: crea plantillas de tareas con un hito de la siembra y un desplazamiento antes o después. Aplica el itinerario a una o varias siembras de la temporada activa; las tareas aparecerán en Tareas y en el calendario.
+9. **Rotaciones**: consulta el historial por bancal. Si repites una familia botánica en el mismo bancal antes de los años configurados, verás un aviso tanto en el plan como en la ficha de rotación.
+10. **Semillas y plantones**: consulta las listas de la temporada. Surco calcula:
+   - semillas = plantas × semillas por golpe × (1 + reserva);
+   - plántulas a iniciar = plantas / (1 − pérdida de semillero);
+   - bandejas = techo(plántulas a iniciar / celdas por bandeja);
+   - gramos = semillas / semillas por gramo.
+   Los datos de semillas y semillero se editan en el catálogo del cultivo. Las cantidades afectadas por datos incompletos se marcan como «Falta dato».
+11. **Cosechas**: registra lo que recolectas desde **Cosechas** o con el botón **Registrar cosecha** del resumen. Indica siembra, fecha, cantidad, unidad, precio de venta opcional, calidad y tiempo de trabajo. Las cantidades en kg o g se comparan con el rendimiento estimado; unidades, manojos y litros se guardan como cifras independientes. La vista permite filtrar entre la temporada activa y todo el historial.
+12. **Ventas**: importa la copia JSON de Huerto Mercadillo, revisa la asignación de productos a cultivos y variedades y consulta las facturas importadas. Las ventas se suman a los ingresos del informe de temporada.
+13. **Mano de obra y costes**: registra labores con minutos y tarifa y gastos con categoría e importe. El tiempo de las cosechas se valora con la tarifa general de Ajustes. Revisa el resumen por cultivo, el coste por kilo y el acceso al informe de rentabilidad.
+14. **Cuaderno**: crea notas fechadas, vincúlalas a una siembra o déjalas como apuntes generales y adjunta una foto. Las fotos se guardan en IndexedDB y se cargan al abrir la app; puedes buscar, filtrar por notas con o sin foto, editar, eliminar y abrir las fotos ampliadas.
+15. **Informe de temporada**: elige la temporada, revisa ingresos, costes, margen bruto, rentabilidad por cultivo y bancal, gráficos, plan, cosechas y notas, e imprime o guarda un PDF único. También puedes importar precios medios de venta desde un CSV.
+16. **Ajustes**: cambia el nombre del huerto, los años de rotación y la tarifa horaria, exporta o importa copias y gestiona los datos de ejemplo.
+
+### Datos de ejemplo
+
+Si eliges **probar con datos de ejemplo**, Surco carga un huerto con dos parcelas, cuatro bancales, siembras de la temporada actual y de las dos anteriores, tareas, itinerarios, labores, costes, notas, cosechas, descansos y abonos verdes de ejemplo. El catálogo incluye asociaciones y necesidades de sol. Si eliges **empezar desde cero**, el asistente crea tu huerto y puedes añadir el resto de siembras cuando quieras. Ambos caminos se pueden cambiar después desde **Ajustes**.
+
+## Datos, privacidad y copias
+
+- El estado se guarda en `localStorage` del navegador con la clave `surco.state.v1`; las fotos del cuaderno se guardan en IndexedDB (`surco-photos`) y el estado solo conserva su referencia.
+- Las copias automáticas locales se guardan en IndexedDB (`surco-backups`) y se conservan las últimas ocho.
+- No se envía nada a Internet por defecto; el servidor local solo entrega los archivos estáticos. La sincronización WebDAV es opcional, la configura el usuario y viaja cifrada con AES-GCM. Si se comparte, la fusión se hace por entidad con marcas de tiempo y lápidas de borrado; las subidas usan `If-Match` cuando el servidor devuelve ETag.
+- **Exportar copia** descarga un JSON con todo el estado y las fotos (`surco-copia-AAAAMM-DD.json`).
+- **Importar copia** lee ese JSON y pide confirmación antes de reemplazar los datos actuales.
+- **Ver copias automáticas** permite listar, restaurar y borrar las copias locales.
+- Las credenciales WebDAV y la frase de cifrado se guardan solo en este navegador; no se incluyen en las copias JSON.
+- Si limpias los datos del navegador, usas otro dispositivo o desinstalas la app sin exportar, tampoco se recuperan las copias automáticas locales.
+- La app está preparada para funcionar sin conexión una vez cargada o instalada: el service worker precachea todos los archivos.
+
+## Licencia
+
+© 2026 Yapci Rodríguez Martín. Surco se distribuye bajo licencia **MIT**. El texto completo está en [`LICENSE`](LICENSE) y en [`NOTICE`](NOTICE). Es una aplicación independiente inspirada en QROP y Brinjel; no incluye código de esos proyectos.
+
+## Estructura del proyecto
+
+```text
+surco/
+├─ index.html               # Cascarón de la PWA
+├─ LICENSE                  # Licencia MIT
+├─ NOTICE                   # Autoría, copyright y licencia
+├─ manifest.webmanifest     # Manifest de instalación
+├─ sw.js                    # Service worker (precache y sin conexión)
+├─ css/
+│  └─ styles.css            # Estilos responsive
+├─ js/
+│  ├─ app.js                # Arranque, router, modales, eventos
+│  ├─ actions.js            # Operaciones que modifican el estado
+│  ├─ store.js              # Estado + persistencia en localStorage
+│  ├─ backups.js            # Copias automáticas locales en IndexedDB
+│  ├─ sync.js               # Cifrado AES-GCM, WebDAV opcional y fusión de estados
+│  ├─ climate.js            # Clima local, Open-Meteo, heladas, alertas y ventanas de cultivo
+│  ├─ sales.js              # Importación y análisis de ventas de Huerto Mercadillo
+│  ├─ photos.js             # Fotos del cuaderno en IndexedDB
+│  ├─ seed.js               # Catálogo base, variedades y datos de ejemplo
+│  ├─ model.js              # Fechas, métricas, semillas, cosechas, costes, itinerarios, notas, rotaciones, tareas
+│  ├─ utils.js              # Fechas, formato, iconos y utilidades
+│  ├─ constants.js          # Familias, meses y versión
+│  └─ views/                # Vistas HTML de cada sección
+├─ icons/                   # SVG y PNG de la app (incluye make_icons.py)
+├─ tests/                   # Pruebas unitarias con node:test
+├─ docs/                    # Capturas para la documentación
+├─ serve.mjs                # Servidor local estático (Node, sin dependencias)
+├─ iniciar.cmd              # Lanzador para Windows
+├─ package.json
+└─ README.md
+```
+
+No hay dependencias de runtime: la app usa JavaScript nativo, HTML y CSS. Las pruebas de navegador están fuera de esta carpeta, en `../surco-test-tools` (Playwright + jsdom), y no son necesarias para usar Surco.
+
+## Pruebas
+
+### Pruebas unitarias
+
+Con Node.js 22 o superior:
+
+```bash
+npm test
+```
+
+o directamente:
+
+```bash
+node --test --test-isolation=none tests/*.test.mjs
+```
+
+Las pruebas cubren:
+
+- utilidades de fechas y formato;
+- cálculo de fechas, plantas, superficie y rendimiento;
+- cálculo de semillas, plántulas, bandejas y listas de compra;
+- stock de semillas, descuento de existencias y semilleros reales;
+- registro, conversión y comparativa de cosechas;
+- generación de tareas automáticas, de itinerarios y mezcla con tareas manuales;
+- tareas repetidas, posponer, fechas de realización y exportación `.ics`;
+- hitos, desplazamientos y aplicación de itinerarios a siembras;
+- notas fechadas, fotos comprimidas, vínculos a siembras y conservación histórica;
+- posiciones de parcelas en el mapa, reorganización y movimiento de siembras entre bancales;
+- edición por lotes, duplicado de temporada y CSV del plan, cosechas y costes;
+- labores, costes, tarifas horarias, resumen por cultivo, coste por kilo y conservación histórica;
+- precios de venta, ingresos, margen bruto y rentabilidad por cultivo y bancal;
+- importación de precios medios desde CSV;
+- importación de ventas de Huerto Mercadillo, asignación de productos a cultivos y suma de ingresos en el informe;
+- puente local con Huerto Mercadillo, actualización de ventas y retirada de facturas anuladas;
+- avisos de rotación;
+- descansos, abonos verdes, asociaciones de cultivos y asoleamiento;
+- fotos en IndexedDB y estado persistente sin imágenes incrustadas;
+- alta, edición y borrado en cascada de parcelas, bancales, cultivos, variedades, siembras y cosechas;
+- exportación e importación de copias;
+- cifrado AES-GCM, fusión de estados, lápidas de borrado y seguimiento de cambios;
+- perfil climático, fechas de helada a partir de temperaturas diarias, alertas y ventanas de cultivo;
+- estado de ejemplo, normalización del estado y migración del catálogo ampliado;
+- validez del manifest, iconos y recursos precacheados por el service worker.
+
+Resultado en la verificación realizada: **120 pruebas, 120 correctas**.
+
+### Pruebas de navegador
+
+En `surco-test-tools` hay scripts de verificación con **Playwright** y **jsdom** que comprueban:
+
+- carga de todas las secciones y consola sin errores;
+- bienvenida y asistente de tres pasos para empezar desde cero;
+- creación de parcela, bancal, siembra, tarea y variedad desde la interfaz;
+- búsqueda/filtrado del plan;
+- listas de semillas y plantones, stock, semillero real, búsqueda y botón de impresión;
+- tareas repetidas, posponer, filtros, fecha de realización y exportación `.ics`;
+- registro de cosechas, filtro histórico, rendimiento real y botón de impresión;
+- creación de itinerarios y tareas, aplicación a siembras y tareas generadas;
+- creación de notas, vinculación a siembras, foto comprimida, filtro y visor;
+- persistencia de la foto en IndexedDB tras recargar la aplicación;
+- agronomía: descanso, abono verde, asociaciones y atajos de teclado;
+- mapa: carga de parcelas, bancales y siembras, reorganización, arrastre de siembras y parcelas, eliminación de una parcela con confirmación y arrastre táctil en móvil;
+- mano de obra y costes: alta, edición y borrado de labores y gastos, tarifa horaria y resumen;
+- informe de temporada: rentabilidad, gráficos e impresión;
+- plan: selección y edición por lotes, exportación CSV, impresión y duplicado de temporada;
+- cosechas: exportación CSV; costes: exportación CSV e impresión;
+- modal de día del calendario;
+- clima manual, configuración con Open-Meteo, previsión de siete días y aviso en el formulario de siembra;
+- guardado de ajustes y aviso de rotación;
+- exportación de copia;
+- copia automática local y restauración;
+- sincronización WebDAV entre dos dispositivos con fusión de cambios y propagación de un borrado;
+- conexión local con Huerto Mercadillo en el mismo navegador: importación, actualización y retirada de ventas anuladas;
+- diseño móvil sin desbordamiento horizontal, barra inferior con **Más** y formularios en hoja inferior;
+- service worker activo y **recarga sin conexión**;
+- instalabilidad PWA: manifest sin errores, service worker controlando la página y `beforeinstallprompt` capturado en un perfil persistente (Chrome headless informa `in-incognito` en contextos temporales, por lo que la comprobación definitiva se hizo con perfil persistente).
+
+## Referencias e inspiración
+
+- **QROP** — software libre de planificación de cultivos, de escritorio, diseño original de André Hoarau con L'Atelier Paysan. Licencia GPLv3. Desarrollo detenido en 2023.  
+  Web: <https://qrop.frama.io/> · Código: <https://framagit.org/ah/qrop>
+- **Brinjel** — evolución web de QROP, con servicio de pago por suscripción y opción de autoalojamiento. Licencia AGPLv3.  
+  Web: <https://brinjel.com/> · Código: <https://framagit.org/brinjel/brinjel>
+
+La versión descargable de QROP que se usó como referencia está en `../referencias/Qrop-0.4.6-x64.exe` (35 MB). También se consultaron la documentación pública y capturas de QROP y Brinjel. Surco no incluye código de esos proyectos ni comparte datos con ellos: es una implementación independiente inspirada en sus ideas.
+
+## Solución de problemas
+
+- **No se abre la app**: comprueba que el servidor está en marcha y usa `http://` (no `file://`).
+- **Puerto ocupado**: el servidor muestra la URL con el puerto alternativo. También puedes definir `PORT=4180` (PowerShell: `$env:PORT=4180; node serve.mjs`).
+- **El botón de instalar no aparece**: abre la web en Chrome o Edge, espera unos segundos a que se active el service worker y revisa el menú del navegador. En iPhone hay que hacerlo desde Safari.
+- **No funciona sin conexión**: recarga una vez con conexión después de instalar o abrir la app; el service worker necesita descargar los archivos. Asegúrate de estar en `localhost`, `127.0.0.1` o HTTPS.
+- **He perdido los datos**: prueba primero **Ajustes → Ver copias automáticas** y restaura la más reciente. Si no existe, importa la última copia JSON exportada. Sin copia no se pueden recuperar desde un servidor, porque los datos nunca salen del navegador salvo en la sincronización WebDAV opcional.
+- **Quiero empezar de cero**: en Ajustes, usa **Vaciar planificación** para conservar el catálogo, los itinerarios y los ajustes y borrar el resto (incluidas las notas, labores y costes), o **Restaurar datos de ejemplo** para volver al huerto de muestra.

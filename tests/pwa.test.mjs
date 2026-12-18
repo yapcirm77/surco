@@ -1,0 +1,62 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { APP_VERSION } from '../js/constants.js';
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const read = (relative) => readFileSync(resolve(root, relative), 'utf8');
+
+test('el manifest de la PWA es válido y tiene iconos instalables', () => {
+  const manifest = JSON.parse(read('manifest.webmanifest'));
+  assert.equal(manifest.display, 'standalone');
+  assert.equal(manifest.start_url, './');
+  assert.equal(manifest.scope, './');
+  assert.ok(manifest.name);
+  assert.ok(manifest.short_name);
+  const pngIcons = manifest.icons.filter((icon) => icon.type === 'image/png');
+  assert.ok(pngIcons.some((icon) => icon.sizes === '192x192'));
+  assert.ok(pngIcons.some((icon) => icon.sizes === '512x512'));
+  assert.ok(pngIcons.some((icon) => icon.purpose === 'maskable'));
+  for (const icon of manifest.icons) {
+    assert.ok(existsSync(resolve(root, icon.src)), `Falta el icono ${icon.src}`);
+  }
+  for (const shortcut of manifest.shortcuts || []) {
+    assert.ok(shortcut.url.startsWith('./#/'));
+  }
+});
+
+test('todos los recursos precacheados por el service worker existen', () => {
+  const sw = read('sw.js');
+  const match = /const ASSET_PATHS = \[([\s\S]*?)\];/.exec(sw);
+  assert.ok(match, 'No se encontró ASSET_PATHS en sw.js');
+  const paths = [...match[1].matchAll(/'([^']+)'/g)].map((entry) => entry[1]);
+  assert.ok(paths.includes('./index.html'));
+  assert.ok(paths.includes('./js/app.js'));
+  assert.ok(paths.includes('./css/styles.css'));
+  for (const asset of paths) {
+    if (asset === './') continue;
+    assert.ok(existsSync(resolve(root, asset)), `Falta el recurso ${asset}`);
+  }
+});
+
+test('el documento y el registro de la aplicación apuntan al manifest y al service worker', () => {
+  const html = read('index.html');
+  assert.ok(html.includes('rel="manifest"'));
+  assert.ok(html.includes('manifest.webmanifest'));
+  assert.ok(html.includes('type="module"'));
+  assert.ok(html.includes('beforeinstallprompt'));
+  const app = read('js/app.js');
+  assert.ok(app.includes("serviceWorker.register('./sw.js')"));
+  assert.ok(app.includes('surco:install-available'));
+  const server = read('serve.mjs');
+  assert.ok(server.includes('application/manifest+json'));
+});
+
+test('la versión de la aplicación coincide con package.json y el service worker', () => {
+  const pkg = JSON.parse(read('package.json'));
+  const sw = read('sw.js');
+  assert.equal(pkg.version, APP_VERSION);
+  assert.ok(sw.includes(`const CACHE_NAME = 'surco-v${APP_VERSION}`));
+});

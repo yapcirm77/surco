@@ -1,0 +1,1807 @@
+import { getState, replaceState, resetToInitial, update } from './store.js';
+import {
+  allTasks,
+  autoTaskId,
+  computeDates,
+  costCategoryLabel,
+  costReport,
+  defaultParcelMapPosition,
+  getBed,
+  getCrop,
+  getParcel,
+  getStartType,
+  getVariety,
+  harvestIncome,
+  harvestReport,
+  harvestUnitLabel,
+  plantingLabel,
+  plantingMetrics,
+  seasonPlantings,
+} from './model.js';
+import { normalizeState } from './seed.js';
+import { parseHuertoMercadilloBackup, parseHuertoMercadilloBridge, resolveSaleMapping } from './sales.js';
+import { normalizeClimate } from './climate.js';
+import {
+  COST_CATEGORIES,
+  DEFAULT_LABOR_RATE,
+  ASSOCIATION_TYPES,
+  BED_COVER_KINDS,
+  HARVEST_QUALITIES,
+  HARVEST_UNITS,
+  ITINERARY_ANCHORS,
+  MAP_BOARD_WIDTH,
+  MAP_CARD_WIDTH,
+  NOTE_PHOTO_MAX_CHARS,
+  SEED_STOCK_UNITS,
+  START_TYPES,
+  START_TYPE_LABELS,
+  SUN_EXPOSURES,
+  TASK_RECURRENCES,
+  TASK_RECURRENCE_LABELS,
+} from './constants.js';
+import { addDays, addMonths, formatNumber, normalizeText, toCsv, todayISO, uid } from './utils.js';
+import { savePhoto } from './photos.js';
+import { mergeStates } from './sync.js';
+
+function cleanupProgressForPlantings(state, plantings) {
+  if (!plantings.length) return;
+  const ids = plantings.map((planting) => planting.id);
+  for (const key of Object.keys(state.taskProgress || {})) {
+    if (ids.some((id) => key.endsWith(`:${id}`))) {
+      delete state.taskProgress[key];
+    }
+  }
+}
+
+function cleanupHarvestsForPlantings(state, plantings) {
+  if (!plantings.length) return 0;
+  const ids = new Set(plantings.map((planting) => planting.id));
+  const before = (state.harvests || []).length;
+  state.harvests = (state.harvests || []).filter((harvest) => !ids.has(harvest.plantingId));
+  return before - state.harvests.length;
+}
+
+function cleanupItineraryProgress(state, itineraryId, plantingIds = null) {
+  const prefix = `auto:itinerary:${itineraryId}:`;
+  const plantingIdSet = plantingIds ? new Set(plantingIds) : null;
+  for (const key of Object.keys(state.taskProgress || {})) {
+    if (!key.startsWith(prefix)) continue;
+    if (plantingIdSet && !plantingIdSet.has(key.split(':').pop())) continue;
+    delete state.taskProgress[key];
+  }
+}
+
+function cleanupItineraryTaskProgress(state, itineraryId, taskId) {
+  const prefix = `auto:itinerary:${itineraryId}:${taskId}:`;
+  for (const key of Object.keys(state.taskProgress || {})) {
+    if (key.startsWith(prefix)) delete state.taskProgress[key];
+  }
+}
+
+function cleanupNotesForPlantings(state, plantings) {
+  if (!plantings.length) return 0;
+  const byId = new Map(plantings.map((planting) => [planting.id, planting]));
+  let preserved = 0;
+  for (const note of state.notes || []) {
+    if (!note.plantingId || !byId.has(note.plantingId)) continue;
+    note.plantingLabel = plantingLabel(state, byId.get(note.plantingId)) || note.plantingLabel || '';
+    note.plantingId = null;
+    preserved += 1;
+  }
+  return preserved;
+}
+
+function cleanupCostRecordsForPlantings(state, plantings) {
+  if (!plantings.length) return;
+  const byId = new Map(plantings.map((planting) => [planting.id, planting]));
+  for (const collection of [state.labor || [], state.costs || []]) {
+    for (const entry of collection) {
+      if (!entry.plantingId || !byId.has(entry.plantingId)) continue;
+      const planting = byId.get(entry.plantingId);
+      const crop = state.crops.find((item) => item.id === planting.cropId);
+      entry.plantingLabel = plantingLabel(state, planting) || entry.plantingLabel || '';
+      entry.cropId = crop?.id || entry.cropId || planting.cropId;
+      entry.cropName = crop?.name || entry.cropName || '';
+      entry.plantingId = null;
+    }
+  }
+}
+
+function nextFreeMapPosition(parcels) {
+  const used = new Set(parcels.map((parcel) => `${Math.round(Number(parcel.mapX) || 0)}:${Math.round(Number(parcel.mapY) || 0)}`));
+  for (let index = 0; index < 1000; index += 1) {
+    const position = defaultParcelMapPosition(index);
+    if (!used.has(`${position.x}:${position.y}`)) return position;
+  }
+  return defaultParcelMapPosition(parcels.length);
+}
+
+function dateInSeason(dateStr, season) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateStr || ''));
+  if (!match) return dateStr;
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const year = Number(season);
+  const maxDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  return `${year}-${String(month).padStart(2, '0')}-${String(Math.min(day, maxDay)).padStart(2, '0')}`;
+}
+
+function selectedPlantings(state, ids) {
+  const set = new Set(Array.isArray(ids) ? ids : []);
+  return state.plantings.filter((planting) => set.has(planting.id));
+}
+
+export function addParcel({ name, color, notes }) {
+  return update((state) => {
+    const position = nextFreeMapPosition(state.parcels);
+    const parcel = {
+      id: uid('parcel'),
+      name: String(name || '').trim(),
+      color: color || '#4f8a5b',
+      notes: notes || '',
+      mapX: position.x,
+      mapY: position.y,
+    };
+    state.parcels.push(parcel);
+    return parcel;
+  });
+}
+
+export function moveParcelMap(id, mapX, mapY) {
+  return update((state) => {
+    const parcel = state.parcels.find((item) => item.id === id);
+    if (!parcel) return null;
+    const x = Number(mapX);
+    const y = Number(mapY);
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return parcel;
+    parcel.mapX = Math.max(0, Math.min(MAP_BOARD_WIDTH - MAP_CARD_WIDTH, Math.round(x)));
+    parcel.mapY = Math.max(0, Math.round(y));
+    return parcel;
+  });
+}
+
+export function autoLayoutMap() {
+  return update((state) => {
+    state.parcels.forEach((parcel, index) => {
+      const position = defaultParcelMapPosition(index);
+      parcel.mapX = position.x;
+      parcel.mapY = position.y;
+    });
+    return state.parcels.length;
+  });
+}
+
+export function updateParcel(id, data) {
+  return update((state) => {
+    const parcel = state.parcels.find((item) => item.id === id);
+    if (!parcel) return null;
+    Object.assign(parcel, {
+      name: String(data.name || parcel.name).trim(),
+      color: data.color || parcel.color,
+      notes: data.notes ?? parcel.notes,
+    });
+    return parcel;
+  });
+}
+
+export function deleteParcel(id) {
+  return update((state) => {
+    const bedIds = new Set(state.beds.filter((bed) => bed.parcelId === id).map((bed) => bed.id));
+    const affectedPlantings = state.plantings.filter((planting) => bedIds.has(planting.bedId));
+    cleanupProgressForPlantings(state, affectedPlantings);
+    const removedHarvests = cleanupHarvestsForPlantings(state, affectedPlantings);
+    cleanupNotesForPlantings(state, affectedPlantings);
+    cleanupCostRecordsForPlantings(state, affectedPlantings);
+    state.plantings = state.plantings.filter((planting) => !bedIds.has(planting.bedId));
+    state.bedCovers = (state.bedCovers || []).filter((cover) => !bedIds.has(cover.bedId));
+    state.beds = state.beds.filter((bed) => !bedIds.has(bed.id));
+    state.parcels = state.parcels.filter((parcel) => parcel.id !== id);
+    return { beds: bedIds.size, plantings: affectedPlantings.length, harvests: removedHarvests };
+  });
+}
+
+export function addBed({ parcelId, name, lengthM, widthM, notes, sunExposure }) {
+  return update((state) => {
+    const bed = {
+      id: uid('bed'),
+      parcelId,
+      name: String(name || '').trim(),
+      lengthM: Number(lengthM) || 0,
+      widthM: Number(widthM) || 1.2,
+      notes: notes || '',
+      sunExposure: SUN_EXPOSURES.some((item) => item.id === sunExposure) ? sunExposure : 'full',
+    };
+    state.beds.push(bed);
+    return bed;
+  });
+}
+
+export function addBeds({ parcelId, names, lengthM, widthM, notes, sunExposure }) {
+  return update((state) => {
+    const created = (Array.isArray(names) ? names : [])
+      .map((name) => String(name || '').trim())
+      .filter(Boolean)
+      .map((name) => ({
+        id: uid('bed'),
+        parcelId,
+        name,
+        lengthM: Number(lengthM) || 0,
+        widthM: Number(widthM) || 1.2,
+        notes: notes || '',
+        sunExposure: SUN_EXPOSURES.some((item) => item.id === sunExposure) ? sunExposure : 'full',
+      }));
+    state.beds.push(...created);
+    return created;
+  });
+}
+
+export function updateBed(id, data) {
+  return update((state) => {
+    const bed = state.beds.find((item) => item.id === id);
+    if (!bed) return null;
+    Object.assign(bed, {
+      parcelId: data.parcelId || bed.parcelId,
+      name: String(data.name || bed.name).trim(),
+      lengthM: Number(data.lengthM) || 0,
+      widthM: Number(data.widthM) || 1.2,
+      notes: data.notes ?? bed.notes,
+      sunExposure: SUN_EXPOSURES.some((item) => item.id === data.sunExposure)
+        ? data.sunExposure
+        : (bed.sunExposure || 'full'),
+    });
+    return bed;
+  });
+}
+
+export function deleteBed(id) {
+  return update((state) => {
+    const affectedPlantings = state.plantings.filter((planting) => planting.bedId === id);
+    cleanupProgressForPlantings(state, affectedPlantings);
+    const removedHarvests = cleanupHarvestsForPlantings(state, affectedPlantings);
+    cleanupNotesForPlantings(state, affectedPlantings);
+    cleanupCostRecordsForPlantings(state, affectedPlantings);
+    state.plantings = state.plantings.filter((planting) => planting.bedId !== id);
+    state.bedCovers = (state.bedCovers || []).filter((cover) => cover.bedId !== id);
+    state.beds = state.beds.filter((bed) => bed.id !== id);
+    return { plantings: affectedPlantings.length, harvests: removedHarvests };
+  });
+}
+
+export function saveBedCover(input, existingId = null) {
+  return update((state) => {
+    const bed = state.beds.find((item) => item.id === input.bedId);
+    if (!bed) throw new Error('Selecciona un bancal válido.');
+    const kind = BED_COVER_KINDS.some((item) => item.id === input.kind) ? input.kind : 'rest';
+    const fromDate = String(input.fromDate || '');
+    const toDate = String(input.toDate || fromDate);
+    if (!fromDate) throw new Error('Indica la fecha de inicio.');
+    if (toDate < fromDate) throw new Error('La fecha final no puede ser anterior al inicio.');
+    const species = String(input.species || '').trim();
+    if (kind === 'green-manure' && !species) throw new Error('Indica la especie de abono verde.');
+    const season = Number(input.season) || Number(fromDate.slice(0, 4)) || state.settings.season;
+    const payload = {
+      bedId: bed.id,
+      season,
+      kind,
+      species,
+      fromDate,
+      toDate,
+      notes: String(input.notes || ''),
+    };
+    if (existingId) {
+      const cover = (state.bedCovers || []).find((item) => item.id === existingId);
+      if (!cover) throw new Error('El descanso o abono verde ya no existe.');
+      Object.assign(cover, payload);
+      return cover;
+    }
+    const cover = { id: uid('bed-cover'), ...payload };
+    state.bedCovers = state.bedCovers || [];
+    state.bedCovers.push(cover);
+    return cover;
+  });
+}
+
+export function deleteBedCover(id) {
+  return update((state) => {
+    const before = (state.bedCovers || []).length;
+    state.bedCovers = (state.bedCovers || []).filter((item) => item.id !== id);
+    return before - state.bedCovers.length;
+  });
+}
+
+function cropPayload(data, current = {}) {
+  return {
+    name: String(data.name || current.name || '').trim(),
+    family: String(data.family || current.family || 'Otras').trim(),
+    icon: String(data.icon || current.icon || '🌱').slice(0, 8),
+    color: data.color || current.color || '#4f8a5b',
+    daysNursery: Math.max(0, Number(data.daysNursery ?? current.daysNursery ?? 0)),
+    daysToHarvest: Math.max(0, Number(data.daysToHarvest ?? current.daysToHarvest ?? 0)),
+    harvestDays: Math.max(0, Number(data.harvestDays ?? current.harvestDays ?? 0)),
+    spacingCm: Math.max(1, Number(data.spacingCm ?? current.spacingCm ?? 30)),
+    rowSpacingCm: Math.max(1, Number(data.rowSpacingCm ?? current.rowSpacingCm ?? 40)),
+    yieldKgM2: Math.max(0, Number(data.yieldKgM2 ?? current.yieldKgM2 ?? 0)),
+    salePrice: Math.max(0, Number(data.salePrice ?? current.salePrice ?? 0)),
+    sunNeed: SUN_EXPOSURES.some((item) => item.id === data.sunNeed)
+      ? data.sunNeed
+      : (current.sunNeed || 'full'),
+    seedsPerGram: Math.max(0, Number(data.seedsPerGram ?? current.seedsPerGram ?? 0)),
+    seedsPerHole: Math.max(1, Number(data.seedsPerHole ?? current.seedsPerHole ?? 1)),
+    seedExtraPct: Math.max(0, Number(data.seedExtraPct ?? current.seedExtraPct ?? 10)),
+    trayCells: Math.max(0, Math.round(Number(data.trayCells ?? current.trayCells ?? 40))),
+    nurseryLossPct: Math.min(95, Math.max(0, Number(data.nurseryLossPct ?? current.nurseryLossPct ?? 10))),
+    notes: data.notes ?? current.notes ?? '',
+  };
+}
+
+export function addCrop(data) {
+  return update((state) => {
+    const crop = { id: uid('crop'), ...cropPayload(data) };
+    state.crops.push(crop);
+    return crop;
+  });
+}
+
+export function updateCrop(id, data) {
+  return update((state) => {
+    const crop = state.crops.find((item) => item.id === id);
+    if (!crop) return null;
+    Object.assign(crop, cropPayload(data, crop));
+    return crop;
+  });
+}
+
+export function deleteCrop(id) {
+  return update((state) => {
+    const affectedPlantings = state.plantings.filter((planting) => planting.cropId === id);
+    cleanupProgressForPlantings(state, affectedPlantings);
+    const removedHarvests = cleanupHarvestsForPlantings(state, affectedPlantings);
+    cleanupNotesForPlantings(state, affectedPlantings);
+    cleanupCostRecordsForPlantings(state, affectedPlantings);
+    state.plantings = state.plantings.filter((planting) => planting.cropId !== id);
+    const removedVarieties = state.varieties.filter((variety) => variety.cropId === id).length;
+    state.varieties = state.varieties.filter((variety) => variety.cropId !== id);
+    state.associations = (state.associations || []).filter((association) => association.cropA !== id && association.cropB !== id);
+    const removedStock = (state.seedStock || []).filter((item) => item.cropId === id).length;
+    state.seedStock = (state.seedStock || []).filter((item) => item.cropId !== id);
+    const removedNursery = (state.nurseryBatches || []).filter((item) => item.cropId === id).length;
+    state.nurseryBatches = (state.nurseryBatches || []).filter((item) => item.cropId !== id);
+    for (const sale of state.sales || []) {
+      if (sale.cropId === id) {
+        sale.cropId = null;
+        sale.varietyId = null;
+      }
+    }
+    for (const [key, mapping] of Object.entries(state.saleMappings || {})) {
+      if (mapping?.cropId === id) delete state.saleMappings[key];
+    }
+    state.crops = state.crops.filter((crop) => crop.id !== id);
+    return {
+      plantings: affectedPlantings.length,
+      varieties: removedVarieties,
+      harvests: removedHarvests,
+      seedStock: removedStock,
+      nurseryBatches: removedNursery,
+    };
+  });
+}
+
+export function saveAssociation(input, existingId = null) {
+  return update((state) => {
+    const cropA = state.crops.find((crop) => crop.id === input.cropA);
+    const cropB = state.crops.find((crop) => crop.id === input.cropB);
+    if (!cropA || !cropB) throw new Error('Selecciona dos cultivos válidos.');
+    if (cropA.id === cropB.id) throw new Error('Elige dos cultivos distintos.');
+    const type = ASSOCIATION_TYPES.some((item) => item.id === input.type) ? input.type : 'good';
+    const notes = String(input.notes || '');
+    const duplicate = (state.associations || []).find((item) => (
+      ((item.cropA === cropA.id && item.cropB === cropB.id) || (item.cropA === cropB.id && item.cropB === cropA.id))
+      && item.id !== existingId
+    ));
+    if (duplicate) {
+      Object.assign(duplicate, { cropA: cropA.id, cropB: cropB.id, type, notes });
+      return duplicate;
+    }
+    if (existingId) {
+      const association = (state.associations || []).find((item) => item.id === existingId);
+      if (!association) throw new Error('La asociación ya no existe.');
+      Object.assign(association, { cropA: cropA.id, cropB: cropB.id, type, notes });
+      return association;
+    }
+    const association = { id: uid('association'), cropA: cropA.id, cropB: cropB.id, type, notes };
+    state.associations = state.associations || [];
+    state.associations.push(association);
+    return association;
+  });
+}
+
+export function deleteAssociation(id) {
+  return update((state) => {
+    const before = (state.associations || []).length;
+    state.associations = (state.associations || []).filter((item) => item.id !== id);
+    return before - state.associations.length;
+  });
+}
+
+export function addVariety(cropId, name) {
+  return update((state) => {
+    const variety = {
+      id: uid('var'),
+      cropId,
+      name: String(name || '').trim(),
+    };
+    if (!variety.name) throw new Error('Escribe un nombre para la variedad.');
+    state.varieties.push(variety);
+    return variety;
+  });
+}
+
+export function deleteVariety(id) {
+  return update((state) => {
+    let cleared = 0;
+    for (const planting of state.plantings) {
+      if (planting.varietyId === id) {
+        planting.varietyId = null;
+        cleared += 1;
+      }
+    }
+    for (const item of state.seedStock || []) {
+      if (item.varietyId === id) item.varietyId = null;
+    }
+    for (const batch of state.nurseryBatches || []) {
+      if (batch.varietyId === id) batch.varietyId = null;
+    }
+    for (const sale of state.sales || []) {
+      if (sale.varietyId === id) sale.varietyId = null;
+    }
+    for (const mapping of Object.values(state.saleMappings || {})) {
+      if (mapping?.varietyId === id) mapping.varietyId = null;
+    }
+    state.varieties = state.varieties.filter((variety) => variety.id !== id);
+    return { cleared };
+  });
+}
+
+export function savePlanting(input, existingId = null) {
+  return update((state) => {
+    const crop = state.crops.find((item) => item.id === input.cropId);
+    const bed = state.beds.find((item) => item.id === input.bedId);
+    if (!crop) throw new Error('Selecciona un cultivo válido.');
+    if (!bed) throw new Error('Selecciona un bancal válido.');
+    if (!input.sowDate) throw new Error('Indica una fecha de siembra o plantación.');
+
+    const varietyId = input.varietyId && state.varieties.some((variety) => variety.id === input.varietyId && variety.cropId === input.cropId)
+      ? input.varietyId
+      : null;
+    const startType = START_TYPES.includes(input.startType)
+      ? input.startType
+      : (Number(input.daysNursery) > 0 ? 'self' : 'direct');
+    const requestedNursery = Math.max(0, Number(input.daysNursery) || 0);
+    if (startType === 'self' && requestedNursery <= 0) {
+      throw new Error('Indica al menos un día en semillero para las plántulas hechas en casa.');
+    }
+    const daysNursery = startType === 'self' ? requestedNursery : 0;
+
+    const dates = computeDates({
+      sowDate: input.sowDate,
+      daysNursery,
+      daysToHarvest: input.daysToHarvest,
+      harvestDays: input.harvestDays,
+    });
+    const existingPlanting = existingId ? state.plantings.find((item) => item.id === existingId) : null;
+    const itineraryIds = Array.isArray(input.itineraryIds)
+      ? [...new Set(input.itineraryIds)].filter((id) => (state.itineraries || []).some((itinerary) => itinerary.id === id))
+      : (existingPlanting?.itineraryIds || []);
+
+    const payload = {
+      cropId: input.cropId,
+      varietyId,
+      bedId: input.bedId,
+      season: Number(input.season) || new Date().getFullYear(),
+      sowDate: input.sowDate,
+      lengthM: Math.max(0, Number(input.lengthM) || 0),
+      rows: Math.max(1, Math.round(Number(input.rows) || 1)),
+      startType,
+      daysNursery,
+      daysToHarvest: Math.max(0, Number(input.daysToHarvest) || 0),
+      harvestDays: Math.max(0, Number(input.harvestDays) || 0),
+      notes: input.notes || '',
+      itineraryIds,
+      ...dates,
+    };
+
+    if (existingId) {
+      const planting = existingPlanting;
+      if (!planting) throw new Error('La siembra ya no existe.');
+      const nextItineraries = new Set(itineraryIds);
+      for (const itineraryId of planting.itineraryIds || []) {
+        if (!nextItineraries.has(itineraryId)) {
+          cleanupItineraryProgress(state, itineraryId, [planting.id]);
+        }
+      }
+      Object.assign(planting, payload);
+      return planting;
+    }
+
+    const planting = { id: uid('planting'), ...payload };
+    state.plantings.push(planting);
+    return planting;
+  });
+}
+
+export function deletePlanting(id) {
+  return update((state) => {
+    const planting = state.plantings.find((item) => item.id === id);
+    if (!planting) return false;
+    cleanupProgressForPlantings(state, [planting]);
+    cleanupHarvestsForPlantings(state, [planting]);
+    cleanupNotesForPlantings(state, [planting]);
+    cleanupCostRecordsForPlantings(state, [planting]);
+    state.plantings = state.plantings.filter((item) => item.id !== id);
+    return true;
+  });
+}
+
+export function movePlanting(id, bedId) {
+  return update((state) => {
+    const planting = state.plantings.find((item) => item.id === id);
+    const bed = state.beds.find((item) => item.id === bedId);
+    if (!planting) throw new Error('La siembra ya no existe.');
+    if (!bed) throw new Error('El bancal de destino ya no existe.');
+    planting.bedId = bed.id;
+    return planting;
+  });
+}
+
+export function batchMovePlantings(ids, bedId) {
+  return update((state) => {
+    const bed = state.beds.find((item) => item.id === bedId);
+    if (!bed) throw new Error('Selecciona un bancal válido.');
+    const plantings = selectedPlantings(state, ids);
+    if (!plantings.length) throw new Error('Selecciona al menos una siembra.');
+    for (const planting of plantings) planting.bedId = bed.id;
+    return plantings.length;
+  });
+}
+
+export function batchShiftPlantings(ids, days) {
+  return update((state) => {
+    const shift = Math.round(Number(days) || 0);
+    if (!shift) throw new Error('Indica un número de días distinto de cero.');
+    const plantings = selectedPlantings(state, ids);
+    if (!plantings.length) throw new Error('Selecciona al menos una siembra.');
+    for (const planting of plantings) {
+      planting.sowDate = addDays(planting.sowDate, shift);
+      Object.assign(planting, computeDates({
+        sowDate: planting.sowDate,
+        daysNursery: planting.daysNursery,
+        daysToHarvest: planting.daysToHarvest,
+        harvestDays: planting.harvestDays,
+      }));
+    }
+    return plantings.length;
+  });
+}
+
+export function batchSetPlantingSeason(ids, season) {
+  return update((state) => {
+    const targetSeason = Number(season);
+    if (!Number.isInteger(targetSeason) || targetSeason < 1900 || targetSeason > 2200) {
+      throw new Error('Indica una temporada válida.');
+    }
+    const plantings = selectedPlantings(state, ids);
+    if (!plantings.length) throw new Error('Selecciona al menos una siembra.');
+    const plantingIds = new Set(plantings.map((planting) => planting.id));
+    for (const planting of plantings) {
+      planting.season = targetSeason;
+      planting.sowDate = dateInSeason(planting.sowDate, targetSeason);
+      Object.assign(planting, computeDates({
+        sowDate: planting.sowDate,
+        daysNursery: planting.daysNursery,
+        daysToHarvest: planting.daysToHarvest,
+        harvestDays: planting.harvestDays,
+      }));
+    }
+    for (const entry of [...(state.labor || []), ...(state.costs || [])]) {
+      if (entry.plantingId && plantingIds.has(entry.plantingId)) entry.season = targetSeason;
+    }
+    return plantings.length;
+  });
+}
+
+export function deletePlantings(ids) {
+  return update((state) => {
+    const plantings = selectedPlantings(state, ids);
+    if (!plantings.length) throw new Error('Selecciona al menos una siembra.');
+    cleanupProgressForPlantings(state, plantings);
+    cleanupHarvestsForPlantings(state, plantings);
+    cleanupNotesForPlantings(state, plantings);
+    cleanupCostRecordsForPlantings(state, plantings);
+    const idsToRemove = new Set(plantings.map((planting) => planting.id));
+    state.plantings = state.plantings.filter((planting) => !idsToRemove.has(planting.id));
+    return plantings.length;
+  });
+}
+
+export function duplicateSeason({ fromSeason, toSeason }) {
+  return update((state) => {
+    const sourceSeason = Number(fromSeason) || Number(state.settings.season);
+    const targetSeason = Number(toSeason);
+    if (!Number.isInteger(targetSeason) || targetSeason < 1900 || targetSeason > 2200) {
+      throw new Error('Indica una temporada válida.');
+    }
+    if (targetSeason === sourceSeason) throw new Error('La temporada destino debe ser distinta.');
+    const source = seasonPlantings(state, sourceSeason);
+    if (!source.length) throw new Error(`No hay siembras en la temporada ${sourceSeason}.`);
+    const itineraryIds = new Set((state.itineraries || []).map((itinerary) => itinerary.id));
+    const copies = source.map((planting) => {
+      const sowDate = dateInSeason(planting.sowDate, targetSeason);
+      return {
+        id: uid('planting'),
+        cropId: planting.cropId,
+        varietyId: planting.varietyId && state.varieties.some((variety) => variety.id === planting.varietyId && variety.cropId === planting.cropId)
+          ? planting.varietyId
+          : null,
+        bedId: planting.bedId,
+        season: targetSeason,
+        sowDate,
+        lengthM: planting.lengthM,
+        rows: planting.rows,
+        startType: planting.startType,
+        daysNursery: planting.daysNursery,
+        daysToHarvest: planting.daysToHarvest,
+        harvestDays: planting.harvestDays,
+        notes: planting.notes || '',
+        itineraryIds: (planting.itineraryIds || []).filter((id) => itineraryIds.has(id)),
+        ...computeDates({
+          sowDate,
+          daysNursery: planting.daysNursery,
+          daysToHarvest: planting.daysToHarvest,
+          harvestDays: planting.harvestDays,
+        }),
+      };
+    });
+    state.plantings.push(...copies);
+    return copies.length;
+  });
+}
+
+export function saveSeedStock(input, existingId = null) {
+  return update((state) => {
+    const crop = state.crops.find((item) => item.id === input.cropId);
+    if (!crop) throw new Error('Selecciona un cultivo válido.');
+    const varietyId = input.varietyId
+      && state.varieties.some((variety) => variety.id === input.varietyId && variety.cropId === input.cropId)
+      ? input.varietyId
+      : null;
+    const quantity = Number(input.quantity);
+    if (!Number.isFinite(quantity) || quantity <= 0) throw new Error('Indica una cantidad mayor que cero.');
+    const unit = SEED_STOCK_UNITS.some((item) => item.id === input.unit) ? input.unit : 'g';
+    const now = new Date().toISOString();
+    const existing = existingId ? state.seedStock?.find((item) => item.id === existingId) : null;
+    const payload = {
+      cropId: crop.id,
+      varietyId,
+      label: String(input.label || '').trim(),
+      quantity,
+      unit,
+      provider: String(input.provider || '').trim(),
+      expiresOn: String(input.expiresOn || ''),
+      notes: String(input.notes || ''),
+      updatedAt: now,
+    };
+    if (existing) {
+      Object.assign(existing, payload);
+      return existing;
+    }
+    const entry = { id: uid('seed'), ...payload, createdAt: now };
+    state.seedStock = Array.isArray(state.seedStock) ? state.seedStock : [];
+    state.seedStock.push(entry);
+    return entry;
+  });
+}
+
+export function deleteSeedStock(id) {
+  return update((state) => {
+    const before = (state.seedStock || []).length;
+    state.seedStock = (state.seedStock || []).filter((item) => item.id !== id);
+    return before - state.seedStock.length;
+  });
+}
+
+export function saveNurseryBatch(input, existingId = null) {
+  return update((state) => {
+    const crop = state.crops.find((item) => item.id === input.cropId);
+    if (!crop) throw new Error('Selecciona un cultivo válido.');
+    const varietyId = input.varietyId
+      && state.varieties.some((variety) => variety.id === input.varietyId && variety.cropId === input.cropId)
+      ? input.varietyId
+      : null;
+    if (!input.sowDate) throw new Error('Indica la fecha de siembra en semillero.');
+    const trays = Math.round(Number(input.trays) || 0);
+    const trayCells = Math.round(Number(input.trayCells) || 0);
+    if (trays < 1) throw new Error('Indica al menos una bandeja.');
+    if (trayCells < 1) throw new Error('Indica cuántas celdas tiene cada bandeja.');
+    const sownSeeds = Math.round(Number(input.sownSeeds) || 0);
+    if (sownSeeds < 1) throw new Error('Indica cuántas semillas has sembrado.');
+    const germinated = Math.min(sownSeeds, Math.max(0, Math.round(Number(input.germinated) || 0)));
+    const transplanted = Math.min(germinated, Math.max(0, Math.round(Number(input.transplanted) || 0)));
+    const now = new Date().toISOString();
+    const existing = existingId ? state.nurseryBatches?.find((item) => item.id === existingId) : null;
+    const payload = {
+      cropId: crop.id,
+      varietyId,
+      season: Number(input.season) || Number(state.settings.season),
+      sowDate: input.sowDate,
+      trays,
+      trayCells,
+      sownSeeds,
+      germinated,
+      transplanted,
+      transplantDate: String(input.transplantDate || ''),
+      notes: String(input.notes || ''),
+      updatedAt: now,
+    };
+    if (existing) {
+      Object.assign(existing, payload);
+      return existing;
+    }
+    const entry = { id: uid('nursery'), ...payload, createdAt: now };
+    state.nurseryBatches = Array.isArray(state.nurseryBatches) ? state.nurseryBatches : [];
+    state.nurseryBatches.push(entry);
+    return entry;
+  });
+}
+
+export function deleteNurseryBatch(id) {
+  return update((state) => {
+    const before = (state.nurseryBatches || []).length;
+    state.nurseryBatches = (state.nurseryBatches || []).filter((item) => item.id !== id);
+    return before - state.nurseryBatches.length;
+  });
+}
+
+export function saveHarvest(input, existingId = null) {
+  return update((state) => {
+    const planting = state.plantings.find((item) => item.id === input.plantingId);
+    if (!planting) throw new Error('Selecciona una siembra válida.');
+    if (!input.date) throw new Error('Indica la fecha de la cosecha.');
+    const quantity = Number(input.quantity);
+    if (!Number.isFinite(quantity) || quantity <= 0) {
+      throw new Error('La cantidad debe ser mayor que cero.');
+    }
+    if (!HARVEST_UNITS.some((unit) => unit.id === input.unit)) {
+      throw new Error('Selecciona una unidad válida.');
+    }
+    const quality = String(input.quality || '').trim();
+    if (quality && !HARVEST_QUALITIES.includes(quality)) {
+      throw new Error('La calidad seleccionada no es válida.');
+    }
+
+    const payload = {
+      plantingId: input.plantingId,
+      date: input.date,
+      quantity,
+      unit: input.unit,
+      price: input.price === null || input.price === undefined || input.price === ''
+        ? null
+        : Math.max(0, Number(input.price) || 0),
+      quality,
+      workMinutes: Math.max(0, Math.round(Number(input.workMinutes) || 0)),
+      notes: String(input.notes || ''),
+    };
+
+    if (existingId) {
+      const harvest = (state.harvests || []).find((item) => item.id === existingId);
+      if (!harvest) throw new Error('La cosecha ya no existe.');
+      Object.assign(harvest, payload, { updatedAt: new Date().toISOString() });
+      return harvest;
+    }
+
+    const harvest = {
+      id: uid('harvest'),
+      ...payload,
+      createdAt: new Date().toISOString(),
+    };
+    state.harvests = state.harvests || [];
+    state.harvests.push(harvest);
+    return harvest;
+  });
+}
+
+export function deleteHarvest(id) {
+  return update((state) => {
+    const exists = (state.harvests || []).some((item) => item.id === id);
+    if (!exists) return false;
+    state.harvests = (state.harvests || []).filter((item) => item.id !== id);
+    return true;
+  });
+}
+
+export function importHuertoMercadilloSales(text) {
+  const parsed = parseHuertoMercadilloBackup(text);
+  return update((state) => {
+    state.sales = Array.isArray(state.sales) ? state.sales : [];
+    state.saleMappings = state.saleMappings && typeof state.saleMappings === 'object' ? state.saleMappings : {};
+    const existing = new Set(state.sales.map((sale) => sale.sourceId).filter(Boolean));
+    const products = new Set();
+    let imported = 0;
+    let skipped = 0;
+    let unmapped = 0;
+    for (const raw of parsed.sales) {
+      if (existing.has(raw.sourceId)) {
+        skipped += 1;
+        continue;
+      }
+      const mapping = resolveSaleMapping(state, raw.productName);
+      const sale = {
+        id: uid('sale'),
+        ...raw,
+        sourceChannel: 'backup',
+        cropId: mapping.cropId,
+        varietyId: mapping.varietyId,
+        importedAt: new Date().toISOString(),
+      };
+      state.sales.push(sale);
+      existing.add(sale.sourceId);
+      products.add(sale.productKey);
+      if (mapping.cropId) {
+        state.saleMappings[sale.productKey] = { cropId: mapping.cropId, varietyId: mapping.varietyId || null };
+      } else {
+        unmapped += 1;
+      }
+      imported += 1;
+    }
+    return {
+      imported,
+      skipped: skipped + parsed.skipped,
+      tickets: parsed.tickets,
+      products: products.size,
+      unmapped,
+    };
+  });
+}
+
+export function syncHuertoMercadilloBridge(text) {
+  const parsed = parseHuertoMercadilloBridge(text);
+  return update((state) => {
+    state.sales = Array.isArray(state.sales) ? state.sales : [];
+    state.saleMappings = state.saleMappings && typeof state.saleMappings === 'object' ? state.saleMappings : {};
+    const incoming = new Map(parsed.sales.map((raw) => [raw.sourceId, raw]));
+    const existingBySource = new Map(state.sales.map((sale) => [sale.sourceId, sale]));
+    const now = new Date().toISOString();
+    const next = state.sales.filter((sale) => {
+      if (sale.sourceChannel === 'bridge') return false;
+      return !incoming.has(sale.sourceId);
+    });
+    let imported = 0;
+    let updated = 0;
+    let unmapped = 0;
+    const products = new Set();
+    for (const raw of parsed.sales) {
+      const existing = existingBySource.get(raw.sourceId);
+      const sameProduct = Boolean(existing && existing.productKey === raw.productKey);
+      const mapping = sameProduct && existing.cropId
+        ? { cropId: existing.cropId, varietyId: existing.varietyId || null }
+        : resolveSaleMapping(state, raw.productName);
+      const sale = {
+        ...(existing || { id: uid('sale'), importedAt: now }),
+        ...raw,
+        sourceChannel: 'bridge',
+        cropId: mapping.cropId,
+        varietyId: mapping.varietyId,
+        importedAt: existing?.importedAt || now,
+      };
+      next.push(sale);
+      products.add(sale.productKey);
+      if (mapping.cropId) {
+        state.saleMappings[sale.productKey] = { cropId: mapping.cropId, varietyId: mapping.varietyId || null };
+      } else {
+        unmapped += 1;
+      }
+      if (existing) updated += 1;
+      else imported += 1;
+    }
+    const removed = state.sales.filter((sale) => sale.sourceChannel === 'bridge' && !incoming.has(sale.sourceId)).length;
+    state.sales = next;
+    return {
+      imported,
+      updated,
+      removed,
+      skipped: parsed.skipped,
+      tickets: parsed.tickets,
+      cancelled: parsed.cancelled,
+      products: products.size,
+      unmapped,
+    };
+  });
+}
+
+export function setSaleProductMapping(productKey, cropId, varietyId) {
+  return update((state) => {
+    const key = String(productKey || '');
+    if (!key) return { updated: 0 };
+    const crop = cropId ? state.crops.find((item) => item.id === cropId) : null;
+    const variety = crop && varietyId
+      ? state.varieties.find((item) => item.id === varietyId && item.cropId === crop.id) || null
+      : null;
+    state.saleMappings = state.saleMappings && typeof state.saleMappings === 'object' ? state.saleMappings : {};
+    if (crop) {
+      state.saleMappings[key] = { cropId: crop.id, varietyId: variety?.id || null };
+    } else {
+      delete state.saleMappings[key];
+    }
+    let updated = 0;
+    for (const sale of state.sales || []) {
+      if ((sale.productKey || normalizeText(sale.productName)) !== key) continue;
+      sale.cropId = crop?.id || null;
+      sale.varietyId = variety?.id || null;
+      updated += 1;
+    }
+    return { updated };
+  });
+}
+
+export function clearSales() {
+  return update((state) => {
+    const count = (state.sales || []).length;
+    state.sales = [];
+    return { count };
+  });
+}
+
+function costEntrySnapshot(state, plantingId) {
+  if (!plantingId) {
+    return { plantingId: null, plantingLabel: '', cropId: null, cropName: '' };
+  }
+  const planting = state.plantings.find((item) => item.id === plantingId);
+  if (!planting) throw new Error('La siembra seleccionada ya no existe.');
+  const crop = state.crops.find((item) => item.id === planting.cropId);
+  return {
+    plantingId: planting.id,
+    plantingLabel: plantingLabel(state, planting),
+    cropId: crop?.id || planting.cropId || null,
+    cropName: crop?.name || '',
+  };
+}
+
+export function saveLabor(input, existingId = null) {
+  return update((state) => {
+    const existing = existingId ? (state.labor || []).find((entry) => entry.id === existingId) : null;
+    if (existingId && !existing) throw new Error('La labor ya no existe.');
+    const description = String(input.description || '').trim();
+    if (!description) throw new Error('Escribe una descripción para la labor.');
+    if (!input.date) throw new Error('Indica la fecha de la labor.');
+    const minutes = Number(input.minutes);
+    if (!Number.isFinite(minutes) || minutes <= 0) throw new Error('El tiempo debe ser mayor que cero.');
+    const rawRate = input.hourlyRate === null || input.hourlyRate === undefined || input.hourlyRate === ''
+      ? state.settings.laborRate
+      : Number(input.hourlyRate);
+    if (!Number.isFinite(rawRate) || rawRate < 0) throw new Error('El coste por hora no es válido.');
+
+    const plantingId = input.plantingId === undefined
+      ? (existing?.plantingId || null)
+      : (input.plantingId || null);
+    const payload = {
+      date: input.date,
+      season: Number(input.season) || Number(existing?.season) || state.settings.season,
+      ...costEntrySnapshot(state, plantingId),
+      description,
+      minutes: Math.max(1, Math.round(minutes)),
+      hourlyRate: rawRate,
+      notes: String(input.notes || ''),
+    };
+
+    if (existingId) {
+      Object.assign(existing, payload, { updatedAt: new Date().toISOString() });
+      return existing;
+    }
+    const labor = {
+      id: uid('labor'),
+      ...payload,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+    state.labor = state.labor || [];
+    state.labor.push(labor);
+    return labor;
+  });
+}
+
+export function deleteLabor(id) {
+  return update((state) => {
+    const exists = (state.labor || []).some((entry) => entry.id === id);
+    if (!exists) return false;
+    state.labor = (state.labor || []).filter((entry) => entry.id !== id);
+    return true;
+  });
+}
+
+export function saveCost(input, existingId = null) {
+  return update((state) => {
+    const existing = existingId ? (state.costs || []).find((entry) => entry.id === existingId) : null;
+    if (existingId && !existing) throw new Error('El coste ya no existe.');
+    const description = String(input.description || '').trim();
+    if (!description) throw new Error('Escribe una descripción para el coste.');
+    if (!input.date) throw new Error('Indica la fecha del coste.');
+    const amount = Number(input.amount);
+    if (!Number.isFinite(amount) || amount <= 0) throw new Error('El importe debe ser mayor que cero.');
+    if (!COST_CATEGORIES.some((category) => category.id === input.category)) {
+      throw new Error('Selecciona una categoría válida.');
+    }
+
+    const plantingId = input.plantingId === undefined
+      ? (existing?.plantingId || null)
+      : (input.plantingId || null);
+    const payload = {
+      date: input.date,
+      season: Number(input.season) || Number(existing?.season) || state.settings.season,
+      ...costEntrySnapshot(state, plantingId),
+      category: input.category,
+      description,
+      amount,
+      notes: String(input.notes || ''),
+    };
+
+    if (existingId) {
+      Object.assign(existing, payload, { updatedAt: new Date().toISOString() });
+      return existing;
+    }
+    const cost = {
+      id: uid('cost'),
+      ...payload,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+    state.costs = state.costs || [];
+    state.costs.push(cost);
+    return cost;
+  });
+}
+
+export function deleteCost(id) {
+  return update((state) => {
+    const exists = (state.costs || []).some((entry) => entry.id === id);
+    if (!exists) return false;
+    state.costs = (state.costs || []).filter((entry) => entry.id !== id);
+    return true;
+  });
+}
+
+export function saveNote(input, existingId = null) {
+  return update((state) => {
+    const existing = existingId ? (state.notes || []).find((note) => note.id === existingId) : null;
+    if (existingId && !existing) throw new Error('La nota ya no existe.');
+    const title = String(input.title || '').trim();
+    if (!title) throw new Error('Escribe un título para la nota.');
+    if (!input.date) throw new Error('Indica la fecha de la nota.');
+
+    const plantingId = input.plantingId === undefined
+      ? (existing?.plantingId || null)
+      : (input.plantingId || null);
+    const planting = plantingId ? state.plantings.find((item) => item.id === plantingId) : null;
+    if (plantingId && !planting) throw new Error('La siembra seleccionada ya no existe.');
+
+    const photo = input.photo === undefined ? (existing?.photo || '') : String(input.photo || '');
+    if (photo && !/^data:image\//i.test(photo)) {
+      throw new Error('La foto no tiene un formato válido.');
+    }
+    if (photo.length > NOTE_PHOTO_MAX_CHARS) {
+      throw new Error('La foto es demasiado grande. Elige una imagen más pequeña.');
+    }
+    const previousPhoto = existing?.photo || '';
+    let photoId = existing?.photoId || '';
+    if (photo && (!photoId || (input.photo !== undefined && photo !== previousPhoto))) {
+      photoId = uid('photo');
+    }
+    if (!photo) photoId = '';
+    if (photo && photoId) savePhoto(photoId, photo).catch(() => {});
+
+    const payload = {
+      date: input.date,
+      title,
+      text: String(input.text ?? existing?.text ?? ''),
+      plantingId: planting?.id || null,
+      plantingLabel: planting
+        ? plantingLabel(state, planting)
+        : (existing?.plantingLabel || String(input.plantingLabel || '')),
+      photo,
+      photoId,
+    };
+    const now = new Date().toISOString();
+
+    if (existing) {
+      Object.assign(existing, payload, { updatedAt: now });
+      return existing;
+    }
+
+    const note = {
+      id: uid('note'),
+      ...payload,
+      createdAt: now,
+      updatedAt: now,
+    };
+    state.notes = state.notes || [];
+    state.notes.push(note);
+    return note;
+  });
+}
+
+export function deleteNote(id) {
+  return update((state) => {
+    const before = (state.notes || []).length;
+    state.notes = (state.notes || []).filter((note) => note.id !== id);
+    return state.notes.length < before;
+  });
+}
+
+export function addItinerary({ name, description = '' }) {
+  return update((state) => {
+    const trimmed = String(name || '').trim();
+    if (!trimmed) throw new Error('Escribe un nombre para el itinerario.');
+    const itinerary = {
+      id: uid('itinerary'),
+      name: trimmed,
+      description: String(description || ''),
+      tasks: [],
+    };
+    state.itineraries = state.itineraries || [];
+    state.itineraries.push(itinerary);
+    return itinerary;
+  });
+}
+
+export function updateItinerary(id, data) {
+  return update((state) => {
+    const itinerary = (state.itineraries || []).find((item) => item.id === id);
+    if (!itinerary) throw new Error('El itinerario ya no existe.');
+    itinerary.name = String(data.name || itinerary.name).trim() || itinerary.name;
+    itinerary.description = data.description ?? itinerary.description;
+    return itinerary;
+  });
+}
+
+export function deleteItinerary(id) {
+  return update((state) => {
+    const exists = (state.itineraries || []).some((item) => item.id === id);
+    if (!exists) return false;
+    cleanupItineraryProgress(state, id);
+    for (const planting of state.plantings) {
+      planting.itineraryIds = (planting.itineraryIds || []).filter((itineraryId) => itineraryId !== id);
+    }
+    state.itineraries = (state.itineraries || []).filter((item) => item.id !== id);
+    return true;
+  });
+}
+
+export function duplicateItinerary(id) {
+  return update((state) => {
+    const source = (state.itineraries || []).find((item) => item.id === id);
+    if (!source) throw new Error('El itinerario ya no existe.');
+    const copy = {
+      id: uid('itinerary'),
+      name: `${source.name} (copia)`,
+      description: source.description || '',
+      tasks: (source.tasks || []).map((task) => ({
+        id: uid('itinerary-task'),
+        title: task.title,
+        anchor: task.anchor,
+        offsetDays: task.offsetDays,
+        notes: task.notes || '',
+      })),
+    };
+    state.itineraries = state.itineraries || [];
+    state.itineraries.push(copy);
+    return copy;
+  });
+}
+
+export function saveItineraryTask(itineraryId, input, existingId = null) {
+  return update((state) => {
+    const itinerary = (state.itineraries || []).find((item) => item.id === itineraryId);
+    if (!itinerary) throw new Error('El itinerario ya no existe.');
+    const title = String(input.title || '').trim();
+    if (!title) throw new Error('Escribe un título para la tarea.');
+    if (!ITINERARY_ANCHORS.some((item) => item.id === input.anchor)) {
+      throw new Error('Selecciona un hito válido.');
+    }
+    const offsetDays = Math.max(-365, Math.min(365, Math.round(Number(input.offsetDays) || 0)));
+    const payload = {
+      title,
+      anchor: input.anchor,
+      offsetDays,
+      notes: String(input.notes || ''),
+    };
+
+    if (existingId) {
+      const task = (itinerary.tasks || []).find((item) => item.id === existingId);
+      if (!task) throw new Error('La tarea del itinerario ya no existe.');
+      Object.assign(task, payload);
+      return task;
+    }
+
+    const task = { id: uid('itinerary-task'), ...payload };
+    itinerary.tasks = itinerary.tasks || [];
+    itinerary.tasks.push(task);
+    return task;
+  });
+}
+
+export function deleteItineraryTask(itineraryId, taskId) {
+  return update((state) => {
+    const itinerary = (state.itineraries || []).find((item) => item.id === itineraryId);
+    if (!itinerary) return false;
+    const before = (itinerary.tasks || []).length;
+    itinerary.tasks = (itinerary.tasks || []).filter((task) => task.id !== taskId);
+    if (itinerary.tasks.length === before) return false;
+    cleanupItineraryTaskProgress(state, itineraryId, taskId);
+    return true;
+  });
+}
+
+export function setItineraryPlantings(itineraryId, plantingIds, season = null) {
+  return update((state) => {
+    const itinerary = (state.itineraries || []).find((item) => item.id === itineraryId);
+    if (!itinerary) throw new Error('El itinerario ya no existe.');
+    const targetSeason = season === null || season === undefined ? Number(state.settings.season) : Number(season);
+    const selected = new Set(plantingIds || []);
+    let applied = 0;
+    for (const planting of state.plantings) {
+      if (Number(planting.season) !== targetSeason) continue;
+      const ids = new Set(planting.itineraryIds || []);
+      const had = ids.has(itineraryId);
+      if (selected.has(planting.id)) {
+        if (!had) {
+          cleanupItineraryProgress(state, itineraryId, [planting.id]);
+          ids.add(itineraryId);
+        }
+        applied += 1;
+      } else if (had) {
+        ids.delete(itineraryId);
+        cleanupItineraryProgress(state, itineraryId, [planting.id]);
+      }
+      planting.itineraryIds = [...ids];
+    }
+    return { itineraryId, season: targetSeason, applied };
+  });
+}
+
+export function setSeason(year) {
+  return update((state) => {
+    state.settings.season = Number(year) || new Date().getFullYear();
+    return state.settings.season;
+  });
+}
+
+export function updateSettings(patch) {
+  return update((state) => {
+    state.settings = { ...state.settings, ...patch };
+    state.settings.season = Number(state.settings.season) || new Date().getFullYear();
+    const rotationYears = Number(state.settings.rotationYears);
+    state.settings.rotationYears = Number.isFinite(rotationYears) ? Math.max(1, Math.round(rotationYears)) : 3;
+    const rawLaborRate = state.settings.laborRate;
+    const laborRate = rawLaborRate === null || rawLaborRate === undefined || rawLaborRate === ''
+      ? NaN
+      : Number(rawLaborRate);
+    state.settings.laborRate = Number.isFinite(laborRate) ? Math.max(0, laborRate) : DEFAULT_LABOR_RATE;
+    state.settings.farmName = String(state.settings.farmName || '').trim() || 'Mi huerto';
+    return state.settings;
+  });
+}
+
+export function updateClimate(patch) {
+  return update((state) => {
+    state.climate = normalizeClimate({
+      ...state.climate,
+      ...patch,
+      updatedAt: patch?.updatedAt || new Date().toISOString(),
+    });
+    return state.climate;
+  });
+}
+
+export function replaceClimate(profile) {
+  return update((state) => {
+    state.climate = normalizeClimate(profile);
+    return state.climate;
+  });
+}
+
+function normalizeRecurrence(value) {
+  return TASK_RECURRENCES.some((item) => item.id === value) ? value : 'none';
+}
+
+function isISODate(value) {
+  return /^\d{4}-\d{2}-\d{2}$/.test(String(value || ''));
+}
+
+function nextRecurrenceDate(dateStr, recurrence) {
+  if (recurrence === 'daily') return addDays(dateStr, 1);
+  if (recurrence === 'weekly') return addDays(dateStr, 7);
+  if (recurrence === 'biweekly') return addDays(dateStr, 14);
+  if (recurrence === 'monthly') return addMonths(dateStr, 1);
+  return null;
+}
+
+export function addManualTask({ title, dueDate, notes, recurrence = 'none', repeatUntil = null }) {
+  return update((state) => {
+    const taskId = uid('task');
+    const normalizedRecurrence = normalizeRecurrence(recurrence);
+    const task = {
+      id: taskId,
+      title: String(title || '').trim(),
+      dueDate: dueDate || todayISO(),
+      notes: notes || '',
+      done: false,
+      doneAt: null,
+      recurrence: normalizedRecurrence,
+      repeatUntil: normalizedRecurrence !== 'none' && isISODate(repeatUntil) ? repeatUntil : null,
+      seriesId: taskId,
+      previousId: null,
+      nextTaskId: null,
+      createdAt: new Date().toISOString(),
+    };
+    if (!task.title) throw new Error('Escribe un título para la tarea.');
+    state.manualTasks.push(task);
+    return task;
+  });
+}
+
+export function updateManualTask(id, patch) {
+  return update((state) => {
+    const task = state.manualTasks.find((item) => item.id === id);
+    if (!task) throw new Error('La tarea ya no existe.');
+    if (patch.title !== undefined) {
+      const title = String(patch.title || '').trim();
+      if (!title) throw new Error('Escribe un título para la tarea.');
+      task.title = title;
+    }
+    if (patch.dueDate !== undefined) task.dueDate = patch.dueDate || task.dueDate;
+    if (patch.notes !== undefined) task.notes = String(patch.notes || '');
+    if (patch.recurrence !== undefined) task.recurrence = normalizeRecurrence(patch.recurrence);
+    if (patch.repeatUntil !== undefined) {
+      task.repeatUntil = task.recurrence !== 'none' && isISODate(patch.repeatUntil)
+        ? patch.repeatUntil
+        : null;
+    }
+    if (task.recurrence === 'none') task.repeatUntil = null;
+    return task;
+  });
+}
+
+export function deleteManualTask(id) {
+  return update((state) => {
+    const task = state.manualTasks.find((item) => item.id === id);
+    if (!task) return;
+    if (task.previousId) {
+      const previous = state.manualTasks.find((item) => item.id === task.previousId);
+      if (previous?.nextTaskId === task.id) previous.nextTaskId = null;
+    }
+    if (task.nextTaskId) {
+      const next = state.manualTasks.find((item) => item.id === task.nextTaskId);
+      if (next) next.previousId = null;
+    }
+    state.manualTasks = state.manualTasks.filter((item) => item.id !== id);
+  });
+}
+
+export function toggleTask(task) {
+  return update((state) => {
+    if (task.auto) {
+      const existing = state.taskProgress?.[task.id];
+      if (existing?.done) {
+        if (existing.dueDate) state.taskProgress[task.id] = { dueDate: existing.dueDate };
+        else delete state.taskProgress[task.id];
+        return false;
+      }
+      state.taskProgress = state.taskProgress || {};
+      state.taskProgress[task.id] = {
+        ...(existing || {}),
+        done: true,
+        doneAt: new Date().toISOString(),
+      };
+      return true;
+    }
+    const manual = state.manualTasks.find((item) => item.id === task.id);
+    if (!manual) return false;
+    if (!manual.done) {
+      manual.done = true;
+      manual.doneAt = new Date().toISOString();
+      if (manual.recurrence && manual.recurrence !== 'none') {
+        const existingNext = manual.nextTaskId
+          ? state.manualTasks.find((item) => item.id === manual.nextTaskId)
+          : null;
+        if (!existingNext) {
+          const nextDate = nextRecurrenceDate(manual.dueDate, manual.recurrence);
+          if (nextDate && (!manual.repeatUntil || nextDate <= manual.repeatUntil)) {
+            const next = {
+              id: uid('task'),
+              title: manual.title,
+              dueDate: nextDate,
+              notes: manual.notes || '',
+              done: false,
+              doneAt: null,
+              recurrence: manual.recurrence,
+              repeatUntil: manual.repeatUntil || null,
+              seriesId: manual.seriesId || manual.id,
+              previousId: manual.id,
+              nextTaskId: null,
+              createdAt: new Date().toISOString(),
+            };
+            state.manualTasks.push(next);
+            manual.nextTaskId = next.id;
+          }
+        }
+      }
+      return true;
+    }
+    if (manual.nextTaskId) {
+      const next = state.manualTasks.find((item) => item.id === manual.nextTaskId);
+      if (next && !next.done) {
+        state.manualTasks = state.manualTasks.filter((item) => item.id !== next.id);
+        manual.nextTaskId = null;
+      }
+    }
+    manual.done = false;
+    manual.doneAt = null;
+    return false;
+  });
+}
+
+export function postponeTask(task, days) {
+  return update((state) => {
+    const shift = Math.round(Number(days) || 0);
+    if (!shift) throw new Error('Indica un número de días distinto de cero.');
+    if (task.auto) {
+      const progress = state.taskProgress?.[task.id] || {};
+      if (progress.done) throw new Error('No se puede posponer una tarea completada.');
+      state.taskProgress = state.taskProgress || {};
+      state.taskProgress[task.id] = {
+        ...progress,
+        dueDate: addDays(task.dueDate, shift),
+      };
+      return state.taskProgress[task.id].dueDate;
+    }
+    const manual = state.manualTasks.find((item) => item.id === task.id);
+    if (!manual) throw new Error('La tarea ya no existe.');
+    if (manual.done) throw new Error('No se puede posponer una tarea completada.');
+    manual.dueDate = addDays(manual.dueDate, shift);
+    return manual.dueDate;
+  });
+}
+
+export function clearPlan() {
+  return update((state) => {
+    state.parcels = [];
+    state.beds = [];
+    state.plantings = [];
+    state.harvests = [];
+    state.labor = [];
+    state.costs = [];
+    state.notes = [];
+    state.manualTasks = [];
+    state.taskProgress = {};
+    state.seedStock = [];
+    state.nurseryBatches = [];
+    state.bedCovers = [];
+    return true;
+  });
+}
+
+export function restoreDemo() {
+  return resetToInitial({ demo: true });
+}
+
+export function restoreEmpty() {
+  return resetToInitial({ demo: false });
+}
+
+function parsePriceCsvRows(text) {
+  const lines = String(text || '')
+    .replace(/^\uFEFF/, '')
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+  if (lines.length === 0) return [];
+  const delimiter = lines[0].includes(';') ? ';' : (lines[0].includes('\t') ? '\t' : ',');
+  return lines.map((line) => {
+    const cells = [];
+    let current = '';
+    let quoted = false;
+    for (let index = 0; index < line.length; index += 1) {
+      const char = line[index];
+      if (char === '"') {
+        if (quoted && line[index + 1] === '"') {
+          current += '"';
+          index += 1;
+        } else {
+          quoted = !quoted;
+        }
+      } else if (char === delimiter && !quoted) {
+        cells.push(current.trim());
+        current = '';
+      } else {
+        current += char;
+      }
+    }
+    cells.push(current.trim());
+    return cells;
+  });
+}
+
+/**
+ * Importa precios medios de venta desde un CSV sencillo.
+ * Acepta columnas «cultivo/precio» o «producto/precio» (con cabecera opcional).
+ */
+export function importPricesCsv(text) {
+  return update((state) => {
+    const rows = parsePriceCsvRows(text);
+    if (rows.length === 0) throw new Error('El archivo CSV está vacío.');
+    const header = rows[0].map((cell) => normalizeText(cell));
+    const cropIndex = header.findIndex((cell) => cell.includes('cultivo') || cell.includes('producto') || cell === 'nombre');
+    const priceIndex = header.findIndex((cell) => cell.includes('precio'));
+    const hasHeader = cropIndex >= 0 || priceIndex >= 0;
+    const cropColumn = cropIndex >= 0 ? cropIndex : 0;
+    const priceColumn = priceIndex >= 0 ? priceIndex : 1;
+    let updated = 0;
+    const missing = [];
+    const dataRows = hasHeader ? rows.slice(1) : rows;
+    for (const row of dataRows) {
+      const cropName = normalizeText(row[cropColumn] || '');
+      const rawPrice = String(row[priceColumn] || '').replace(',', '.');
+      const price = Number(rawPrice);
+      if (!cropName || !Number.isFinite(price) || price < 0) continue;
+      const crop = state.crops.find((item) => item.id === row[cropColumn] || normalizeText(item.name) === cropName);
+      if (!crop) {
+        missing.push(String(row[cropColumn] || '').trim());
+        continue;
+      }
+      crop.salePrice = Math.max(0, price);
+      updated += 1;
+    }
+    if (updated === 0) throw new Error('No se encontró ningún cultivo con un precio válido.');
+    return { updated, missing };
+  });
+}
+
+export function planCsv({ season = null, query = '', parcelId = 'all' } = {}) {
+  const state = getState();
+  const activeSeason = Number(season) || Number(state.settings.season);
+  const rows = [[
+    'Temporada', 'Cultivo', 'Familia', 'Variedad', 'Bancal', 'Parcela', 'Tipo de inicio',
+    'Siembra o plantación', 'Trasplante', 'Inicio de cosecha', 'Fin de cosecha',
+    'Largo (m)', 'Filas', 'Plantas', 'Superficie (m²)', 'Rendimiento estimado (kg)',
+    'Itinerarios', 'Notas',
+  ]];
+  const q = normalizeText(query);
+  const plantings = seasonPlantings(state, activeSeason).filter((planting) => {
+    const bed = getBed(state, planting.bedId);
+    if (parcelId !== 'all' && bed?.parcelId !== parcelId) return false;
+    if (!q) return true;
+    const crop = getCrop(state, planting.cropId);
+    const variety = getVariety(state, planting.varietyId);
+    const parcel = bed ? getParcel(state, bed.parcelId) : null;
+    return normalizeText([
+      crop?.name || '',
+      crop?.family || '',
+      variety?.name || '',
+      bed?.name || '',
+      parcel?.name || '',
+    ].join(' ')).includes(q);
+  });
+  for (const planting of plantings) {
+    const crop = getCrop(state, planting.cropId);
+    const variety = getVariety(state, planting.varietyId);
+    const bed = getBed(state, planting.bedId);
+    const parcel = bed ? getParcel(state, bed.parcelId) : null;
+    const metrics = plantingMetrics(state, planting);
+    const itineraries = (planting.itineraryIds || [])
+      .map((id) => state.itineraries.find((itinerary) => itinerary.id === id)?.name)
+      .filter(Boolean)
+      .join(', ');
+    rows.push([
+      activeSeason,
+      crop?.name || '',
+      crop?.family || '',
+      variety?.name || '',
+      bed?.name || '',
+      parcel?.name || '',
+      START_TYPE_LABELS[getStartType(planting)] || '',
+      planting.sowDate || '',
+      planting.transplantDate || '',
+      planting.harvestStart || '',
+      planting.harvestEnd || '',
+      formatNumber(planting.lengthM, 2),
+      planting.rows,
+      metrics.plants,
+      formatNumber(metrics.areaM2, 2),
+      formatNumber(metrics.yieldKg, 2),
+      itineraries,
+      planting.notes || '',
+    ]);
+  }
+  return {
+    filename: `surco-plan-${activeSeason}.csv`,
+    content: toCsv(rows),
+  };
+}
+
+export function harvestsCsv({ season = null, query = '' } = {}) {
+  const state = getState();
+  const allSeasons = season === 'all';
+  const activeSeason = allSeasons ? null : (Number(season) || Number(state.settings.season));
+  const report = harvestReport(state, { season: activeSeason, query });
+  const rows = [[
+    'Temporada', 'Fecha', 'Cultivo', 'Familia', 'Variedad', 'Bancal', 'Parcela',
+    'Cantidad', 'Unidad', 'Precio', 'Ingresos', 'Calidad', 'Tiempo de trabajo (min)', 'Kilos', 'Notas',
+  ]];
+  for (const record of report.records) {
+    rows.push([
+      record.planting.season,
+      record.date || '',
+      record.crop?.name || '',
+      record.crop?.family || '',
+      record.variety?.name || '',
+      record.bed?.name || '',
+      record.parcel?.name || '',
+      formatNumber(record.quantity, 2),
+      record.unitLabel || harvestUnitLabel(record.unit),
+      record.price == null ? '' : formatNumber(record.price, 2),
+      formatNumber(harvestIncome(state, record), 2),
+      record.quality || '',
+      Math.max(0, Math.round(Number(record.workMinutes) || 0)),
+      record.kg == null ? '' : formatNumber(record.kg, 3),
+      record.notes || '',
+    ]);
+  }
+  return {
+    filename: `surco-cosechas-${allSeasons ? 'todas' : activeSeason}.csv`,
+    content: toCsv(rows),
+  };
+}
+
+export function costsCsv(season = null) {
+  const state = getState();
+  const activeSeason = Number(season) || Number(state.settings.season);
+  const report = costReport(state, activeSeason);
+  const rows = [[
+    'Temporada', 'Fecha', 'Tipo', 'Categoría', 'Descripción', 'Cultivo', 'Siembra',
+    'Minutos', 'Tarifa horaria', 'Coste mano de obra', 'Importe', 'Total', 'Notas',
+  ]];
+  const detail = [];
+  for (const entry of report.laborEntries) {
+    detail.push({
+      date: entry.date,
+      row: [
+        activeSeason, entry.date || '', 'Labor', '', entry.description, entry.groupName,
+        entry.plantingLabel || '', formatNumber(entry.minutes, 2), formatNumber(entry.rate, 2),
+        formatNumber(entry.cost, 2), '', formatNumber(entry.cost, 2), entry.notes || '',
+      ],
+    });
+  }
+  for (const entry of report.costEntries) {
+    detail.push({
+      date: entry.date,
+      row: [
+        activeSeason, entry.date || '', 'Coste', costCategoryLabel(entry.category), entry.description,
+        entry.groupName, entry.plantingLabel || '', '', '', '', formatNumber(entry.amount, 2),
+        formatNumber(entry.amount, 2), entry.notes || '',
+      ],
+    });
+  }
+  detail
+    .sort((a, b) => String(b.date).localeCompare(String(a.date)))
+    .forEach((entry) => rows.push(entry.row));
+  for (const group of report.groups.filter((item) => item.harvestMinutes > 0)) {
+    rows.push([
+      activeSeason, '', 'Cosecha', 'Mano de obra', 'Trabajo en cosechas', group.name, '',
+      formatNumber(group.harvestMinutes, 2), formatNumber(report.defaultRate, 2),
+      formatNumber(group.harvestLaborCost, 2), '', formatNumber(group.harvestLaborCost, 2), '',
+    ]);
+  }
+  return {
+    filename: `surco-costes-${activeSeason}.csv`,
+    content: toCsv(rows),
+  };
+}
+
+function icsEscape(value) {
+  return String(value ?? '')
+    .replace(/\\/g, '\\\\')
+    .replace(/\r?\n/g, '\\n')
+    .replace(/;/g, '\\;')
+    .replace(/,/g, '\\,');
+}
+
+function icsFold(line) {
+  const chunks = [];
+  let rest = String(line);
+  while (rest.length > 73) {
+    chunks.push(rest.slice(0, 73));
+    rest = rest.slice(73);
+  }
+  chunks.push(rest);
+  return chunks.join('\r\n ');
+}
+
+export function tasksIcs(season = null) {
+  const state = getState();
+  const activeSeason = Number(season) || Number(state.settings.season);
+  const tasks = allTasks(state, activeSeason).filter((task) => !task.done);
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
+  const lines = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//Surco//Tareas//ES',
+    'CALSCALE:GREGORIAN',
+    'METHOD:PUBLISH',
+    `X-WR-CALNAME:Surco · Tareas ${activeSeason}`,
+  ];
+  for (const task of tasks) {
+    const description = [];
+    if (task.auto) {
+      const bed = getBed(state, task.bedId);
+      if (task.cropName) description.push(task.cropName);
+      if (bed) description.push(bed.name);
+      if (task.itineraryName) description.push(task.itineraryName);
+    } else {
+      description.push('Tarea manual');
+    }
+    if (task.notes) description.push(task.notes);
+    if (task.recurrence && task.recurrence !== 'none') {
+      description.push(`Repetición: ${TASK_RECURRENCE_LABELS[task.recurrence] || task.recurrence}`);
+    }
+    lines.push(
+      'BEGIN:VEVENT',
+      `UID:surco-${task.id}@local`,
+      `DTSTAMP:${stamp}`,
+      `DTSTART;VALUE=DATE:${String(task.dueDate).replace(/-/g, '')}`,
+      `DTEND;VALUE=DATE:${String(addDays(task.dueDate, 1)).replace(/-/g, '')}`,
+      `SUMMARY:${icsEscape(task.title)}`,
+      `DESCRIPTION:${icsEscape(description.join(' · '))}`,
+      'CATEGORIES:Surco,Tarea',
+      'STATUS:CONFIRMED',
+      'END:VEVENT',
+    );
+  }
+  lines.push('END:VCALENDAR');
+  return {
+    filename: `surco-tareas-${activeSeason}.ics`,
+    content: `${lines.map(icsFold).join('\r\n')}\r\n`,
+  };
+}
+
+export function exportSnapshot() {
+  return {
+    app: 'surco',
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    state: getState(),
+  };
+}
+
+export function parseImport(text) {
+  const parsed = JSON.parse(text);
+  const rawState = parsed && parsed.state && typeof parsed.state === 'object' ? parsed.state : parsed;
+  if (!rawState || typeof rawState !== 'object') {
+    throw new Error('El archivo no contiene datos de Surco.');
+  }
+  const requiredArrays = ['crops', 'varieties', 'parcels', 'beds', 'plantings', 'harvests', 'notes', 'manualTasks'];
+  const hasExpectedShape = requiredArrays.some((key) => Array.isArray(rawState[key]));
+  if (!hasExpectedShape) {
+    throw new Error('El archivo no parece una copia de seguridad de Surco.');
+  }
+  return normalizeState(rawState);
+}
+
+export function importState(input) {
+  return replaceState(input);
+}
+
+export function mergeSyncState(remoteState) {
+  return replaceState(mergeStates(getState(), remoteState));
+}
+
+export function autoIdForTask(kind, plantingId) {
+  return autoTaskId(kind, plantingId);
+}

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="36.0 33.6 327.9 327.9">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="38%" r="72%">
+      <stop offset="0" stop-color="#fffdf7"/>
+      <stop offset="1" stop-color="#eee6d4"/>
+    </radialGradient>
+    <linearGradient id="root" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f0a24f"/>
+      <stop offset="1" stop-color="#c96c2d"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="200" cy="324" rx="98" ry="20" fill="#c9bda6" opacity=".45"/>
+  <g>
+    <path d="M186 148c-18 52-26 104-24 156 0 13 8 22 20 22 18 0 31-12 38-32 12-35 21-82 24-146-15-9-35-9-58 0Z" fill="url(#root)"/>
+    <path d="M186 148c-18 52-26 104-24 156 0 13 8 22 20 22 8 0 14-3 18-8-8-57-4-112 12-164-9-3-18-5-26-6Z" fill="#ffc47e" opacity=".45"/>
+    <g stroke="#b95e26" stroke-width="3" stroke-linecap="round" opacity=".35">
+      <path d="M180 205c14 3 27 2 40-3"/><path d="M174 235c15 4 29 2 43-4"/><path d="M172 266c14 4 27 2 39-4"/><path d="M176 294c12 3 23 1 33-4"/>
+    </g>
+    <g fill="none" stroke="#4d7d3b" stroke-width="7" stroke-linecap="round">
+      <path d="M198 150c-10-30-30-53-58-66"/><path d="M198 150c0-35-10-63-30-84"/><path d="M198 150c12-31 33-53 62-65"/><path d="M198 150c26-26 48-40 76-45"/>
+    </g>
+    <g fill="#6b9c52">
+      <ellipse cx="150" cy="88" rx="21" ry="12" transform="rotate(-30 150 88)"/>
+      <ellipse cx="174" cy="65" rx="21" ry="12" transform="rotate(-5 174 65)"/>
+      <ellipse cx="250" cy="87" rx="21" ry="12" transform="rotate(25 250 87)"/>
+      <ellipse cx="270" cy="104" rx="18" ry="10" transform="rotate(15 270 104)"/>
+    </g>
+  </g>
+</svg>

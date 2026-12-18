@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Surco">
+  <defs>
+    <clipPath id="surco-logo-round"><rect width="512" height="512" rx="112"/></clipPath>
+  </defs>
+  <g clip-path="url(#surco-logo-round)">
+    <rect width="512" height="512" fill="#6f9fbd"/>
+    <!-- terreno -->
+    <path d="M0 298 C 96 272 176 282 256 300 C 340 319 432 300 512 276 L512 512 L0 512 Z" fill="#8b5234"/>
+    <path d="M0 356 C 110 330 190 340 256 350 C 336 362 432 348 512 326 L512 512 L0 512 Z" fill="#a5643e"/>
+    <path d="M0 426 C 120 402 198 410 256 418 C 332 428 432 414 512 394 L512 512 L0 512 Z" fill="#713d28"/>
+    <!-- surcos de fondo -->
+    <g fill="none" stroke="#f4efe0" stroke-linecap="round">
+      <path d="M0 374 C 96 350 184 358 258 370 C 338 382 430 370 512 350" stroke-width="7" opacity="0.34"/>
+      <path d="M0 398 C 104 374 188 382 258 392 C 338 404 430 392 512 372" stroke-width="7" opacity="0.26"/>
+      <path d="M0 466 C 124 442 200 450 256 458 C 330 468 430 454 512 436" stroke-width="7" opacity="0.18"/>
+    </g>
+    <!-- bici-azada -->
+    <g fill="none" stroke="#f4efe0" stroke-linecap="round" stroke-linejoin="round">
+      <!-- rueda -->
+      <circle cx="172" cy="314" r="88" stroke-width="17"/>
+      <g stroke-width="6">
+        <path d="M172 226V402"/>
+        <path d="M84 314H260"/>
+        <path d="M110 252L234 376"/>
+        <path d="M234 252L110 376"/>
+      </g>
+      <circle cx="172" cy="314" r="13" fill="#e0b15a" stroke="#f4efe0" stroke-width="6"/>
+      <!-- chasis y manillar -->
+      <path d="M172 314L408 178" stroke-width="13"/>
+      <path d="M420 166L450 190" stroke="#e0b15a" stroke-width="11"/>
+      <path d="M398 182L438 214" stroke="#e0b15a" stroke-width="11"/>
+      <!-- azada -->
+      <path d="M302 234V388" stroke-width="12"/>
+      <path d="M274 386Q302 376 330 386L321 420Q302 431 283 420Z" fill="#e0b15a" stroke="#e0b15a" stroke-width="4"/>
+    </g>
+    <!-- surco que abre la azada -->
+    <path d="M306 423 C 346 438 400 432 512 408" fill="none" stroke="#3a2317" stroke-width="20" stroke-linecap="round"/>
+    <path d="M330 440 C 378 448 430 438 512 422" fill="none" stroke="#f4efe0" stroke-width="6" stroke-linecap="round" opacity="0.25"/>
+  </g>
+</svg>

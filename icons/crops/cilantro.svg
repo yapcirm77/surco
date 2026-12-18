@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="93.9 109.2 212.1 212.1">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="38%" r="72%">
+      <stop offset="0" stop-color="#fffdf7"/>
+      <stop offset="1" stop-color="#eee6d4"/>
+    </radialGradient>
+  </defs>
+  <g>
+  <g stroke="#5e9149" stroke-width="6" stroke-linecap="round" fill="none">
+    <path d="M200 310c-3-58 0-105 6-150"/><path d="M200 285c-25-18-40-40-44-66"/><path d="M200 265c25-18 40-40 44-66"/>
+  </g>
+  <g fill="#6b9c52">
+    <path d="M200 158c-20-4-35-16-44-34 17-7 33-3 47 10Z"/><path d="M200 158c20-4 35-16 44-34-17-7-33-3-47 10Z"/>
+    <path d="M200 190c-23-4-40-17-50-37 19-8 38-3 54 12Z"/><path d="M200 190c23-4 40-17 50-37-19-8-38-3-54 12Z"/>
+    <path d="M200 225c-24-3-42-16-52-36 19-9 39-4 56 11Z"/><path d="M200 225c24-3 42-16 52-36-19-9-39-4-56 11Z"/>
+  </g>
+  <g fill="#b9d79b" opacity=".65">
+    <path d="M200 166c-14-4-24-12-30-24 12-4 23 0 33 9Z"/><path d="M200 200c-17-3-29-12-36-26 14-5 27 0 38 11Z"/>
+    <path d="M200 200c17-3 29-12 36-26-14-5-27 0-38 11Z"/>
+  </g>
+  <path d="M200 290v20" stroke="#5e9149" stroke-width="8" stroke-linecap="round"/>
+</g>
+</svg>

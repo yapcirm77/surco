@@ -1,0 +1,1437 @@
+import {
+  COST_CATEGORIES,
+  COST_CATEGORY_LABELS,
+  ASSOCIATION_TYPE_LABELS,
+  BED_COVER_KIND_LABELS,
+  HARVEST_UNITS,
+  ITINERARY_ANCHORS,
+  MAP_CARD_WIDTH,
+  MAP_GRID_COLUMNS,
+  MAP_GRID_GAP,
+  MAP_GRID_MARGIN,
+  MAP_ROW_HEIGHT,
+  START_TYPE_LABELS,
+  START_TYPES,
+  SUN_EXPOSURE_LABELS,
+} from './constants.js';
+import { addDays, normalizeText, todayISO, sum } from './utils.js';
+import { salesReport } from './sales.js';
+
+export const TASK_TYPE_LABELS = {
+  semillero: 'Semillero',
+  siembra: 'Siembra',
+  trasplante: 'Trasplante',
+  plantacion: 'Plantación',
+  cosecha: 'Cosecha',
+  tarea: 'Tarea',
+};
+
+export function getCrop(state, id) {
+  return state.crops.find((crop) => crop.id === id) || null;
+}
+
+export function getVariety(state, id) {
+  if (!id) return null;
+  return state.varieties.find((variety) => variety.id === id) || null;
+}
+
+export function getBed(state, id) {
+  return state.beds.find((bed) => bed.id === id) || null;
+}
+
+export function getParcel(state, id) {
+  return state.parcels.find((parcel) => parcel.id === id) || null;
+}
+
+export function getParcelOfBed(state, bedId) {
+  const bed = getBed(state, bedId);
+  return bed ? getParcel(state, bed.parcelId) : null;
+}
+
+export function sunExposureLabel(id) {
+  return SUN_EXPOSURE_LABELS[id] || SUN_EXPOSURE_LABELS.full;
+}
+
+export function bedCoverKindLabel(id) {
+  return BED_COVER_KIND_LABELS[id] || BED_COVER_KIND_LABELS.rest;
+}
+
+export function associationTypeLabel(id) {
+  return ASSOCIATION_TYPE_LABELS[id] || ASSOCIATION_TYPE_LABELS.good;
+}
+
+const SUN_RANK = { full: 3, partial: 2, shade: 1 };
+
+export function sunCompatibility(state, planting) {
+  const bed = getBed(state, planting?.bedId);
+  const crop = getCrop(state, planting?.cropId);
+  if (!bed || !crop) return null;
+  const need = crop.sunNeed || 'full';
+  const have = bed.sunExposure || 'full';
+  const ok = (SUN_RANK[have] || 0) >= (SUN_RANK[need] || 0);
+  return {
+    ok,
+    need,
+    have,
+    needLabel: sunExposureLabel(need),
+    haveLabel: sunExposureLabel(have),
+  };
+}
+
+export function associationAdvice(state, planting, excludeId = null) {
+  const crop = getCrop(state, planting?.cropId);
+  if (!crop) return [];
+  const exclude = excludeId || planting?.id;
+  const otherCrops = new Map();
+  for (const other of state.plantings || []) {
+    if (other.id === exclude) continue;
+    if (other.bedId !== planting.bedId) continue;
+    if (Number(other.season) !== Number(planting.season)) continue;
+    if (other.cropId === crop.id) continue;
+    const otherCrop = getCrop(state, other.cropId);
+    if (!otherCrop) continue;
+    otherCrops.set(otherCrop.id, otherCrop);
+  }
+  const advice = [];
+  for (const otherCrop of otherCrops.values()) {
+    const association = (state.associations || []).find((item) => (
+      (item.cropA === crop.id && item.cropB === otherCrop.id)
+      || (item.cropA === otherCrop.id && item.cropB === crop.id)
+    ));
+    if (!association) continue;
+    advice.push({
+      id: association.id,
+      type: association.type,
+      crop: otherCrop,
+      notes: association.notes || '',
+    });
+  }
+  return advice;
+}
+
+export function bedCoverOverlap(state, planting) {
+  if (!planting?.bedId) return null;
+  const start = planting.sowDate || '';
+  const end = planting.harvestEnd || planting.harvestStart || start;
+  if (!start) return null;
+  return (state.bedCovers || []).find((cover) => (
+    cover.bedId === planting.bedId
+    && cover.fromDate <= end
+    && cover.toDate >= start
+  )) || null;
+}
+
+export function bedCoversForSeason(state, season) {
+  return (state.bedCovers || []).filter((cover) => Number(cover.season) === Number(season));
+}
+
+export function defaultParcelMapPosition(index = 0) {
+  const safeIndex = Math.max(0, Math.round(Number(index) || 0));
+  const column = safeIndex % MAP_GRID_COLUMNS;
+  const row = Math.floor(safeIndex / MAP_GRID_COLUMNS);
+  return {
+    x: MAP_GRID_MARGIN + column * (MAP_CARD_WIDTH + MAP_GRID_GAP),
+    y: MAP_GRID_MARGIN + row * MAP_ROW_HEIGHT,
+  };
+}
+
+export function plantingLabel(state, planting) {
+  if (!planting) return '';
+  const crop = getCrop(state, planting.cropId);
+  const variety = getVariety(state, planting.varietyId);
+  const bed = getBed(state, planting.bedId);
+  return [crop?.name || 'Cultivo', variety?.name, bed?.name].filter(Boolean).join(' · ');
+}
+
+export function getItinerary(state, id) {
+  return (state.itineraries || []).find((itinerary) => itinerary.id === id) || null;
+}
+
+export function computeDates({ sowDate, daysNursery = 0, daysToHarvest = 0, harvestDays = 0 }) {
+  if (!sowDate) {
+    return { sowDate: null, transplantDate: null, harvestStart: null, harvestEnd: null };
+  }
+  const nursery = Math.max(0, Number(daysNursery) || 0);
+  const toHarvest = Math.max(0, Number(daysToHarvest) || 0);
+  const duration = Math.max(0, Number(harvestDays) || 0);
+  const transplantDate = nursery > 0 ? addDays(sowDate, nursery) : null;
+  const base = transplantDate || sowDate;
+  const harvestStart = addDays(base, toHarvest);
+  const harvestEnd = addDays(harvestStart, duration);
+  return { sowDate, transplantDate, harvestStart, harvestEnd };
+}
+
+export function autoTaskId(kind, plantingId) {
+  return `auto:${kind}:${plantingId}`;
+}
+
+export function autoItineraryTaskId(itineraryId, itineraryTaskId, plantingId) {
+  return `auto:itinerary:${itineraryId}:${itineraryTaskId}:${plantingId}`;
+}
+
+export function itineraryAnchorLabel(anchor) {
+  return ITINERARY_ANCHORS.find((item) => item.id === anchor)?.label || 'Paso al bancal';
+}
+
+export function itineraryOffsetLabel(offsetDays) {
+  const days = Math.round(Number(offsetDays) || 0);
+  if (days === 0) return 'El mismo día';
+  return `${Math.abs(days)} ${Math.abs(days) === 1 ? 'día' : 'días'} ${days > 0 ? 'después' : 'antes'}`;
+}
+
+export function itineraryAnchorDate(planting, anchor) {
+  const startType = getStartType(planting);
+  if (anchor === 'nursery') {
+    return startType === 'self' && Number(planting.daysNursery) > 0 ? planting.sowDate : null;
+  }
+  if (anchor === 'planting') {
+    return startType === 'self' ? (planting.transplantDate || planting.sowDate) : planting.sowDate;
+  }
+  if (anchor === 'harvest-start') return planting.harvestStart || null;
+  if (anchor === 'harvest-end') {
+    return Number(planting.harvestDays) > 0 ? (planting.harvestEnd || null) : null;
+  }
+  return null;
+}
+
+export function itineraryTaskDueDate(planting, task) {
+  const anchorDate = itineraryAnchorDate(planting, task?.anchor);
+  if (!anchorDate) return null;
+  const offset = Math.round(Number(task?.offsetDays) || 0);
+  return addDays(anchorDate, offset);
+}
+
+export function itineraryUsage(state, itineraryId, season = null) {
+  return state.plantings.filter((planting) => {
+    if (!(planting.itineraryIds || []).includes(itineraryId)) return false;
+    return season === null || Number(planting.season) === Number(season);
+  }).length;
+}
+
+export function suggestRows(bed, crop) {
+  if (!bed || !crop) return 1;
+  const widthCm = (Number(bed.widthM) || 0) * 100;
+  const rowSpacing = Math.max(10, Number(crop.rowSpacingCm) || 40);
+  return Math.max(1, Math.floor(widthCm / rowSpacing));
+}
+
+export function plantingMetrics(state, planting) {
+  const crop = getCrop(state, planting.cropId);
+  const bed = getBed(state, planting.bedId);
+  const lengthM = Math.max(0, Number(planting.lengthM) || 0);
+  const rows = Math.max(1, Math.round(Number(planting.rows) || 1));
+  const spacingCm = Math.max(1, Number(crop?.spacingCm) || 30);
+  const plantsPerRow = lengthM > 0 ? Math.max(1, Math.floor((lengthM * 100) / spacingCm)) : 0;
+  const areaM2 = lengthM * (Number(bed?.widthM) || 0);
+  const yieldKg = crop ? areaM2 * (Number(crop.yieldKgM2) || 0) : 0;
+  return { lengthM, rows, plantsPerRow, plants: plantsPerRow * rows, areaM2, yieldKg, spacingCm };
+}
+
+export function seasonPlantings(state, season) {
+  return state.plantings
+    .filter((planting) => Number(planting.season) === Number(season))
+    .slice()
+    .sort((a, b) => String(a.sowDate).localeCompare(String(b.sowDate)) || String(a.id).localeCompare(String(b.id)));
+}
+
+export function getStartType(planting) {
+  if (START_TYPES.includes(planting?.startType)) return planting.startType;
+  return Number(planting?.daysNursery) > 0 ? 'self' : 'direct';
+}
+
+export function startTypeLabel(planting) {
+  return START_TYPE_LABELS[getStartType(planting)] || START_TYPE_LABELS.direct;
+}
+
+export function seedParams(crop) {
+  return {
+    seedsPerGram: Math.max(0, Number(crop?.seedsPerGram) || 0),
+    seedsPerHole: Math.max(1, Number(crop?.seedsPerHole) || 1),
+    seedExtraPct: Math.max(0, Number(crop?.seedExtraPct) || 0),
+    trayCells: Math.max(0, Math.round(Number(crop?.trayCells) || 0)),
+    nurseryLossPct: Math.min(95, Math.max(0, Number(crop?.nurseryLossPct) || 0)),
+  };
+}
+
+/**
+ * Calcula semillas y plantones para una siembra concreta.
+ * - direct: se siembra directamente en el bancal.
+ * - self: se parte de semilla y se crían plántulas en semillero.
+ * - bought: se compran las plántulas ya hechas.
+ */
+export function seedNeeds(state, planting) {
+  const crop = getCrop(state, planting.cropId);
+  const variety = getVariety(state, planting.varietyId);
+  const startType = getStartType(planting);
+  const params = seedParams(crop);
+  const plantsNeeded = plantingMetrics(state, planting).plants;
+  const base = {
+    cropId: planting.cropId,
+    cropName: crop?.name || '',
+    cropIcon: crop?.icon || '🌱',
+    cropIconFile: crop?.iconFile || '',
+    cropColor: crop?.color || '#4f8a5b',
+    family: crop?.family || 'Otras',
+    varietyId: variety?.id || null,
+    varietyName: variety?.name || '',
+    startType,
+    plantsNeeded,
+    plantsToStart: 0,
+    plantsToOrder: 0,
+    traysToStart: 0,
+    trayCells: params.trayCells,
+    trayDataComplete: true,
+    seedsBase: 0,
+    seedsToBuy: 0,
+    grams: null,
+    seedDataComplete: false,
+    seedsPerGram: params.seedsPerGram,
+    seedsPerHole: params.seedsPerHole,
+    seedExtraPct: params.seedExtraPct,
+    nurseryLossPct: params.nurseryLossPct,
+  };
+
+  if (startType === 'bought') {
+    return { ...base, plantsToOrder: plantsNeeded, seedDataComplete: true };
+  }
+
+  let plantsToStart = plantsNeeded;
+  let traysToStart = 0;
+  let trayDataComplete = true;
+  if (startType === 'self') {
+    const lossFactor = 1 - params.nurseryLossPct / 100;
+    plantsToStart = Math.ceil(plantsNeeded / lossFactor);
+    trayDataComplete = params.trayCells > 0;
+    traysToStart = trayDataComplete ? Math.ceil(plantsToStart / params.trayCells) : 0;
+  }
+
+  const seedsBase = Math.ceil(plantsToStart * params.seedsPerHole);
+  const seedsToBuy = Math.ceil(seedsBase * (1 + params.seedExtraPct / 100));
+  const seedDataComplete = params.seedsPerGram > 0;
+
+  return {
+    ...base,
+    plantsToStart,
+    traysToStart,
+    trayDataComplete,
+    seedsBase,
+    seedsToBuy,
+    grams: seedDataComplete ? seedsToBuy / params.seedsPerGram : null,
+    seedDataComplete,
+  };
+}
+
+export function seedStockAvailability(state, item) {
+  const crop = getCrop(state, item.cropId);
+  const seedsPerGram = Math.max(0, Number(crop?.seedsPerGram) || 0);
+  const quantity = Math.max(0, Number(item.quantity) || 0);
+  if (item.unit === 'seeds') {
+    const seeds = quantity;
+    const grams = seedsPerGram > 0 ? seeds / seedsPerGram : null;
+    return {
+      crop,
+      available: {
+        grams,
+        seeds,
+        gramsKnown: grams != null,
+        seedsKnown: true,
+      },
+    };
+  }
+  const grams = quantity;
+  const seeds = seedsPerGram > 0 ? grams * seedsPerGram : null;
+  return {
+    crop,
+    available: {
+      grams,
+      seeds,
+      gramsKnown: true,
+      seedsKnown: seeds != null,
+    },
+  };
+}
+
+export function seedStockSummary(state) {
+  const summary = new Map();
+  for (const item of state.seedStock || []) {
+    const availability = seedStockAvailability(state, item);
+    const crop = availability.crop;
+    if (!crop) continue;
+    const variety = getVariety(state, item.varietyId);
+    const key = `${item.cropId}::${variety?.id || ''}`;
+    const entry = summary.get(key) || {
+      cropId: item.cropId,
+      cropName: crop.name,
+      cropIcon: crop.icon,
+      cropIconFile: crop.iconFile || '',
+      cropColor: crop.color,
+      family: crop.family,
+      varietyId: variety?.id || null,
+      varietyName: variety?.name || '',
+      grams: 0,
+      seeds: 0,
+      lots: 0,
+      gramsKnown: true,
+      seedsKnown: true,
+    };
+    entry.lots += 1;
+    if (availability.available.gramsKnown) entry.grams += availability.available.grams || 0;
+    else entry.gramsKnown = false;
+    if (availability.available.seedsKnown) entry.seeds += availability.available.seeds || 0;
+    else entry.seedsKnown = false;
+    summary.set(key, entry);
+  }
+  return [...summary.values()].sort((a, b) => (
+    String(a.cropName).localeCompare(String(b.cropName), 'es')
+    || String(a.varietyName).localeCompare(String(b.varietyName), 'es')
+  ));
+}
+
+export function seedStockForGroup(state, group) {
+  const result = {
+    grams: 0,
+    seeds: 0,
+    lots: 0,
+    gramsKnown: true,
+    seedsKnown: true,
+  };
+  for (const item of state.seedStock || []) {
+    if (item.cropId !== group.cropId) continue;
+    const isGeneric = !item.varietyId;
+    const isSameVariety = item.varietyId && item.varietyId === group.varietyId;
+    if (group.varietyId) {
+      if (!isGeneric && !isSameVariety) continue;
+    }
+    const availability = seedStockAvailability(state, item);
+    if (!availability.crop) continue;
+    result.lots += 1;
+    if (availability.available.gramsKnown) result.grams += availability.available.grams || 0;
+    else result.gramsKnown = false;
+    if (availability.available.seedsKnown) result.seeds += availability.available.seeds || 0;
+    else result.seedsKnown = false;
+  }
+  return result;
+}
+
+export function applySeedStock(state, data) {
+  const enrich = (group) => {
+    const stock = seedStockForGroup(state, group);
+    const canCalculate = group.seedDataComplete && group.grams != null && stock.gramsKnown;
+    const gramsToBuy = canCalculate ? Math.max(0, group.grams - stock.grams) : null;
+    return {
+      ...group,
+      stockGrams: stock.gramsKnown ? stock.grams : null,
+      stockSeeds: stock.seedsKnown ? stock.seeds : null,
+      stockLots: stock.lots,
+      stockGramsKnown: stock.gramsKnown,
+      stockSeedsKnown: stock.seedsKnown,
+      gramsToBuy,
+      stockCovered: gramsToBuy != null && gramsToBuy <= 0.0001,
+    };
+  };
+  const seeds = data.seeds.map(enrich);
+  const self = data.self.map(enrich);
+  return {
+    ...data,
+    seeds,
+    self,
+    totals: {
+      ...data.totals,
+      seedGramsToBuy: sum(seeds.filter((group) => group.gramsToBuy != null).map((group) => group.gramsToBuy)),
+      stockLots: (state.seedStock || []).length,
+    },
+  };
+}
+
+export function buildSeedPlan(state, season) {
+  return applySeedStock(state, buildSeedLists(state, season));
+}
+
+export function nurseryReport(state, season) {
+  const today = todayISO();
+  return (state.nurseryBatches || [])
+    .filter((batch) => !season || Number(batch.season) === Number(season))
+    .map((batch) => {
+      const crop = getCrop(state, batch.cropId);
+      const variety = getVariety(state, batch.varietyId);
+      const sownSeeds = Math.max(0, Math.round(Number(batch.sownSeeds) || 0));
+      const germinated = Math.min(sownSeeds, Math.max(0, Math.round(Number(batch.germinated) || 0)));
+      const transplanted = Math.min(germinated, Math.max(0, Math.round(Number(batch.transplanted) || 0)));
+      const expectedTransplantDate = batch.sowDate && crop?.daysNursery
+        ? addDays(batch.sowDate, crop.daysNursery)
+        : null;
+      const status = transplanted > 0
+        ? 'transplanted'
+        : germinated > 0
+          ? 'germinated'
+          : 'sown';
+      return {
+        ...batch,
+        crop,
+        variety,
+        cropName: crop?.name || '',
+        cropIcon: crop?.icon || '🌱',
+        cropIconFile: crop?.iconFile || '',
+        cropColor: crop?.color || '#4f8a5b',
+        varietyName: variety?.name || '',
+        sownSeeds,
+        germinated,
+        transplanted,
+        expectedTransplantDate,
+        germinationPct: sownSeeds > 0 ? Math.min(100, Math.round((germinated / sownSeeds) * 100)) : 0,
+        transplantedPct: sownSeeds > 0 ? Math.min(100, Math.round((transplanted / sownSeeds) * 100)) : 0,
+        status,
+        needsTransplant: Boolean(expectedTransplantDate && expectedTransplantDate <= today && transplanted === 0),
+      };
+    })
+    .sort((a, b) => String(b.sowDate).localeCompare(String(a.sowDate)) || String(b.id).localeCompare(String(a.id)));
+}
+
+/**
+ * Agrupa por cultivo y variedad las necesidades de una temporada.
+ * Devuelve las listas de semillas, plántulas a producir y plantones a comprar.
+ */
+export function buildSeedLists(state, season) {
+  const plantings = seasonPlantings(state, season);
+  const seedMap = new Map();
+  const selfMap = new Map();
+  const boughtMap = new Map();
+  const issueMap = new Map();
+
+  const seedIssue = (crop, need, reason) => {
+    let issue = issueMap.get(crop.id);
+    if (!issue) {
+      issue = { cropId: crop.id, cropName: crop.name, reasons: new Set(), varieties: new Set() };
+      issueMap.set(crop.id, issue);
+    }
+    issue.reasons.add(reason);
+    if (need.varietyName) issue.varieties.add(need.varietyName);
+  };
+
+  for (const planting of plantings) {
+    const crop = getCrop(state, planting.cropId);
+    if (!crop) continue;
+    const need = seedNeeds(state, planting);
+    const key = `${crop.id}::${need.varietyId || ''}`;
+    const groupBase = {
+      cropId: crop.id,
+      cropName: crop.name,
+      cropIcon: crop.icon,
+      cropIconFile: crop.iconFile || '',
+      cropColor: crop.color,
+      family: crop.family,
+      varietyId: need.varietyId,
+      varietyName: need.varietyName,
+    };
+
+    if (need.startType === 'bought') {
+      const entry = boughtMap.get(key) || { ...groupBase, plantsToOrder: 0, plantings: 0 };
+      entry.plantsToOrder += need.plantsToOrder;
+      entry.plantings += 1;
+      boughtMap.set(key, entry);
+      continue;
+    }
+
+    if (need.startType === 'self') {
+      const entry = selfMap.get(key) || {
+        ...groupBase,
+        plantsNeeded: 0,
+        plantsToStart: 0,
+        traysToStart: 0,
+        trayDataComplete: true,
+        trayCells: need.trayCells,
+        nurseryLossPct: need.nurseryLossPct,
+        seedsToBuy: 0,
+        grams: 0,
+        seedDataComplete: true,
+        plantings: 0,
+      };
+      entry.plantsNeeded += need.plantsNeeded;
+      entry.plantsToStart += need.plantsToStart;
+      entry.traysToStart += need.traysToStart || 0;
+      entry.seedsToBuy += need.seedsToBuy;
+      entry.plantings += 1;
+      entry.trayCells = need.trayCells;
+      entry.nurseryLossPct = need.nurseryLossPct;
+      if (need.grams != null) entry.grams += need.grams;
+      if (!need.trayDataComplete) {
+        entry.trayDataComplete = false;
+        seedIssue(crop, need, 'falta el tamaño de bandeja');
+      }
+      if (!need.seedDataComplete) entry.seedDataComplete = false;
+      selfMap.set(key, entry);
+    }
+
+    const seedEntry = seedMap.get(key) || {
+      ...groupBase,
+      seedsToBuy: 0,
+      seedsBase: 0,
+      grams: 0,
+      plantings: 0,
+      direct: 0,
+      self: 0,
+      seedDataComplete: true,
+    };
+    seedEntry.seedsToBuy += need.seedsToBuy;
+    seedEntry.seedsBase += need.seedsBase;
+    seedEntry.plantings += 1;
+    if (need.startType === 'self') seedEntry.self += 1;
+    else seedEntry.direct += 1;
+    if (need.grams == null) {
+      seedEntry.seedDataComplete = false;
+      seedIssue(crop, need, 'faltan semillas por gramo');
+    } else {
+      seedEntry.grams += need.grams;
+    }
+    seedMap.set(key, seedEntry);
+  }
+
+  const sortGroups = (groups) => groups.sort((a, b) => (
+    String(a.cropName).localeCompare(String(b.cropName), 'es')
+    || String(a.varietyName).localeCompare(String(b.varietyName), 'es')
+  ));
+  const seeds = sortGroups([...seedMap.values()]);
+  const self = sortGroups([...selfMap.values()]);
+  const bought = sortGroups([...boughtMap.values()]);
+  const issues = [...issueMap.values()]
+    .map((issue) => ({ ...issue, reasons: [...issue.reasons], varieties: [...issue.varieties] }))
+    .sort((a, b) => String(a.cropName).localeCompare(String(b.cropName), 'es'));
+
+  return {
+    plantings: plantings.length,
+    seeds,
+    self,
+    bought,
+    issues,
+    totals: {
+      seedGrams: sum(seeds.filter((group) => group.seedDataComplete).map((group) => group.grams)),
+      seedCount: sum(seeds.map((group) => group.seedsToBuy)),
+      selfPlants: sum(self.map((group) => group.plantsToStart)),
+      selfTrays: sum(self.filter((group) => group.trayDataComplete).map((group) => group.traysToStart)),
+      boughtPlants: sum(bought.map((group) => group.plantsToOrder)),
+    },
+  };
+}
+
+export function harvestUnit(unitId) {
+  return HARVEST_UNITS.find((unit) => unit.id === unitId) || null;
+}
+
+export function harvestUnitLabel(unitId) {
+  return harvestUnit(unitId)?.label || unitId || '—';
+}
+
+export function harvestQuantityKg(harvest) {
+  const unit = harvestUnit(harvest?.unit);
+  if (!unit || unit.toKg == null) return null;
+  const quantity = Math.max(0, Number(harvest?.quantity) || 0);
+  return quantity * unit.toKg;
+}
+
+/**
+ * Precio de venta aplicable a una cosecha.
+ * En kg/g es €/kg; en el resto de unidades es €/unidad.
+ * Si la cosecha no trae precio y es de peso, usa el precio orientativo del cultivo.
+ */
+export function harvestSalePrice(state, harvest) {
+  const raw = harvest?.price;
+  if (raw !== null && raw !== undefined && raw !== '') {
+    const explicit = Number(raw);
+    if (Number.isFinite(explicit)) return Math.max(0, explicit);
+  }
+  const unit = harvestUnit(harvest?.unit);
+  if (!unit || unit.toKg == null) return 0;
+  const planting = state.plantings.find((item) => item.id === harvest?.plantingId);
+  const crop = planting ? getCrop(state, planting.cropId) : null;
+  const fallback = Number(crop?.salePrice);
+  return Number.isFinite(fallback) ? Math.max(0, fallback) : 0;
+}
+
+export function harvestIncome(state, harvest) {
+  const price = harvestSalePrice(state, harvest);
+  if (price <= 0) return 0;
+  const unit = harvestUnit(harvest?.unit);
+  if (unit?.toKg != null) return (harvestQuantityKg(harvest) || 0) * price;
+  return Math.max(0, Number(harvest?.quantity) || 0) * price;
+}
+
+export function plantingHarvestTotals(state, plantingId, excludeId = null) {
+  const records = (state.harvests || []).filter((harvest) => (
+    harvest.plantingId === plantingId && harvest.id !== excludeId
+  ));
+  const totals = {
+    kg: 0,
+    workMinutes: 0,
+    count: records.length,
+    units: {},
+  };
+  for (const record of records) {
+    const kg = harvestQuantityKg(record);
+    if (kg != null) totals.kg += kg;
+    totals.workMinutes += Math.max(0, Number(record.workMinutes) || 0);
+    const unit = harvestUnit(record.unit) ? record.unit : 'kg';
+    totals.units[unit] = (totals.units[unit] || 0) + Math.max(0, Number(record.quantity) || 0);
+  }
+  return totals;
+}
+
+/**
+ * Construye el informe de cosechas de una temporada o de todo el historial.
+ * - season: año concreto o null para todas las temporadas.
+ * - query: texto libre para buscar por cultivo, variedad, bancal, notas o calidad.
+ */
+export function harvestReport(state, { season = null, query = '' } = {}) {
+  const q = normalizeText(query);
+  const records = [];
+  const byPlantingMap = new Map();
+  const byCropMap = new Map();
+  const totals = {
+    kg: 0,
+    workMinutes: 0,
+    count: 0,
+    kgRecords: 0,
+    otherUnitRecords: 0,
+    units: {},
+  };
+
+  for (const record of state.harvests || []) {
+    const planting = state.plantings.find((item) => item.id === record.plantingId);
+    if (!planting) continue;
+    if (season != null && Number(planting.season) !== Number(season)) continue;
+    const crop = getCrop(state, planting.cropId);
+    if (!crop) continue;
+    const variety = getVariety(state, planting.varietyId);
+    const bed = getBed(state, planting.bedId);
+    const parcel = bed ? getParcel(state, bed.parcelId) : null;
+    const unitLabel = harvestUnitLabel(record.unit);
+    const searchText = normalizeText([
+      crop.name,
+      crop.family,
+      variety?.name || '',
+      bed?.name || '',
+      parcel?.name || '',
+      record.quality || '',
+      record.notes || '',
+      record.date || '',
+      unitLabel,
+    ].join(' '));
+    if (q && !searchText.includes(q)) continue;
+
+    const kg = harvestQuantityKg(record);
+    const enriched = {
+      ...record,
+      planting,
+      crop,
+      variety,
+      bed,
+      parcel,
+      kg,
+      unitLabel,
+    };
+    records.push(enriched);
+
+    totals.count += 1;
+    totals.workMinutes += Math.max(0, Number(record.workMinutes) || 0);
+    const unit = harvestUnit(record.unit) ? record.unit : 'kg';
+    totals.units[unit] = (totals.units[unit] || 0) + Math.max(0, Number(record.quantity) || 0);
+    if (kg == null) {
+      totals.otherUnitRecords += 1;
+    } else {
+      totals.kg += kg;
+      totals.kgRecords += 1;
+    }
+
+    let plantingEntry = byPlantingMap.get(planting.id);
+    if (!plantingEntry) {
+      plantingEntry = {
+        planting,
+        crop,
+        variety,
+        bed,
+        parcel,
+        shape: plantingMetrics(state, planting),
+        actualKg: 0,
+        expectedKg: 0,
+        percent: null,
+        kgRecords: 0,
+        records: 0,
+        workMinutes: 0,
+        units: {},
+      };
+      plantingEntry.expectedKg = plantingEntry.shape.yieldKg;
+      byPlantingMap.set(planting.id, plantingEntry);
+    }
+    plantingEntry.records += 1;
+    plantingEntry.workMinutes += Math.max(0, Number(record.workMinutes) || 0);
+    plantingEntry.units[unit] = (plantingEntry.units[unit] || 0) + Math.max(0, Number(record.quantity) || 0);
+    if (kg == null) {
+      plantingEntry.kgRecords += 0;
+    } else {
+      plantingEntry.actualKg += kg;
+      plantingEntry.kgRecords += 1;
+    }
+
+    let cropEntry = byCropMap.get(crop.id);
+    if (!cropEntry) {
+      cropEntry = {
+        crop,
+        actualKg: 0,
+        kgRecords: 0,
+        records: 0,
+        workMinutes: 0,
+        units: {},
+      };
+      byCropMap.set(crop.id, cropEntry);
+    }
+    cropEntry.records += 1;
+    cropEntry.workMinutes += Math.max(0, Number(record.workMinutes) || 0);
+    cropEntry.units[unit] = (cropEntry.units[unit] || 0) + Math.max(0, Number(record.quantity) || 0);
+    if (kg != null) {
+      cropEntry.actualKg += kg;
+      cropEntry.kgRecords += 1;
+    }
+  }
+
+  const byPlanting = [...byPlantingMap.values()].map((entry) => ({
+    ...entry,
+    percent: entry.expectedKg > 0 && entry.kgRecords > 0
+      ? (entry.actualKg / entry.expectedKg) * 100
+      : null,
+  })).sort((a, b) => (
+    b.actualKg - a.actualKg
+    || String(a.crop.name).localeCompare(String(b.crop.name), 'es')
+    || String(a.variety?.name || '').localeCompare(String(b.variety?.name || ''), 'es')
+  ));
+  const byCrop = [...byCropMap.values()]
+    .sort((a, b) => b.actualKg - a.actualKg || String(a.crop.name).localeCompare(String(b.crop.name), 'es'));
+
+  return {
+    records: records.sort((a, b) => (
+      String(b.date).localeCompare(String(a.date))
+      || String(b.id).localeCompare(String(a.id))
+    )),
+    totals,
+    byPlanting,
+    byCrop,
+  };
+}
+
+export function costCategoryLabel(categoryId) {
+  return COST_CATEGORY_LABELS[categoryId] || COST_CATEGORY_LABELS.other;
+}
+
+/**
+ * Resumen de mano de obra y costes de una temporada.
+ * - El trabajo registrado en cosechas se valora con la tarifa general de Ajustes.
+ * - Las labores tienen su propia tarifa horaria.
+ * - Los costes sin siembra se agrupan como «General».
+ */
+export function costReport(state, season = state.settings?.season) {
+  const activeSeason = Number(season) || Number(state.settings?.season) || new Date().getFullYear();
+  const defaultRate = Math.max(0, Number(state.settings?.laborRate) || 0);
+  const groups = new Map();
+
+  const ensureGroup = (key, data = {}) => {
+    let group = groups.get(key);
+    if (!group) {
+      group = {
+        key,
+        cropId: data.cropId || null,
+        name: data.name || 'General',
+        icon: data.icon || '📦',
+        color: data.color || '#8a8f86',
+        laborMinutes: 0,
+        laborCost: 0,
+        inputCost: 0,
+        totalCost: 0,
+        harvestKg: 0,
+        harvestMinutes: 0,
+        harvestLaborCost: 0,
+        explicitMinutes: 0,
+        explicitLaborCost: 0,
+        laborCount: 0,
+        costCount: 0,
+      };
+      groups.set(key, group);
+    }
+    return group;
+  };
+
+  const groupForCrop = (crop) => ensureGroup(`crop:${crop.id}`, {
+    cropId: crop.id,
+    name: crop.name,
+    icon: crop.icon || '🌱',
+    color: crop.color || '#4f8a5b',
+  });
+
+  const groupForEntry = (entry) => {
+    const planting = entry.plantingId
+      ? state.plantings.find((item) => item.id === entry.plantingId)
+      : null;
+    const crop = (planting && getCrop(state, planting.cropId))
+      || (entry.cropId && getCrop(state, entry.cropId))
+      || null;
+    if (crop) return groupForCrop(crop);
+    if (entry.cropId || entry.cropName) {
+      return ensureGroup(`crop:${entry.cropId || entry.cropName}`, {
+        cropId: entry.cropId || null,
+        name: entry.cropName || 'Cultivo',
+        icon: '🌱',
+        color: '#8a8f86',
+      });
+    }
+    return ensureGroup('general', { name: 'General', icon: '📦', color: '#8a8f86' });
+  };
+
+  const harvest = harvestReport(state, { season: activeSeason });
+  for (const entry of harvest.byCrop) {
+    const group = groupForCrop(entry.crop);
+    const minutes = Math.max(0, Number(entry.workMinutes) || 0);
+    const cost = (minutes / 60) * defaultRate;
+    group.harvestMinutes += minutes;
+    group.harvestLaborCost += cost;
+    group.laborMinutes += minutes;
+    group.laborCost += cost;
+    group.harvestKg += Math.max(0, Number(entry.actualKg) || 0);
+  }
+
+  const laborEntries = (state.labor || [])
+    .filter((entry) => Number(entry.season) === activeSeason)
+    .slice()
+    .sort((a, b) => String(b.date).localeCompare(String(a.date)) || String(b.id).localeCompare(String(a.id)))
+    .map((entry) => {
+      const group = groupForEntry(entry);
+      const minutes = Math.max(0, Number(entry.minutes) || 0);
+      const rate = Math.max(0, Number(entry.hourlyRate) || defaultRate);
+      const cost = (minutes / 60) * rate;
+      group.explicitMinutes += minutes;
+      group.explicitLaborCost += cost;
+      group.laborMinutes += minutes;
+      group.laborCost += cost;
+      group.laborCount += 1;
+      return { ...entry, cost, rate, groupKey: group.key, groupName: group.name };
+    });
+
+  const categories = new Map();
+  const costEntries = (state.costs || [])
+    .filter((entry) => Number(entry.season) === activeSeason)
+    .slice()
+    .sort((a, b) => String(b.date).localeCompare(String(a.date)) || String(b.id).localeCompare(String(a.id)))
+    .map((entry) => {
+      const group = groupForEntry(entry);
+      const amount = Math.max(0, Number(entry.amount) || 0);
+      const category = COST_CATEGORIES.some((item) => item.id === entry.category) ? entry.category : 'other';
+      group.inputCost += amount;
+      group.costCount += 1;
+      let categoryEntry = categories.get(category);
+      if (!categoryEntry) {
+        categoryEntry = {
+          id: category,
+          label: costCategoryLabel(category),
+          amount: 0,
+          count: 0,
+        };
+        categories.set(category, categoryEntry);
+      }
+      categoryEntry.amount += amount;
+      categoryEntry.count += 1;
+      return { ...entry, category, groupKey: group.key, groupName: group.name };
+    });
+
+  const groupList = [...groups.values()]
+    .map((group) => ({
+      ...group,
+      totalCost: group.laborCost + group.inputCost,
+      hours: group.laborMinutes / 60,
+      costPerKg: group.harvestKg > 0 ? (group.laborCost + group.inputCost) / group.harvestKg : null,
+    }))
+    .sort((a, b) => {
+      if (a.key === 'general') return 1;
+      if (b.key === 'general') return -1;
+      return b.totalCost - a.totalCost || String(a.name).localeCompare(String(b.name), 'es');
+    });
+
+  const totals = {
+    harvestMinutes: harvest.totals.workMinutes,
+    harvestLaborCost: (harvest.totals.workMinutes / 60) * defaultRate,
+    explicitMinutes: laborEntries.reduce((total, entry) => total + Math.max(0, Number(entry.minutes) || 0), 0),
+    explicitLaborCost: laborEntries.reduce((total, entry) => total + entry.cost, 0),
+    laborMinutes: 0,
+    laborCost: 0,
+    inputCost: 0,
+    totalCost: 0,
+    harvestKg: harvest.totals.kg,
+    costPerKg: null,
+  };
+  totals.laborMinutes = totals.harvestMinutes + totals.explicitMinutes;
+  totals.laborCost = totals.harvestLaborCost + totals.explicitLaborCost;
+  totals.inputCost = costEntries.reduce((total, entry) => total + Math.max(0, Number(entry.amount) || 0), 0);
+  totals.totalCost = totals.laborCost + totals.inputCost;
+  totals.costPerKg = totals.harvestKg > 0 ? totals.totalCost / totals.harvestKg : null;
+
+  return {
+    season: activeSeason,
+    defaultRate,
+    harvestWork: {
+      minutes: harvest.totals.workMinutes,
+      cost: (harvest.totals.workMinutes / 60) * defaultRate,
+      count: harvest.totals.count,
+      kg: harvest.totals.kg,
+    },
+    totals,
+    groups: groupList,
+    categories: [...categories.values()].sort((a, b) => b.amount - a.amount || a.label.localeCompare(b.label, 'es')),
+    laborEntries,
+    costEntries,
+  };
+}
+
+/**
+ * Ingresos, costes y margen bruto de una temporada.
+ * - Los costes generales (sin siembra ni cultivo) se incluyen en el total,
+ *   pero no se reparten entre bancales ni cultivos.
+ * - El margen bruto es ingreso de cosechas menos costes registrados.
+ */
+export function profitReport(state, season = state.settings?.season) {
+  const activeSeason = Number(season) || Number(state.settings?.season) || new Date().getFullYear();
+  const cost = costReport(state, activeSeason);
+  const harvest = harvestReport(state, { season: activeSeason });
+  const sales = salesReport(state, activeSeason);
+  const defaultRate = cost.defaultRate;
+  const plantingMap = new Map();
+  const bedMap = new Map();
+  const cropRevenue = new Map();
+  let revenue = sales.revenue;
+
+  for (const entry of sales.byCrop) {
+    if (entry.cropId) cropRevenue.set(entry.cropId, (cropRevenue.get(entry.cropId) || 0) + entry.revenue);
+  }
+
+  for (const planting of seasonPlantings(state, activeSeason)) {
+    const crop = getCrop(state, planting.cropId);
+    const bed = getBed(state, planting.bedId);
+    const parcel = bed ? getParcel(state, bed.parcelId) : null;
+    plantingMap.set(planting.id, {
+      planting,
+      crop,
+      bed,
+      parcel,
+      label: plantingLabel(state, planting),
+      revenue: 0,
+      harvestKg: 0,
+      workMinutes: 0,
+      harvestLaborCost: 0,
+      explicitLaborCost: 0,
+      inputCost: 0,
+      totalCost: 0,
+      margin: 0,
+      marginPct: null,
+    });
+  }
+
+  for (const record of harvest.records) {
+    const income = harvestIncome(state, record);
+    revenue += income;
+    cropRevenue.set(record.crop.id, (cropRevenue.get(record.crop.id) || 0) + income);
+    let entry = plantingMap.get(record.planting.id);
+    if (!entry) {
+      const bed = getBed(state, record.planting.bedId);
+      const parcel = bed ? getParcel(state, bed.parcelId) : null;
+      entry = {
+        planting: record.planting,
+        crop: record.crop,
+        bed,
+        parcel,
+        label: plantingLabel(state, record.planting),
+        revenue: 0,
+        harvestKg: 0,
+        workMinutes: 0,
+        harvestLaborCost: 0,
+        explicitLaborCost: 0,
+        inputCost: 0,
+        totalCost: 0,
+        margin: 0,
+        marginPct: null,
+      };
+      plantingMap.set(record.planting.id, entry);
+    }
+    entry.revenue += income;
+    entry.harvestKg += Math.max(0, Number(record.kg) || 0);
+    entry.workMinutes += Math.max(0, Number(record.workMinutes) || 0);
+  }
+
+  for (const entry of plantingMap.values()) {
+    entry.harvestLaborCost = (entry.workMinutes / 60) * defaultRate;
+  }
+  for (const entry of cost.laborEntries) {
+    if (!entry.plantingId) continue;
+    const target = plantingMap.get(entry.plantingId);
+    if (target) target.explicitLaborCost += Math.max(0, Number(entry.cost) || 0);
+  }
+  for (const entry of cost.costEntries) {
+    if (!entry.plantingId) continue;
+    const target = plantingMap.get(entry.plantingId);
+    if (target) target.inputCost += Math.max(0, Number(entry.amount) || 0);
+  }
+
+  const byPlanting = [...plantingMap.values()].map((entry) => {
+    const totalCost = entry.harvestLaborCost + entry.explicitLaborCost + entry.inputCost;
+    const margin = entry.revenue - totalCost;
+    return {
+      ...entry,
+      totalCost,
+      margin,
+      marginPct: entry.revenue > 0 ? (margin / entry.revenue) * 100 : null,
+    };
+  });
+  for (const entry of byPlanting) {
+    if (!entry.bed) continue;
+    let bedEntry = bedMap.get(entry.bed.id);
+    if (!bedEntry) {
+      bedEntry = {
+        bed: entry.bed,
+        parcel: entry.parcel,
+        revenue: 0,
+        harvestKg: 0,
+        totalCost: 0,
+        margin: 0,
+        marginPct: null,
+        plantings: 0,
+      };
+      bedMap.set(entry.bed.id, bedEntry);
+    }
+    bedEntry.revenue += entry.revenue;
+    bedEntry.harvestKg += entry.harvestKg;
+    bedEntry.totalCost += entry.totalCost;
+    bedEntry.plantings += 1;
+  }
+  const byBed = [...bedMap.values()].map((entry) => ({
+    ...entry,
+    margin: entry.revenue - entry.totalCost,
+    marginPct: entry.revenue > 0 ? ((entry.revenue - entry.totalCost) / entry.revenue) * 100 : null,
+  })).sort((a, b) => (
+    String(a.parcel?.name || '').localeCompare(String(b.parcel?.name || ''), 'es')
+    || String(a.bed.name).localeCompare(String(b.bed.name), 'es')
+  ));
+
+  const byCrop = cost.groups
+    .filter((group) => group.key !== 'general')
+    .map((group) => {
+      const cropRevenueValue = cropRevenue.get(group.cropId) || 0;
+      const margin = cropRevenueValue - group.totalCost;
+      return {
+        ...group,
+        revenue: cropRevenueValue,
+        margin,
+        marginPct: cropRevenueValue > 0 ? (margin / cropRevenueValue) * 100 : null,
+      };
+    })
+    .sort((a, b) => b.revenue - a.revenue || b.totalCost - a.totalCost || String(a.name).localeCompare(String(b.name), 'es'));
+  for (const saleCrop of sales.byCrop) {
+    if (!saleCrop.cropId || byCrop.some((entry) => entry.cropId === saleCrop.cropId)) continue;
+    const crop = saleCrop.crop;
+    if (!crop) continue;
+    byCrop.push({
+      key: `crop:${crop.id}`,
+      cropId: crop.id,
+      name: crop.name,
+      icon: crop.icon || '🌱',
+      color: crop.color || '#4f8a5b',
+      laborMinutes: 0,
+      laborCost: 0,
+      inputCost: 0,
+      totalCost: 0,
+      harvestKg: 0,
+      harvestMinutes: 0,
+      harvestLaborCost: 0,
+      explicitMinutes: 0,
+      explicitLaborCost: 0,
+      laborCount: 0,
+      costCount: 0,
+      revenue: saleCrop.revenue,
+      margin: saleCrop.revenue,
+      marginPct: 100,
+    });
+  }
+  byCrop.sort((a, b) => b.revenue - a.revenue || b.totalCost - a.totalCost || String(a.name).localeCompare(String(b.name), 'es'));
+
+  const generalGroup = cost.groups.find((group) => group.key === 'general');
+  const allocatedCost = byBed.reduce((total, entry) => total + entry.totalCost, 0);
+  const totalCost = cost.totals.totalCost;
+  const totalMargin = revenue - totalCost;
+  return {
+    season: activeSeason,
+    revenue,
+    totalCost,
+    margin: totalMargin,
+    marginPct: revenue > 0 ? (totalMargin / revenue) * 100 : null,
+    harvestKg: harvest.totals.kg,
+    costPerKg: harvest.totals.kg > 0 ? totalCost / harvest.totals.kg : null,
+    byCrop,
+    byBed,
+    byPlanting,
+    generalCost: generalGroup ? generalGroup.totalCost : 0,
+    unallocatedCost: Math.max(0, totalCost - allocatedCost),
+    costReport: cost,
+    harvestReport: harvest,
+    sales,
+  };
+}
+
+export function rotationConflict(state, planting) {
+  const crop = getCrop(state, planting.cropId);
+  if (!crop || !planting.bedId) return null;
+  const minYears = Math.max(1, Number(state.settings?.rotationYears) || 3);
+  const season = Number(planting.season);
+  const prior = state.plantings
+    .filter((candidate) => candidate.id !== planting.id)
+    .filter((candidate) => candidate.bedId === planting.bedId)
+    .filter((candidate) => {
+      const priorSeason = Number(candidate.season);
+      return priorSeason < season && priorSeason >= season - minYears + 1;
+    })
+    .filter((candidate) => getCrop(state, candidate.cropId)?.family === crop.family)
+    .sort((a, b) => Number(b.season) - Number(a.season))[0];
+  if (!prior) return null;
+  return {
+    prior,
+    priorCrop: getCrop(state, prior.cropId),
+    gapYears: season - Number(prior.season),
+    family: crop.family,
+  };
+}
+
+export function allTasks(state, season) {
+  const tasks = [];
+  for (const planting of seasonPlantings(state, season)) {
+    const crop = getCrop(state, planting.cropId);
+    if (!crop) continue;
+    const base = {
+      auto: true,
+      plantingId: planting.id,
+      cropId: planting.cropId,
+      bedId: planting.bedId,
+      cropName: crop.name,
+      cropIcon: crop.icon,
+      cropIconFile: crop.iconFile || '',
+      cropColor: crop.color,
+      family: crop.family,
+    };
+    const addAuto = (kind, title, dueDate) => {
+      if (!dueDate) return;
+      const id = autoTaskId(kind, planting.id);
+      const progress = state.taskProgress?.[id] || {};
+      tasks.push({
+        ...base,
+        id,
+        kind,
+        title,
+        dueDate: progress.dueDate || dueDate,
+        done: Boolean(progress.done),
+        doneAt: progress.doneAt || null,
+        notes: '',
+      });
+    };
+
+    const startType = getStartType(planting);
+    if (startType === 'self') {
+      addAuto('sow', `Siembra en semillero · ${crop.name}`, planting.sowDate);
+      addAuto('transplant', `Trasplante · ${crop.name}`, planting.transplantDate);
+    } else if (startType === 'bought') {
+      addAuto('planting', `Plantación · ${crop.name}`, planting.sowDate);
+    } else {
+      addAuto('sow', `Siembra directa · ${crop.name}`, planting.sowDate);
+    }
+    addAuto('harvest', `Iniciar cosecha · ${crop.name}`, planting.harvestStart);
+    if (Number(planting.harvestDays) > 0) {
+      addAuto('harvest-end', `Finalizar cosecha · ${crop.name}`, planting.harvestEnd);
+    }
+
+    for (const itineraryId of planting.itineraryIds || []) {
+      const itinerary = getItinerary(state, itineraryId);
+      if (!itinerary) continue;
+      for (const template of itinerary.tasks || []) {
+        const dueDate = itineraryTaskDueDate(planting, template);
+        if (!dueDate) continue;
+        const id = autoItineraryTaskId(itinerary.id, template.id, planting.id);
+        const progress = state.taskProgress?.[id] || {};
+        tasks.push({
+          ...base,
+          id,
+          kind: 'itinerary',
+          title: `${template.title} · ${crop.name}`,
+          dueDate: progress.dueDate || dueDate,
+          done: Boolean(progress.done),
+          doneAt: progress.doneAt || null,
+          notes: template.notes || '',
+          itineraryId: itinerary.id,
+          itineraryName: itinerary.name,
+          itineraryTaskId: template.id,
+        });
+      }
+    }
+  }
+
+  for (const task of state.manualTasks || []) {
+    tasks.push({
+      id: task.id,
+      kind: 'tarea',
+      title: task.title,
+      dueDate: task.dueDate,
+      done: Boolean(task.done),
+      doneAt: task.doneAt || null,
+      notes: task.notes || '',
+      auto: false,
+      manual: true,
+      recurrence: task.recurrence || 'none',
+      repeatUntil: task.repeatUntil || null,
+      seriesId: task.seriesId || null,
+    });
+  }
+
+  return tasks.sort((a, b) => String(a.dueDate).localeCompare(String(b.dueDate)) || String(a.title).localeCompare(String(b.title)));
+}
+
+export function taskStatus(task, today = todayISO()) {
+  if (task.done) return 'done';
+  if (String(task.dueDate) < today) return 'overdue';
+  if (String(task.dueDate) === today) return 'today';
+  const diff = (new Date(`${task.dueDate}T12:00:00`) - new Date(`${today}T12:00:00`)) / 86400000;
+  return diff <= 7 ? 'week' : 'later';
+}
+
+export function eventsBetween(state, startISO, endISO) {
+  const events = [];
+  for (const planting of state.plantings) {
+    const crop = getCrop(state, planting.cropId);
+    if (!crop) continue;
+    const bed = getBed(state, planting.bedId);
+    const base = {
+      plantingId: planting.id,
+      cropId: crop.id,
+      bedId: planting.bedId,
+      cropName: crop.name,
+      cropIcon: crop.icon,
+      cropIconFile: crop.iconFile || '',
+      cropColor: crop.color,
+      family: crop.family,
+      varietyName: getVariety(state, planting.varietyId)?.name || '',
+      bedName: bed?.name || 'Sin bancal',
+    };
+    const add = (date, type, label, kind) => {
+      if (!date || date < startISO || date > endISO) return;
+      events.push({
+        ...base,
+        id: `${type}:${kind}:${planting.id}`,
+        date,
+        type,
+        label,
+        kind,
+      });
+    };
+    const startType = getStartType(planting);
+    if (planting.sowDate) {
+      if (startType === 'self') add(planting.sowDate, 'semillero', 'Semillero', 'sow');
+      else if (startType === 'bought') add(planting.sowDate, 'plantacion', 'Plantación', 'planting');
+      else add(planting.sowDate, 'siembra', 'Siembra', 'sow');
+    }
+    if (startType === 'self' && planting.transplantDate) add(planting.transplantDate, 'trasplante', 'Trasplante', 'transplant');
+    if (planting.harvestStart) add(planting.harvestStart, 'cosecha', 'Inicio cosecha', 'harvest-start');
+    if (planting.harvestEnd && Number(planting.harvestDays) > 0) {
+      add(planting.harvestEnd, 'cosecha', 'Fin cosecha', 'harvest-end');
+    }
+
+    for (const itineraryId of planting.itineraryIds || []) {
+      const itinerary = getItinerary(state, itineraryId);
+      if (!itinerary) continue;
+      for (const template of itinerary.tasks || []) {
+        const date = itineraryTaskDueDate(planting, template);
+        if (!date || date < startISO || date > endISO) continue;
+        const id = autoItineraryTaskId(itinerary.id, template.id, planting.id);
+        const progress = state.taskProgress?.[id] || {};
+        events.push({
+          ...base,
+          id,
+          date,
+          type: 'tarea',
+          label: 'Tarea',
+          kind: 'itinerary',
+          title: `${template.title} · ${crop.name}`,
+          notes: template.notes || '',
+          done: Boolean(progress.done),
+          itineraryId: itinerary.id,
+          itineraryName: itinerary.name,
+          itineraryTaskId: template.id,
+        });
+      }
+    }
+  }
+
+  for (const task of state.manualTasks || []) {
+    if (!task.dueDate || task.dueDate < startISO || task.dueDate > endISO) continue;
+    events.push({
+      id: `task:${task.id}`,
+      date: task.dueDate,
+      type: 'tarea',
+      label: 'Tarea',
+      kind: 'task',
+      title: task.title,
+      notes: task.notes || '',
+      manualTaskId: task.id,
+      done: Boolean(task.done),
+      cropName: '',
+      bedName: '',
+    });
+  }
+
+  return events.sort((a, b) => a.date.localeCompare(b.date) || a.type.localeCompare(b.type));
+}
+
+export function harvestsOnDate(state, dateISO) {
+  return state.plantings.filter((planting) => {
+    if (!planting.harvestStart) return false;
+    const end = planting.harvestEnd || planting.harvestStart;
+    return planting.harvestStart <= dateISO && end >= dateISO;
+  });
+}
+
+export function familySummary(state, season) {
+  const map = new Map();
+  for (const planting of seasonPlantings(state, season)) {
+    const crop = getCrop(state, planting.cropId);
+    if (!crop) continue;
+    const family = crop.family || 'Otras';
+    const metrics = plantingMetrics(state, planting);
+    const entry = map.get(family) || { family, areaM2: 0, count: 0 };
+    entry.areaM2 += metrics.areaM2;
+    entry.count += 1;
+    map.set(family, entry);
+  }
+  return [...map.values()].sort((a, b) => b.areaM2 - a.areaM2);
+}
+
+export function seasonSummary(state, season) {
+  const plantings = seasonPlantings(state, season);
+  const tasks = allTasks(state, season);
+  const today = todayISO();
+  const pendingTasks = tasks.filter((task) => !task.done);
+  const totalBedArea = sum(state.beds.map((bed) => (Number(bed.lengthM) || 0) * (Number(bed.widthM) || 0)));
+  const plannedArea = sum(plantings.map((planting) => plantingMetrics(state, planting).areaM2));
+  const rotationAlerts = plantings
+    .map((planting) => ({ planting, conflict: rotationConflict(state, planting) }))
+    .filter((entry) => entry.conflict);
+  return {
+    plantings,
+    tasks,
+    pendingTasks,
+    overdueTasks: pendingTasks.filter((task) => String(task.dueDate) < today),
+    todayTasks: pendingTasks.filter((task) => String(task.dueDate) === today),
+    weekTasks: pendingTasks.filter((task) => task.dueDate >= today && task.dueDate <= addDays(today, 7)),
+    totalBedArea,
+    plannedArea,
+    rotationAlerts,
+    families: familySummary(state, season),
+    uniqueCrops: new Set(plantings.map((planting) => planting.cropId)).size,
+    uniqueVarieties: new Set(plantings.map((planting) => planting.varietyId).filter(Boolean)).size,
+  };
+}

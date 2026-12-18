@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <radialGradient id="physalis" cx="36%" cy="30%" r="70%">
+      <stop offset="0" stop-color="#f5a14a"/>
+      <stop offset="1" stop-color="#c86a1e"/>
+    </radialGradient>
+  </defs>
+  <g>
+    <ellipse cx="100" cy="180" rx="56" ry="11" fill="#c9bda6" opacity=".45"/>
+    <path d="M100 36c0 18 0 28 0 38" stroke="#5e8a42" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M100 58c-28 0-51 23-51 57 0 30 22 54 51 64 29-10 51-34 51-64 0-34-23-57-51-57Z" fill="#d9c08b"/>
+    <path d="M100 47c9 0 17 7 23 19-8 3-15 8-23 15-8-7-15-12-23-15 6-12 14-19 23-19Z" fill="#b7a06c"/>
+    <circle cx="100" cy="119" r="37" fill="url(#physalis)"/>
+    <ellipse cx="86" cy="104" rx="12" ry="8" fill="#ffd19a" opacity=".55"/>
+    <g fill="#b7a06c">
+      <path d="M100 148c-8-9-18-12-30-11 7 11 17 18 30 21Z"/>
+      <path d="M100 148c8-9 18-12 30-11-7 11-17 18-30 21Z"/>
+      <path d="M100 149c-1-13 2-24 10-33 6 12 6 25-10 33Z"/>
+    </g>
+  </g>
+</svg>

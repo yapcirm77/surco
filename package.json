@@ -1,0 +1,12 @@
+{
+  "name": "surco",
+  "version": "1.10.0",
+  "private": true,
+  "description": "Surco — PWA de planificación de cultivos",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "start": "node serve.mjs",
+    "test": "node --test --test-isolation=none tests/*.test.mjs"
+  }
+}
