@@ -2,7 +2,7 @@
 
 **Fecha:** 19/12/2026  
 **Versión:** 1.10.0  
-**Estado:** fase 1 (piloto) implementada.
+**Estado:** interfaz y catálogo traducidos; documentación pendiente.
 
 ## Hecho
 
@@ -34,8 +34,9 @@
 - **Cuaderno y fotos**: notas, fotos, vinculación a siembras y estados de preparación.
 - **Vista de día**, **atajos de teclado**, **ayuda de instalación** y **copias automáticas**.
 - **Confirmaciones**: borrados, restauración, importación, copia remota, credenciales y planificación.
+- **Catálogo**: nombres de 59 cultivos, familias, variedades y notas de cultivo traducidos para la interfaz.
 - Fechas relativas, nombres de meses y días, números e importes usan el locales del idioma activo.
-- El service worker precachea los catálogos y usa la caché `surco-v1.10.0-i18n-pilot-12`.
+- El service worker precachea los catálogos y usa la caché `surco-v1.10.0-i18n-pilot-13`.
 - Pruebas de catálogos, marcadores, plurales y llamadas `t()`/`tn()`/`tc()`.
 
 ## Verificación
@@ -45,13 +46,9 @@
 
 ## Pendiente
 
-- Catálogo de cultivos, manuales y documentación.
-- Formularios y mensajes de `js/app.js` (altas, edición, borrado, validaciones y toasts).
-- Textos de `actions.js`, `constants.js`, `seed.js` y demás módulos auxiliares.
-- Catálogo de cultivos, variedades, familias y datos de ejemplo.
-- Manual, documentación técnica y README en inglés.
+- Manual de usuario, documentación técnica y README en inglés.
 - Unificación de claves y revisión editorial final.
 
 ## Nota
 
-En el modo inglés de esta fase los datos de ejemplo y los nombres propios del huerto siguen apareciendo en español: nombres de cultivos, familias, parcelas, bancales y tareas escritas por el usuario. Eso es intencionado: los datos del usuario no se traducen; el catálogo sí se traducirá en una fase posterior.
+En modo inglés los datos escritos por el usuario siguen en su idioma original: nombres de parcelas, bancales, tareas, notas, clientes y proveedores, y los textos de catálogo que el usuario haya editado. Eso es intencionado: los datos del usuario no se traducen.
