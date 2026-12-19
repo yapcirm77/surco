@@ -58,7 +58,7 @@ export function bedCoverKindLabel(id) {
 }
 
 export function associationTypeLabel(id) {
-  return ASSOCIATION_TYPE_LABELS[id] || ASSOCIATION_TYPE_LABELS.good;
+  return t(`association.${ASSOCIATION_TYPE_LABELS[id] && id === 'bad' ? 'bad' : 'good'}`);
 }
 
 const SUN_RANK = { full: 3, partial: 2, shade: 1 };
@@ -141,7 +141,7 @@ export function plantingLabel(state, planting) {
   const crop = getCrop(state, planting.cropId);
   const variety = getVariety(state, planting.varietyId);
   const bed = getBed(state, planting.bedId);
-  return [crop?.name || 'Cultivo', variety?.name, bed?.name].filter(Boolean).join(' · ');
+  return [crop?.name || t('common.crop'), variety?.name, bed?.name].filter(Boolean).join(' · ');
 }
 
 export function getItinerary(state, id) {
@@ -818,7 +818,8 @@ export function harvestReport(state, { season = null, query = '' } = {}) {
 }
 
 export function costCategoryLabel(categoryId) {
-  return COST_CATEGORY_LABELS[categoryId] || COST_CATEGORY_LABELS.other;
+  const code = categoryId === 'other' ? 'otherCategory' : categoryId;
+  return t(`costs.category.${COST_CATEGORY_LABELS[categoryId] ? code : 'otherCategory'}`);
 }
 
 /**

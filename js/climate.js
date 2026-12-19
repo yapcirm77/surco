@@ -1,4 +1,4 @@
-import { shortMonthNames } from './i18n.js';
+import { getLocaleTag, shortMonthNames, t } from './i18n.js';
 
 export const FROST_THRESHOLD_C = 0;
 export const FROST_ALERT_THRESHOLD_C = 2;
@@ -211,8 +211,8 @@ export function forecastAlerts(climate, today = new Date()) {
         severity: day.tMin <= FROST_THRESHOLD_C ? 'danger' : 'warning',
         date: day.date,
         message: day.tMin <= FROST_THRESHOLD_C
-          ? `Helada probable: ${day.tMin} °C`
-          : `Riesgo de helada: ${day.tMin} °C`,
+          ? t('climate.alert.frostLikely', { temp: day.tMin })
+          : t('climate.alert.frostRisk', { temp: day.tMin }),
       });
     }
     if (day.tMax != null && day.tMax >= HEAT_ALERT_THRESHOLD_C) {
@@ -220,7 +220,7 @@ export function forecastAlerts(climate, today = new Date()) {
         type: 'heat',
         severity: 'warning',
         date: day.date,
-        message: `Calor intenso: ${day.tMax} °C`,
+        message: t('climate.alert.heatMessage', { temp: day.tMax }),
       });
     }
     if (day.precipitation != null && day.precipitation >= RAIN_ALERT_MM) {
@@ -228,7 +228,7 @@ export function forecastAlerts(climate, today = new Date()) {
         type: 'rain',
         severity: 'warning',
         date: day.date,
-        message: `Lluvia intensa: ${day.precipitation} mm`,
+        message: t('climate.alert.rainMessage', { mm: day.precipitation }),
       });
     }
   }
@@ -326,16 +326,16 @@ export function plantingClimateAdvice(planting, crop, climate) {
       label,
       date: dateValue,
       window: visibleWindow,
-      message: `${label} fuera de la ventana climática recomendada.`,
+      message: t('climate.advice.outside', { label }),
     });
   };
   if (method === 'self') {
-    checkDate(planting.sowDate, 'Siembra en semillero', 'self');
-    checkDate(planting.transplantDate, 'Trasplante', 'bought');
+    checkDate(planting.sowDate, t('tasks.auto.sowNursery'), 'self');
+    checkDate(planting.transplantDate, t('tasks.auto.transplant'), 'bought');
   } else if (method === 'bought') {
-    checkDate(planting.sowDate, 'Plantación', 'bought');
+    checkDate(planting.sowDate, t('tasks.auto.planting'), 'bought');
   } else {
-    checkDate(planting.sowDate, 'Siembra directa', 'direct');
+    checkDate(planting.sowDate, t('tasks.auto.directSow'), 'direct');
   }
   return {
     checked: true,
@@ -507,5 +507,5 @@ export async function refreshClimateForecast(climate) {
 export function forecastDateLabel(dateValue) {
   const date = new Date(`${dateValue}T12:00:00`);
   if (Number.isNaN(date.getTime())) return '';
-  return new Intl.DateTimeFormat('es-ES', { weekday: 'short', day: 'numeric', month: 'short' }).format(date);
+  return new Intl.DateTimeFormat(getLocaleTag(), { weekday: 'short', day: 'numeric', month: 'short' }).format(date);
 }
