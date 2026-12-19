@@ -19,7 +19,7 @@
 - **Rotaciones**: resumen, tarjetas por bancal, avisos y estados vacíos.
 - **Itinerarios**: tarjetas, tareas, anclas y desplazamientos de fechas.
 - Fechas relativas, nombres de meses y días, números e importes usan el locales del idioma activo.
-- El service worker precachea los catálogos y usa la caché `surco-v1.10.0-i18n-pilot`.
+- El service worker precachea los catálogos y usa la caché `surco-v1.10.0-i18n-pilot-2`.
 - Pruebas de catálogos, marcadores, plurales y llamadas `t()`/`tn()`/`tc()`.
 
 ## Verificación
