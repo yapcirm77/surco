@@ -1,5 +1,6 @@
+import { t, tc, tn } from '../i18n.js';
 import { readHuertoMercadilloBridge, salesReport } from '../sales.js';
-import { cropIconContent, esc, formatDate, formatDateTime, formatMoney, formatNumber, icon, normalizeText, pluralize } from '../utils.js';
+import { cropIconContent, esc, formatDate, formatDateTime, formatMoney, formatNumber, icon, normalizeText } from '../utils.js';
 
 function statCard({ iconName, label, value, sub, tone = '' }) {
   return `
@@ -12,17 +13,27 @@ function statCard({ iconName, label, value, sub, tone = '' }) {
   `;
 }
 
+function paymentLabel(sale) {
+  const key = {
+    efectivo: 'efectivo',
+    transferencia: 'transferencia',
+    bizum: 'bizum',
+    tarjeta: 'tarjeta',
+  }[sale.paymentMethod];
+  return key ? t(`sales.payment.${key}`) : (sale.paymentLabel || '—');
+}
+
 function cropOptions(state, selectedId) {
   const crops = state.crops.slice().sort((a, b) => String(a.name).localeCompare(String(b.name), 'es'));
-  return `<option value="">Sin asignar</option>${crops.map((crop) => `
+  return `<option value="">${esc(t('sales.mapping.unassigned'))}</option>${crops.map((crop) => `
     <option value="${esc(crop.id)}" ${crop.id === selectedId ? 'selected' : ''}>${crop.icon || '🌱'} ${esc(crop.name)}</option>
   `).join('')}`;
 }
 
 function varietyOptions(state, cropId, selectedId) {
   const varieties = state.varieties.filter((variety) => variety.cropId === cropId);
-  if (varieties.length === 0) return '<option value="">Sin variedad</option>';
-  return `<option value="">Sin variedad</option>${varieties.map((variety) => `
+  if (varieties.length === 0) return `<option value="">${esc(t('sales.mapping.noVariety'))}</option>`;
+  return `<option value="">${esc(t('sales.mapping.noVariety'))}</option>${varieties.map((variety) => `
     <option value="${esc(variety.id)}" ${variety.id === selectedId ? 'selected' : ''}>${esc(variety.name)}</option>
   `).join('')}`;
 }
@@ -33,21 +44,21 @@ function mappingTable(state, report) {
     <section class="card sales-section">
       <div class="card-head">
         <div>
-          <p class="eyebrow">Productos</p>
-          <h3>Asignar productos a cultivos</h3>
-          <p class="hint">Cada producto de Huerto Mercadillo se asocia a un cultivo y, si quieres, a una variedad. El cambio se aplica a todas sus líneas importadas.</p>
+          <p class="eyebrow">${esc(t('sales.mapping.eyebrow'))}</p>
+          <h3>${esc(t('sales.mapping.title'))}</h3>
+          <p class="hint">${esc(t('sales.mapping.hint'))}</p>
         </div>
-        <span class="badge badge-neutral">${report.byProduct.length} ${pluralize(report.byProduct.length, 'producto', 'productos')}</span>
+        <span class="badge badge-neutral">${esc(tc('sales.product', report.byProduct.length))}</span>
       </div>
       <div class="table-wrap">
         <table class="table table-compact sales-map-table">
           <thead>
             <tr>
-              <th>Producto</th>
-              <th class="num">Líneas</th>
-              <th class="num">Importe</th>
-              <th>Cultivo</th>
-              <th>Variedad</th>
+              <th>${esc(t('sales.mapping.product'))}</th>
+              <th class="num">${esc(t('sales.mapping.lines'))}</th>
+              <th class="num">${esc(t('sales.mapping.amount'))}</th>
+              <th>${esc(t('sales.mapping.crop'))}</th>
+              <th>${esc(t('sales.mapping.variety'))}</th>
             </tr>
           </thead>
           <tbody>
@@ -63,12 +74,12 @@ function mappingTable(state, report) {
                   <td class="num">${product.lines}</td>
                   <td class="num">${formatMoney(product.revenue)}</td>
                   <td>
-                    <select class="sales-map-select" data-sale-map="crop" data-product-key="${esc(product.productKey)}" aria-label="Cultivo para ${esc(product.productName)}">
+                    <select class="sales-map-select" data-sale-map="crop" data-product-key="${esc(product.productKey)}" aria-label="${esc(t('sales.mapping.cropAria', { product: product.productName }))}">
                       ${cropOptions(state, product.cropId)}
                     </select>
                   </td>
                   <td>
-                    <select class="sales-map-select" data-sale-map="variety" data-product-key="${esc(product.productKey)}" aria-label="Variedad para ${esc(product.productName)}" ${crop ? '' : 'disabled'}>
+                    <select class="sales-map-select" data-sale-map="variety" data-product-key="${esc(product.productKey)}" aria-label="${esc(t('sales.mapping.varietyAria', { product: product.productName }))}" ${crop ? '' : 'disabled'}>
                       ${varietyOptions(state, crop?.id || '', product.varietyId)}
                     </select>
                   </td>
@@ -87,24 +98,24 @@ function salesTable(state, records) {
     <section class="card sales-section">
       <div class="card-head">
         <div>
-          <p class="eyebrow">Historial</p>
-          <h3>Ventas importadas</h3>
-          <p class="hint">Cada fila es una línea de venta de Huerto Mercadillo. El importe incluye el descuento de línea y, si existe, el descuento global.</p>
+          <p class="eyebrow">${esc(t('sales.history.eyebrow'))}</p>
+          <h3>${esc(t('sales.history.title'))}</h3>
+          <p class="hint">${esc(t('sales.history.hint'))}</p>
         </div>
-        <span class="badge badge-neutral">${records.length} ${pluralize(records.length, 'línea', 'líneas')}</span>
+        <span class="badge badge-neutral">${esc(tc('sales.line', records.length))}</span>
       </div>
       <div class="table-wrap">
         <table class="table table-compact sales-table">
           <thead>
             <tr>
-              <th>Fecha</th>
-              <th>Factura</th>
-              <th>Producto</th>
-              <th class="num">Cantidad</th>
-              <th class="num">Total</th>
-              <th>Cultivo</th>
-              <th>Pago</th>
-              <th>Cliente</th>
+              <th>${esc(t('sales.table.date'))}</th>
+              <th>${esc(t('sales.table.invoice'))}</th>
+              <th>${esc(t('sales.table.product'))}</th>
+              <th class="num">${esc(t('sales.table.quantity'))}</th>
+              <th class="num">${esc(t('sales.table.total'))}</th>
+              <th>${esc(t('sales.table.crop'))}</th>
+              <th>${esc(t('sales.table.payment'))}</th>
+              <th>${esc(t('sales.table.customer'))}</th>
             </tr>
           </thead>
           <tbody>
@@ -118,9 +129,9 @@ function salesTable(state, records) {
                 <td>
                   ${sale.crop
                     ? `<span class="sales-crop">${cropIconContent(sale.crop, 16)} ${esc(sale.crop.name)}${sale.variety ? ` · ${esc(sale.variety.name)}` : ''}</span>`
-                    : '<span class="muted">Sin asignar</span>'}
+                    : `<span class="muted">${esc(t('sales.mapping.unassigned'))}</span>`}
                 </td>
-                <td>${esc(sale.paymentLabel || '—')}</td>
+                <td>${esc(paymentLabel(sale))}</td>
                 <td>${esc(sale.clientName || '—')}</td>
               </tr>
             `).join('')}
@@ -154,13 +165,13 @@ export function renderSales(state, ui) {
   const pageHead = `
     <section class="page-head">
       <div>
-        <p class="eyebrow">Huerto Mercadillo</p>
-        <h2>Ventas</h2>
-        <p class="page-sub">Recibe las ventas de Huerto Mercadillo, asígnalas a tus cultivos y consúltalas en el informe de temporada. ${filterAll ? 'Mostrando todas las temporadas.' : `Mostrando la temporada ${activeSeason}.`}</p>
+        <p class="eyebrow">${esc(t('sales.eyebrow'))}</p>
+        <h2>${esc(t('sales.title'))}</h2>
+        <p class="page-sub">${esc(t('sales.subtitle'))} ${esc(filterAll ? t('sales.showingAll') : t('sales.showingSeason', { season: activeSeason }))}</p>
       </div>
       <div class="page-actions">
-        ${report.lines > 0 ? `<button class="btn btn-soft danger" data-action="clear-sales">${icon('trash', 16)} Vaciar ventas</button>` : ''}
-        <label class="btn btn-primary" for="sales-import-file">${icon('upload', 16)} Importar copia JSON</label>
+        ${report.lines > 0 ? `<button class="btn btn-soft danger" data-action="clear-sales">${icon('trash', 16)} ${esc(t('sales.clear'))}</button>` : ''}
+        <label class="btn btn-primary" for="sales-import-file">${icon('upload', 16)} ${esc(t('sales.import'))}</label>
         <input id="sales-import-file" type="file" accept="application/json,.json" hidden>
       </div>
     </section>
@@ -170,21 +181,23 @@ export function renderSales(state, ui) {
     <section class="card sales-bridge">
       <div class="card-head">
         <div>
-          <p class="eyebrow">Conexión local</p>
-          <h3>Huerto Mercadillo en este dispositivo</h3>
-          <p class="hint">${bridge
-            ? 'Conectado. Surco recibe las facturas simplificadas y las facturas normales, y los productos que Huerto Mercadillo publique en este navegador.'
-            : 'Abre Huerto Mercadillo → Ajustes → Surco y activa «Compartir ventas con Surco». La conexión local no sale de este dispositivo.'}</p>
+          <p class="eyebrow">${esc(t('sales.local.eyebrow'))}</p>
+          <h3>${esc(t('sales.local.title'))}</h3>
+          <p class="hint">${esc(bridge ? t('sales.local.connected') : t('sales.local.disconnected'))}</p>
         </div>
-        ${bridge ? '<span class="badge badge-ok">Conectado</span>' : '<span class="badge badge-neutral">Sin conexión</span>'}
+        ${bridge ? `<span class="badge badge-ok">${esc(t('sales.local.statusConnected'))}</span>` : `<span class="badge badge-neutral">${esc(t('sales.local.statusDisconnected'))}</span>`}
       </div>
       ${bridge ? `
-        <p class="hint">Última publicación: ${esc(formatDateTime(bridge.generatedAt))} · ${bridge.documents} ${pluralize(bridge.documents, 'factura', 'facturas')} · ${bridge.products} ${pluralize(bridge.products, 'producto', 'productos')}.</p>
+        <p class="hint">${esc(t('sales.local.published', {
+          date: formatDateTime(bridge.generatedAt),
+          invoices: tc('sales.invoice', bridge.documents),
+          products: tc('sales.product', bridge.products),
+        }))}</p>
         <div class="sync-actions">
-          <button type="button" class="btn btn-primary" data-action="sales-bridge-sync">${icon('refresh', 16)} Sincronizar ahora</button>
+          <button type="button" class="btn btn-primary" data-action="sales-bridge-sync">${icon('refresh', 16)} ${esc(t('sales.local.sync'))}</button>
         </div>
       ` : `
-        <p class="hint">La importación de la copia JSON de Huerto Mercadillo sigue disponible como alternativa manual.</p>
+        <p class="hint">${esc(t('sales.local.manualNote'))}</p>
       `}
     </section>
   `;
@@ -193,16 +206,16 @@ export function renderSales(state, ui) {
     <div class="toolbar">
       <label class="search-box">
         ${icon('search', 17)}
-        <input id="sales-search" type="search" data-search="sales" value="${esc(query)}" placeholder="Buscar producto, factura, cliente o cultivo..." aria-label="Buscar ventas" autocomplete="off">
+        <input id="sales-search" type="search" data-search="sales" value="${esc(query)}" placeholder="${esc(t('sales.searchPlaceholder'))}" aria-label="${esc(t('sales.searchAria'))}" autocomplete="off">
       </label>
       <label class="select-box">
-        <span class="sr-only">Filtrar por temporada</span>
-        <select data-filter="sales-season" aria-label="Filtrar ventas por temporada">
-          <option value="current" ${filterAll ? '' : 'selected'}>Temporada activa (${activeSeason})</option>
-          <option value="all" ${filterAll ? 'selected' : ''}>Todas las temporadas</option>
+        <span class="sr-only">${esc(t('sales.filterAria'))}</span>
+        <select data-filter="sales-season" aria-label="${esc(t('sales.filterSeasonAria'))}">
+          <option value="current" ${filterAll ? '' : 'selected'}>${esc(t('sales.filter.activeSeason', { season: activeSeason }))}</option>
+          <option value="all" ${filterAll ? 'selected' : ''}>${esc(t('sales.filter.allSeasons'))}</option>
         </select>
       </label>
-      <span class="toolbar-count">${records.length} ${pluralize(records.length, 'línea', 'líneas')} · ${report.tickets} ${pluralize(report.tickets, 'factura', 'facturas')}</span>
+      <span class="toolbar-count">${esc(tc('sales.line', records.length))} · ${esc(tc('sales.invoice', report.tickets))}</span>
     </div>
   `;
 
@@ -214,45 +227,45 @@ export function renderSales(state, ui) {
       ${toolbar}
       <section class="empty-state card">
         <div class="empty-icon">${icon('receipt', 34)}</div>
-        <h3>${filterAll ? 'Todavía no hay ventas importadas' : `No hay ventas importadas en ${activeSeason}`}</h3>
+        <h3>${esc(filterAll ? t('sales.empty.title.all') : t('sales.empty.title.season', { season: activeSeason }))}</h3>
         <p>${hasHistory
-          ? `Hay ${allReport.lines} ${pluralize(allReport.lines, 'línea de venta', 'líneas de venta')} en otras temporadas. Cambia el filtro para verlas.`
-          : 'Si usas Huerto Mercadillo en este dispositivo, activa Ajustes → Surco → Compartir ventas con Surco. También puedes exportar su copia JSON desde Ajustes → Datos → Exportar copia y subirla aquí. El CSV de ventas solo contiene los totales por factura; la copia JSON incluye cada producto.'}</p>
+          ? esc(tn('sales.empty.otherSeasons', allReport.lines, { lines: tc('sales.line', allReport.lines) }))
+          : esc(t('sales.empty.text'))}</p>
         <div class="empty-actions">
-          <label class="btn btn-primary" for="sales-import-file">${icon('upload', 16)} Importar copia JSON</label>
+          <label class="btn btn-primary" for="sales-import-file">${icon('upload', 16)} ${esc(t('sales.import'))}</label>
         </div>
       </section>
     `;
   }
 
   const stats = `
-    <section class="stat-grid" aria-label="Resumen de ventas">
+    <section class="stat-grid" aria-label="${esc(t('sales.stats.aria'))}">
       ${statCard({
         iconName: 'coins',
-        label: 'Ingresos por ventas',
+        label: esc(t('sales.stats.revenue')),
         value: formatMoney(report.revenue),
-        sub: `${report.lines} ${pluralize(report.lines, 'línea', 'líneas')} importadas`,
+        sub: esc(t('sales.stats.revenueSub', { lines: tc('sales.line', report.lines) })),
         tone: 'tone-green',
       })}
       ${statCard({
         iconName: 'receipt',
-        label: 'Facturas',
+        label: esc(t('sales.stats.invoices')),
         value: report.tickets,
-        sub: report.averageTicket > 0 ? `${formatMoney(report.averageTicket)} de media` : 'Sin importe medio',
+        sub: esc(report.averageTicket > 0 ? t('sales.stats.average', { average: formatMoney(report.averageTicket) }) : t('sales.stats.noAverage')),
         tone: 'tone-blue',
       })}
       ${statCard({
         iconName: 'basket',
-        label: 'Productos',
+        label: esc(t('sales.stats.products')),
         value: report.products,
-        sub: `${report.byCrop.filter((entry) => entry.cropId).length} cultivos asignados`,
+        sub: esc(t('sales.stats.assignedCrops', { crops: tc('units.crop', report.byCrop.filter((entry) => entry.cropId).length) })),
         tone: 'tone-amber',
       })}
       ${statCard({
         iconName: 'alert',
-        label: 'Sin asignar',
+        label: esc(t('sales.stats.unassigned')),
         value: formatMoney(report.unassignedRevenue),
-        sub: `${report.unassignedLines} ${pluralize(report.unassignedLines, 'línea', 'líneas')} sin cultivar`,
+        sub: esc(t('sales.stats.unassignedSub', { lines: tc('sales.line', report.unassignedLines) })),
         tone: report.unassignedLines > 0 ? 'tone-terra' : 'tone-green',
       })}
     </section>
@@ -265,8 +278,8 @@ export function renderSales(state, ui) {
       ${toolbar}
       <section class="empty-state card">
         <div class="empty-icon">${icon('search', 34)}</div>
-        <h3>Sin resultados</h3>
-        <p>No hay ventas que coincidan con «${esc(query)}».</p>
+        <h3>${esc(t('sales.noResults.title'))}</h3>
+        <p>${esc(t('sales.noResults.text', { query }))}</p>
       </section>
     `;
   }

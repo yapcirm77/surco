@@ -1,10 +1,10 @@
+import { t, tc } from '../i18n.js';
 import { plantingLabel } from '../model.js';
 import {
   esc,
   formatDate,
   icon,
   normalizeText,
-  pluralize,
 } from '../utils.js';
 
 function noteTarget(state, note) {
@@ -22,8 +22,8 @@ function noteCard(state, note) {
   return `
     <article class="card note-card ${note.photo ? 'has-photo' : ''}">
       ${note.photo ? `
-        <button type="button" class="note-photo" data-action="open-note-photo" data-id="${esc(note.id)}" title="Ampliar foto" aria-label="Ampliar foto de ${esc(note.title)}">
-          <img src="${esc(note.photo)}" alt="Foto de la nota: ${esc(note.title)}" loading="lazy">
+        <button type="button" class="note-photo" data-action="open-note-photo" data-id="${esc(note.id)}" title="${esc(t('notes.photoEnlarge'))}" aria-label="${esc(t('notes.photoEnlargeAria', { title: note.title }))}">
+          <img src="${esc(note.photo)}" alt="${esc(t('notes.photoAlt', { title: note.title }))}" loading="lazy">
         </button>
       ` : ''}
       <div class="note-content">
@@ -31,17 +31,17 @@ function noteCard(state, note) {
           <div class="note-heading">
             <div class="note-meta">
               <span class="note-date">${icon('calendar', 13)} ${formatDate(note.date, { year: true })}</span>
-              <span class="note-target">${icon(target.planting ? 'sprout' : 'notebook', 13)} ${esc(target.label || 'Nota general')}</span>
+              <span class="note-target">${icon(target.planting ? 'sprout' : 'notebook', 13)} ${esc(target.label || t('notes.general'))}</span>
             </div>
             <h3>${esc(note.title)}</h3>
           </div>
           <div class="row-actions">
-            <button class="icon-btn" data-action="edit-note" data-id="${esc(note.id)}" title="Editar nota" aria-label="Editar nota ${esc(note.title)}">${icon('edit', 16)}</button>
-            <button class="icon-btn danger" data-action="delete-note" data-id="${esc(note.id)}" title="Eliminar nota" aria-label="Eliminar nota ${esc(note.title)}">${icon('trash', 16)}</button>
+            <button class="icon-btn" data-action="edit-note" data-id="${esc(note.id)}" title="${esc(t('notes.edit'))}" aria-label="${esc(t('notes.editAria', { title: note.title }))}">${icon('edit', 16)}</button>
+            <button class="icon-btn danger" data-action="delete-note" data-id="${esc(note.id)}" title="${esc(t('notes.delete'))}" aria-label="${esc(t('notes.deleteAria', { title: note.title }))}">${icon('trash', 16)}</button>
           </div>
         </div>
         ${note.text ? `<p class="note-text">${esc(note.text)}</p>` : ''}
-        ${target.planting ? `<button type="button" class="link-btn note-planting-link" data-action="edit-planting" data-id="${esc(target.planting.id)}">Ver siembra ${icon('arrowRight', 13)}</button>` : ''}
+        ${target.planting ? `<button type="button" class="link-btn note-planting-link" data-action="edit-planting" data-id="${esc(target.planting.id)}">${esc(t('notes.viewPlanting'))} ${icon('arrowRight', 13)}</button>` : ''}
       </div>
     </article>
   `;
@@ -67,12 +67,12 @@ export function renderNotes(state, ui) {
   const pageHead = `
     <section class="page-head">
       <div>
-        <p class="eyebrow">Fotos y notas fechadas</p>
-        <h2>Cuaderno</h2>
-        <p class="page-sub">Anota lo que observas en el huerto y adjunta una foto. Las notas se pueden vincular a una siembra o quedar como apuntes generales.</p>
+        <p class="eyebrow">${esc(t('notes.eyebrow'))}</p>
+        <h2>${esc(t('notes.title'))}</h2>
+        <p class="page-sub">${esc(t('notes.subtitle'))}</p>
       </div>
       <div class="page-actions">
-        <button class="btn btn-primary" data-action="new-note">${icon('plus', 16)} Nueva nota</button>
+        <button class="btn btn-primary" data-action="new-note">${icon('plus', 16)} ${esc(t('notes.new'))}</button>
       </div>
     </section>
   `;
@@ -82,10 +82,10 @@ export function renderNotes(state, ui) {
       ${pageHead}
       <section class="empty-state card">
         <div class="empty-icon">${icon('notebook', 34)}</div>
-        <h3>El cuaderno está vacío</h3>
-        <p>Anota una observación, una incidencia o una tarea hecha, con su fecha y, si quieres, una foto. Las notas quedarán ordenadas de la más reciente a la más antigua.</p>
+        <h3>${esc(t('notes.empty.title'))}</h3>
+        <p>${esc(t('notes.empty.text'))}</p>
         <div class="empty-actions">
-          <button class="btn btn-primary" data-action="new-note">${icon('plus', 16)} Nueva nota</button>
+          <button class="btn btn-primary" data-action="new-note">${icon('plus', 16)} ${esc(t('notes.new'))}</button>
         </div>
       </section>
     `;
@@ -95,17 +95,17 @@ export function renderNotes(state, ui) {
     <div class="toolbar">
       <label class="search-box">
         ${icon('search', 17)}
-        <input id="notes-search" type="search" data-search="notes" value="${esc(query)}" placeholder="Buscar título, texto, siembra o fecha..." aria-label="Buscar en el cuaderno" autocomplete="off">
+        <input id="notes-search" type="search" data-search="notes" value="${esc(query)}" placeholder="${esc(t('notes.searchPlaceholder'))}" aria-label="${esc(t('notes.searchAria'))}" autocomplete="off">
       </label>
       <label class="select-box">
-        <span class="sr-only">Filtrar por foto</span>
-        <select data-filter="note-photo" aria-label="Filtrar notas por foto">
-          <option value="all" ${photoFilter === 'all' ? 'selected' : ''}>Todas las notas</option>
-          <option value="with" ${photoFilter === 'with' ? 'selected' : ''}>Solo con foto</option>
-          <option value="without" ${photoFilter === 'without' ? 'selected' : ''}>Solo sin foto</option>
+        <span class="sr-only">${esc(t('notes.filterPhotoAria'))}</span>
+        <select data-filter="note-photo" aria-label="${esc(t('notes.filterNotesAria'))}">
+          <option value="all" ${photoFilter === 'all' ? 'selected' : ''}>${esc(t('notes.filter.all'))}</option>
+          <option value="with" ${photoFilter === 'with' ? 'selected' : ''}>${esc(t('notes.filter.with'))}</option>
+          <option value="without" ${photoFilter === 'without' ? 'selected' : ''}>${esc(t('notes.filter.without'))}</option>
         </select>
       </label>
-      <span class="toolbar-count">${allNotes.length} ${pluralize(allNotes.length, 'nota', 'notas')} · ${withPhotoTotal} con foto</span>
+      <span class="toolbar-count">${esc(tc('notes.note', allNotes.length))} · ${esc(t('notes.withPhoto', { count: withPhotoTotal }))}</span>
     </div>
   `;
 
@@ -115,10 +115,10 @@ export function renderNotes(state, ui) {
       ${toolbar}
       <section class="empty-state card">
         <div class="empty-icon">${icon('search', 34)}</div>
-        <h3>No hay notas que coincidan</h3>
-        <p>Prueba con otra búsqueda o quita el filtro de foto.</p>
+        <h3>${esc(t('notes.noResults.title'))}</h3>
+        <p>${esc(t('notes.noResults.text'))}</p>
         <div class="empty-actions">
-          <button class="btn btn-soft" data-action="show-all-notes">Ver todas las notas</button>
+          <button class="btn btn-soft" data-action="show-all-notes">${esc(t('notes.noResults.showAll'))}</button>
         </div>
       </section>
     `;
@@ -131,8 +131,8 @@ export function renderNotes(state, ui) {
       ${notes.map((note) => noteCard(state, note)).join('')}
     </div>
     <div class="callout info">
-      <div class="callout-title">Cuaderno local</div>
-      <p>Las fotos se comprimen y se guardan en este dispositivo junto con las notas; las copias JSON las incluyen. Si eliminas una siembra, sus notas se conservan como notas históricas. <strong>Vaciar planificación</strong> elimina el cuaderno completo.</p>
+      <div class="callout-title">${esc(t('notes.callout.title'))}</div>
+      <p>${esc(t('notes.callout.textBefore'))} <strong>${esc(t('notes.callout.clearStrong'))}</strong>${esc(t('notes.callout.textAfter'))}</p>
     </div>
   `;
 }

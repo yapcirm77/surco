@@ -10,6 +10,7 @@ import {
   profitReport,
   seasonPlantings,
 } from '../model.js';
+import { t, tc } from '../i18n.js';
 import {
   cropIconContent,
   esc,
@@ -18,7 +19,6 @@ import {
   formatNumber,
   formatMinutes,
   icon,
-  pluralize,
 } from '../utils.js';
 
 const MONTHS = ['E', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
@@ -32,7 +32,7 @@ function reportYears(state) {
 }
 
 function miniBars(rows, formatter, tone = '') {
-  if (rows.length === 0) return '<p class="muted small">Sin datos en esta temporada.</p>';
+  if (rows.length === 0) return `<p class="muted small">${esc(t('report.charts.noData'))}</p>`;
   const max = Math.max(...rows.map((row) => row.value), 0) || 1;
   return `
     <div class="mini-chart">
@@ -57,9 +57,9 @@ function monthChart(records) {
     }
   }
   const max = Math.max(...months, 0);
-  if (max <= 0) return '<p class="muted small">Aún no hay cosechas en kg o g en esta temporada.</p>';
+  if (max <= 0) return `<p class="muted small">${esc(t('report.month.noData'))}</p>`;
   return `
-    <div class="month-chart" aria-label="Cosecha mensual en kilos">
+    <div class="month-chart" aria-label="${esc(t('report.month.aria'))}">
       ${months.map((value, index) => `
         <div class="month-col" title="${MONTHS[index]}: ${formatNumber(value, 2)} kg">
           <span class="month-col-value">${value > 0 ? formatNumber(value, 1) : ''}</span>
@@ -74,8 +74,8 @@ function monthChart(records) {
 function seasonSelect(state, selected) {
   return `
     <label class="report-season">
-      <span>Temporada</span>
-      <select data-filter="report-season" aria-label="Temporada del informe">
+      <span>${esc(t('report.season'))}</span>
+      <select data-filter="report-season" aria-label="${esc(t('report.seasonAria'))}">
         ${reportYears(state).map((year) => `<option value="${year}" ${year === Number(selected) ? 'selected' : ''}>${year}</option>`).join('')}
       </select>
     </label>
@@ -83,21 +83,21 @@ function seasonSelect(state, selected) {
 }
 
 function planRows(state, plantings, harvest) {
-  if (plantings.length === 0) return '<p class="muted">No hay siembras en esta temporada.</p>';
+  if (plantings.length === 0) return `<p class="muted">${esc(t('report.plan.noPlantings'))}</p>`;
   const actual = new Map(harvest.byPlanting.map((entry) => [entry.planting.id, entry.actualKg]));
   return `
     <div class="table-wrap">
       <table class="table report-table">
         <thead>
           <tr>
-            <th>Cultivo</th>
-            <th>Variedad</th>
-            <th>Bancal</th>
-            <th>Siembra</th>
-            <th>Trasplante</th>
-            <th>Cosecha</th>
-            <th class="num">Estimado</th>
-            <th class="num">Real</th>
+            <th>${esc(t('report.table.crop'))}</th>
+            <th>${esc(t('report.table.variety'))}</th>
+            <th>${esc(t('report.table.bed'))}</th>
+            <th>${esc(t('report.table.sowing'))}</th>
+            <th>${esc(t('report.table.transplant'))}</th>
+            <th>${esc(t('report.table.harvest'))}</th>
+            <th class="num">${esc(t('report.table.estimated'))}</th>
+            <th class="num">${esc(t('report.table.actual'))}</th>
           </tr>
         </thead>
         <tbody>
@@ -108,7 +108,7 @@ function planRows(state, plantings, harvest) {
             const metrics = plantingMetrics(state, planting);
             return `
               <tr>
-                <td><strong>${cropIconContent(crop, 16)} ${esc(crop?.name || 'Cultivo')}</strong></td>
+                <td><strong>${cropIconContent(crop, 16)} ${esc(crop?.name || t('report.plan.cropFallback'))}</strong></td>
                 <td>${esc(variety?.name || '—')}</td>
                 <td>${esc(bed?.name || '—')}</td>
                 <td>${formatDate(planting.sowDate)}</td>
@@ -126,18 +126,18 @@ function planRows(state, plantings, harvest) {
 }
 
 function harvestRows(state, records) {
-  if (records.length === 0) return '<p class="muted">No hay cosechas registradas en esta temporada.</p>';
+  if (records.length === 0) return `<p class="muted">${esc(t('report.harvest.noHarvests'))}</p>`;
   return `
     <div class="table-wrap">
       <table class="table report-table">
         <thead>
           <tr>
-            <th>Fecha</th>
-            <th>Cultivo</th>
-            <th>Bancal</th>
-            <th class="num">Cantidad</th>
-            <th class="num">Ingresos</th>
-            <th>Trabajo</th>
+            <th>${esc(t('report.table.date'))}</th>
+            <th>${esc(t('report.table.crop'))}</th>
+            <th>${esc(t('report.table.bed'))}</th>
+            <th class="num">${esc(t('report.table.quantity'))}</th>
+            <th class="num">${esc(t('report.table.income'))}</th>
+            <th>${esc(t('report.table.work'))}</th>
           </tr>
         </thead>
         <tbody>
@@ -148,7 +148,7 @@ function harvestRows(state, records) {
             return `
               <tr>
                 <td>${formatDate(record.date, { year: true })}</td>
-                <td>${cropIconContent(crop, 16)} ${esc(crop?.name || 'Cultivo')}</td>
+                <td>${cropIconContent(crop, 16)} ${esc(crop?.name || t('report.plan.cropFallback'))}</td>
                 <td>${esc(bed?.name || '—')}</td>
                 <td class="num">${formatNumber(record.quantity, 2)} ${esc(harvestUnitLabel(record.unit))}</td>
                 <td class="num">${income > 0 ? formatMoney(income) : '—'}</td>
@@ -163,17 +163,17 @@ function harvestRows(state, records) {
 }
 
 function financeRows(byCrop) {
-  if (byCrop.length === 0) return '<p class="muted">No hay costes ni ingresos que mostrar.</p>';
+  if (byCrop.length === 0) return `<p class="muted">${esc(t('report.finance.noData'))}</p>`;
   return `
     <div class="table-wrap">
       <table class="table report-table">
         <thead>
           <tr>
-            <th>Cultivo</th>
-            <th class="num">Ingresos</th>
-            <th class="num">Costes</th>
-            <th class="num">Margen</th>
-            <th class="num">Coste / kg</th>
+            <th>${esc(t('report.table.crop'))}</th>
+            <th class="num">${esc(t('report.table.income'))}</th>
+            <th class="num">${esc(t('report.table.costs'))}</th>
+            <th class="num">${esc(t('report.table.margin'))}</th>
+            <th class="num">${esc(t('report.table.costPerKg'))}</th>
           </tr>
         </thead>
         <tbody>
@@ -193,17 +193,17 @@ function financeRows(byCrop) {
 }
 
 function bedRows(byBed) {
-  if (byBed.length === 0) return '<p class="muted">No hay siembras con costes o ingresos por bancal.</p>';
+  if (byBed.length === 0) return `<p class="muted">${esc(t('report.bed.noData'))}</p>`;
   return `
     <div class="table-wrap">
       <table class="table report-table">
         <thead>
           <tr>
-            <th>Bancal</th>
-            <th class="num">Siembras</th>
-            <th class="num">Ingresos</th>
-            <th class="num">Costes</th>
-            <th class="num">Margen</th>
+            <th>${esc(t('report.table.bed'))}</th>
+            <th class="num">${esc(t('report.table.plantings'))}</th>
+            <th class="num">${esc(t('report.table.income'))}</th>
+            <th class="num">${esc(t('report.table.costs'))}</th>
+            <th class="num">${esc(t('report.table.margin'))}</th>
           </tr>
         </thead>
         <tbody>
@@ -249,94 +249,98 @@ export function renderReport(state, ui) {
       value: group.totalCost,
     }));
   const summary = [
-    { label: 'Ingresos', value: formatMoney(report.revenue), sub: sales.revenue > 0 ? 'Cosechas y ventas' : 'Cosechas vendidas', tone: 'tone-green', iconName: 'coins' },
-    { label: 'Costes', value: formatMoney(report.totalCost), sub: `${formatMinutes(cost.totals.laborMinutes)} de trabajo`, tone: 'tone-amber', iconName: 'wallet' },
-    { label: 'Margen bruto', value: report.revenue > 0 ? formatMoney(report.margin) : '—', sub: report.marginPct != null ? `${formatNumber(report.marginPct, 1)} % sobre ingresos` : 'Registra precios de venta', tone: report.margin >= 0 ? 'tone-green' : 'tone-red', iconName: 'chart' },
-    { label: 'Cosecha', value: `${formatNumber(report.harvestKg, 1)} kg`, sub: report.costPerKg != null ? `${formatMoney(report.costPerKg)} / kg` : 'Sin kilos registrados', tone: 'tone-blue', iconName: 'basket' },
+    { label: t('report.summary.revenue'), value: formatMoney(report.revenue), sub: t(sales.revenue > 0 ? 'report.summary.revenueSubSales' : 'report.summary.revenueSubHarvests'), tone: 'tone-green', iconName: 'coins' },
+    { label: t('report.summary.costs'), value: formatMoney(report.totalCost), sub: t('report.summary.costsSub', { time: formatMinutes(cost.totals.laborMinutes) }), tone: 'tone-amber', iconName: 'wallet' },
+    { label: t('report.summary.margin'), value: report.revenue > 0 ? formatMoney(report.margin) : '—', sub: report.marginPct != null ? t('report.summary.marginSubPct', { pct: formatNumber(report.marginPct, 1) }) : t('report.summary.marginSubNone'), tone: report.margin >= 0 ? 'tone-green' : 'tone-red', iconName: 'chart' },
+    { label: t('report.summary.harvest'), value: `${formatNumber(report.harvestKg, 1)} kg`, sub: report.costPerKg != null ? `${formatMoney(report.costPerKg)} / kg` : t('report.summary.noKgs'), tone: 'tone-blue', iconName: 'basket' },
   ];
 
   return `
     <div class="page-head">
       <div>
-        <p class="eyebrow">Temporada ${selectedSeason}</p>
-        <h2>Informe de temporada</h2>
-        <p class="page-sub">Plan, cosechas, costes, notas y rentabilidad en un único documento listo para imprimir o guardar como PDF.</p>
+        <p class="eyebrow">${esc(t('report.eyebrowSeason', { season: selectedSeason }))}</p>
+        <h2>${esc(t('report.title'))}</h2>
+        <p class="page-sub">${esc(t('report.subtitle'))}</p>
       </div>
       <div class="page-actions report-controls">
         ${seasonSelect(state, selectedSeason)}
-        <label class="btn btn-soft" for="report-prices-file">${icon('upload', 16)} Importar precios</label>
+        <label class="btn btn-soft" for="report-prices-file">${icon('upload', 16)} ${esc(t('report.importPrices'))}</label>
         <input id="report-prices-file" type="file" accept=".csv,text/csv" hidden>
-        <button type="button" class="btn btn-primary" data-action="print-report">${icon('print', 16)} Imprimir / PDF</button>
+        <button type="button" class="btn btn-primary" data-action="print-report">${icon('print', 16)} ${esc(t('report.print'))}</button>
       </div>
     </div>
 
     <div class="report-sheet">
       <div class="report-title">
         <div>
-          <p class="eyebrow">Informe de temporada</p>
-          <h3>${esc(state.settings.farmName || 'Mi huerto')}</h3>
+          <p class="eyebrow">${esc(t('report.sheet.title'))}</p>
+          <h3>${esc(state.settings.farmName || t('report.sheet.farmFallback'))}</h3>
         </div>
-        <p>Temporada ${selectedSeason} · ${plantings.length} ${pluralize(plantings.length, 'siembra', 'siembras')} · ${formatNumber(plantings.reduce((total, planting) => total + (plantingMetrics(state, planting).areaM2 || 0), 0), 1)} m²</p>
+        <p>${esc(t('report.sheet.meta', {
+          season: selectedSeason,
+          plantings: tc('units.planting', plantings.length),
+          area: formatNumber(plantings.reduce((total, planting) => total + (plantingMetrics(state, planting).areaM2 || 0), 0), 1),
+        }))}</p>
       </div>
 
       <div class="stat-grid report-stats">
         ${summary.map((item) => `
           <article class="stat-card ${item.tone}">
             <div class="stat-icon">${icon(item.iconName, 20)}</div>
-            <div class="stat-label">${item.label}</div>
+            <div class="stat-label">${esc(item.label)}</div>
             <div class="stat-value">${item.value}</div>
-            <div class="stat-sub">${item.sub}</div>
+            <div class="stat-sub">${esc(item.sub)}</div>
           </article>
         `).join('')}
       </div>
 
       <section class="report-section">
         <div class="report-section-head">
-          <h3>Rentabilidad</h3>
-          <p>Ingresos de cosechas y ventas menos costes registrados.</p>
+          <h3>${esc(t('report.finance.title'))}</h3>
+          <p>${esc(t('report.finance.subtitle'))}</p>
         </div>
         <div class="report-finance-grid">
           <div class="report-finance-card">
-            <span>Margen bruto</span>
+            <span>${esc(t('report.finance.margin'))}</span>
             <strong>${report.revenue > 0 ? formatMoney(report.margin) : '—'}</strong>
-            <small>${report.generalCost > 0 ? `${formatMoney(report.generalCost)} de costes generales` : 'Sin costes generales'}</small>
+            <small>${esc(report.generalCost > 0 ? t('report.finance.generalCosts', { amount: formatMoney(report.generalCost) }) : t('report.finance.noGeneralCosts'))}</small>
           </div>
           <div class="report-finance-card">
-            <span>Costes sin bancal</span>
+            <span>${esc(t('report.finance.unallocated'))}</span>
             <strong>${formatMoney(report.unallocatedCost)}</strong>
-            <small>Generales y de cultivo sin siembra</small>
+            <small>${esc(t('report.finance.unallocatedSub'))}</small>
           </div>
         </div>
-        <h4>Por cultivo</h4>
+        <h4>${esc(t('report.finance.byCrop'))}</h4>
         ${financeRows(report.byCrop)}
-        <h4>Por bancal</h4>
+        <h4>${esc(t('report.finance.byBed'))}</h4>
         ${bedRows(report.byBed)}
       </section>
 
       <section class="report-section report-charts">
         <div class="report-section-head">
-          <h3>Gráficos</h3>
-          <p>Rendimiento, coste, evolución mensual y tareas completadas.</p>
+          <h3>${esc(t('report.charts.title'))}</h3>
+          <p>${esc(t('report.charts.subtitle'))}</p>
         </div>
         <div class="report-chart-grid">
           <article class="report-chart-card">
-            <h4>Rendimiento por cultivo</h4>
+            <h4>${esc(t('report.charts.yieldByCrop'))}</h4>
             ${miniBars(yieldRows, (value) => `${formatNumber(value, 1)} kg`, 'mini-chart-green')}
           </article>
           <article class="report-chart-card">
-            <h4>Coste por cultivo</h4>
+            <h4>${esc(t('report.charts.costByCrop'))}</h4>
             ${miniBars(costRows, (value) => formatMoney(value), 'mini-chart-amber')}
           </article>
           <article class="report-chart-card">
-            <h4>Evolución de cosechas</h4>
+            <h4>${esc(t('report.charts.monthly'))}</h4>
             ${monthChart(harvest.records)}
           </article>
           <article class="report-chart-card">
-            <h4>Tareas completadas</h4>
+            <h4>${esc(t('report.charts.tasks'))}</h4>
             <div class="report-task-chart">
-              <div class="report-task-number"><strong>${doneTasks.length}</strong><span>de ${tasks.length} tareas</span></div>
+              <div class="report-task-number"><strong>${doneTasks.length}</strong><span>${esc(t('report.charts.tasksOf', { total: tasks.length }))}</span></div>
               <div class="report-task-track"><div class="report-task-fill" style="width:${tasks.length > 0 ? ((doneTasks.length / tasks.length) * 100).toFixed(1) : 0}%"></div></div>
-              <p class="hint">${tasks.length - doneTasks.length} pendientes en la temporada.</p>
+              <p class="hint">${esc(t('report.charts.pending', { count: tasks.length - doneTasks.length }))}</p>
             </div>
           </article>
         </div>
@@ -344,34 +348,40 @@ export function renderReport(state, ui) {
 
       <section class="report-section">
         <div class="report-section-head">
-          <h3>Plan de cultivos</h3>
-          <p>Siembras previstas y fechas calculadas.</p>
+          <h3>${esc(t('report.plan.title'))}</h3>
+          <p>${esc(t('report.plan.subtitle'))}</p>
         </div>
         ${planRows(state, plantings, harvest)}
       </section>
 
       <section class="report-section">
         <div class="report-section-head">
-          <h3>Cosechas</h3>
-          <p>Recolecciones registradas e ingresos por cosecha.</p>
+          <h3>${esc(t('report.harvest.title'))}</h3>
+          <p>${esc(t('report.harvest.subtitle'))}</p>
         </div>
         ${harvestRows(state, harvest.records)}
       </section>
 
       <section class="report-section">
         <div class="report-section-head">
-          <h3>Ventas de Huerto Mercadillo</h3>
-          <p>${sales.lines > 0 ? `${sales.tickets} ${pluralize(sales.tickets, 'ticket', 'tickets')} · ${sales.products} ${pluralize(sales.products, 'producto', 'productos')} · media ${formatMoney(sales.averageTicket)}` : 'Ventas importadas de Huerto Mercadillo.'}</p>
+          <h3>${esc(t('report.sales.title'))}</h3>
+          <p>${sales.lines > 0
+            ? esc(t('report.sales.meta', {
+              tickets: tc('sales.invoice', sales.tickets),
+              products: tc('sales.product', sales.products),
+              average: formatMoney(sales.averageTicket),
+            }))
+            : esc(t('report.sales.subtitleAll'))}</p>
         </div>
-        ${sales.lines === 0 ? '<p class="muted">No hay ventas de Huerto Mercadillo importadas en esta temporada.</p>' : `
+        ${sales.lines === 0 ? `<p class="muted">${esc(t('report.sales.none'))}</p>` : `
           <div class="table-wrap">
             <table class="table table-compact">
               <thead>
                 <tr>
-                  <th>Cultivo</th>
-                  <th class="num">Líneas</th>
-                  <th class="num">Tickets</th>
-                  <th class="num">Importe</th>
+                  <th>${esc(t('report.table.crop'))}</th>
+                  <th class="num">${esc(t('report.table.lines'))}</th>
+                  <th class="num">${esc(t('report.table.tickets'))}</th>
+                  <th class="num">${esc(t('report.table.amount'))}</th>
                 </tr>
               </thead>
               <tbody>
@@ -387,15 +397,15 @@ export function renderReport(state, ui) {
             </table>
           </div>
         `}
-        ${sales.lines > 0 ? '<p class="hint">Las ventas no se reparten por bancal porque proceden de Huerto Mercadillo; se muestran por cultivo y producto.</p>' : ''}
+        ${sales.lines > 0 ? `<p class="hint">${esc(t('report.sales.hint'))}</p>` : ''}
       </section>
 
       <section class="report-section">
         <div class="report-section-head">
-          <h3>Costes</h3>
-          <p>Resumen por cultivo y categoría de gasto.</p>
+          <h3>${esc(t('report.costs.title'))}</h3>
+          <p>${esc(t('report.costs.subtitle'))}</p>
         </div>
-        ${cost.groups.filter((group) => group.key !== 'general' && group.totalCost > 0).length > 0 ? financeRows(report.byCrop) : '<p class="muted">No hay costes registrados en esta temporada.</p>'}
+        ${cost.groups.filter((group) => group.key !== 'general' && group.totalCost > 0).length > 0 ? financeRows(report.byCrop) : `<p class="muted">${esc(t('report.costs.none'))}</p>`}
         ${cost.categories.length > 0 ? `
           <div class="report-categories">
             ${cost.categories.map((category) => `<span><strong>${esc(category.label)}</strong> ${formatMoney(category.amount)}</span>`).join('')}
@@ -405,10 +415,10 @@ export function renderReport(state, ui) {
 
       <section class="report-section">
         <div class="report-section-head">
-          <h3>Cuaderno</h3>
-          <p>Notas fechadas durante la temporada.</p>
+          <h3>${esc(t('report.notes.title'))}</h3>
+          <p>${esc(t('report.notes.subtitle'))}</p>
         </div>
-        ${notes.length === 0 ? '<p class="muted">No hay notas en esta temporada.</p>' : `
+        ${notes.length === 0 ? `<p class="muted">${esc(t('report.notes.none'))}</p>` : `
           <ul class="report-notes">
             ${notes.map((note) => `
               <li>
