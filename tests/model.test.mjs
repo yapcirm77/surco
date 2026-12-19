@@ -180,7 +180,7 @@ test('listas de semillas y plantones del plan de ejemplo', () => {
 
 test('las listas avisan de datos de semillas incompletos', () => {
   const state = blankState();
-  const crop = getCrop(state, 'tomate');
+  const crop = state.crops.find((item) => item.id === 'tomate');
   crop.seedsPerGram = 0;
   crop.trayCells = 0;
   addPlanting(state, { id: 'tomate-sin-datos', startType: 'self', daysNursery: 45 });
