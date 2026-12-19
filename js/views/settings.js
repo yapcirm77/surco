@@ -1,8 +1,8 @@
 import { APP_NAME, APP_VERSION } from '../constants.js';
 import { backupStorageAvailable, getBackupMeta } from '../backups.js';
 import { readSyncConfig } from '../sync.js';
-import { currentLocale, t } from '../i18n.js';
-import { esc, formatBytes, formatDateTime, icon, pluralize } from '../utils.js';
+import { currentLocale, t, tc } from '../i18n.js';
+import { esc, formatBytes, formatDateTime, icon } from '../utils.js';
 
 export function renderSettings(state, ui) {
   const settings = state.settings;
@@ -17,9 +17,9 @@ export function renderSettings(state, ui) {
   return `
     <section class="page-head">
       <div>
-        <p class="eyebrow">Configuración</p>
-        <h2>Ajustes</h2>
-        <p class="page-sub">Personaliza tu huerto, instala la aplicación y guarda copias de seguridad de tus datos.</p>
+        <p class="eyebrow">${esc(t('settings.eyebrow'))}</p>
+        <h2>${esc(t('settings.title'))}</h2>
+        <p class="page-sub">${esc(t('settings.subtitle'))}</p>
       </div>
     </section>
 
@@ -45,29 +45,29 @@ export function renderSettings(state, ui) {
       <section class="card">
         <div class="card-head">
           <div>
-            <p class="eyebrow">Finca</p>
-            <h3>Tu huerto</h3>
+            <p class="eyebrow">${esc(t('settings.farm.eyebrow'))}</p>
+            <h3>${esc(t('settings.farm.title'))}</h3>
           </div>
         </div>
         <form data-form="settings" class="settings-form">
           <label class="field">
-            <span>Nombre de la finca o huerto</span>
+            <span>${esc(t('settings.farm.name'))}</span>
             <input id="settings-farm-name" name="farmName" type="text" value="${esc(settings.farmName)}" maxlength="60" required autocomplete="off">
           </label>
           <label class="field">
-            <span>Años antes de repetir una familia</span>
+            <span>${esc(t('settings.farm.rotationYears'))}</span>
             <select name="rotationYears">
-              ${[1, 2, 3, 4, 5, 6].map((years) => `<option value="${years}" ${Number(settings.rotationYears) === years ? 'selected' : ''}>${years} ${pluralize(years, 'año', 'años')}</option>`).join('')}
+              ${[1, 2, 3, 4, 5, 6].map((years) => `<option value="${years}" ${Number(settings.rotationYears) === years ? 'selected' : ''}>${esc(tc('units.year', years))}</option>`).join('')}
             </select>
-            <small class="hint">Surco avisará si una misma familia se repite en el mismo bancal antes de ese plazo. La temporada activa se cambia desde la barra superior.</small>
+            <small class="hint">${esc(t('settings.farm.rotationHint'))}</small>
           </label>
           <label class="field">
-            <span>Coste de la hora de trabajo</span>
+            <span>${esc(t('settings.farm.laborRate'))}</span>
             <input id="settings-labor-rate" name="laborRate" type="number" min="0" step="0.5" value="${esc(settings.laborRate)}" required>
-            <small class="hint">Se usa para valorar las horas registradas en cosechas y como tarifa por defecto al añadir una labor. Cada labor puede tener su propia tarifa.</small>
+            <small class="hint">${esc(t('settings.farm.laborHint'))}</small>
           </label>
           <div class="form-actions">
-            <button class="btn btn-primary" type="submit">${icon('check', 16)} Guardar ajustes</button>
+            <button class="btn btn-primary" type="submit">${icon('check', 16)} ${esc(t('settings.farm.save'))}</button>
           </div>
         </form>
       </section>
@@ -75,167 +75,167 @@ export function renderSettings(state, ui) {
       <section class="card">
         <div class="card-head">
           <div>
-            <p class="eyebrow">Aplicación</p>
-            <h3>Instalar y usar sin conexión</h3>
+            <p class="eyebrow">${esc(t('settings.app.eyebrow'))}</p>
+            <h3>${esc(t('settings.app.title'))}</h3>
           </div>
-          ${installed ? `<span class="badge badge-ok">${icon('check', 13)} Instalada</span>` : ''}
+          ${installed ? `<span class="badge badge-ok">${icon('check', 13)} ${esc(t('settings.app.installed'))}</span>` : ''}
         </div>
-        <p class="settings-text">Surco es una PWA: puedes instalarla como aplicación en el escritorio o en el móvil y seguir usándola aunque no tengas conexión. Tus datos nunca salen de este dispositivo.</p>
+        <p class="settings-text">${esc(t('settings.app.text'))}</p>
         <div class="install-actions">
           ${installed
-            ? `<p class="hint">Ya la estás usando como aplicación instalada. El modo sin conexión está activo.</p>`
+            ? `<p class="hint">${esc(t('settings.app.installedHint'))}</p>`
             : canInstall
-              ? `<button class="btn btn-primary" data-action="install-app">${icon('install', 16)} Instalar Surco</button>
-                 <button class="btn btn-soft" data-action="install-help">Cómo instalar en otro dispositivo</button>`
-              : `<button class="btn btn-primary" data-action="install-help">${icon('install', 16)} Cómo instalar Surco</button>`}
+              ? `<button class="btn btn-primary" data-action="install-app">${icon('install', 16)} ${esc(t('settings.app.install'))}</button>
+                 <button class="btn btn-soft" data-action="install-help">${esc(t('settings.app.installOther'))}</button>`
+              : `<button class="btn btn-primary" data-action="install-help">${icon('install', 16)} ${esc(t('settings.app.installHelp'))}</button>`}
         </div>
         <ul class="feature-list">
-          <li>${icon('check', 15)} Funciona sin conexión una vez cargada.</li>
-          <li>${icon('check', 15)} Se abre como una app independiente, sin barra del navegador.</li>
-          <li>${icon('check', 15)} Los datos se guardan en el navegador; las fotos del cuaderno usan IndexedDB.</li>
+          <li>${icon('check', 15)} ${esc(t('settings.app.featureOffline'))}</li>
+          <li>${icon('check', 15)} ${esc(t('settings.app.featureStandalone'))}</li>
+          <li>${icon('check', 15)} ${esc(t('settings.app.featureStorage'))}</li>
         </ul>
       </section>
 
       <section class="card">
         <div class="card-head">
           <div>
-            <p class="eyebrow">Datos</p>
-            <h3>Copia de seguridad</h3>
+            <p class="eyebrow">${esc(t('settings.data.eyebrow'))}</p>
+            <h3>${esc(t('settings.data.title'))}</h3>
           </div>
         </div>
-        <p class="settings-text">Exporta un archivo JSON con todo tu huerto. Puedes importarlo en este u otro dispositivo para recuperar parcelas, cultivos, siembras, itinerarios, cosechas, labores, costes, notas, tareas y ajustes.</p>
+        <p class="settings-text">${esc(t('settings.data.text'))}</p>
         <div class="backup-status-grid">
           <div class="backup-status">
-            <span class="backup-status-label">Última copia manual</span>
-            <strong>${lastManual ? formatDateTime(lastManual) : 'Nunca'}</strong>
+            <span class="backup-status-label">${esc(t('settings.backup.lastManual'))}</span>
+            <strong>${lastManual ? formatDateTime(lastManual) : esc(t('settings.backup.never'))}</strong>
             ${manualStale
-              ? `<span class="badge badge-warn">${lastManual ? 'Hace más de 30 días' : 'Nunca exportada'}</span>`
-              : '<span class="badge badge-ok">Al día</span>'}
+              ? `<span class="badge badge-warn">${esc(lastManual ? t('settings.backup.older30') : t('settings.backup.neverExported'))}</span>`
+              : `<span class="badge badge-ok">${esc(t('settings.backup.upToDate'))}</span>`}
           </div>
           <div class="backup-status">
-            <span class="backup-status-label">Copia automática local</span>
-            <strong>${lastAuto ? formatDateTime(lastAuto) : 'Todavía ninguna'}</strong>
-            <span class="table-sub">${backupStorageAvailable() ? 'Se guardan las últimas 8 copias en este dispositivo.' : 'No disponible en este navegador.'}</span>
+            <span class="backup-status-label">${esc(t('settings.backup.auto'))}</span>
+            <strong>${lastAuto ? formatDateTime(lastAuto) : esc(t('settings.backup.noneYet'))}</strong>
+            <span class="table-sub">${esc(backupStorageAvailable() ? t('settings.backup.autoHint') : t('settings.backup.autoUnavailable'))}</span>
           </div>
         </div>
         <div class="data-actions">
-          <button class="btn btn-primary" data-action="export-data">${icon('download', 16)} Exportar copia</button>
-          <label class="btn btn-soft" for="import-file">${icon('upload', 16)} Importar copia</label>
-          <button class="btn btn-soft" data-action="open-backups">${icon('refresh', 16)} Ver copias automáticas</button>
+          <button class="btn btn-primary" data-action="export-data">${icon('download', 16)} ${esc(t('settings.backup.export'))}</button>
+          <label class="btn btn-soft" for="import-file">${icon('upload', 16)} ${esc(t('settings.backup.import'))}</label>
+          <button class="btn btn-soft" data-action="open-backups">${icon('refresh', 16)} ${esc(t('settings.backup.viewAuto'))}</button>
           <input id="import-file" type="file" accept="application/json,.json" hidden>
         </div>
         ${storage.supported ? `
           <div class="storage-status">
-            <span>${icon('info', 14)} Almacenamiento local: ${formatBytes(storage.usage)}${storage.quota ? ` de ${formatBytes(storage.quota)}` : ''}.</span>
+            <span>${icon('info', 14)} ${esc(t('settings.storage.local', { usage: formatBytes(storage.usage) }))}${storage.quota ? esc(t('settings.storage.of', { quota: formatBytes(storage.quota) })) : ''}.</span>
             ${storage.persisted
-              ? '<span class="badge badge-ok">Protegido</span>'
-              : '<button type="button" class="btn btn-soft btn-sm" data-action="persist-storage">Proteger almacenamiento</button>'}
+              ? `<span class="badge badge-ok">${esc(t('settings.storage.protected'))}</span>`
+              : `<button type="button" class="btn btn-soft btn-sm" data-action="persist-storage">${esc(t('settings.storage.protect'))}</button>`}
           </div>
         ` : ''}
         <div class="data-note">
           ${icon('info', 15)}
-          <p>Los datos se guardan solo en este navegador. Si limpias los datos del navegador o cambias de dispositivo sin exportar, se perderán.</p>
+          <p>${esc(t('settings.data.localNote'))}</p>
         </div>
         <div class="danger-zone">
-          <h4>Empezar de nuevo</h4>
+          <h4>${esc(t('settings.danger.title'))}</h4>
           <div class="danger-actions">
-            <button class="btn btn-soft" data-action="restore-demo">Restaurar datos de ejemplo</button>
-            <button class="btn btn-danger" data-action="clear-plan">Vaciar planificación</button>
+            <button class="btn btn-soft" data-action="restore-demo">${esc(t('settings.danger.restoreDemo'))}</button>
+            <button class="btn btn-danger" data-action="clear-plan">${esc(t('settings.danger.clear'))}</button>
           </div>
-          <p class="hint">"Vaciar planificación" elimina parcelas, bancales, siembras, cosechas, labores, costes, notas del cuaderno, tareas, semillas en stock y semilleros, pero conserva el catálogo de cultivos, los itinerarios y los ajustes.</p>
+          <p class="hint">${esc(t('settings.danger.hint'))}</p>
         </div>
       </section>
 
       <section class="card sync-card">
         <div class="card-head">
           <div>
-            <p class="eyebrow">Nube opcional</p>
-            <h3>Sincronización WebDAV</h3>
+            <p class="eyebrow">${esc(t('settings.sync.eyebrow'))}</p>
+            <h3>${esc(t('settings.sync.title'))}</h3>
           </div>
           ${sync.url && sync.passphrase
-            ? '<span class="badge badge-ok">Configurada</span>'
-            : '<span class="badge badge-neutral">Opcional</span>'}
+            ? `<span class="badge badge-ok">${esc(t('settings.sync.configured'))}</span>`
+            : `<span class="badge badge-neutral">${esc(t('settings.sync.optional'))}</span>`}
         </div>
-        <p class="settings-text">Si usas Nextcloud, ownCloud u otro servidor WebDAV, puedes compartir una copia cifrada de Surco entre varios dispositivos o personas con la misma URL y frase. Al sincronizar, Surco fusiona los cambios por entidad y gana la modificación más reciente en caso de conflicto.</p>
+        <p class="settings-text">${esc(t('settings.sync.text'))}</p>
         <form class="settings-form sync-form" data-form="sync-config" autocomplete="off">
           <label class="field">
-            <span>URL del archivo remoto</span>
+            <span>${esc(t('settings.sync.url'))}</span>
             <input id="sync-url" name="url" type="url" value="${esc(sync.url)}" placeholder="https://nube.ejemplo.com/remote.php/dav/files/usuario/Surco/surco.bin" autocomplete="off">
           </label>
           <div class="form-grid form-grid-2">
             <label class="field">
-              <span>Usuario</span>
+              <span>${esc(t('settings.sync.username'))}</span>
               <input id="sync-username" name="username" type="text" value="${esc(sync.username)}" autocomplete="off">
             </label>
             <label class="field">
-              <span>Contraseña o token</span>
+              <span>${esc(t('settings.sync.password'))}</span>
               <input id="sync-password" name="password" type="password" value="${esc(sync.password)}" autocomplete="new-password">
             </label>
           </div>
           <label class="field">
-            <span>Frase de cifrado</span>
+            <span>${esc(t('settings.sync.passphrase'))}</span>
             <input id="sync-passphrase" name="passphrase" type="password" value="${esc(sync.passphrase)}" minlength="8" autocomplete="new-password">
-            <small class="hint">Mínimo 8 caracteres. Debe ser la misma frase en todos los dispositivos. Si la pierdes, la copia remota no se puede abrir.</small>
+            <small class="hint">${esc(t('settings.sync.passphraseHint'))}</small>
           </label>
           <div class="form-grid form-grid-2">
             <label class="field">
-              <span>Nombre de usuario</span>
-              <input id="sync-user-name" name="userName" type="text" value="${esc(sync.userName || '')}" placeholder="Por ejemplo, Yapci" autocomplete="off">
-              <small class="hint">Sirve para identificar quién usa la nube compartida.</small>
+              <span>${esc(t('settings.sync.userName'))}</span>
+              <input id="sync-user-name" name="userName" type="text" value="${esc(sync.userName || '')}" placeholder="${esc(t('settings.sync.userNamePlaceholder'))}" autocomplete="off">
+              <small class="hint">${esc(t('settings.sync.userNameHint'))}</small>
             </label>
             <label class="check-item sync-auto">
               <input type="checkbox" name="auto" ${sync.auto ? 'checked' : ''}>
               <span class="check-item-body">
-                <strong>Sincronización automática</strong>
-                <small>Al abrir Surco y cada 5 minutos mientras esté abierto.</small>
+                <strong>${esc(t('settings.sync.auto'))}</strong>
+                <small>${esc(t('settings.sync.autoHint'))}</small>
               </span>
             </label>
           </div>
           <div class="form-actions">
-            <button class="btn btn-primary" type="submit">${icon('check', 16)} Guardar configuración</button>
+            <button class="btn btn-primary" type="submit">${icon('check', 16)} ${esc(t('settings.sync.save'))}</button>
           </div>
         </form>
         <div class="sync-actions">
-          <button type="button" class="btn btn-primary" data-action="sync-merge">${icon('refresh', 16)} Sincronizar ahora</button>
-          <button type="button" class="btn btn-soft" data-action="sync-upload">${icon('upload', 16)} Subir copia local</button>
-          <button type="button" class="btn btn-soft" data-action="sync-download">${icon('download', 16)} Descargar y reemplazar</button>
-          <button type="button" class="btn btn-ghost" data-action="sync-clear">Borrar credenciales</button>
+          <button type="button" class="btn btn-primary" data-action="sync-merge">${icon('refresh', 16)} ${esc(t('settings.sync.now'))}</button>
+          <button type="button" class="btn btn-soft" data-action="sync-upload">${icon('upload', 16)} ${esc(t('settings.sync.upload'))}</button>
+          <button type="button" class="btn btn-soft" data-action="sync-download">${icon('download', 16)} ${esc(t('settings.sync.download'))}</button>
+          <button type="button" class="btn btn-ghost" data-action="sync-clear">${esc(t('settings.sync.clear'))}</button>
         </div>
         ${sync.lastUploadAt || sync.lastDownloadAt || sync.lastSyncAt ? `
           <p class="hint">
-            ${sync.lastSyncAt ? `Última sincronización: ${formatDateTime(sync.lastSyncAt)}.` : ''}
-            ${sync.lastUploadAt ? `Última subida: ${formatDateTime(sync.lastUploadAt)}.` : ''}
-            ${sync.lastDownloadAt ? `Última descarga: ${formatDateTime(sync.lastDownloadAt)}.` : ''}
+            ${sync.lastSyncAt ? esc(t('settings.sync.lastSync', { date: formatDateTime(sync.lastSyncAt) })) : ''}
+            ${sync.lastUploadAt ? esc(t('settings.sync.lastUpload', { date: formatDateTime(sync.lastUploadAt) })) : ''}
+            ${sync.lastDownloadAt ? esc(t('settings.sync.lastDownload', { date: formatDateTime(sync.lastDownloadAt) })) : ''}
           </p>
         ` : ''}
-        ${sync.auto ? '<p class="hint">Sincronización automática activada para este dispositivo.</p>' : ''}
-        ${sync.userName ? `<p class="hint">Usuario de la nube: ${esc(sync.userName)}.</p>` : ''}
-        ${sync.lastError ? `<p class="hint">Último error de sincronización: ${esc(sync.lastError)}</p>` : ''}
+        ${sync.auto ? `<p class="hint">${esc(t('settings.sync.autoEnabled'))}</p>` : ''}
+        ${sync.userName ? `<p class="hint">${esc(t('settings.sync.cloudUser', { name: sync.userName }))}</p>` : ''}
+        ${sync.lastError ? `<p class="hint">${esc(t('settings.sync.lastError', { error: sync.lastError }))}</p>` : ''}
         <div class="data-note">
           ${icon('info', 15)}
-          <p>La URL, el usuario, la contraseña y la frase de cifrado se guardan solo en este navegador. El archivo remoto viaja cifrado con AES-GCM y no se incluye en las copias JSON.</p>
+          <p>${esc(t('settings.sync.note'))}</p>
         </div>
       </section>
 
       <section class="card about-card">
         <div class="card-head">
           <div>
-            <p class="eyebrow">Acerca de</p>
-            <h3>${APP_NAME} ${APP_VERSION}</h3>
+            <p class="eyebrow">${esc(t('settings.about.eyebrow'))}</p>
+            <h3>${esc(APP_NAME)} ${esc(APP_VERSION)}</h3>
           </div>
         </div>
         <div class="about-live">
-          <span class="badge badge-ok">En evolución continua</span>
+          <span class="badge badge-ok">${esc(t('settings.about.status'))}</span>
         </div>
-        <p class="settings-text">Un planificador de cultivos sencillo, en español y usable sin conexión. Inspirado en la filosofía de QROP y Brinjel, herramientas libres creadas por y para horticultores.</p>
-        <p class="settings-text">Surco es un proyecto vivo: cada actualización añade mejoras y funciones nuevas. Consulta las novedades en el <a href="docs/Surco-Manual-Usuario.pdf" target="_blank" rel="noopener">manual de usuario</a>.</p>
-        <p class="settings-text">Surco es una aplicación independiente: no comparte código, cuentas ni datos con QROP ni con Brinjel.</p>
-        <p class="settings-text">© 2026 Yapci Rodríguez Martín. Se distribuye bajo licencia <strong>MIT</strong>. El texto completo está en el archivo <code>LICENSE</code> y en <code>NOTICE</code>.</p>
+        <p class="settings-text">${esc(t('settings.about.text1'))}</p>
+        <p class="settings-text">${esc(t('settings.about.text2Before'))} <a href="docs/Surco-Manual-Usuario.pdf" target="_blank" rel="noopener">${esc(t('settings.about.manual'))}</a>${esc(t('settings.about.text2After'))}</p>
+        <p class="settings-text">${esc(t('settings.about.text3'))}</p>
+        <p class="settings-text">${esc(t('settings.about.license'))}</p>
         <div class="install-actions">
-          <button type="button" class="btn btn-soft" data-action="update-app">${icon('refresh', 16)} Actualizar app</button>
-          <button type="button" class="btn btn-soft" data-action="keyboard-help">${icon('checkSquare', 16)} Ver atajos de teclado</button>
+          <button type="button" class="btn btn-soft" data-action="update-app">${icon('refresh', 16)} ${esc(t('settings.about.update'))}</button>
+          <button type="button" class="btn btn-soft" data-action="keyboard-help">${icon('checkSquare', 16)} ${esc(t('settings.about.shortcuts'))}</button>
         </div>
-        <p class="about-note">Hecha para tener el huerto bajo control, sin depender de la nube.</p>
+        <p class="about-note">${esc(t('settings.about.note'))}</p>
       </section>
     </div>
   `;
