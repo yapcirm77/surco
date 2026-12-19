@@ -150,6 +150,7 @@ Está inspirada en la filosofía de **QROP** y **Brinjel**, herramientas libres 
 
 - [**Documentación técnica**](docs/Surco-Documentacion.pdf): para qué sirve Surco, modelos en los que se inspira, funcionalidades, arquitectura, modelo de datos, calidad, limitaciones y referencias.
 - [**Manual de usuario**](docs/Surco-Manual-Usuario.pdf): guía práctica paso a paso, desde la bienvenida y el asistente de inicio hasta las siembras, semillas y plantones con semillero real y stock, tareas repetibles, itinerarios, cosechas, mano de obra y costes, rentabilidad, informe de temporada, clima local, agronomía del suelo, edición por lotes, exportaciones, duplicado de temporada, copias automáticas, sincronización WebDAV, cuaderno con fotos en IndexedDB y atajos de teclado.
+- [**Inventario y plan de traducción al inglés**](docs/i18n/PLAN-TRADUCCION-EN.md): recuento de los textos de la interfaz, el catálogo y la documentación, y fases propuestas para añadir inglés.
 - [**Comparación con el Excel de rotaciones**](docs/COMPARACION-ROTACION-EXCEL.md): contraste de las fichas, marcos, familias, semilleros, abonos verdes y asociaciones del libro del Rincón con el catálogo de Surco.
 
 Los PDF incluyen portada, índice con números de página, marcadores y numeración, y están actualizados a la versión 1.10.0. Las fuentes HTML/CSS usadas para generarlos están en `docs/pdf-src/`.
