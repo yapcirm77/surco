@@ -2,7 +2,7 @@
 
 **Fecha:** 19/12/2026  
 **Versión:** 1.10.0  
-**Estado:** interfaz y catálogo traducidos; documentación pendiente.
+**Estado:** traducción completada de interfaz, catálogo y documentación.
 
 ## Hecho
 
@@ -35,8 +35,9 @@
 - **Vista de día**, **atajos de teclado**, **ayuda de instalación** y **copias automáticas**.
 - **Confirmaciones**: borrados, restauración, importación, copia remota, credenciales y planificación.
 - **Catálogo**: nombres de 59 cultivos, familias, variedades y notas de cultivo traducidos para la interfaz.
+- **Documentación**: `README.en.md`, manual de usuario en inglés y documentación técnica en inglés, con fuentes HTML y PDFs.
 - Fechas relativas, nombres de meses y días, números e importes usan el locales del idioma activo.
-- El service worker precachea los catálogos y usa la caché `surco-v1.10.0-i18n-pilot-13`.
+- El service worker precachea los catálogos y usa la caché `surco-v1.10.0-i18n-pilot-14`.
 - Pruebas de catálogos, marcadores, plurales y llamadas `t()`/`tn()`/`tc()`.
 
 ## Verificación
@@ -46,8 +47,8 @@
 
 ## Pendiente
 
-- Manual de usuario, documentación técnica y README en inglés.
-- Unificación de claves y revisión editorial final.
+- Mantener las traducciones sincronizadas con futuros cambios de la aplicación.
+- Revisión editorial continua.
 
 ## Nota
 
