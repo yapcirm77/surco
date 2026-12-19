@@ -2076,17 +2076,17 @@ function openBatchMoveModal() {
   }
   openModal(formModal({
     form: 'batch-move',
-    eyebrow: 'Edición por lotes',
-    title: 'Mover a bancal',
-    subtitle: `${selected.length} ${selected.length === 1 ? 'siembra seleccionada' : 'siembras seleccionadas'}. Elige el bancal de destino.`,
+    eyebrow: t('batch.eyebrow'),
+    title: t('batch.moveTitle'),
+    subtitle: t('batch.moveSubtitle', { selected: tn('batch.selectedPlantings', selected.length, { count: selected.length }) }),
     body: `
       <label class="field">
         <span>${esc(t('ui.label.destinationBed'))}</span>
         <select id="bm-bed" name="bedId" required>${bedOptions(state, '')}</select>
       </label>
-      <p class="hint">Se actualizará el bancal de cada siembra seleccionada. Las fechas, el cultivo y la variedad no cambian.</p>
+      <p class="hint">${esc(t('batch.moveHint'))}</p>
     `,
-    submitLabel: 'Mover siembras',
+    submitLabel: t('batch.moveSubmit'),
   }));
 }
 
@@ -2100,17 +2100,17 @@ function openBatchSeasonModal() {
   const target = Number(state.settings.season) + 1;
   openModal(formModal({
     form: 'batch-season',
-    eyebrow: 'Edición por lotes',
-    title: 'Cambiar temporada',
-    subtitle: `${selected.length} ${selected.length === 1 ? 'siembra seleccionada' : 'siembras seleccionadas'}. Las fechas se ajustan al mismo día y mes de la temporada destino.`,
+    eyebrow: t('batch.eyebrow'),
+    title: t('batch.seasonTitle'),
+    subtitle: t('batch.seasonSubtitle', { selected: tn('batch.selectedPlantings', selected.length, { count: selected.length }) }),
     body: `
       <label class="field">
         <span>${esc(t('ui.label.targetSeason'))}</span>
         <input id="bs-season" type="number" name="season" value="${target}" min="1900" max="2200" step="1" required>
       </label>
-      <p class="hint">Las labores y costes vinculados a esas siembras también pasarán a la temporada destino. Las cosechas ya registradas siguen vinculadas a la siembra.</p>
+      <p class="hint">${esc(t('batch.seasonHint'))}</p>
     `,
-    submitLabel: 'Cambiar temporada',
+    submitLabel: t('batch.seasonSubmit'),
   }));
 }
 
@@ -2123,17 +2123,17 @@ function openBatchShiftModal() {
   }
   openModal(formModal({
     form: 'batch-shift',
-    eyebrow: 'Edición por lotes',
-    title: 'Desplazar fechas',
-    subtitle: `${selected.length} ${selected.length === 1 ? 'siembra seleccionada' : 'siembras seleccionadas'}. Se moverán la siembra, el trasplante y la cosecha.`,
+    eyebrow: t('batch.eyebrow'),
+    title: t('batch.shiftTitle'),
+    subtitle: t('batch.shiftSubtitle', { selected: tn('batch.selectedPlantings', selected.length, { count: selected.length }) }),
     body: `
       <label class="field">
         <span>${esc(t('ui.label.shiftDays'))}</span>
         <input id="bd-days" type="number" name="days" value="7" min="-3650" max="3650" step="1" required>
       </label>
-      <p class="hint">Usa un número negativo para adelantar las fechas. El cambio se aplica a la fecha de siembra o plantación y se recalculan las demás.</p>
+      <p class="hint">${esc(t('batch.shiftHint'))}</p>
     `,
-    submitLabel: 'Desplazar fechas',
+    submitLabel: t('batch.shiftSubmit'),
   }));
 }
 
@@ -2148,17 +2148,17 @@ function openDuplicateSeasonModal() {
   const target = sourceSeason + 1;
   openModal(formModal({
     form: 'duplicate-season',
-    eyebrow: 'Temporada',
-    title: 'Duplicar temporada',
-    subtitle: `Se copiarán ${count} ${count === 1 ? 'siembra' : 'siembras'} de ${sourceSeason} a la temporada destino.`,
+    eyebrow: t('ui.label.season'),
+    title: t('batch.duplicateTitle'),
+    subtitle: tn('batch.duplicateSubtitle', count, { count, season: sourceSeason }),
     body: `
       <label class="field">
         <span>${esc(t('ui.label.targetSeason'))}</span>
         <input id="ds-season" type="number" name="toSeason" value="${target}" min="1900" max="2200" step="1" required>
       </label>
-      <p class="hint">Las fechas se ajustan al mismo día y mes de la temporada destino. Se mantienen las observaciones de cada siembra y los itinerarios aplicados. No se copian las notas del cuaderno, ni cosechas, labores o costes.</p>
+      <p class="hint">${esc(t('batch.duplicateHint'))}</p>
     `,
-    submitLabel: 'Duplicar temporada',
+    submitLabel: t('batch.duplicateSubmit'),
   }));
 }
 
@@ -2175,16 +2175,14 @@ function openTaskModal(prefillDate = todayISO(), taskId = null) {
   const dueDate = existing?.dueDate || prefillDate;
   openModal(formModal({
     form: 'task',
-    eyebrow: 'Tareas',
-    title: isEdit ? 'Editar tarea' : 'Nueva tarea',
-    subtitle: isEdit
-      ? 'Cambia la fecha, el texto o la repetición. Si la tarea ya está hecha, la repetición se aplicará a las siguientes.'
-      : 'Añade tareas manuales para riegos, compras, mantenimiento o lo que necesites recordar.',
+    eyebrow: t('tasks.title'),
+    title: isEdit ? t('task.form.editTitle') : t('tasks.new'),
+    subtitle: isEdit ? t('task.form.editSubtitle') : t('task.form.newSubtitle'),
     body: `
       <input type="hidden" name="id" value="${esc(existing?.id || '')}">
       <label class="field">
         <span>${esc(t('ui.label.taskTitle'))}</span>
-        <input name="title" type="text" maxlength="80" required autocomplete="off" placeholder="Ej. Comprar semillas de lechuga" value="${esc(existing?.title || '')}">
+        <input name="title" type="text" maxlength="80" required autocomplete="off" placeholder="${esc(t('task.form.titlePlaceholder'))}" value="${esc(existing?.title || '')}">
       </label>
       <div class="form-grid form-grid-2">
         <label class="field">
@@ -2194,21 +2192,21 @@ function openTaskModal(prefillDate = todayISO(), taskId = null) {
         <label class="field">
           <span>${esc(t('ui.label.repeat'))}</span>
           <select id="tf-recurrence" name="recurrence">
-            ${TASK_RECURRENCES.map((item) => `<option value="${item.id}" ${item.id === recurrence ? 'selected' : ''}>${esc(item.label)}</option>`).join('')}
+            ${TASK_RECURRENCES.map((item) => `<option value="${item.id}" ${item.id === recurrence ? 'selected' : ''}>${esc(t(`tasks.recurrence.${item.id}`))}</option>`).join('')}
           </select>
         </label>
       </div>
       <label class="field" id="tf-until-field">
         <span>${esc(t('ui.label.repeatUntil'))}</span>
         <input id="tf-until" name="repeatUntil" type="date" value="${esc(repeatUntil)}">
-        <small class="hint">Opcional. Si se deja vacío, la tarea se repite indefinidamente.</small>
+        <small class="hint">${esc(t('task.form.repeatHint'))}</small>
       </label>
       <label class="field">
         <span>${esc(t('ui.label.notes'))}</span>
-        <textarea name="notes" rows="2" placeholder="Detalles opcionales...">${esc(existing?.notes || '')}</textarea>
+        <textarea name="notes" rows="2" placeholder="${esc(t('task.form.notesPlaceholder'))}">${esc(existing?.notes || '')}</textarea>
       </label>
     `,
-    submitLabel: isEdit ? 'Guardar cambios' : 'Añadir tarea',
+    submitLabel: isEdit ? t('forms.saveChanges') : t('tasks.new'),
   }));
   wireTaskForm();
 }
@@ -2247,9 +2245,9 @@ function openSeedStockModal(stockId = null) {
   const isEdit = Boolean(existing);
   openModal(formModal({
     form: 'seed-stock',
-    eyebrow: 'Stock de semillas',
-    title: isEdit ? 'Editar semilla' : 'Añadir semilla',
-    subtitle: 'Guarda lo que tienes y Surco lo descontará de las listas de compra.',
+    eyebrow: t('seedStock.eyebrow'),
+    title: isEdit ? t('seedStock.editTitle') : t('seeds.addSeed'),
+    subtitle: t('seedStock.subtitle'),
     body: `
       <input type="hidden" name="id" value="${esc(existing?.id || '')}">
       <div class="form-grid form-grid-2">
@@ -2267,7 +2265,7 @@ function openSeedStockModal(stockId = null) {
       <div class="form-grid form-grid-3">
         <label class="field">
           <span>${esc(t('ui.label.lotOrPacket'))}</span>
-          <input name="label" type="text" maxlength="60" value="${esc(existing?.label || '')}" placeholder="Ej. Sobre 2026">
+          <input name="label" type="text" maxlength="60" value="${esc(existing?.label || '')}" placeholder="${esc(t('seedStock.labelPlaceholder'))}">
         </label>
         <label class="field">
           <span>${esc(t('ui.label.quantity'))}</span>
@@ -2276,7 +2274,7 @@ function openSeedStockModal(stockId = null) {
         <label class="field">
           <span>${esc(t('ui.label.unit'))}</span>
           <select name="unit">
-            ${SEED_STOCK_UNITS.map((unit) => `<option value="${unit.id}" ${unit.id === (existing?.unit || 'g') ? 'selected' : ''}>${esc(unit.label)}</option>`).join('')}
+            ${SEED_STOCK_UNITS.map((unit) => `<option value="${unit.id}" ${unit.id === (existing?.unit || 'g') ? 'selected' : ''}>${esc(t(`seeds.unit.${unit.id}`))}</option>`).join('')}
           </select>
         </label>
       </div>
@@ -2292,10 +2290,10 @@ function openSeedStockModal(stockId = null) {
       </div>
       <label class="field">
         <span>${esc(t('ui.label.notes'))}</span>
-        <textarea name="notes" rows="2" placeholder="Detalles opcionales...">${esc(existing?.notes || '')}</textarea>
+        <textarea name="notes" rows="2" placeholder="${esc(t('task.form.notesPlaceholder'))}">${esc(existing?.notes || '')}</textarea>
       </label>
     `,
-    submitLabel: isEdit ? 'Guardar cambios' : 'Añadir semilla',
+    submitLabel: isEdit ? t('forms.saveChanges') : t('seeds.addSeed'),
   }));
   wireSeedStockForm();
 }
@@ -2340,9 +2338,9 @@ function openNurseryModal(batchId = null) {
   const isEdit = Boolean(existing);
   openModal(formModal({
     form: 'nursery',
-    eyebrow: 'Semillero real',
-    title: isEdit ? 'Editar semillero' : 'Registrar semillero',
-    subtitle: 'Anota las bandejas reales, cuántas semillas sembraste y cómo va el nacimiento.',
+    eyebrow: t('nursery.form.eyebrow'),
+    title: isEdit ? t('nursery.form.editTitle') : t('seeds.registerNursery'),
+    subtitle: t('nursery.form.subtitle'),
     body: `
       <input type="hidden" name="id" value="${esc(existing?.id || '')}">
       <input type="hidden" name="season" value="${esc(season)}">
@@ -2391,15 +2389,15 @@ function openNurseryModal(batchId = null) {
         <label class="field">
           <span>${esc(t('ui.label.transplantDate'))}</span>
           <input name="transplantDate" type="date" value="${esc(transplantDate)}">
-          <small class="hint">Opcional. Si está vacía, se muestra la fecha prevista según el cultivo.</small>
+          <small class="hint">${esc(t('nursery.form.transplantDateHint'))}</small>
         </label>
         <label class="field">
           <span>${esc(t('ui.label.notes'))}</span>
-          <textarea name="notes" rows="2" placeholder="Sustrato, incidencias, observaciones...">${esc(notes)}</textarea>
+          <textarea name="notes" rows="2" placeholder="${esc(t('nursery.form.notesPlaceholder'))}">${esc(notes)}</textarea>
         </label>
       </div>
     `,
-    submitLabel: isEdit ? 'Guardar cambios' : 'Registrar semillero',
+    submitLabel: isEdit ? t('forms.saveChanges') : t('seeds.registerNursery'),
   }));
   wireNurseryForm(isEdit);
 }
@@ -2435,9 +2433,9 @@ function wireNurseryForm(isEdit = false) {
     const expected = crop?.daysNursery && sowInput.value
       ? addDays(sowInput.value, crop.daysNursery)
       : null;
-    preview.textContent = `${trays} ${pluralize(trays, 'bandeja', 'bandejas')} × ${cells} celdas = ${trays * cells} celdas.`
-      + `${expected ? ` Trasplante previsto: ${formatDate(expected, { year: true })}.` : ''}`
-      + ` Semillas sugeridas: ${suggestedSeeds()}.`;
+    preview.textContent = `${tc('seeds.tray', trays)} × ${t('catalog.crop.cells', { count: cells })} = ${t('catalog.crop.cells', { count: trays * cells })}.`
+      + `${expected ? t('nursery.form.expectedTransplant', { date: formatDate(expected, { year: true }) }) : ''}`
+      + t('nursery.form.suggestedSeeds', { count: suggestedSeeds() });
   }
 
   function updateVarietyOptions() {
@@ -2477,21 +2475,21 @@ function openItineraryModal(itineraryId = null) {
   const isEdit = Boolean(existing);
   openModal(formModal({
     form: 'itinerary',
-    eyebrow: 'Tareas personalizadas',
-    title: isEdit ? 'Editar itinerario' : 'Nuevo itinerario',
-    subtitle: 'Ponle un nombre y una descripción. Después podrás añadir las tareas que lo componen.',
+    eyebrow: t('itineraries.eyebrow'),
+    title: isEdit ? t('itineraries.edit') : t('itineraries.new'),
+    subtitle: t('itinerary.form.subtitle'),
     body: `
       <input type="hidden" name="id" value="${esc(isEdit ? existing.id : '')}">
       <label class="field">
         <span>${esc(t('ui.label.itineraryName'))}</span>
-        <input id="itf-name" name="name" type="text" maxlength="80" required autocomplete="off" value="${esc(existing?.name || '')}" placeholder="Ej. Cuidados del tomate">
+        <input id="itf-name" name="name" type="text" maxlength="80" required autocomplete="off" value="${esc(existing?.name || '')}" placeholder="${esc(t('itinerary.form.namePlaceholder'))}">
       </label>
       <label class="field">
         <span>${esc(t('ui.label.descriptionOptional'))}</span>
-        <textarea name="description" rows="2" placeholder="Para qué sirve o a qué cultivos lo aplicas...">${esc(existing?.description || '')}</textarea>
+        <textarea name="description" rows="2" placeholder="${esc(t('itinerary.form.descriptionPlaceholder'))}">${esc(existing?.description || '')}</textarea>
       </label>
     `,
-    submitLabel: isEdit ? 'Guardar cambios' : 'Crear itinerario',
+    submitLabel: isEdit ? t('forms.saveChanges') : t('itinerary.form.create'),
   }));
 }
 
@@ -2512,53 +2510,53 @@ function openItineraryTaskModal(itineraryId, taskId = null) {
   const direction = existing && Number(existing.offsetDays) < 0 ? 'before' : 'after';
   openModal(formModal({
     form: 'itinerary-task',
-    eyebrow: 'Itinerario',
-    title: isEdit ? 'Editar tarea' : 'Añadir tarea',
-    subtitle: `Tarea del itinerario «${itinerary.name}». La fecha se calculará al aplicarlo a cada siembra.`,
+    eyebrow: t('itineraries.card.eyebrow'),
+    title: isEdit ? t('itineraryTask.titleEdit') : t('itineraryTask.titleAdd'),
+    subtitle: t('itineraryTask.subtitle', { name: itinerary.name }),
     body: `
       <input type="hidden" name="id" value="${esc(isEdit ? existing.id : '')}">
       <input type="hidden" name="itineraryId" value="${esc(itinerary.id)}">
       <label class="field">
         <span>${esc(t('ui.label.taskTitle'))}</span>
-        <input name="title" type="text" list="itinerary-task-titles" maxlength="80" required autocomplete="off" value="${esc(existing?.title || '')}" placeholder="Ej. Tutorar">
+        <input name="title" type="text" list="itinerary-task-titles" maxlength="80" required autocomplete="off" value="${esc(existing?.title || '')}" placeholder="${esc(t('itineraryTask.placeholder'))}">
         <datalist id="itinerary-task-titles">
-          <option value="Revisar riego"></option>
-          <option value="Escardar"></option>
-          <option value="Acolchar"></option>
-          <option value="Tutorar"></option>
-          <option value="Podar chupones"></option>
-          <option value="Abonar"></option>
-          <option value="Tratar plagas"></option>
-          <option value="Desherbar"></option>
+          <option value="${esc(t('itineraryTask.suggestion.water'))}"></option>
+          <option value="${esc(t('itineraryTask.suggestion.weed'))}"></option>
+          <option value="${esc(t('itineraryTask.suggestion.mulch'))}"></option>
+          <option value="${esc(t('itineraryTask.suggestion.stake'))}"></option>
+          <option value="${esc(t('itineraryTask.suggestion.prune'))}"></option>
+          <option value="${esc(t('itineraryTask.suggestion.fertilize'))}"></option>
+          <option value="${esc(t('itineraryTask.suggestion.pests'))}"></option>
+          <option value="${esc(t('itineraryTask.suggestion.hoeing'))}"></option>
         </datalist>
       </label>
       <div class="form-grid form-grid-2">
         <label class="field">
           <span>${esc(t('ui.label.plantingMilestone'))}</span>
           <select name="anchor" required>
-            ${ITINERARY_ANCHORS.map((anchor) => `<option value="${esc(anchor.id)}" ${anchor.id === (existing?.anchor || 'planting') ? 'selected' : ''}>${esc(anchor.label)}</option>`).join('')}
+            ${ITINERARY_ANCHORS.map((anchor) => `<option value="${esc(anchor.id)}" ${anchor.id === (existing?.anchor || 'planting') ? 'selected' : ''}>${esc(t(`itineraries.anchor.${anchor.id}`))}</option>`).join('')}
           </select>
         </label>
         <label class="field">
           <span>${esc(t('ui.label.milestoneRelation'))}</span>
           <select name="direction">
-            <option value="after" ${direction === 'after' ? 'selected' : ''}>Después</option>
-            <option value="before" ${direction === 'before' ? 'selected' : ''}>Antes</option>
+            <option value="after" ${direction === 'after' ? 'selected' : ''}>${esc(t('itineraryTask.directionAfter'))}</option>
+            <option value="before" ${direction === 'before' ? 'selected' : ''}>${esc(t('itineraryTask.directionBefore'))}</option>
           </select>
         </label>
       </div>
       <label class="field">
         <span>${esc(t('ui.label.daysDifference'))}</span>
         <input name="days" type="number" min="0" max="365" step="1" value="${esc(days)}" required>
-        <small class="hint">Usa 0 para el mismo día. Por ejemplo, 7 días después del paso al bancal o 14 días antes del inicio de cosecha.</small>
+        <small class="hint">${esc(t('itineraryTask.daysHint'))}</small>
       </label>
       <label class="field">
         <span>${esc(t('ui.label.notesOptional'))}</span>
-        <textarea name="notes" rows="2" placeholder="Detalles para hacer la tarea...">${esc(existing?.notes || '')}</textarea>
+        <textarea name="notes" rows="2" placeholder="${esc(t('itineraryTask.notesPlaceholder'))}">${esc(existing?.notes || '')}</textarea>
       </label>
-      <p class="hint">Si una siembra no tiene el hito elegido, por ejemplo «Siembra en semillero» en una siembra directa, esta tarea se omite para esa siembra.</p>
+      <p class="hint">${esc(t('itineraryTask.omitHint'))}</p>
     `,
-    submitLabel: isEdit ? 'Guardar tarea' : 'Añadir tarea',
+    submitLabel: isEdit ? t('itineraryTask.save') : t('itineraryTask.titleAdd'),
   }));
 }
 
@@ -2573,9 +2571,9 @@ function openItineraryApplyModal(itineraryId) {
   const plantings = seasonPlantings(state, season);
   if (plantings.length === 0) {
     openModal(`
-      ${modalHead('Itinerario', itinerary.name, `Temporada ${season}`)}
+      ${modalHead(t('itineraries.card.eyebrow'), itinerary.name, `${t('ui.label.season')} ${season}`)}
       <div class="modal-body">
-        <p class="muted">No hay siembras en la temporada ${esc(season)}. Crea una siembra en el plan y vuelve a aplicar el itinerario.</p>
+        <p class="muted">${esc(t('itineraryApply.empty', { season }))}</p>
       </div>
       <div class="modal-foot">
         <button type="button" class="btn btn-ghost" data-action="close-modal">${esc(t('forms.close'))}</button>
@@ -2586,9 +2584,9 @@ function openItineraryApplyModal(itineraryId) {
   const selected = new Set(plantings.filter((planting) => (planting.itineraryIds || []).includes(itinerary.id)).map((planting) => planting.id));
   openModal(formModal({
     form: 'itinerary-apply',
-    eyebrow: 'Itinerario',
-    title: `Aplicar «${itinerary.name}»`,
-    subtitle: `Marca las siembras de la temporada ${season} que deben recibir este itinerario.`,
+    eyebrow: t('itineraries.card.eyebrow'),
+    title: t('itineraryApply.title', { name: itinerary.name }),
+    subtitle: t('itineraryApply.subtitle', { season }),
     body: `
       <input type="hidden" name="itineraryId" value="${esc(itinerary.id)}">
       <div class="check-list itinerary-apply-list">
@@ -2600,16 +2598,16 @@ function openItineraryApplyModal(itineraryId) {
             <label class="check-item">
               <input type="checkbox" name="plantingIds" value="${esc(planting.id)}" ${selected.has(planting.id) ? 'checked' : ''}>
               <span class="check-item-body">
-                <strong>${cropIconContent(crop, 16)} ${esc(crop?.name || 'Cultivo')}${variety ? ` · ${esc(variety.name)}` : ''}</strong>
-                <small>${esc(bed?.name || 'Sin bancal')} · Siembra ${esc(formatDate(planting.sowDate, { year: true }))}</small>
+                <strong>${cropIconContent(crop, 16)} ${esc(crop?.name || t('itineraryApply.plantingFallback'))}${variety ? ` · ${esc(variety.name)}` : ''}</strong>
+                <small>${esc(bed?.name || t('itineraryApply.noBed'))} · ${esc(t('itineraryApply.sowingDate', { date: formatDate(planting.sowDate, { year: true }) }))}</small>
               </span>
             </label>
           `;
         }).join('')}
       </div>
-      <p class="hint">Las tareas cuyo hito no exista en una siembra se omitirán para ella. Si desmarcas una siembra, dejarás de ver sus tareas de este itinerario.</p>
+      <p class="hint">${esc(t('itineraryApply.hint'))}</p>
     `,
-    submitLabel: 'Guardar aplicación',
+    submitLabel: t('itineraryApply.save'),
   }));
 }
 
