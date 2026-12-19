@@ -18,8 +18,11 @@
 - **Mapa de campo**: parcelas, camas, leyendas y acciones.
 - **Rotaciones**: resumen, tarjetas por bancal, avisos y estados vacíos.
 - **Itinerarios**: tarjetas, tareas, anclas y desplazamientos de fechas.
+- **Mano de obra y costes**: tarjetas, resumen por cultivo, avisos y estados vacíos.
+- **Catálogo**: fichas de cultivos, variedades, asociaciones y estados vacíos.
+- **Clima local**: previsión, ventanas de cultivo, avisos, sensibilidad y formulario.
 - Fechas relativas, nombres de meses y días, números e importes usan el locales del idioma activo.
-- El service worker precachea los catálogos y usa la caché `surco-v1.10.0-i18n-pilot-2`.
+- El service worker precachea los catálogos y usa la caché `surco-v1.10.0-i18n-pilot-3`.
 - Pruebas de catálogos, marcadores, plurales y llamadas `t()`/`tn()`/`tc()`.
 
 ## Verificación
@@ -29,7 +32,7 @@
 
 ## Pendiente
 
-- Resto de vistas: Semillas, Cosechas, Ventas, Costes, Cuaderno, Catálogo, Informe, Clima y el resto de Ajustes.
+- Resto de vistas: Semillas, Cosechas, Ventas, Cuaderno, Informe y el resto de Ajustes.
 - Formularios y mensajes de `js/app.js` (altas, edición, borrado, validaciones y toasts).
 - Textos de `actions.js`, `constants.js`, `seed.js` y demás módulos auxiliares.
 - Catálogo de cultivos, variedades, familias y datos de ejemplo.
