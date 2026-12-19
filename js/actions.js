@@ -40,6 +40,7 @@ import {
   TASK_RECURRENCE_LABELS,
 } from './constants.js';
 import { addDays, addMonths, formatNumber, normalizeText, toCsv, todayISO, uid } from './utils.js';
+import { t } from './i18n.js';
 import { savePhoto } from './photos.js';
 import { mergeStates } from './sync.js';
 
@@ -270,14 +271,14 @@ export function deleteBed(id) {
 export function saveBedCover(input, existingId = null) {
   return update((state) => {
     const bed = state.beds.find((item) => item.id === input.bedId);
-    if (!bed) throw new Error('Selecciona un bancal válido.');
+    if (!bed) throw new Error(t('errors.bedRequired'));
     const kind = BED_COVER_KINDS.some((item) => item.id === input.kind) ? input.kind : 'rest';
     const fromDate = String(input.fromDate || '');
     const toDate = String(input.toDate || fromDate);
-    if (!fromDate) throw new Error('Indica la fecha de inicio.');
-    if (toDate < fromDate) throw new Error('La fecha final no puede ser anterior al inicio.');
+    if (!fromDate) throw new Error(t('errors.startDateRequired'));
+    if (toDate < fromDate) throw new Error(t('errors.endDateBeforeStart'));
     const species = String(input.species || '').trim();
-    if (kind === 'green-manure' && !species) throw new Error('Indica la especie de abono verde.');
+    if (kind === 'green-manure' && !species) throw new Error(t('errors.greenManureSpecies'));
     const season = Number(input.season) || Number(fromDate.slice(0, 4)) || state.settings.season;
     const payload = {
       bedId: bed.id,
@@ -290,7 +291,7 @@ export function saveBedCover(input, existingId = null) {
     };
     if (existingId) {
       const cover = (state.bedCovers || []).find((item) => item.id === existingId);
-      if (!cover) throw new Error('El descanso o abono verde ya no existe.');
+      if (!cover) throw new Error(t('errors.bedCoverMissing'));
       Object.assign(cover, payload);
       return cover;
     }
@@ -390,8 +391,8 @@ export function saveAssociation(input, existingId = null) {
   return update((state) => {
     const cropA = state.crops.find((crop) => crop.id === input.cropA);
     const cropB = state.crops.find((crop) => crop.id === input.cropB);
-    if (!cropA || !cropB) throw new Error('Selecciona dos cultivos válidos.');
-    if (cropA.id === cropB.id) throw new Error('Elige dos cultivos distintos.');
+    if (!cropA || !cropB) throw new Error(t('errors.twoCropsValid'));
+    if (cropA.id === cropB.id) throw new Error(t('errors.twoDifferentCrops'));
     const type = ASSOCIATION_TYPES.some((item) => item.id === input.type) ? input.type : 'good';
     const notes = String(input.notes || '');
     const duplicate = (state.associations || []).find((item) => (
@@ -404,7 +405,7 @@ export function saveAssociation(input, existingId = null) {
     }
     if (existingId) {
       const association = (state.associations || []).find((item) => item.id === existingId);
-      if (!association) throw new Error('La asociación ya no existe.');
+      if (!association) throw new Error(t('errors.associationMissing'));
       Object.assign(association, { cropA: cropA.id, cropB: cropB.id, type, notes });
       return association;
     }
@@ -430,7 +431,7 @@ export function addVariety(cropId, name) {
       cropId,
       name: String(name || '').trim(),
     };
-    if (!variety.name) throw new Error('Escribe un nombre para la variedad.');
+    if (!variety.name) throw new Error(t('errors.varietyName'));
     state.varieties.push(variety);
     return variety;
   });
@@ -466,9 +467,9 @@ export function savePlanting(input, existingId = null) {
   return update((state) => {
     const crop = state.crops.find((item) => item.id === input.cropId);
     const bed = state.beds.find((item) => item.id === input.bedId);
-    if (!crop) throw new Error('Selecciona un cultivo válido.');
-    if (!bed) throw new Error('Selecciona un bancal válido.');
-    if (!input.sowDate) throw new Error('Indica una fecha de siembra o plantación.');
+    if (!crop) throw new Error(t('errors.cropRequired'));
+    if (!bed) throw new Error(t('errors.bedRequired'));
+    if (!input.sowDate) throw new Error(t('errors.plantingDateRequired'));
 
     const varietyId = input.varietyId && state.varieties.some((variety) => variety.id === input.varietyId && variety.cropId === input.cropId)
       ? input.varietyId
@@ -478,7 +479,7 @@ export function savePlanting(input, existingId = null) {
       : (Number(input.daysNursery) > 0 ? 'self' : 'direct');
     const requestedNursery = Math.max(0, Number(input.daysNursery) || 0);
     if (startType === 'self' && requestedNursery <= 0) {
-      throw new Error('Indica al menos un día en semillero para las plántulas hechas en casa.');
+      throw new Error(t('errors.nurseryDaysRequired'));
     }
     const daysNursery = startType === 'self' ? requestedNursery : 0;
 
@@ -512,7 +513,7 @@ export function savePlanting(input, existingId = null) {
 
     if (existingId) {
       const planting = existingPlanting;
-      if (!planting) throw new Error('La siembra ya no existe.');
+      if (!planting) throw new Error(t('errors.plantingMissing'));
       const nextItineraries = new Set(itineraryIds);
       for (const itineraryId of planting.itineraryIds || []) {
         if (!nextItineraries.has(itineraryId)) {
@@ -546,8 +547,8 @@ export function movePlanting(id, bedId) {
   return update((state) => {
     const planting = state.plantings.find((item) => item.id === id);
     const bed = state.beds.find((item) => item.id === bedId);
-    if (!planting) throw new Error('La siembra ya no existe.');
-    if (!bed) throw new Error('El bancal de destino ya no existe.');
+    if (!planting) throw new Error(t('errors.plantingMissing'));
+    if (!bed) throw new Error(t('errors.targetBedMissing'));
     planting.bedId = bed.id;
     return planting;
   });
@@ -556,9 +557,9 @@ export function movePlanting(id, bedId) {
 export function batchMovePlantings(ids, bedId) {
   return update((state) => {
     const bed = state.beds.find((item) => item.id === bedId);
-    if (!bed) throw new Error('Selecciona un bancal válido.');
+    if (!bed) throw new Error(t('errors.bedRequired'));
     const plantings = selectedPlantings(state, ids);
-    if (!plantings.length) throw new Error('Selecciona al menos una siembra.');
+    if (!plantings.length) throw new Error(t('errors.selectPlantings'));
     for (const planting of plantings) planting.bedId = bed.id;
     return plantings.length;
   });
@@ -567,9 +568,9 @@ export function batchMovePlantings(ids, bedId) {
 export function batchShiftPlantings(ids, days) {
   return update((state) => {
     const shift = Math.round(Number(days) || 0);
-    if (!shift) throw new Error('Indica un número de días distinto de cero.');
+    if (!shift) throw new Error(t('errors.shiftDays'));
     const plantings = selectedPlantings(state, ids);
-    if (!plantings.length) throw new Error('Selecciona al menos una siembra.');
+    if (!plantings.length) throw new Error(t('errors.selectPlantings'));
     for (const planting of plantings) {
       planting.sowDate = addDays(planting.sowDate, shift);
       Object.assign(planting, computeDates({
@@ -587,10 +588,10 @@ export function batchSetPlantingSeason(ids, season) {
   return update((state) => {
     const targetSeason = Number(season);
     if (!Number.isInteger(targetSeason) || targetSeason < 1900 || targetSeason > 2200) {
-      throw new Error('Indica una temporada válida.');
+      throw new Error(t('errors.seasonRequired'));
     }
     const plantings = selectedPlantings(state, ids);
-    if (!plantings.length) throw new Error('Selecciona al menos una siembra.');
+    if (!plantings.length) throw new Error(t('errors.selectPlantings'));
     const plantingIds = new Set(plantings.map((planting) => planting.id));
     for (const planting of plantings) {
       planting.season = targetSeason;
@@ -612,7 +613,7 @@ export function batchSetPlantingSeason(ids, season) {
 export function deletePlantings(ids) {
   return update((state) => {
     const plantings = selectedPlantings(state, ids);
-    if (!plantings.length) throw new Error('Selecciona al menos una siembra.');
+    if (!plantings.length) throw new Error(t('errors.selectPlantings'));
     cleanupProgressForPlantings(state, plantings);
     cleanupHarvestsForPlantings(state, plantings);
     cleanupNotesForPlantings(state, plantings);
@@ -628,11 +629,11 @@ export function duplicateSeason({ fromSeason, toSeason }) {
     const sourceSeason = Number(fromSeason) || Number(state.settings.season);
     const targetSeason = Number(toSeason);
     if (!Number.isInteger(targetSeason) || targetSeason < 1900 || targetSeason > 2200) {
-      throw new Error('Indica una temporada válida.');
+      throw new Error(t('errors.seasonRequired'));
     }
-    if (targetSeason === sourceSeason) throw new Error('La temporada destino debe ser distinta.');
+    if (targetSeason === sourceSeason) throw new Error(t('errors.targetSeasonDifferent'));
     const source = seasonPlantings(state, sourceSeason);
-    if (!source.length) throw new Error(`No hay siembras en la temporada ${sourceSeason}.`);
+    if (!source.length) throw new Error(t('errors.noPlantingsInSeason', { season: sourceSeason }));
     const itineraryIds = new Set((state.itineraries || []).map((itinerary) => itinerary.id));
     const copies = source.map((planting) => {
       const sowDate = dateInSeason(planting.sowDate, targetSeason);
@@ -669,13 +670,13 @@ export function duplicateSeason({ fromSeason, toSeason }) {
 export function saveSeedStock(input, existingId = null) {
   return update((state) => {
     const crop = state.crops.find((item) => item.id === input.cropId);
-    if (!crop) throw new Error('Selecciona un cultivo válido.');
+    if (!crop) throw new Error(t('errors.cropRequired'));
     const varietyId = input.varietyId
       && state.varieties.some((variety) => variety.id === input.varietyId && variety.cropId === input.cropId)
       ? input.varietyId
       : null;
     const quantity = Number(input.quantity);
-    if (!Number.isFinite(quantity) || quantity <= 0) throw new Error('Indica una cantidad mayor que cero.');
+    if (!Number.isFinite(quantity) || quantity <= 0) throw new Error(t('errors.quantityPositive'));
     const unit = SEED_STOCK_UNITS.some((item) => item.id === input.unit) ? input.unit : 'g';
     const now = new Date().toISOString();
     const existing = existingId ? state.seedStock?.find((item) => item.id === existingId) : null;
@@ -712,18 +713,18 @@ export function deleteSeedStock(id) {
 export function saveNurseryBatch(input, existingId = null) {
   return update((state) => {
     const crop = state.crops.find((item) => item.id === input.cropId);
-    if (!crop) throw new Error('Selecciona un cultivo válido.');
+    if (!crop) throw new Error(t('errors.cropRequired'));
     const varietyId = input.varietyId
       && state.varieties.some((variety) => variety.id === input.varietyId && variety.cropId === input.cropId)
       ? input.varietyId
       : null;
-    if (!input.sowDate) throw new Error('Indica la fecha de siembra en semillero.');
+    if (!input.sowDate) throw new Error(t('errors.nurserySowDateRequired'));
     const trays = Math.round(Number(input.trays) || 0);
     const trayCells = Math.round(Number(input.trayCells) || 0);
-    if (trays < 1) throw new Error('Indica al menos una bandeja.');
-    if (trayCells < 1) throw new Error('Indica cuántas celdas tiene cada bandeja.');
+    if (trays < 1) throw new Error(t('errors.traysRequired'));
+    if (trayCells < 1) throw new Error(t('errors.trayCellsRequired'));
     const sownSeeds = Math.round(Number(input.sownSeeds) || 0);
-    if (sownSeeds < 1) throw new Error('Indica cuántas semillas has sembrado.');
+    if (sownSeeds < 1) throw new Error(t('errors.sownSeedsRequired'));
     const germinated = Math.min(sownSeeds, Math.max(0, Math.round(Number(input.germinated) || 0)));
     const transplanted = Math.min(germinated, Math.max(0, Math.round(Number(input.transplanted) || 0)));
     const now = new Date().toISOString();
@@ -764,18 +765,18 @@ export function deleteNurseryBatch(id) {
 export function saveHarvest(input, existingId = null) {
   return update((state) => {
     const planting = state.plantings.find((item) => item.id === input.plantingId);
-    if (!planting) throw new Error('Selecciona una siembra válida.');
-    if (!input.date) throw new Error('Indica la fecha de la cosecha.');
+    if (!planting) throw new Error(t('errors.harvestPlantingRequired'));
+    if (!input.date) throw new Error(t('errors.harvestDateRequired'));
     const quantity = Number(input.quantity);
     if (!Number.isFinite(quantity) || quantity <= 0) {
-      throw new Error('La cantidad debe ser mayor que cero.');
+      throw new Error(t('errors.harvestQuantityPositive'));
     }
     if (!HARVEST_UNITS.some((unit) => unit.id === input.unit)) {
-      throw new Error('Selecciona una unidad válida.');
+      throw new Error(t('errors.harvestUnitRequired'));
     }
     const quality = String(input.quality || '').trim();
     if (quality && !HARVEST_QUALITIES.includes(quality)) {
-      throw new Error('La calidad seleccionada no es válida.');
+      throw new Error(t('errors.harvestQualityInvalid'));
     }
 
     const payload = {
@@ -793,7 +794,7 @@ export function saveHarvest(input, existingId = null) {
 
     if (existingId) {
       const harvest = (state.harvests || []).find((item) => item.id === existingId);
-      if (!harvest) throw new Error('La cosecha ya no existe.');
+      if (!harvest) throw new Error(t('errors.harvestMissing'));
       Object.assign(harvest, payload, { updatedAt: new Date().toISOString() });
       return harvest;
     }
@@ -955,7 +956,7 @@ function costEntrySnapshot(state, plantingId) {
     return { plantingId: null, plantingLabel: '', cropId: null, cropName: '' };
   }
   const planting = state.plantings.find((item) => item.id === plantingId);
-  if (!planting) throw new Error('La siembra seleccionada ya no existe.');
+  if (!planting) throw new Error(t('errors.selectedPlantingMissing'));
   const crop = state.crops.find((item) => item.id === planting.cropId);
   return {
     plantingId: planting.id,
@@ -968,16 +969,16 @@ function costEntrySnapshot(state, plantingId) {
 export function saveLabor(input, existingId = null) {
   return update((state) => {
     const existing = existingId ? (state.labor || []).find((entry) => entry.id === existingId) : null;
-    if (existingId && !existing) throw new Error('La labor ya no existe.');
+    if (existingId && !existing) throw new Error(t('errors.laborMissing'));
     const description = String(input.description || '').trim();
-    if (!description) throw new Error('Escribe una descripción para la labor.');
-    if (!input.date) throw new Error('Indica la fecha de la labor.');
+    if (!description) throw new Error(t('errors.laborDescription'));
+    if (!input.date) throw new Error(t('errors.laborDate'));
     const minutes = Number(input.minutes);
-    if (!Number.isFinite(minutes) || minutes <= 0) throw new Error('El tiempo debe ser mayor que cero.');
+    if (!Number.isFinite(minutes) || minutes <= 0) throw new Error(t('errors.laborMinutes'));
     const rawRate = input.hourlyRate === null || input.hourlyRate === undefined || input.hourlyRate === ''
       ? state.settings.laborRate
       : Number(input.hourlyRate);
-    if (!Number.isFinite(rawRate) || rawRate < 0) throw new Error('El coste por hora no es válido.');
+    if (!Number.isFinite(rawRate) || rawRate < 0) throw new Error(t('errors.laborRate'));
 
     const plantingId = input.plantingId === undefined
       ? (existing?.plantingId || null)
@@ -1020,14 +1021,14 @@ export function deleteLabor(id) {
 export function saveCost(input, existingId = null) {
   return update((state) => {
     const existing = existingId ? (state.costs || []).find((entry) => entry.id === existingId) : null;
-    if (existingId && !existing) throw new Error('El coste ya no existe.');
+    if (existingId && !existing) throw new Error(t('errors.costMissing'));
     const description = String(input.description || '').trim();
-    if (!description) throw new Error('Escribe una descripción para el coste.');
-    if (!input.date) throw new Error('Indica la fecha del coste.');
+    if (!description) throw new Error(t('errors.costDescription'));
+    if (!input.date) throw new Error(t('errors.costDate'));
     const amount = Number(input.amount);
-    if (!Number.isFinite(amount) || amount <= 0) throw new Error('El importe debe ser mayor que cero.');
+    if (!Number.isFinite(amount) || amount <= 0) throw new Error(t('errors.costAmount'));
     if (!COST_CATEGORIES.some((category) => category.id === input.category)) {
-      throw new Error('Selecciona una categoría válida.');
+      throw new Error(t('errors.costCategory'));
     }
 
     const plantingId = input.plantingId === undefined
@@ -1071,23 +1072,23 @@ export function deleteCost(id) {
 export function saveNote(input, existingId = null) {
   return update((state) => {
     const existing = existingId ? (state.notes || []).find((note) => note.id === existingId) : null;
-    if (existingId && !existing) throw new Error('La nota ya no existe.');
+    if (existingId && !existing) throw new Error(t('errors.noteMissing'));
     const title = String(input.title || '').trim();
-    if (!title) throw new Error('Escribe un título para la nota.');
-    if (!input.date) throw new Error('Indica la fecha de la nota.');
+    if (!title) throw new Error(t('errors.noteTitle'));
+    if (!input.date) throw new Error(t('errors.noteDate'));
 
     const plantingId = input.plantingId === undefined
       ? (existing?.plantingId || null)
       : (input.plantingId || null);
     const planting = plantingId ? state.plantings.find((item) => item.id === plantingId) : null;
-    if (plantingId && !planting) throw new Error('La siembra seleccionada ya no existe.');
+    if (plantingId && !planting) throw new Error(t('errors.selectedPlantingMissing'));
 
     const photo = input.photo === undefined ? (existing?.photo || '') : String(input.photo || '');
     if (photo && !/^data:image\//i.test(photo)) {
-      throw new Error('La foto no tiene un formato válido.');
+      throw new Error(t('errors.photoFormat'));
     }
     if (photo.length > NOTE_PHOTO_MAX_CHARS) {
-      throw new Error('La foto es demasiado grande. Elige una imagen más pequeña.');
+      throw new Error(t('errors.photoTooLarge'));
     }
     const previousPhoto = existing?.photo || '';
     let photoId = existing?.photoId || '';
@@ -1138,7 +1139,7 @@ export function deleteNote(id) {
 export function addItinerary({ name, description = '' }) {
   return update((state) => {
     const trimmed = String(name || '').trim();
-    if (!trimmed) throw new Error('Escribe un nombre para el itinerario.');
+    if (!trimmed) throw new Error(t('errors.itineraryName'));
     const itinerary = {
       id: uid('itinerary'),
       name: trimmed,
@@ -1154,7 +1155,7 @@ export function addItinerary({ name, description = '' }) {
 export function updateItinerary(id, data) {
   return update((state) => {
     const itinerary = (state.itineraries || []).find((item) => item.id === id);
-    if (!itinerary) throw new Error('El itinerario ya no existe.');
+    if (!itinerary) throw new Error(t('errors.itineraryMissing'));
     itinerary.name = String(data.name || itinerary.name).trim() || itinerary.name;
     itinerary.description = data.description ?? itinerary.description;
     return itinerary;
@@ -1177,7 +1178,7 @@ export function deleteItinerary(id) {
 export function duplicateItinerary(id) {
   return update((state) => {
     const source = (state.itineraries || []).find((item) => item.id === id);
-    if (!source) throw new Error('El itinerario ya no existe.');
+    if (!source) throw new Error(t('errors.itineraryMissing'));
     const copy = {
       id: uid('itinerary'),
       name: `${source.name} (copia)`,
@@ -1199,11 +1200,11 @@ export function duplicateItinerary(id) {
 export function saveItineraryTask(itineraryId, input, existingId = null) {
   return update((state) => {
     const itinerary = (state.itineraries || []).find((item) => item.id === itineraryId);
-    if (!itinerary) throw new Error('El itinerario ya no existe.');
+    if (!itinerary) throw new Error(t('errors.itineraryMissing'));
     const title = String(input.title || '').trim();
-    if (!title) throw new Error('Escribe un título para la tarea.');
+    if (!title) throw new Error(t('errors.taskTitle'));
     if (!ITINERARY_ANCHORS.some((item) => item.id === input.anchor)) {
-      throw new Error('Selecciona un hito válido.');
+      throw new Error(t('errors.milestone'));
     }
     const offsetDays = Math.max(-365, Math.min(365, Math.round(Number(input.offsetDays) || 0)));
     const payload = {
@@ -1215,7 +1216,7 @@ export function saveItineraryTask(itineraryId, input, existingId = null) {
 
     if (existingId) {
       const task = (itinerary.tasks || []).find((item) => item.id === existingId);
-      if (!task) throw new Error('La tarea del itinerario ya no existe.');
+      if (!task) throw new Error(t('errors.itineraryTaskMissing'));
       Object.assign(task, payload);
       return task;
     }
@@ -1242,7 +1243,7 @@ export function deleteItineraryTask(itineraryId, taskId) {
 export function setItineraryPlantings(itineraryId, plantingIds, season = null) {
   return update((state) => {
     const itinerary = (state.itineraries || []).find((item) => item.id === itineraryId);
-    if (!itinerary) throw new Error('El itinerario ya no existe.');
+    if (!itinerary) throw new Error(t('errors.itineraryMissing'));
     const targetSeason = season === null || season === undefined ? Number(state.settings.season) : Number(season);
     const selected = new Set(plantingIds || []);
     let applied = 0;
@@ -1341,7 +1342,7 @@ export function addManualTask({ title, dueDate, notes, recurrence = 'none', repe
       nextTaskId: null,
       createdAt: new Date().toISOString(),
     };
-    if (!task.title) throw new Error('Escribe un título para la tarea.');
+    if (!task.title) throw new Error(t('errors.taskTitle'));
     state.manualTasks.push(task);
     return task;
   });
@@ -1350,10 +1351,10 @@ export function addManualTask({ title, dueDate, notes, recurrence = 'none', repe
 export function updateManualTask(id, patch) {
   return update((state) => {
     const task = state.manualTasks.find((item) => item.id === id);
-    if (!task) throw new Error('La tarea ya no existe.');
+    if (!task) throw new Error(t('errors.taskMissing'));
     if (patch.title !== undefined) {
       const title = String(patch.title || '').trim();
-      if (!title) throw new Error('Escribe un título para la tarea.');
+      if (!title) throw new Error(t('errors.taskTitle'));
       task.title = title;
     }
     if (patch.dueDate !== undefined) task.dueDate = patch.dueDate || task.dueDate;
@@ -1451,10 +1452,10 @@ export function toggleTask(task) {
 export function postponeTask(task, days) {
   return update((state) => {
     const shift = Math.round(Number(days) || 0);
-    if (!shift) throw new Error('Indica un número de días distinto de cero.');
+    if (!shift) throw new Error(t('errors.shiftDays'));
     if (task.auto) {
       const progress = state.taskProgress?.[task.id] || {};
-      if (progress.done) throw new Error('No se puede posponer una tarea completada.');
+      if (progress.done) throw new Error(t('errors.taskDonePostpone'));
       state.taskProgress = state.taskProgress || {};
       state.taskProgress[task.id] = {
         ...progress,
@@ -1463,8 +1464,8 @@ export function postponeTask(task, days) {
       return state.taskProgress[task.id].dueDate;
     }
     const manual = state.manualTasks.find((item) => item.id === task.id);
-    if (!manual) throw new Error('La tarea ya no existe.');
-    if (manual.done) throw new Error('No se puede posponer una tarea completada.');
+    if (!manual) throw new Error(t('errors.taskMissing'));
+    if (manual.done) throw new Error(t('errors.taskDonePostpone'));
     manual.dueDate = addDays(manual.dueDate, shift);
     return manual.dueDate;
   });
@@ -1536,7 +1537,7 @@ function parsePriceCsvRows(text) {
 export function importPricesCsv(text) {
   return update((state) => {
     const rows = parsePriceCsvRows(text);
-    if (rows.length === 0) throw new Error('El archivo CSV está vacío.');
+    if (rows.length === 0) throw new Error(t('errors.csvEmpty'));
     const header = rows[0].map((cell) => normalizeText(cell));
     const cropIndex = header.findIndex((cell) => cell.includes('cultivo') || cell.includes('producto') || cell === 'nombre');
     const priceIndex = header.findIndex((cell) => cell.includes('precio'));
@@ -1559,7 +1560,7 @@ export function importPricesCsv(text) {
       crop.salePrice = Math.max(0, price);
       updated += 1;
     }
-    if (updated === 0) throw new Error('No se encontró ningún cultivo con un precio válido.');
+    if (updated === 0) throw new Error(t('errors.csvNoPrice'));
     return { updated, missing };
   });
 }
@@ -1784,12 +1785,12 @@ export function parseImport(text) {
   const parsed = JSON.parse(text);
   const rawState = parsed && parsed.state && typeof parsed.state === 'object' ? parsed.state : parsed;
   if (!rawState || typeof rawState !== 'object') {
-    throw new Error('El archivo no contiene datos de Surco.');
+    throw new Error(t('errors.noSurcoData'));
   }
   const requiredArrays = ['crops', 'varieties', 'parcels', 'beds', 'plantings', 'harvests', 'notes', 'manualTasks'];
   const hasExpectedShape = requiredArrays.some((key) => Array.isArray(rawState[key]));
   if (!hasExpectedShape) {
-    throw new Error('El archivo no parece una copia de seguridad de Surco.');
+    throw new Error(t('errors.notSurcoBackup'));
   }
   return normalizeState(rawState);
 }

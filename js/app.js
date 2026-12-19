@@ -77,7 +77,7 @@ import {
   suggestRows,
 } from './model.js';
 import { getState, hadStoredState, hydratePhotos, subscribe } from './store.js';
-import { initI18n, setLocale, t } from './i18n.js';
+import { initI18n, setLocale, t, tn } from './i18n.js';
 import {
   addDays,
   bedNameSequence,
@@ -518,9 +518,9 @@ function startMapPlantingDrag(event, chip) {
     if (!dropBed || dropBed.dataset.bedId === originBed.dataset.bedId) return;
     try {
       actions.movePlanting(plantingId, dropBed.dataset.bedId);
-      showToast(`Siembra movida a ${dropBed.dataset.bedName || 'otro bancal'}`);
+      showToast(t('toast.plantingMovedTo', { bed: dropBed.dataset.bedName || t('toast.otherBed') }));
     } catch (error) {
-      showToast(error.message || 'No se pudo mover la siembra.', 'danger');
+      showToast(error.message || t('toast.movePlantingFailed'), 'danger');
     }
   };
 
@@ -909,7 +909,7 @@ function finishOnboarding({ includePlanting = true } = {}) {
   ui.route = 'resumen';
   try { history.replaceState(null, '', '#/resumen'); } catch { location.hash = '#/resumen'; }
   renderApp();
-  showToast(includePlanting ? 'Tu huerto está listo para empezar' : 'Huerto vacío creado; puedes añadir siembras cuando quieras');
+  showToast(includePlanting ? t('toast.farmReady') : t('toast.emptyGardenCreated'));
 }
 
 function maybeShowOnboarding() {
@@ -967,7 +967,7 @@ function openBedModal(bedId = null, parcelId = null) {
   const state = getState();
   const bed = bedId ? state.beds.find((item) => item.id === bedId) : null;
   if (!bed && state.parcels.length === 0) {
-    showToast('Crea primero una parcela.', 'danger');
+    showToast(t('toast.auto0'), 'danger');
     return;
   }
   const selectedParcel = bed?.parcelId || parcelId || state.parcels[0]?.id;
@@ -1039,11 +1039,11 @@ function openBedCoverModal(coverId = null, bedId = null) {
   const state = getState();
   const cover = coverId ? (state.bedCovers || []).find((item) => item.id === coverId) : null;
   if (coverId && !cover) {
-    showToast('El descanso o abono verde ya no existe.', 'danger');
+    showToast(t('toast.auto1'), 'danger');
     return;
   }
   if (state.beds.length === 0) {
-    showToast('Crea primero un bancal.', 'danger');
+    showToast(t('toast.auto2'), 'danger');
     return;
   }
   const season = cover?.season || state.settings.season;
@@ -1231,12 +1231,12 @@ function openAssociationModal(associationId = null) {
     ? (state.associations || []).find((item) => item.id === associationId)
     : null;
   if (associationId && !association) {
-    showToast('La asociación ya no existe.', 'danger');
+    showToast(t('toast.auto3'), 'danger');
     return;
   }
   const crops = state.crops.slice().sort((a, b) => String(a.name).localeCompare(String(b.name), 'es'));
   if (crops.length < 2) {
-    showToast('Añade al menos dos cultivos al catálogo.', 'danger');
+    showToast(t('toast.auto4'), 'danger');
     return;
   }
   const cropOptions = (selected) => crops.map((crop) => (
@@ -1336,15 +1336,15 @@ function openPlantingModal(plantingId = null, { duplicate = false } = {}) {
   const state = getState();
   const existing = plantingId ? state.plantings.find((planting) => planting.id === plantingId) : null;
   if (plantingId && !existing) {
-    showToast('La siembra ya no existe.', 'danger');
+    showToast(t('toast.auto5'), 'danger');
     return;
   }
   if (!existing && state.crops.length === 0) {
-    showToast('Añade primero un cultivo al catálogo.', 'danger');
+    showToast(t('toast.auto6'), 'danger');
     return;
   }
   if (!existing && state.beds.length === 0) {
-    showToast('Crea primero una parcela y un bancal para poder sembrar.', 'danger');
+    showToast(t('toast.auto7'), 'danger');
     location.hash = '#/parcelas';
     return;
   }
@@ -1761,7 +1761,7 @@ function openHarvestModal(harvestId = null) {
   const state = getState();
   const existing = harvestId ? (state.harvests || []).find((item) => item.id === harvestId) : null;
   if (harvestId && !existing) {
-    showToast('La cosecha ya no existe.', 'danger');
+    showToast(t('toast.auto8'), 'danger');
     return;
   }
   const activeSeason = state.settings.season;
@@ -1779,7 +1779,7 @@ function openHarvestModal(harvestId = null) {
     if (extra) plantings.push(extra);
   }
   if (plantings.length === 0) {
-    showToast('Añade primero una siembra al plan para poder registrar cosechas.', 'danger');
+    showToast(t('toast.auto9'), 'danger');
     return;
   }
 
@@ -1924,7 +1924,7 @@ function openLaborModal(laborId = null) {
   const state = getState();
   const existing = laborId ? (state.labor || []).find((item) => item.id === laborId) : null;
   if (laborId && !existing) {
-    showToast('La labor ya no existe.', 'danger');
+    showToast(t('toast.auto10'), 'danger');
     return;
   }
   const season = existing?.season ?? state.settings.season;
@@ -2000,7 +2000,7 @@ function openCostModal(costId = null) {
   const state = getState();
   const existing = costId ? (state.costs || []).find((item) => item.id === costId) : null;
   if (costId && !existing) {
-    showToast('El coste ya no existe.', 'danger');
+    showToast(t('toast.auto11'), 'danger');
     return;
   }
   const season = existing?.season ?? state.settings.season;
@@ -2065,11 +2065,11 @@ function openBatchMoveModal() {
   const state = getState();
   const selected = ui.plan.selected || [];
   if (!selected.length) {
-    showToast('Selecciona al menos una siembra.', 'danger');
+    showToast(t('toast.auto12'), 'danger');
     return;
   }
   if (!state.beds.length) {
-    showToast('Crea primero una parcela y un bancal.', 'danger');
+    showToast(t('toast.auto13'), 'danger');
     return;
   }
   openModal(formModal({
@@ -2092,7 +2092,7 @@ function openBatchSeasonModal() {
   const state = getState();
   const selected = ui.plan.selected || [];
   if (!selected.length) {
-    showToast('Selecciona al menos una siembra.', 'danger');
+    showToast(t('toast.auto12'), 'danger');
     return;
   }
   const target = Number(state.settings.season) + 1;
@@ -2116,7 +2116,7 @@ function openBatchShiftModal() {
   const state = getState();
   const selected = ui.plan.selected || [];
   if (!selected.length) {
-    showToast('Selecciona al menos una siembra.', 'danger');
+    showToast(t('toast.auto12'), 'danger');
     return;
   }
   openModal(formModal({
@@ -2140,7 +2140,7 @@ function openDuplicateSeasonModal() {
   const sourceSeason = Number(state.settings.season);
   const count = state.plantings.filter((planting) => Number(planting.season) === sourceSeason).length;
   if (!count) {
-    showToast(`No hay siembras en la temporada ${sourceSeason}.`, 'danger');
+    showToast(t('errors.noPlantingsInSeason', { season: sourceSeason }), 'danger');
     return;
   }
   const target = sourceSeason + 1;
@@ -2164,7 +2164,7 @@ function openTaskModal(prefillDate = todayISO(), taskId = null) {
   const state = getState();
   const existing = taskId ? state.manualTasks.find((task) => task.id === taskId) : null;
   if (taskId && !existing) {
-    showToast('La tarea ya no existe.', 'danger');
+    showToast(t('toast.auto14'), 'danger');
     return;
   }
   const isEdit = Boolean(existing);
@@ -2232,12 +2232,12 @@ function openSeedStockModal(stockId = null) {
   const state = getState();
   const existing = stockId ? (state.seedStock || []).find((item) => item.id === stockId) : null;
   if (stockId && !existing) {
-    showToast('El lote de semillas ya no existe.', 'danger');
+    showToast(t('toast.auto15'), 'danger');
     return;
   }
   const sortedCrops = state.crops.slice().sort((a, b) => String(a.name).localeCompare(String(b.name), 'es'));
   if (sortedCrops.length === 0) {
-    showToast('Añade primero un cultivo al catálogo.', 'danger');
+    showToast(t('toast.auto6'), 'danger');
     return;
   }
   const cropId = existing?.cropId || sortedCrops[0].id;
@@ -2314,12 +2314,12 @@ function openNurseryModal(batchId = null) {
   const state = getState();
   const existing = batchId ? (state.nurseryBatches || []).find((item) => item.id === batchId) : null;
   if (batchId && !existing) {
-    showToast('El semillero ya no existe.', 'danger');
+    showToast(t('toast.auto16'), 'danger');
     return;
   }
   const sortedCrops = state.crops.slice().sort((a, b) => String(a.name).localeCompare(String(b.name), 'es'));
   if (sortedCrops.length === 0) {
-    showToast('Añade primero un cultivo al catálogo.', 'danger');
+    showToast(t('toast.auto6'), 'danger');
     return;
   }
   const cropId = existing?.cropId || sortedCrops[0].id;
@@ -2469,7 +2469,7 @@ function openItineraryModal(itineraryId = null) {
   const state = getState();
   const existing = itineraryId ? getItinerary(state, itineraryId) : null;
   if (itineraryId && !existing) {
-    showToast('El itinerario ya no existe.', 'danger');
+    showToast(t('toast.auto17'), 'danger');
     return;
   }
   const isEdit = Boolean(existing);
@@ -2497,12 +2497,12 @@ function openItineraryTaskModal(itineraryId, taskId = null) {
   const state = getState();
   const itinerary = getItinerary(state, itineraryId);
   if (!itinerary) {
-    showToast('El itinerario ya no existe.', 'danger');
+    showToast(t('toast.auto17'), 'danger');
     return;
   }
   const existing = taskId ? (itinerary.tasks || []).find((task) => task.id === taskId) : null;
   if (taskId && !existing) {
-    showToast('La tarea del itinerario ya no existe.', 'danger');
+    showToast(t('toast.auto18'), 'danger');
     return;
   }
   const isEdit = Boolean(existing);
@@ -2564,7 +2564,7 @@ function openItineraryApplyModal(itineraryId) {
   const state = getState();
   const itinerary = getItinerary(state, itineraryId);
   if (!itinerary) {
-    showToast('El itinerario ya no existe.', 'danger');
+    showToast(t('toast.auto17'), 'danger');
     return;
   }
   const season = state.settings.season;
@@ -2644,12 +2644,12 @@ function readFileAsDataUrl(file) {
 }
 
 async function compressNotePhoto(file) {
-  if (!file) throw new Error('Selecciona una foto.');
+  if (!file) throw new Error(t('form.photoRequired'));
   if (!String(file.type || '').startsWith('image/')) {
-    throw new Error('El archivo seleccionado no es una imagen.');
+    throw new Error(t('form.notImage'));
   }
   if (file.size > 20 * 1024 * 1024) {
-    throw new Error('La imagen es demasiado grande. Usa una de menos de 20 MB.');
+    throw new Error(t('form.imageTooLarge'));
   }
   const dataUrl = await readFileAsDataUrl(file);
   const image = await new Promise((resolve, reject) => {
@@ -2678,7 +2678,7 @@ async function compressNotePhoto(file) {
     output = render(Math.round(NOTE_PHOTO_MAX_SIDE * 0.78), 0.62);
   }
   if (output.length > NOTE_PHOTO_MAX_CHARS) {
-    throw new Error('La foto sigue siendo demasiado grande. Prueba con una imagen más pequeña.');
+    throw new Error(t('form.photoStillTooLarge'));
   }
   return output;
 }
@@ -2687,7 +2687,7 @@ function openNoteModal(noteId = null) {
   const state = getState();
   const existing = noteId ? (state.notes || []).find((note) => note.id === noteId) : null;
   if (noteId && !existing) {
-    showToast('La nota ya no existe.', 'danger');
+    showToast(t('toast.auto19'), 'danger');
     return;
   }
   const isEdit = Boolean(existing);
@@ -2782,7 +2782,7 @@ function wireNoteForm() {
     } catch (error) {
       if (serial !== photoSerial || !form.isConnected) return;
       status.textContent = '';
-      showToast(error.message || 'No se pudo preparar la foto.', 'danger');
+      showToast(error.message || t('toast.preparePhotoFailed'), 'danger');
       renderPreview(previous);
     } finally {
       if (serial === photoSerial && form.isConnected) {
@@ -2797,7 +2797,7 @@ function openNotePhotoModal(noteId) {
   const state = getState();
   const note = (state.notes || []).find((item) => item.id === noteId);
   if (!note || !note.photo) {
-    showToast('La foto ya no está disponible.', 'danger');
+    showToast(t('toast.auto20'), 'danger');
     return;
   }
   const planting = note.plantingId ? state.plantings.find((item) => item.id === note.plantingId) : null;
@@ -2950,7 +2950,7 @@ async function openBackupsModal() {
   try {
     backups = await listBackups();
   } catch (error) {
-    showToast(error.message || 'No se pudieron leer las copias automáticas.', 'danger');
+    showToast(error.message || t('toast.readAutoBackupsFailed'), 'danger');
     return;
   }
   openModal(`
@@ -2985,18 +2985,18 @@ async function restoreBackupFromId(id) {
   try {
     record = await getBackup(Number(id));
   } catch (error) {
-    showToast(error.message || 'No se pudo leer la copia.', 'danger');
+    showToast(error.message || t('toast.readBackupFailed'), 'danger');
     return;
   }
   if (!record) {
-    showToast('La copia ya no existe.', 'danger');
+    showToast(t('toast.auto21'), 'danger');
     return;
   }
   let imported;
   try {
     imported = actions.parseImport(JSON.stringify({ state: JSON.parse(record.state) }));
   } catch (error) {
-    showToast(error.message || 'La copia no se puede leer.', 'danger');
+    showToast(error.message || t('toast.backupUnreadable'), 'danger');
     return;
   }
   askConfirm({
@@ -3008,7 +3008,7 @@ async function restoreBackupFromId(id) {
       actions.importState(imported);
       await hydratePhotos();
       renderApp();
-      showToast('Copia automática restaurada');
+      showToast(t('toast.auto22'));
     },
   });
 }
@@ -3018,7 +3018,7 @@ async function deleteBackupFromId(id) {
   try {
     record = await getBackup(Number(id));
   } catch (error) {
-    showToast(error.message || 'No se pudo leer la copia.', 'danger');
+    showToast(error.message || t('toast.readBackupFailed'), 'danger');
     return;
   }
   if (!record) return;
@@ -3029,10 +3029,10 @@ async function deleteBackupFromId(id) {
     onConfirm: async () => {
       try {
         await deleteBackup(record.id);
-        showToast('Copia eliminada');
+        showToast(t('toast.auto23'));
         await openBackupsModal();
       } catch (error) {
-        showToast(error.message || 'No se pudo eliminar la copia.', 'danger');
+        showToast(error.message || t('toast.deleteBackupFailed'), 'danger');
       }
     },
   });
@@ -3046,10 +3046,10 @@ async function clearBackupsNow() {
     onConfirm: async () => {
       try {
         await clearBackups();
-        showToast('Copias automáticas eliminadas');
+        showToast(t('toast.auto24'));
         await openBackupsModal();
       } catch (error) {
-        showToast(error.message || 'No se pudieron borrar las copias.', 'danger');
+        showToast(error.message || t('toast.deleteBackupsFailed'), 'danger');
       }
     },
   });
@@ -3061,10 +3061,10 @@ async function refreshStorageStatus({ request = false, notify = false } = {}) {
     const granted = await requestPersistentStorage();
     status = await storageStatus();
     if (notify) {
-      showToast(granted ? 'Almacenamiento protegido' : 'El navegador no concedió el almacenamiento persistente.', granted ? 'success' : 'danger');
+      showToast(granted ? t('toast.storageProtected') : t('toast.storageNotGranted'), granted ? 'success' : 'danger');
     }
   } else if (notify) {
-    showToast(status.persisted ? 'El almacenamiento ya está protegido' : 'Este navegador no permite almacenamiento persistente.', status.persisted ? 'success' : 'danger');
+    showToast(status.persisted ? t('toast.storageAlreadyProtected') : t('toast.storageUnsupported'), status.persisted ? 'success' : 'danger');
   }
   ui.storage = status;
   renderApp();
@@ -3073,27 +3073,27 @@ async function refreshStorageStatus({ request = false, notify = false } = {}) {
 async function syncUploadNow() {
   const config = readSyncConfig();
   if (!syncConfigured(config)) {
-    showToast('Guarda primero la URL y la frase de cifrado.', 'danger');
+    showToast(t('toast.auto25'), 'danger');
     return;
   }
-  showToast('Subiendo copia cifrada...', 'info');
+  showToast(t('toast.auto26'), 'info');
   try {
     const result = await uploadSnapshot(config, actions.exportSnapshot());
     saveSyncConfig({ lastUploadAt: new Date().toISOString(), lastError: '' });
     renderApp();
-    showToast(`Copia subida (${formatBytes(result.bytes)})`);
+    showToast(t('toast.backupUploaded', { bytes: formatBytes(result.bytes) }));
   } catch (error) {
-    showToast(error.message || 'No se pudo subir la copia.', 'danger');
+    showToast(error.message || t('toast.uploadBackupFailed'), 'danger');
   }
 }
 
 async function syncDownloadNow() {
   const config = readSyncConfig();
   if (!syncConfigured(config)) {
-    showToast('Guarda primero la URL y la frase de cifrado.', 'danger');
+    showToast(t('toast.auto25'), 'danger');
     return;
   }
-  showToast('Descargando copia remota...', 'info');
+  showToast(t('toast.auto27'), 'info');
   try {
     const remote = await downloadSnapshot(config);
     saveSyncConfig({ lastDownloadAt: new Date().toISOString(), lastError: '' });
@@ -3102,25 +3102,25 @@ async function syncDownloadNow() {
     actions.importState(imported);
     await hydratePhotos();
     renderApp();
-    showToast('Copia remota descargada');
+    showToast(t('toast.auto28'));
   } catch (error) {
-    showToast(error.message || 'No se pudo descargar la copia.', 'danger');
+    showToast(error.message || t('toast.downloadBackupFailed'), 'danger');
   }
 }
 
 async function syncMergeNow({ silent = false } = {}) {
   const config = readSyncConfig();
   if (!syncConfigured(config)) {
-    if (!silent) showToast('Guarda primero la URL y la frase de cifrado.', 'danger');
+    if (!silent) showToast(t('toast.auto25'), 'danger');
     return;
   }
   if (!navigator.onLine) {
-    if (!silent) showToast('Necesitas conexión para sincronizar con la nube.', 'info');
+    if (!silent) showToast(t('toast.auto29'), 'info');
     return;
   }
   if (syncInFlight) return;
   syncInFlight = true;
-  if (!silent) showToast('Sincronizando con la nube...', 'info');
+  if (!silent) showToast(t('toast.auto30'), 'info');
   try {
     for (let attempt = 0; attempt < 3; attempt += 1) {
       let remote;
@@ -3134,7 +3134,7 @@ async function syncMergeNow({ silent = false } = {}) {
           configureAutoSync();
           if (!silent) {
             renderApp();
-            showToast('Primera copia subida a la nube');
+            showToast(t('toast.auto31'));
           }
           return;
         }
@@ -3150,7 +3150,7 @@ async function syncMergeNow({ silent = false } = {}) {
         saveSyncConfig({ lastSyncAt: now, lastUploadAt: now, lastDownloadAt: now, lastError: '' });
         if (!silent) {
           renderApp();
-          showToast('Sincronización completada');
+          showToast(t('toast.auto32'));
         }
         return;
       } catch (error) {
@@ -3158,10 +3158,10 @@ async function syncMergeNow({ silent = false } = {}) {
         throw error;
       }
     }
-    throw new Error('Otro dispositivo está cambiando la copia. Inténtalo de nuevo.');
+    throw new Error(t('form.backupBusy'));
   } catch (error) {
     saveSyncConfig({ lastError: error.message || 'No se pudo sincronizar.' });
-    if (!silent) showToast(error.message || 'No se pudo sincronizar con la nube.', 'danger');
+    if (!silent) showToast(error.message || t('toast.cloudSyncFailed'), 'danger');
   } finally {
     syncInFlight = false;
   }
@@ -3194,41 +3194,41 @@ async function searchClimatePlace(form) {
   const button = form.querySelector('button[type="submit"]');
   if (button) button.disabled = true;
   try {
-    if (!query) throw new Error('Escribe el nombre de un municipio.');
-    showToast('Buscando municipio...', 'info');
+    if (!query) throw new Error(t('form.municipalityRequired'));
+    showToast(t('toast.auto33'), 'info');
     const place = await geocodePlace(query);
-    showToast(`Calculando clima para ${place.name}...`, 'info');
+    showToast(t('toast.calculatingWeather', { place: place.name }), 'info');
     const profile = await fetchOpenMeteoClimate(place);
     actions.replaceClimate(profile);
-    showToast(`Clima calculado para ${profile.name}`);
+    showToast(t('toast.weatherCalculated', { place: profile.name }));
     renderApp();
   } catch (error) {
     if (button) button.disabled = false;
-    showToast(error.message || 'No se pudo calcular el clima.', 'danger');
+    showToast(error.message || t('toast.calculateWeatherFailed'), 'danger');
   }
 }
 
 async function refreshClimateNow() {
   const climate = getState().climate;
   if (!climate || climate.latitude == null || climate.longitude == null) {
-    showToast('Configura primero una ubicación con Open-Meteo.', 'danger');
+    showToast(t('toast.auto34'), 'danger');
     return;
   }
-  showToast('Actualizando previsión...', 'info');
+  showToast(t('toast.auto35'), 'info');
   try {
     const updated = await refreshClimateForecast(climate);
     actions.replaceClimate(updated);
-    showToast('Previsión actualizada');
+    showToast(t('toast.auto36'));
     renderApp();
   } catch (error) {
-    showToast(error.message || 'No se pudo actualizar la previsión.', 'danger');
+    showToast(error.message || t('toast.updateForecastFailed'), 'danger');
   }
 }
 
 function syncSalesBridgeNow({ silent = false } = {}) {
   const bridge = readHuertoMercadilloBridge();
   if (!bridge) {
-    if (!silent) showToast('Activa «Compartir ventas con Surco» en Huerto Mercadillo.', 'danger');
+    if (!silent) showToast(t('toast.auto37'), 'danger');
     return null;
   }
   try {
@@ -3238,12 +3238,12 @@ function syncSalesBridgeNow({ silent = false } = {}) {
     if (result.updated) parts.push(`${result.updated} ${result.updated === 1 ? 'línea actualizada' : 'líneas actualizadas'}`);
     if (result.removed) parts.push(`${result.removed} ${result.removed === 1 ? 'línea retirada' : 'líneas retiradas'}`);
     if (!silent || parts.length) {
-      showToast(parts.length ? `Huerto Mercadillo: ${parts.join(', ')}` : 'Ventas de Huerto Mercadillo al día');
+      showToast(parts.length ? t('toast.hmPrefix', { details: parts.join(', ') }) : t('toast.hmSalesUpToDate'));
     }
     renderApp();
     return result;
   } catch (error) {
-    if (!silent) showToast(error.message || 'No se pudieron sincronizar las ventas.', 'danger');
+    if (!silent) showToast(error.message || t('toast.hmSyncSalesFailed'), 'danger');
     return null;
   }
 }
@@ -3314,7 +3314,7 @@ function handleAction(action, element, event) {
       setOnboardingMarker('demo');
       closeModal();
       renderApp();
-      showToast('Datos de ejemplo cargados');
+      showToast(t('toast.auto38'));
       return;
     case 'onboarding-empty':
       openOnboardingFarm();
@@ -3351,7 +3351,7 @@ function handleAction(action, element, event) {
         confirmLabel: 'Eliminar',
         onConfirm: () => {
           actions.deleteBedCover(cover.id);
-          showToast('Descanso o abono verde eliminado');
+          showToast(t('toast.auto39'));
         },
       });
       return;
@@ -3375,7 +3375,7 @@ function handleAction(action, element, event) {
         confirmLabel: 'Eliminar',
         onConfirm: () => {
           actions.deleteAssociation(association.id);
-          showToast('Asociación eliminada');
+          showToast(t('toast.auto40'));
         },
       });
       return;
@@ -3437,7 +3437,7 @@ function handleAction(action, element, event) {
         query: ui.plan.query,
         parcelId: ui.plan.parcelId,
       }));
-      showToast('CSV del plan exportado');
+      showToast(t('toast.auto41'));
       return;
     case 'print-plan':
       window.print();
@@ -3460,7 +3460,7 @@ function handleAction(action, element, event) {
     case 'batch-delete': {
       const ids = [...(ui.plan.selected || [])];
       if (!ids.length) {
-        showToast('Selecciona al menos una siembra.', 'danger');
+        showToast(t('toast.auto12'), 'danger');
         return;
       }
       askConfirm({
@@ -3471,9 +3471,9 @@ function handleAction(action, element, event) {
           clearPlanSelection();
           try {
             const count = actions.deletePlantings(ids);
-            showToast(`${count} ${count === 1 ? 'siembra eliminada' : 'siembras eliminadas'}`);
+            showToast(tn('toast.plantingDeleted', count, { count }));
           } catch (error) {
-            showToast(error.message || 'No se pudieron eliminar las siembras.', 'danger');
+            showToast(error.message || t('toast.deletePlantingsFailed'), 'danger');
           }
         },
       });
@@ -3522,7 +3522,7 @@ function handleAction(action, element, event) {
         confirmLabel: 'Eliminar semilla',
         onConfirm: () => {
           actions.deleteSeedStock(item.id);
-          showToast('Semilla eliminada del stock');
+          showToast(t('toast.auto42'));
         },
       });
       return;
@@ -3543,7 +3543,7 @@ function handleAction(action, element, event) {
         confirmLabel: 'Eliminar semillero',
         onConfirm: () => {
           actions.deleteNurseryBatch(batch.id);
-          showToast('Semillero eliminado');
+          showToast(t('toast.auto43'));
         },
       });
       return;
@@ -3565,7 +3565,7 @@ function handleAction(action, element, event) {
         confirmLabel: 'Eliminar cosecha',
         onConfirm: () => {
           actions.deleteHarvest(harvest.id);
-          showToast('Cosecha eliminada');
+          showToast(t('toast.auto44'));
         },
       });
       return;
@@ -3586,11 +3586,11 @@ function handleAction(action, element, event) {
         season: ui.harvests.season === 'all' ? 'all' : state.settings.season,
         query: ui.harvests.query || '',
       }));
-      showToast('CSV de cosechas exportado');
+      showToast(t('toast.auto45'));
       return;
     case 'export-costs-csv':
       downloadCsv(actions.costsCsv());
-      showToast('CSV de costes exportado');
+      showToast(t('toast.auto46'));
       return;
     case 'print-costs':
       window.print();
@@ -3610,7 +3610,7 @@ function handleAction(action, element, event) {
         confirmLabel: 'Eliminar labor',
         onConfirm: () => {
           actions.deleteLabor(labor.id);
-          showToast('Labor eliminada');
+          showToast(t('toast.auto47'));
         },
       });
       return;
@@ -3630,7 +3630,7 @@ function handleAction(action, element, event) {
         confirmLabel: 'Eliminar coste',
         onConfirm: () => {
           actions.deleteCost(cost.id);
-          showToast('Coste eliminado');
+          showToast(t('toast.auto48'));
         },
       });
       return;
@@ -3667,7 +3667,7 @@ function handleAction(action, element, event) {
       return;
     case 'auto-layout-map':
       actions.autoLayoutMap();
-      showToast('Mapa reorganizado');
+      showToast(t('toast.auto49'));
       return;
     case 'edit-planting':
       openPlantingModal(element.dataset.id);
@@ -3690,7 +3690,7 @@ function handleAction(action, element, event) {
         confirmLabel: 'Eliminar siembra',
         onConfirm: () => {
           actions.deletePlanting(planting.id);
-          showToast('Siembra eliminada');
+          showToast(t('toast.auto50'));
         },
       });
       return;
@@ -3707,21 +3707,21 @@ function handleAction(action, element, event) {
     case 'postpone-task': {
       const task = findTask(element.dataset.taskId);
       if (!task) {
-        showToast('No se ha encontrado la tarea.', 'danger');
+        showToast(t('toast.auto51'), 'danger');
         return;
       }
       try {
         const nextDate = actions.postponeTask(task, Number(element.dataset.days));
-        showToast(`Tarea pospuesta al ${formatDate(nextDate, { year: true })}`);
+        showToast(t('toast.taskPostponed', { date: formatDate(nextDate, { year: true }) }));
       } catch (error) {
-        showToast(error.message || 'No se pudo posponer la tarea.', 'danger');
+        showToast(error.message || t('toast.postponeTaskFailed'), 'danger');
       }
       return;
     }
     case 'export-tasks-ics': {
       const ics = actions.tasksIcs();
       downloadFile(ics.filename, ics.content, 'text/calendar;charset=utf-8');
-      showToast('Calendario .ics exportado');
+      showToast(t('toast.auto52'));
       return;
     }
     case 'delete-task': {
@@ -3733,7 +3733,7 @@ function handleAction(action, element, event) {
         confirmLabel: 'Eliminar tarea',
         onConfirm: () => {
           actions.deleteManualTask(task.id);
-          showToast('Tarea eliminada');
+          showToast(t('toast.auto53'));
         },
       });
       return;
@@ -3753,7 +3753,7 @@ function handleAction(action, element, event) {
         confirmLabel: 'Eliminar nota',
         onConfirm: () => {
           actions.deleteNote(note.id);
-          showToast('Nota eliminada');
+          showToast(t('toast.auto54'));
         },
       });
       return;
@@ -3776,7 +3776,7 @@ function handleAction(action, element, event) {
       const itinerary = getItinerary(state, element.dataset.id);
       if (!itinerary) return;
       actions.duplicateItinerary(itinerary.id);
-      showToast('Itinerario duplicado');
+      showToast(t('toast.auto55'));
       return;
     }
     case 'delete-itinerary': {
@@ -3790,7 +3790,7 @@ function handleAction(action, element, event) {
         confirmLabel: 'Eliminar itinerario',
         onConfirm: () => {
           actions.deleteItinerary(itinerary.id);
-          showToast('Itinerario eliminado');
+          showToast(t('toast.auto56'));
         },
       });
       return;
@@ -3811,7 +3811,7 @@ function handleAction(action, element, event) {
         confirmLabel: 'Eliminar tarea',
         onConfirm: () => {
           actions.deleteItineraryTask(itinerary.id, task.id);
-          showToast('Tarea del itinerario eliminada');
+          showToast(t('toast.auto57'));
         },
       });
       return;
@@ -3822,7 +3822,7 @@ function handleAction(action, element, event) {
     case 'toggle-task': {
       const task = findTask(element.dataset.taskId);
       if (!task) {
-        showToast('No se ha encontrado la tarea.', 'danger');
+        showToast(t('toast.auto51'), 'danger');
         return;
       }
       actions.toggleTask(task);
@@ -3854,7 +3854,7 @@ function handleAction(action, element, event) {
         confirmLabel: 'Eliminar parcela',
         onConfirm: () => {
           actions.deleteParcel(parcel.id);
-          showToast('Parcela eliminada');
+          showToast(t('toast.auto58'));
         },
       });
       return;
@@ -3881,7 +3881,7 @@ function handleAction(action, element, event) {
         notes: bed.notes,
         sunExposure: bed.sunExposure,
       });
-      showToast('Bancal copiado');
+      showToast(t('toast.auto59'));
       return;
     }
     case 'delete-bed': {
@@ -3902,7 +3902,7 @@ function handleAction(action, element, event) {
         confirmLabel: 'Eliminar bancal',
         onConfirm: () => {
           actions.deleteBed(bed.id);
-          showToast('Bancal eliminado');
+          showToast(t('toast.auto60'));
         },
       });
       return;
@@ -3934,7 +3934,7 @@ function handleAction(action, element, event) {
         confirmLabel: 'Eliminar cultivo',
         onConfirm: () => {
           actions.deleteCrop(crop.id);
-          showToast('Cultivo eliminado');
+          showToast(t('toast.auto61'));
         },
       });
       return;
@@ -3963,7 +3963,7 @@ function handleAction(action, element, event) {
         onConfirm: () => {
           actions.deleteVariety(variety.id);
           if (getCrop(getState(), cropId)) openVarietiesModal(cropId);
-          showToast('Variedad eliminada');
+          showToast(t('toast.auto62'));
         },
       });
       return;
@@ -3973,7 +3973,7 @@ function handleAction(action, element, event) {
       downloadFile(`surco-copia-${todayISO()}.json`, JSON.stringify(snapshot, null, 2));
       markManualExport();
       renderApp();
-      showToast('Copia exportada. Guárdala en un lugar seguro.');
+      showToast(t('toast.auto63'));
       return;
     }
     case 'open-backups':
@@ -3993,7 +3993,7 @@ function handleAction(action, element, event) {
         onConfirm: () => {
           const result = actions.clearSales();
           renderApp();
-          showToast(`${result.count} ${result.count === 1 ? 'venta eliminada' : 'ventas eliminadas'}`);
+          showToast(tn('toast.saleDeleted', result.count, { count: result.count }));
         },
       });
       return;
@@ -4034,7 +4034,7 @@ function handleAction(action, element, event) {
           clearSyncConfig();
           configureAutoSync();
           renderApp();
-          showToast('Credenciales de sincronización borradas');
+          showToast(t('toast.auto64'));
         },
       });
       return;
@@ -4046,7 +4046,7 @@ function handleAction(action, element, event) {
         onConfirm: () => {
           resetFilters();
           actions.restoreDemo();
-          showToast('Datos de ejemplo restaurados');
+          showToast(t('toast.auto65'));
         },
       });
       return;
@@ -4058,7 +4058,7 @@ function handleAction(action, element, event) {
         onConfirm: () => {
           resetFilters();
           actions.clearPlan();
-          showToast('Planificación vaciada');
+          showToast(t('toast.auto66'));
         },
       });
       return;
@@ -4115,14 +4115,14 @@ document.addEventListener('submit', (event) => {
         rotationYears: Number(data.rotationYears),
         laborRate: toNum(data.laborRate),
       });
-      showToast('Ajustes guardados');
+      showToast(t('toast.auto67'));
       return;
     }
     if (type === 'sync-config') {
       const url = String(data.url || '').trim();
       const passphrase = String(data.passphrase || '');
-      if (!url) throw new Error('Indica la URL del archivo remoto.');
-      if (passphrase.length < 8) throw new Error('La frase de cifrado debe tener al menos 8 caracteres.');
+      if (!url) throw new Error(t('form.remoteUrl'));
+      if (passphrase.length < 8) throw new Error(t('form.passphraseLength'));
       saveSyncConfig({
         url,
         username: String(data.username || '').trim(),
@@ -4132,7 +4132,7 @@ document.addEventListener('submit', (event) => {
         auto: Boolean(data.auto),
       });
       configureAutoSync();
-      showToast('Sincronización guardada');
+      showToast(t('toast.auto68'));
       renderApp();
       return;
     }
@@ -4147,10 +4147,10 @@ document.addEventListener('submit', (event) => {
       const seasonStart = String(data.seasonStart || '').trim();
       const seasonEnd = String(data.seasonEnd || '').trim();
       if (!noFrost && (!parseMonthDay(lastFrost) || !parseMonthDay(firstFrost))) {
-        throw new Error('Escribe la última y la primera helada como MM-DD; por ejemplo, 03-15.');
+        throw new Error(t('form.frostDates'));
       }
       if (!parseMonthDay(seasonStart) || !parseMonthDay(seasonEnd)) {
-        throw new Error('Escribe el inicio y el fin de temporada como MM-DD; por ejemplo, 03-01.');
+        throw new Error(t('form.seasonDates'));
       }
       actions.updateClimate({
         name: String(data.name || '').trim() || 'Mi huerto',
@@ -4163,7 +4163,7 @@ document.addEventListener('submit', (event) => {
         seasonStart,
         seasonEnd,
       });
-      showToast('Clima guardado');
+      showToast(t('toast.auto69'));
       renderApp();
       return;
     }
@@ -4176,10 +4176,10 @@ document.addEventListener('submit', (event) => {
       return;
     }
     if (type === 'onboarding-bed') {
-      if (!String(data.parcelName || '').trim()) throw new Error('Escribe un nombre para la parcela.');
-      if (!String(data.bedName || '').trim()) throw new Error('Escribe un nombre para el bancal.');
+      if (!String(data.parcelName || '').trim()) throw new Error(t('form.parcelName'));
+      if (!String(data.bedName || '').trim()) throw new Error(t('form.bedName'));
       if (toNum(data.bedLengthM) <= 0 || toNum(data.bedWidthM) <= 0) {
-        throw new Error('El largo y el ancho del bancal deben ser mayores que cero.');
+        throw new Error(t('form.bedSize'));
       }
       onboardingDraft = {
         ...(onboardingDraft || {}),
@@ -4192,10 +4192,10 @@ document.addEventListener('submit', (event) => {
       return;
     }
     if (type === 'onboarding-planting') {
-      if (!data.cropId) throw new Error('Selecciona un cultivo.');
-      if (!data.sowDate) throw new Error('Indica una fecha de siembra o plantación.');
-      if (toNum(data.plantingLengthM) <= 0) throw new Error('La longitud a sembrar debe ser mayor que cero.');
-      if (toNum(data.plantingRows) < 1) throw new Error('Debe haber al menos una fila.');
+      if (!data.cropId) throw new Error(t('errors.cropRequired'));
+      if (!data.sowDate) throw new Error(t('errors.plantingDateRequired'));
+      if (toNum(data.plantingLengthM) <= 0) throw new Error(t('form.lengthPositive'));
+      if (toNum(data.plantingRows) < 1) throw new Error(t('form.atLeastOneRow'));
       onboardingDraft = {
         ...(onboardingDraft || {}),
         cropId: data.cropId,
@@ -4209,10 +4209,10 @@ document.addEventListener('submit', (event) => {
       return;
     }
     if (type === 'bed-cover') {
-      if (!data.bedId) throw new Error('Selecciona un bancal.');
-      if (!data.fromDate || !data.toDate) throw new Error('Indica las fechas del descanso o abono verde.');
+      if (!data.bedId) throw new Error(t('errors.bedRequired'));
+      if (!data.fromDate || !data.toDate) throw new Error(t('form.coverDates'));
       if (data.kind === 'green-manure' && !String(data.species || '').trim()) {
-        throw new Error('Indica la especie de abono verde.');
+        throw new Error(t('errors.greenManureSpecies'));
       }
       const payload = {
         bedId: data.bedId,
@@ -4225,17 +4225,17 @@ document.addEventListener('submit', (event) => {
       };
       if (data.id) {
         actions.saveBedCover(payload, data.id);
-        showToast('Descanso o abono verde actualizado');
+        showToast(t('toast.auto70'));
       } else {
         actions.saveBedCover(payload);
-        showToast('Descanso o abono verde guardado');
+        showToast(t('toast.auto71'));
       }
       closeModal();
       return;
     }
     if (type === 'association') {
-      if (!data.cropA || !data.cropB) throw new Error('Selecciona dos cultivos.');
-      if (data.cropA === data.cropB) throw new Error('Elige dos cultivos distintos.');
+      if (!data.cropA || !data.cropB) throw new Error(t('form.twoCrops'));
+      if (data.cropA === data.cropB) throw new Error(t('errors.twoDifferentCrops'));
       const payload = {
         cropA: data.cropA,
         cropB: data.cropB,
@@ -4244,32 +4244,32 @@ document.addEventListener('submit', (event) => {
       };
       if (data.id) {
         actions.saveAssociation(payload, data.id);
-        showToast('Asociación actualizada');
+        showToast(t('toast.auto72'));
       } else {
         actions.saveAssociation(payload);
-        showToast('Asociación guardada');
+        showToast(t('toast.auto73'));
       }
       closeModal();
       return;
     }
     if (type === 'parcel') {
-      if (!String(data.name || '').trim()) throw new Error('Escribe un nombre para la parcela.');
+      if (!String(data.name || '').trim()) throw new Error(t('form.parcelName'));
       if (data.id) {
         actions.updateParcel(data.id, { name: data.name, color: data.color, notes: data.notes });
-        showToast('Parcela actualizada');
+        showToast(t('toast.auto74'));
       } else {
         actions.addParcel({ name: data.name, color: data.color, notes: data.notes });
-        showToast('Parcela creada');
+        showToast(t('toast.auto75'));
       }
       closeModal();
       return;
     }
     if (type === 'bed') {
-      if (!String(data.name || '').trim()) throw new Error('Escribe un nombre para el bancal.');
-      if (toNum(data.lengthM) <= 0 || toNum(data.widthM) <= 0) throw new Error('El largo y el ancho deben ser mayores que cero.');
+      if (!String(data.name || '').trim()) throw new Error(t('form.bedName'));
+      if (toNum(data.lengthM) <= 0 || toNum(data.widthM) <= 0) throw new Error(t('form.dimensionsPositive'));
       if (data.id) {
         actions.updateBed(data.id, { parcelId: data.parcelId, name: data.name, lengthM: toNum(data.lengthM), widthM: toNum(data.widthM), notes: data.notes, sunExposure: data.sunExposure });
-        showToast('Bancal actualizado');
+        showToast(t('toast.auto76'));
       } else {
         const quantity = Math.max(1, Math.min(200, Math.round(toNum(data.quantity) || 1)));
         if (quantity > 1) {
@@ -4285,20 +4285,20 @@ document.addEventListener('submit', (event) => {
             notes: data.notes,
             sunExposure: data.sunExposure,
           });
-          showToast(`${names.length} bancales creados`);
+          showToast(tn('toast.bedsCreated', names.length, { count: names.length }));
         } else {
           actions.addBed({ parcelId: data.parcelId, name: data.name, lengthM: toNum(data.lengthM), widthM: toNum(data.widthM), notes: data.notes, sunExposure: data.sunExposure });
-          showToast('Bancal creado');
+          showToast(t('toast.auto77'));
         }
       }
       closeModal();
       return;
     }
     if (type === 'crop') {
-      if (!String(data.name || '').trim()) throw new Error('Escribe un nombre para el cultivo.');
+      if (!String(data.name || '').trim()) throw new Error(t('form.cropName'));
       const cropName = normalizeText(String(data.name).trim());
       const duplicateCrop = getState().crops.find((crop) => crop.id !== data.id && normalizeText(crop.name) === cropName);
-      if (duplicateCrop) throw new Error('Ya existe un cultivo con ese nombre.');
+      if (duplicateCrop) throw new Error(t('form.cropNameExists'));
       const payload = {
         name: data.name,
         family: data.family,
@@ -4321,10 +4321,10 @@ document.addEventListener('submit', (event) => {
       };
       if (data.id) {
         actions.updateCrop(data.id, payload);
-        showToast('Cultivo actualizado');
+        showToast(t('toast.auto78'));
       } else {
         actions.addCrop(payload);
-        showToast('Cultivo añadido al catálogo');
+        showToast(t('toast.auto79'));
       }
       closeModal();
       return;
@@ -4332,18 +4332,18 @@ document.addEventListener('submit', (event) => {
     if (type === 'variety') {
       actions.addVariety(data.cropId, data.name);
       openVarietiesModal(data.cropId);
-      showToast('Variedad añadida');
+      showToast(t('toast.auto80'));
       return;
     }
     if (type === 'planting') {
-      if (!data.cropId) throw new Error('Selecciona un cultivo.');
-      if (!data.bedId) throw new Error('Selecciona un bancal.');
-      if (!data.sowDate) throw new Error('Indica la fecha de siembra o plantación.');
-      if (toNum(data.lengthM) <= 0) throw new Error('La longitud debe ser mayor que cero.');
-      if (toNum(data.rows) < 1) throw new Error('Debe haber al menos una fila.');
-      if (!START_TYPES.includes(data.startType)) throw new Error('Selecciona un tipo de inicio válido.');
+      if (!data.cropId) throw new Error(t('errors.cropRequired'));
+      if (!data.bedId) throw new Error(t('errors.bedRequired'));
+      if (!data.sowDate) throw new Error(t('errors.plantingDateRequired'));
+      if (toNum(data.lengthM) <= 0) throw new Error(t('form.lengthPositive'));
+      if (toNum(data.rows) < 1) throw new Error(t('form.atLeastOneRow'));
+      if (!START_TYPES.includes(data.startType)) throw new Error(t('form.startTypeInvalid'));
       if (data.startType === 'self' && toNum(data.daysNursery) <= 0) {
-        throw new Error('Indica al menos un día en semillero para las plántulas hechas en casa.');
+        throw new Error(t('errors.nurseryDaysRequired'));
       }
       const payload = {
         cropId: data.cropId,
@@ -4362,18 +4362,18 @@ document.addEventListener('submit', (event) => {
       };
       if (data.id) {
         actions.savePlanting(payload, data.id);
-        showToast('Siembra actualizada');
+        showToast(t('toast.auto81'));
       } else {
         actions.savePlanting(payload);
-        showToast('Siembra añadida al plan');
+        showToast(t('toast.auto82'));
       }
       closeModal();
       return;
     }
     if (type === 'harvest') {
-      if (!data.plantingId) throw new Error('Selecciona una siembra.');
-      if (!data.date) throw new Error('Indica la fecha de la cosecha.');
-      if (toNum(data.quantity) <= 0) throw new Error('La cantidad debe ser mayor que cero.');
+      if (!data.plantingId) throw new Error(t('form.plantingRequired'));
+      if (!data.date) throw new Error(t('errors.harvestDateRequired'));
+      if (toNum(data.quantity) <= 0) throw new Error(t('errors.harvestQuantityPositive'));
       const payload = {
         plantingId: data.plantingId,
         date: data.date,
@@ -4386,19 +4386,19 @@ document.addEventListener('submit', (event) => {
       };
       if (data.id) {
         actions.saveHarvest(payload, data.id);
-        showToast('Cosecha actualizada');
+        showToast(t('toast.auto83'));
       } else {
         actions.saveHarvest(payload);
-        showToast('Cosecha registrada');
+        showToast(t('toast.auto84'));
       }
       closeModal();
       return;
     }
     if (type === 'labor') {
-      if (!String(data.description || '').trim()) throw new Error('Escribe una descripción para la labor.');
-      if (!data.date) throw new Error('Indica la fecha de la labor.');
-      if (toNum(data.minutes) <= 0) throw new Error('El tiempo debe ser mayor que cero.');
-      if (toNum(data.hourlyRate) < 0) throw new Error('El coste por hora no es válido.');
+      if (!String(data.description || '').trim()) throw new Error(t('errors.laborDescription'));
+      if (!data.date) throw new Error(t('errors.laborDate'));
+      if (toNum(data.minutes) <= 0) throw new Error(t('errors.laborMinutes'));
+      if (toNum(data.hourlyRate) < 0) throw new Error(t('errors.laborRate'));
       const payload = {
         date: data.date,
         season: Number(data.season) || getState().settings.season,
@@ -4410,20 +4410,20 @@ document.addEventListener('submit', (event) => {
       };
       if (data.id) {
         actions.saveLabor(payload, data.id);
-        showToast('Labor actualizada');
+        showToast(t('toast.auto85'));
       } else {
         actions.saveLabor(payload);
-        showToast('Labor guardada');
+        showToast(t('toast.auto86'));
       }
       closeModal();
       return;
     }
     if (type === 'cost') {
-      if (!String(data.description || '').trim()) throw new Error('Escribe una descripción para el coste.');
-      if (!data.date) throw new Error('Indica la fecha del coste.');
-      if (toNum(data.amount) <= 0) throw new Error('El importe debe ser mayor que cero.');
+      if (!String(data.description || '').trim()) throw new Error(t('errors.costDescription'));
+      if (!data.date) throw new Error(t('errors.costDate'));
+      if (toNum(data.amount) <= 0) throw new Error(t('errors.costAmount'));
       if (!COST_CATEGORIES.some((category) => category.id === data.category)) {
-        throw new Error('Selecciona una categoría válida.');
+        throw new Error(t('errors.costCategory'));
       }
       const payload = {
         date: data.date,
@@ -4436,16 +4436,16 @@ document.addEventListener('submit', (event) => {
       };
       if (data.id) {
         actions.saveCost(payload, data.id);
-        showToast('Coste actualizado');
+        showToast(t('toast.auto87'));
       } else {
         actions.saveCost(payload);
-        showToast('Coste guardado');
+        showToast(t('toast.auto88'));
       }
       closeModal();
       return;
     }
     if (type === 'task') {
-      if (!String(data.title || '').trim()) throw new Error('Escribe un título para la tarea.');
+      if (!String(data.title || '').trim()) throw new Error(t('errors.taskTitle'));
       const payload = {
         title: data.title,
         dueDate: data.dueDate,
@@ -4455,10 +4455,10 @@ document.addEventListener('submit', (event) => {
       };
       if (data.id) {
         actions.updateManualTask(data.id, payload);
-        showToast('Tarea actualizada');
+        showToast(t('toast.auto89'));
       } else {
         actions.addManualTask(payload);
-        showToast('Tarea añadida');
+        showToast(t('toast.auto90'));
       }
       closeModal();
       return;
@@ -4476,10 +4476,10 @@ document.addEventListener('submit', (event) => {
       };
       if (data.id) {
         actions.saveSeedStock(payload, data.id);
-        showToast('Semilla actualizada');
+        showToast(t('toast.auto91'));
       } else {
         actions.saveSeedStock(payload);
-        showToast('Semilla añadida al stock');
+        showToast(t('toast.auto92'));
       }
       closeModal();
       return;
@@ -4500,31 +4500,31 @@ document.addEventListener('submit', (event) => {
       };
       if (data.id) {
         actions.saveNurseryBatch(payload, data.id);
-        showToast('Semillero actualizado');
+        showToast(t('toast.auto93'));
       } else {
         actions.saveNurseryBatch(payload);
-        showToast('Semillero registrado');
+        showToast(t('toast.auto94'));
       }
       closeModal();
       return;
     }
     if (type === 'itinerary') {
-      if (!String(data.name || '').trim()) throw new Error('Escribe un nombre para el itinerario.');
+      if (!String(data.name || '').trim()) throw new Error(t('errors.itineraryName'));
       if (data.id) {
         actions.updateItinerary(data.id, { name: data.name, description: data.description });
-        showToast('Itinerario actualizado');
+        showToast(t('toast.auto95'));
       } else {
         actions.addItinerary({ name: data.name, description: data.description });
-        showToast('Itinerario creado');
+        showToast(t('toast.auto96'));
       }
       closeModal();
       return;
     }
     if (type === 'itinerary-task') {
-      if (!String(data.title || '').trim()) throw new Error('Escribe un título para la tarea.');
-      if (!ITINERARY_ANCHORS.some((anchor) => anchor.id === data.anchor)) throw new Error('Selecciona un hito válido.');
+      if (!String(data.title || '').trim()) throw new Error(t('errors.taskTitle'));
+      if (!ITINERARY_ANCHORS.some((anchor) => anchor.id === data.anchor)) throw new Error(t('errors.milestone'));
       const days = toNum(data.days);
-      if (!Number.isInteger(days) || days < 0 || days > 365) throw new Error('Indica un número de días entre 0 y 365.');
+      if (!Number.isInteger(days) || days < 0 || days > 365) throw new Error(t('form.daysRange'));
       const offsetDays = data.direction === 'before' ? -days : days;
       const payload = {
         title: data.title,
@@ -4534,10 +4534,10 @@ document.addEventListener('submit', (event) => {
       };
       if (data.id) {
         actions.saveItineraryTask(data.itineraryId, payload, data.id);
-        showToast('Tarea del itinerario actualizada');
+        showToast(t('toast.auto97'));
       } else {
         actions.saveItineraryTask(data.itineraryId, payload);
-        showToast('Tarea añadida al itinerario');
+        showToast(t('toast.auto98'));
       }
       closeModal();
       return;
@@ -4545,14 +4545,14 @@ document.addEventListener('submit', (event) => {
     if (type === 'itinerary-apply') {
       const result = actions.setItineraryPlantings(data.itineraryId, data.plantingIds || []);
       showToast(result.applied > 0
-        ? `Itinerario aplicado a ${result.applied} ${result.applied === 1 ? 'siembra' : 'siembras'} de ${result.season}`
-        : `El itinerario ya no está aplicado a ninguna siembra de ${result.season}`);
+        ? tn('toast.itineraryApplied', result.applied, { count: result.applied, season: result.season })
+        : t('toast.itineraryNotApplied', { season: result.season }));
       closeModal();
       return;
     }
     if (type === 'note') {
-      if (!String(data.title || '').trim()) throw new Error('Escribe un título para la nota.');
-      if (!data.date) throw new Error('Indica la fecha de la nota.');
+      if (!String(data.title || '').trim()) throw new Error(t('errors.noteTitle'));
+      if (!data.date) throw new Error(t('errors.noteDate'));
       const payload = {
         date: data.date,
         title: data.title,
@@ -4562,61 +4562,61 @@ document.addEventListener('submit', (event) => {
       };
       if (data.id) {
         actions.saveNote(payload, data.id);
-        showToast('Nota actualizada');
+        showToast(t('toast.auto99'));
       } else {
         actions.saveNote(payload);
-        showToast('Nota guardada en el cuaderno');
+        showToast(t('toast.auto100'));
       }
       closeModal();
       return;
     }
     if (type === 'batch-move') {
-      if (!data.bedId) throw new Error('Selecciona un bancal.');
+      if (!data.bedId) throw new Error(t('errors.bedRequired'));
       const ids = [...(ui.plan.selected || [])];
-      if (!ids.length) throw new Error('Selecciona al menos una siembra.');
+      if (!ids.length) throw new Error(t('errors.selectPlantings'));
       const count = actions.batchMovePlantings(ids, data.bedId);
       clearPlanSelection();
       closeModal();
       renderApp();
-      showToast(`${count} ${count === 1 ? 'siembra movida' : 'siembras movidas'} de bancal`);
+      showToast(tn('toast.batchMoved', count, { count }));
       return;
     }
     if (type === 'batch-season') {
       const ids = [...(ui.plan.selected || [])];
-      if (!ids.length) throw new Error('Selecciona al menos una siembra.');
+      if (!ids.length) throw new Error(t('errors.selectPlantings'));
       const count = actions.batchSetPlantingSeason(ids, Number(data.season));
       clearPlanSelection();
       closeModal();
       renderApp();
-      showToast(`${count} ${count === 1 ? 'siembra cambiada' : 'siembras cambiadas'} de temporada`);
+      showToast(tn('toast.batchSeason', count, { count }));
       return;
     }
     if (type === 'batch-shift') {
       const ids = [...(ui.plan.selected || [])];
-      if (!ids.length) throw new Error('Selecciona al menos una siembra.');
+      if (!ids.length) throw new Error(t('errors.selectPlantings'));
       const count = actions.batchShiftPlantings(ids, Number(data.days));
       clearPlanSelection();
       closeModal();
       renderApp();
-      showToast(`${count} ${count === 1 ? 'siembra desplazada' : 'siembras desplazadas'} de fecha`);
+      showToast(tn('toast.batchShift', count, { count }));
       return;
     }
     if (type === 'duplicate-season') {
       const targetSeason = Number(data.toSeason);
       if (!Number.isInteger(targetSeason) || targetSeason < 1900 || targetSeason > 2200) {
-        throw new Error('Indica una temporada válida.');
+        throw new Error(t('errors.seasonRequired'));
       }
       const sourceSeason = getState().settings.season;
       const count = actions.duplicateSeason({ fromSeason: sourceSeason, toSeason: targetSeason });
       clearPlanSelection();
       closeModal();
       actions.setSeason(targetSeason);
-      showToast(`${count} ${count === 1 ? 'siembra copiada' : 'siembras copiadas'} a la temporada ${targetSeason}`);
+      showToast(tn('toast.batchCopied', count, { count, season: targetSeason }));
       return;
     }
-    throw new Error('Formulario no reconocido.');
+    throw new Error(t('form.unrecognized'));
   } catch (error) {
-    formError(form, error.message || 'No se pudo guardar.');
+    formError(form, error.message || t('form.saveFailed'));
   }
 });
 
@@ -4660,11 +4660,11 @@ document.addEventListener('change', (event) => {
           actions.importState(imported);
           await hydratePhotos();
           renderApp();
-          showToast('Copia importada correctamente');
+          showToast(t('toast.auto101'));
         },
       });
     }).catch((error) => {
-      showToast(error.message || 'No se pudo leer el archivo.', 'danger');
+      showToast(error.message || t('toast.readFileFailed'), 'danger');
     }).finally(() => {
       target.value = '';
     });
@@ -4677,11 +4677,11 @@ document.addEventListener('change', (event) => {
       const result = actions.importPricesCsv(text);
       renderApp();
       const missing = result.missing.length > 0
-        ? ` · ${result.missing.length} sin coincidencia`
+        ? t('toast.unmatchedCount', { count: result.missing.length })
         : '';
-      showToast(`${result.updated} ${result.updated === 1 ? 'precio importado' : 'precios importados'}${missing}`, 'success');
+      showToast(tn('toast.pricesImported', result.updated, { count: result.updated, missing }), 'success');
     }).catch((error) => {
-      showToast(error.message || 'No se pudo importar el CSV de precios.', 'danger');
+      showToast(error.message || t('toast.priceCsvImportFailed'), 'danger');
     }).finally(() => {
       target.value = '';
     });
@@ -4693,11 +4693,11 @@ document.addEventListener('change', (event) => {
     file.text().then((text) => {
       const result = actions.importHuertoMercadilloSales(text);
       renderApp();
-      const skipped = result.skipped > 0 ? ` · ${result.skipped} omitidas` : '';
-      const unmapped = result.unmapped > 0 ? ` · ${result.unmapped} sin cultivo` : '';
-      showToast(`${result.imported} ${result.imported === 1 ? 'línea importada' : 'líneas importadas'}${skipped}${unmapped}`, result.imported > 0 ? 'success' : 'info');
+      const skipped = result.skipped > 0 ? t('toast.skippedCount', { count: result.skipped }) : '';
+      const unmapped = result.unmapped > 0 ? t('toast.unmappedCount', { count: result.unmapped }) : '';
+      showToast(tn('toast.salesImported', result.imported, { count: result.imported, skipped, unmapped }), result.imported > 0 ? 'success' : 'info');
     }).catch((error) => {
-      showToast(error.message || 'No se pudo importar la copia de Huerto Mercadillo.', 'danger');
+      showToast(error.message || t('toast.hmImportFailed'), 'danger');
     }).finally(() => {
       target.value = '';
     });
@@ -4712,8 +4712,8 @@ document.addEventListener('change', (event) => {
     const result = actions.setSaleProductMapping(productKey, cropId || null, varietyId || null);
     renderApp();
     showToast(result.updated > 0
-      ? `${result.updated} ${result.updated === 1 ? 'línea actualizada' : 'líneas actualizadas'}`
-      : 'Producto actualizado');
+      ? tn('toast.salesMappingUpdated', result.updated, { count: result.updated })
+      : t('toast.productUpdated'));
     return;
   }
   if (target.matches?.('[data-plan-select]')) {
@@ -4845,7 +4845,7 @@ document.addEventListener('submit', () => {
 
 async function updateApp() {
   if (!navigator.onLine) {
-    showToast('Necesitas conexión para actualizar la app.', 'info');
+    showToast(t('toast.auto102'), 'info');
     return;
   }
   if (!('serviceWorker' in navigator)) {
@@ -4854,7 +4854,7 @@ async function updateApp() {
   }
   const buttons = [...document.querySelectorAll('[data-action="update-app"]')];
   buttons.forEach((button) => { button.disabled = true; });
-  showToast('Buscando actualización…', 'info');
+  showToast(t('toast.auto103'), 'info');
   try {
     const registration = await navigator.serviceWorker.getRegistration();
     if (!registration) {
@@ -4878,7 +4878,7 @@ async function updateApp() {
     window.location.reload();
   } catch (error) {
     buttons.forEach((button) => { button.disabled = false; });
-    showToast('No se pudo comprobar la actualización. Inténtalo de nuevo.', 'danger');
+    showToast(t('toast.auto104'), 'danger');
   }
 }
 
@@ -4891,7 +4891,7 @@ function registerServiceWorker() {
         if (!worker) return;
         worker.addEventListener('statechange', () => {
           if (worker.state === 'installed' && navigator.serviceWorker.controller) {
-            showToast('Nueva versión disponible. Pulsa Actualizar app o recarga la página.', 'info');
+            showToast(t('toast.auto105'), 'info');
           }
         });
       });
@@ -4931,11 +4931,11 @@ async function init() {
     ui.installed = true;
     ui.canInstall = false;
     renderApp();
-    showToast('Surco se ha instalado');
+    showToast(t('toast.auto106'));
   });
-  window.addEventListener('offline', () => showToast('Estás sin conexión. Surco sigue funcionando.', 'info'));
+  window.addEventListener('offline', () => showToast(t('toast.auto107'), 'info'));
   window.addEventListener('online', () => {
-    showToast('Conexión recuperada', 'success');
+    showToast(t('toast.auto108'), 'success');
     configureAutoSync();
   });
   window.addEventListener('storage', (event) => {
