@@ -33,8 +33,9 @@
 - **Más formularios**: edición por lotes, tareas manuales, stock de semillas, semilleros reales, itinerarios, tareas de itinerario y aplicación de itinerarios.
 - **Cuaderno y fotos**: notas, fotos, vinculación a siembras y estados de preparación.
 - **Vista de día**, **atajos de teclado**, **ayuda de instalación** y **copias automáticas**.
+- **Confirmaciones**: borrados, restauración, importación, copia remota, credenciales y planificación.
 - Fechas relativas, nombres de meses y días, números e importes usan el locales del idioma activo.
-- El service worker precachea los catálogos y usa la caché `surco-v1.10.0-i18n-pilot-11`.
+- El service worker precachea los catálogos y usa la caché `surco-v1.10.0-i18n-pilot-12`.
 - Pruebas de catálogos, marcadores, plurales y llamadas `t()`/`tn()`/`tc()`.
 
 ## Verificación
@@ -44,7 +45,7 @@
 
 ## Pendiente
 
-- Confirmaciones, catálogo de cultivos y documentación.
+- Catálogo de cultivos, manuales y documentación.
 - Formularios y mensajes de `js/app.js` (altas, edición, borrado, validaciones y toasts).
 - Textos de `actions.js`, `constants.js`, `seed.js` y demás módulos auxiliares.
 - Catálogo de cultivos, variedades, familias y datos de ejemplo.
