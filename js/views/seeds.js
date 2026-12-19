@@ -1,5 +1,6 @@
 import { buildSeedPlan, getCrop, getVariety, nurseryReport } from '../model.js';
-import { cropIconContent, esc, formatDate, formatNumber, icon, normalizeText, pluralize } from '../utils.js';
+import { t, tc, tn } from '../i18n.js';
+import { cropIconContent, esc, formatDate, formatNumber, icon, normalizeText } from '../utils.js';
 
 function statCard({ iconName, label, value, sub, tone = '' }) {
   return `
@@ -17,17 +18,17 @@ function cropCell(group) {
     <div class="table-crop">
       <span class="crop-emoji" style="--crop-color:${esc(group.cropColor || '#4f8a5b')}">${cropIconContent({ icon: group.cropIcon, iconFile: group.cropIconFile }, 24)}</span>
       <div>
-        <strong>${esc(group.cropName || 'Cultivo')}</strong>
-        <span class="table-sub">${esc(group.family || 'Otras')}</span>
+        <strong>${esc(group.cropName || t('common.crop'))}</strong>
+        <span class="table-sub">${esc(group.family || t('catalog.crop.otherFamily'))}</span>
       </div>
     </div>
   `;
 }
 
 function typeBadge(group) {
-  if (group.direct > 0 && group.self > 0) return '<span class="badge badge-neutral">Directa + semillero</span>';
-  if (group.self > 0) return '<span class="badge badge-ok">Semillero</span>';
-  return '<span class="badge badge-neutral">Directa</span>';
+  if (group.direct > 0 && group.self > 0) return `<span class="badge badge-neutral">${esc(t('seeds.badge.directPlusNursery'))}</span>`;
+  if (group.self > 0) return `<span class="badge badge-ok">${esc(t('seeds.badge.nursery'))}</span>`;
+  return `<span class="badge badge-neutral">${esc(t('seeds.badge.direct'))}</span>`;
 }
 
 function emptyBlock(iconName, message) {
@@ -39,136 +40,142 @@ function stockSection(lots, state, query) {
     return `
       <div class="mini-empty">
         ${icon('seed', 24)}
-        <p>${query ? 'Ningún lote coincide con la búsqueda.' : 'No has registrado semillas en stock.'}</p>
-        ${query ? '' : `<button type="button" class="btn btn-soft btn-sm" data-action="new-seed-stock">${icon('plus', 14)} Añadir semilla</button>`}
+        <p>${esc(query ? t('seeds.stock.noMatch') : t('seeds.stock.noQuery'))}</p>
+        ${query ? '' : `<button type="button" class="btn btn-soft btn-sm" data-action="new-seed-stock">${icon('plus', 14)} ${esc(t('seeds.addSeed'))}</button>`}
       </div>
     `;
   }
+  const tableRows = lots.map((item) => {
+    const crop = getCrop(state, item.cropId);
+    const variety = getVariety(state, item.varietyId);
+    const unit = item.unit === 'seeds' ? t('seeds.stock.unitSeeds') : 'g';
+    const quantity = item.unit === 'seeds'
+      ? formatNumber(item.quantity, 0)
+      : formatNumber(item.quantity, 2);
+    const name = item.label || crop?.name || t('seeds.stock.fallbackSeed');
+    return `
+      <tr>
+        <td>
+          <div class="table-crop">
+            <span class="crop-emoji" style="--crop-color:${esc(crop?.color || '#4f8a5b')}">${cropIconContent(crop, 24)}</span>
+            <div>
+              <strong>${esc(crop?.name || t('common.crop'))}</strong>
+              <span class="table-sub">${esc(variety?.name || crop?.family || t('catalog.crop.otherFamily'))}</span>
+            </div>
+          </div>
+        </td>
+        <td>
+          <strong>${esc(item.label || t('seeds.stock.noLot'))}</strong>
+          ${item.provider ? `<span class="table-sub">${esc(item.provider)}</span>` : ''}
+        </td>
+        <td class="seed-num"><strong>${quantity} ${unit}</strong></td>
+        <td>${item.expiresOn ? formatDate(item.expiresOn, { year: true }) : '<span class="muted">—</span>'}</td>
+        <td>
+          <div class="row-actions">
+            <button type="button" class="icon-btn" data-action="edit-seed-stock" data-id="${esc(item.id)}" title="${esc(t('seeds.stock.edit'))}" aria-label="${esc(t('seeds.stock.editAria', { name }))}">${icon('edit', 15)}</button>
+            <button type="button" class="icon-btn danger" data-action="delete-seed-stock" data-id="${esc(item.id)}" title="${esc(t('seeds.stock.delete'))}" aria-label="${esc(t('seeds.stock.deleteAria', { name }))}">${icon('trash', 15)}</button>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join('');
+  const cards = lots.map((item) => {
+    const crop = getCrop(state, item.cropId);
+    const variety = getVariety(state, item.varietyId);
+    const unit = item.unit === 'seeds' ? t('seeds.stock.unitSeeds') : 'g';
+    const quantity = item.unit === 'seeds'
+      ? formatNumber(item.quantity, 0)
+      : formatNumber(item.quantity, 2);
+    const name = item.label || crop?.name || t('seeds.stock.fallbackSeed');
+    return `
+      <article class="seed-stock-card">
+        <div class="seed-stock-card-head">
+          <span class="crop-emoji" style="--crop-color:${esc(crop?.color || '#4f8a5b')}">${cropIconContent(crop, 24)}</span>
+          <div class="seed-stock-card-title">
+            <strong>${esc(crop?.name || t('common.crop'))}</strong>
+            <span class="table-sub">${esc(variety?.name || crop?.family || t('catalog.crop.otherFamily'))}</span>
+          </div>
+          <div class="row-actions">
+            <button type="button" class="icon-btn" data-action="edit-seed-stock" data-id="${esc(item.id)}" title="${esc(t('seeds.stock.edit'))}" aria-label="${esc(t('seeds.stock.editAria', { name }))}">${icon('edit', 15)}</button>
+            <button type="button" class="icon-btn danger" data-action="delete-seed-stock" data-id="${esc(item.id)}" title="${esc(t('seeds.stock.delete'))}" aria-label="${esc(t('seeds.stock.deleteAria', { name }))}">${icon('trash', 15)}</button>
+          </div>
+        </div>
+        <div class="seed-stock-card-meta">
+          <span><strong>${esc(item.label || t('seeds.stock.noLot'))}</strong></span>
+          ${item.provider ? `<span>${esc(item.provider)}</span>` : ''}
+          <span><strong>${quantity} ${unit}</strong></span>
+          <span>${item.expiresOn ? esc(t('seeds.stock.expires', { date: formatDate(item.expiresOn, { year: true }) })) : esc(t('seeds.stock.noExpiry'))}</span>
+        </div>
+      </article>
+    `;
+  }).join('');
   return `
     <div class="table-wrap seed-stock-table-wrap">
       <table class="table seed-stock-table">
-        <caption class="sr-only">Stock de semillas</caption>
+        <caption class="sr-only">${esc(t('seeds.stock.caption'))}</caption>
         <thead>
           <tr>
-            <th>Semilla</th>
-            <th>Lote</th>
-            <th class="seed-num">Cantidad</th>
-            <th>Caduca</th>
-            <th><span class="sr-only">Acciones</span></th>
+            <th>${esc(t('seeds.stock.crop'))}</th>
+            <th>${esc(t('seeds.stock.lot'))}</th>
+            <th class="seed-num">${esc(t('seeds.stock.quantity'))}</th>
+            <th>${esc(t('seeds.stock.expiresCol'))}</th>
+            <th><span class="sr-only">${esc(t('seeds.stock.actions'))}</span></th>
           </tr>
         </thead>
-        <tbody>
-          ${lots.map((item) => {
-            const crop = getCrop(state, item.cropId);
-            const variety = getVariety(state, item.varietyId);
-            const unit = item.unit === 'seeds' ? 'semillas' : 'g';
-            const quantity = item.unit === 'seeds'
-              ? formatNumber(item.quantity, 0)
-              : formatNumber(item.quantity, 2);
-            const name = item.label || crop?.name || 'Semilla';
-            return `
-              <tr>
-                <td>
-                  <div class="table-crop">
-                    <span class="crop-emoji" style="--crop-color:${esc(crop?.color || '#4f8a5b')}">${cropIconContent(crop, 24)}</span>
-                    <div>
-                      <strong>${esc(crop?.name || 'Cultivo')}</strong>
-                      <span class="table-sub">${esc(variety?.name || crop?.family || 'Otras')}</span>
-                    </div>
-                  </div>
-                </td>
-                <td>
-                  <strong>${esc(item.label || 'Sin lote')}</strong>
-                  ${item.provider ? `<span class="table-sub">${esc(item.provider)}</span>` : ''}
-                </td>
-                <td class="seed-num"><strong>${quantity} ${unit}</strong></td>
-                <td>${item.expiresOn ? formatDate(item.expiresOn, { year: true }) : '<span class="muted">—</span>'}</td>
-                <td>
-                  <div class="row-actions">
-                    <button type="button" class="icon-btn" data-action="edit-seed-stock" data-id="${esc(item.id)}" title="Editar semilla" aria-label="Editar ${esc(name)}">${icon('edit', 15)}</button>
-                    <button type="button" class="icon-btn danger" data-action="delete-seed-stock" data-id="${esc(item.id)}" title="Eliminar semilla" aria-label="Eliminar ${esc(name)}">${icon('trash', 15)}</button>
-                  </div>
-                </td>
-              </tr>
-            `;
-          }).join('')}
-        </tbody>
+        <tbody>${tableRows}</tbody>
       </table>
     </div>
-    <div class="seed-stock-cards">
-      ${lots.map((item) => {
-        const crop = getCrop(state, item.cropId);
-        const variety = getVariety(state, item.varietyId);
-        const unit = item.unit === 'seeds' ? 'semillas' : 'g';
-        const quantity = item.unit === 'seeds'
-          ? formatNumber(item.quantity, 0)
-          : formatNumber(item.quantity, 2);
-        const name = item.label || crop?.name || 'Semilla';
-        return `
-          <article class="seed-stock-card">
-            <div class="seed-stock-card-head">
-              <span class="crop-emoji" style="--crop-color:${esc(crop?.color || '#4f8a5b')}">${cropIconContent(crop, 24)}</span>
-              <div class="seed-stock-card-title">
-                <strong>${esc(crop?.name || 'Cultivo')}</strong>
-                <span class="table-sub">${esc(variety?.name || crop?.family || 'Otras')}</span>
-              </div>
-              <div class="row-actions">
-                <button type="button" class="icon-btn" data-action="edit-seed-stock" data-id="${esc(item.id)}" title="Editar semilla" aria-label="Editar ${esc(name)}">${icon('edit', 15)}</button>
-                <button type="button" class="icon-btn danger" data-action="delete-seed-stock" data-id="${esc(item.id)}" title="Eliminar semilla" aria-label="Eliminar ${esc(name)}">${icon('trash', 15)}</button>
-              </div>
-            </div>
-            <div class="seed-stock-card-meta">
-              <span><strong>${esc(item.label || 'Sin lote')}</strong></span>
-              ${item.provider ? `<span>${esc(item.provider)}</span>` : ''}
-              <span><strong>${quantity} ${unit}</strong></span>
-              <span>${item.expiresOn ? `Caduca ${formatDate(item.expiresOn, { year: true })}` : 'Sin caducidad'}</span>
-            </div>
-          </article>
-        `;
-      }).join('')}
-    </div>
+    <div class="seed-stock-cards">${cards}</div>
   `;
 }
 
 function nurseryCard(batch) {
-  const labels = { sown: 'Sembrado', germinated: 'Nacido', transplanted: 'Trasplantado' };
+  const labels = {
+    sown: t('seeds.nursery.status.sown'),
+    germinated: t('seeds.nursery.status.germinated'),
+    transplanted: t('seeds.nursery.status.transplanted'),
+  };
   const tones = { sown: 'badge-neutral', germinated: 'badge-ok', transplanted: 'badge-ok' };
-  const cropName = batch.cropName || 'Cultivo';
+  const cropName = batch.cropName || t('common.crop');
   const status = labels[batch.status] || labels.sown;
+  const trays = t('seeds.nursery.trays', {
+    trays: tc('seeds.tray', batch.trays),
+    cells: formatNumber(batch.trayCells, 0),
+  });
   return `
     <article class="nursery-card ${batch.needsTransplant ? 'needs-transplant' : ''}">
       <div class="nursery-head">
         <span class="crop-emoji" style="--crop-color:${esc(batch.cropColor || '#4f8a5b')}">${cropIconContent({ icon: batch.cropIcon, iconFile: batch.cropIconFile }, 24)}</span>
         <div class="nursery-title">
           <strong>${esc(cropName)}</strong>
-          <span class="table-sub">${esc(batch.varietyName || 'Sin variedad')} · Temporada ${esc(batch.season)}</span>
+          <span class="table-sub">${esc(batch.varietyName || t('seeds.nursery.noVariety'))} · ${esc(t('seeds.nursery.season', { season: batch.season }))}</span>
         </div>
-        <span class="badge ${tones[batch.status] || 'badge-neutral'}">${status}</span>
+        <span class="badge ${tones[batch.status] || 'badge-neutral'}">${esc(status)}</span>
         <div class="row-actions">
-          <button type="button" class="icon-btn" data-action="edit-nursery" data-id="${esc(batch.id)}" title="Editar semillero" aria-label="Editar semillero de ${esc(cropName)}">${icon('edit', 15)}</button>
-          <button type="button" class="icon-btn danger" data-action="delete-nursery" data-id="${esc(batch.id)}" title="Eliminar semillero" aria-label="Eliminar semillero de ${esc(cropName)}">${icon('trash', 15)}</button>
+          <button type="button" class="icon-btn" data-action="edit-nursery" data-id="${esc(batch.id)}" title="${esc(t('seeds.nursery.edit'))}" aria-label="${esc(t('seeds.nursery.editAria', { crop: cropName }))}">${icon('edit', 15)}</button>
+          <button type="button" class="icon-btn danger" data-action="delete-nursery" data-id="${esc(batch.id)}" title="${esc(t('seeds.nursery.delete'))}" aria-label="${esc(t('seeds.nursery.deleteAria', { crop: cropName }))}">${icon('trash', 15)}</button>
         </div>
       </div>
       <div class="nursery-meta">
-        <span>${icon('calendar', 14)} Sembrado el ${formatDate(batch.sowDate, { year: true })}</span>
-        <span>${icon('tray', 14)} ${formatNumber(batch.trays, 0)} ${pluralize(batch.trays, 'bandeja', 'bandejas')} × ${formatNumber(batch.trayCells, 0)} celdas</span>
+        <span>${icon('calendar', 14)} ${esc(t('seeds.nursery.sownOn', { date: formatDate(batch.sowDate, { year: true }) }))}</span>
+        <span>${icon('tray', 14)} ${esc(trays)}</span>
       </div>
       <div class="nursery-progress">
         <div class="nursery-progress-head">
-          <span>Nacidas</span>
+          <span>${esc(t('seeds.nursery.germinated'))}</span>
           <strong>${formatNumber(batch.germinated, 0)} / ${formatNumber(batch.sownSeeds, 0)} · ${batch.germinationPct} %</strong>
         </div>
-        <div class="nursery-bar" role="img" aria-label="${batch.germinationPct} % de nacidas"><span style="width:${batch.germinationPct}%"></span></div>
+        <div class="nursery-bar" role="img" aria-label="${esc(t('seeds.nursery.germinationAria', { pct: batch.germinationPct }))}"><span style="width:${batch.germinationPct}%"></span></div>
       </div>
       <div class="nursery-foot">
-        <span>Trasplantadas: <strong>${formatNumber(batch.transplanted, 0)}</strong></span>
+        <span>${esc(t('seeds.nursery.transplanted', { count: formatNumber(batch.transplanted, 0) }))}</span>
         <span>${batch.transplantDate
-          ? `Trasplantado el ${formatDate(batch.transplantDate, { year: true })}`
+          ? esc(t('seeds.nursery.transplantedOn', { date: formatDate(batch.transplantDate, { year: true }) }))
           : batch.expectedTransplantDate
-            ? `Trasplante previsto: ${formatDate(batch.expectedTransplantDate, { year: true })}`
-            : 'Sin fecha de trasplante'}</span>
+            ? esc(t('seeds.nursery.expectedTransplant', { date: formatDate(batch.expectedTransplantDate, { year: true }) }))
+            : esc(t('seeds.nursery.noTransplantDate'))}</span>
       </div>
-      ${batch.needsTransplant ? `<div class="nursery-alert">${icon('alert', 14)} Trasplante pendiente</div>` : ''}
+      ${batch.needsTransplant ? `<div class="nursery-alert">${icon('alert', 14)} ${esc(t('seeds.nursery.needsTransplant'))}</div>` : ''}
       ${batch.notes ? `<p class="hint nursery-notes">${esc(batch.notes)}</p>` : ''}
     </article>
   `;
@@ -179,8 +186,8 @@ function nurserySection(batches, query) {
     return `
       <div class="mini-empty">
         ${icon('tray', 24)}
-        <p>${query ? 'Ningún semillero coincide con la búsqueda.' : 'Todavía no has registrado semilleros.'}</p>
-        ${query ? '' : `<button type="button" class="btn btn-soft btn-sm" data-action="new-nursery">${icon('plus', 14)} Registrar semillero</button>`}
+        <p>${esc(query ? t('seeds.nursery.noMatch') : t('seeds.nursery.noQuery'))}</p>
+        ${query ? '' : `<button type="button" class="btn btn-soft btn-sm" data-action="new-nursery">${icon('plus', 14)} ${esc(t('seeds.registerNursery'))}</button>`}
       </div>
     `;
   }
@@ -191,12 +198,12 @@ function stockCell(group) {
   if (!group.stockLots) return '<span class="muted">—</span>';
   if (group.stockGramsKnown) {
     const seeds = group.stockSeedsKnown && group.stockSeeds != null
-      ? `<span class="table-sub">${formatNumber(group.stockSeeds, 0)} semillas</span>`
+      ? `<span class="table-sub">${formatNumber(group.stockSeeds, 0)} ${esc(tn('seeds.seed', group.stockSeeds))}</span>`
       : '';
     return `<strong>${formatNumber(group.stockGrams, 2)} g</strong>${seeds}`;
   }
   if (group.stockSeedsKnown && group.stockSeeds != null) {
-    return `<strong>${formatNumber(group.stockSeeds, 0)} semillas</strong><span class="table-sub">sin equivalencia en g</span>`;
+    return `<strong>${formatNumber(group.stockSeeds, 0)} ${esc(tn('seeds.seed', group.stockSeeds))}</strong><span class="table-sub">${esc(t('seeds.stock.noGramEquivalent'))}</span>`;
   }
   return '<span class="muted">—</span>';
 }
@@ -204,46 +211,46 @@ function stockCell(group) {
 function purchaseCell(group) {
   if (group.gramsToBuy != null) {
     const subtitle = group.stockCovered
-      ? 'Cubierto con stock'
+      ? t('seeds.stock.covered')
       : group.stockLots
-        ? `Stock ${formatNumber(group.stockGrams, 2)} g`
-        : 'Sin stock';
-    return `<strong>${formatNumber(group.gramsToBuy, 2)} g</strong><span class="table-sub">${subtitle}</span>`;
+        ? t('seeds.stock.stockGrams', { grams: formatNumber(group.stockGrams, 2) })
+        : t('seeds.stock.noStock');
+    return `<strong>${formatNumber(group.gramsToBuy, 2)} g</strong><span class="table-sub">${esc(subtitle)}</span>`;
   }
-  if (!group.seedDataComplete) return '<span class="badge badge-warn">Falta dato</span>';
-  return '<span class="badge badge-warn">Stock sin convertir</span>';
+  if (!group.seedDataComplete) return `<span class="badge badge-warn">${esc(t('seeds.stock.missingData'))}</span>`;
+  return `<span class="badge badge-warn">${esc(t('seeds.stock.unconverted'))}</span>`;
 }
 
 function seedTable(groups) {
   if (groups.length === 0) {
-    return emptyBlock('seed', 'No hay semillas que comprar para esta temporada.');
+    return emptyBlock('seed', t('seeds.table.noSeedsToBuy'));
   }
   return `
     <div class="table-wrap seed-table-wrap">
       <table class="table seed-table">
-        <caption class="sr-only">Semillas a comprar para la temporada</caption>
+        <caption class="sr-only">${esc(t('seeds.table.seedsCaption'))}</caption>
         <thead>
           <tr>
-            <th>Cultivo</th>
-            <th>Variedad</th>
-            <th>Origen</th>
-            <th class="seed-num">Semillas</th>
-            <th class="seed-num">En stock</th>
-            <th class="seed-num">A comprar (g)</th>
+            <th>${esc(t('seeds.table.crop'))}</th>
+            <th>${esc(t('seeds.table.variety'))}</th>
+            <th>${esc(t('seeds.table.origin'))}</th>
+            <th class="seed-num">${esc(t('seeds.table.seeds'))}</th>
+            <th class="seed-num">${esc(t('seeds.table.inStock'))}</th>
+            <th class="seed-num">${esc(t('seeds.table.toBuyG'))}</th>
           </tr>
         </thead>
         <tbody>
           ${groups.map((group) => `
             <tr>
               <td>${cropCell(group)}</td>
-              <td>${group.varietyName ? esc(group.varietyName) : '<span class="muted">Sin variedad</span>'}</td>
+              <td>${group.varietyName ? esc(group.varietyName) : `<span class="muted">${esc(t('seeds.table.noVariety'))}</span>`}</td>
               <td>
                 ${typeBadge(group)}
-                <span class="table-sub">${group.plantings} ${pluralize(group.plantings, 'siembra', 'siembras')}</span>
+                <span class="table-sub">${esc(tc('units.planting', group.plantings))}</span>
               </td>
               <td class="seed-num">
                 <strong>${formatNumber(group.seedsToBuy, 0)}</strong>
-                <span class="table-sub">con reserva</span>
+                <span class="table-sub">${esc(t('seeds.table.withReserve'))}</span>
               </td>
               <td class="seed-num">${stockCell(group)}</td>
               <td class="seed-num">${purchaseCell(group)}</td>
@@ -257,41 +264,41 @@ function seedTable(groups) {
 
 function selfTable(groups) {
   if (groups.length === 0) {
-    return emptyBlock('tray', 'No hay plántulas que producir en casa para esta temporada.');
+    return emptyBlock('tray', t('seeds.table.noSelfToProduce'));
   }
   return `
     <div class="table-wrap seed-table-wrap">
       <table class="table seed-table">
-        <caption class="sr-only">Plántulas a producir en semillero</caption>
+        <caption class="sr-only">${esc(t('seeds.table.selfCaption'))}</caption>
         <thead>
           <tr>
-            <th>Cultivo</th>
-            <th>Variedad</th>
-            <th class="seed-num">Plantas necesarias</th>
-            <th class="seed-num">Plantas a iniciar</th>
-            <th class="seed-num">Bandejas</th>
-            <th class="seed-num">Semillas</th>
-            <th class="seed-num">A comprar</th>
+            <th>${esc(t('seeds.table.crop'))}</th>
+            <th>${esc(t('seeds.table.variety'))}</th>
+            <th class="seed-num">${esc(t('seeds.table.plantsNeeded'))}</th>
+            <th class="seed-num">${esc(t('seeds.table.plantsToStart'))}</th>
+            <th class="seed-num">${esc(t('seeds.table.trays'))}</th>
+            <th class="seed-num">${esc(t('seeds.table.seeds'))}</th>
+            <th class="seed-num">${esc(t('seeds.table.toBuy'))}</th>
           </tr>
         </thead>
         <tbody>
           ${groups.map((group) => `
             <tr>
               <td>${cropCell(group)}</td>
-              <td>${group.varietyName ? esc(group.varietyName) : '<span class="muted">Sin variedad</span>'}</td>
+              <td>${group.varietyName ? esc(group.varietyName) : `<span class="muted">${esc(t('seeds.table.noVariety'))}</span>`}</td>
               <td class="seed-num"><strong>${formatNumber(group.plantsNeeded, 0)}</strong></td>
               <td class="seed-num">
                 <strong>${formatNumber(group.plantsToStart, 0)}</strong>
-                <span class="table-sub">pérdida ${formatNumber(group.nurseryLossPct, 0)} %</span>
+                <span class="table-sub">${esc(t('seeds.table.loss', { pct: formatNumber(group.nurseryLossPct, 0) }))}</span>
               </td>
               <td class="seed-num">
                 ${group.trayDataComplete
-                  ? `<strong>${formatNumber(group.traysToStart, 0)}</strong><span class="table-sub">${formatNumber(group.trayCells, 0)} celdas</span>`
-                  : '<span class="badge badge-warn">Falta tamaño</span>'}
+                  ? `<strong>${formatNumber(group.traysToStart, 0)}</strong><span class="table-sub">${esc(t('catalog.crop.cells', { count: formatNumber(group.trayCells, 0) }))}</span>`
+                  : `<span class="badge badge-warn">${esc(t('seeds.table.missingTray'))}</span>`}
               </td>
               <td class="seed-num">
                 <strong>${formatNumber(group.seedsToBuy, 0)}</strong>
-                <span class="table-sub">${group.seedDataComplete ? `${formatNumber(group.grams, 2)} g` : 'falta semillas/g'}</span>
+                <span class="table-sub">${group.seedDataComplete ? `${formatNumber(group.grams, 2)} g` : esc(t('seeds.table.missingSeedData'))}</span>
               </td>
               <td class="seed-num">${purchaseCell(group)}</td>
             </tr>
@@ -304,25 +311,25 @@ function selfTable(groups) {
 
 function boughtTable(groups) {
   if (groups.length === 0) {
-    return emptyBlock('leaf', 'No hay plantones comprados para esta temporada.');
+    return emptyBlock('leaf', t('seeds.table.noSeedlingsToBuy'));
   }
   return `
     <div class="table-wrap seed-table-wrap">
       <table class="table seed-table seed-table-bought">
-        <caption class="sr-only">Plantones a comprar</caption>
+        <caption class="sr-only">${esc(t('seeds.table.boughtCaption'))}</caption>
         <thead>
           <tr>
-            <th>Cultivo</th>
-            <th>Variedad</th>
-            <th class="seed-num">Plantones a comprar</th>
-            <th class="seed-num">Siembras</th>
+            <th>${esc(t('seeds.table.crop'))}</th>
+            <th>${esc(t('seeds.table.variety'))}</th>
+            <th class="seed-num">${esc(t('seeds.table.seedlingsToBuy'))}</th>
+            <th class="seed-num">${esc(t('seeds.table.plantings'))}</th>
           </tr>
         </thead>
         <tbody>
           ${groups.map((group) => `
             <tr>
               <td>${cropCell(group)}</td>
-              <td>${group.varietyName ? esc(group.varietyName) : '<span class="muted">Sin variedad</span>'}</td>
+              <td>${group.varietyName ? esc(group.varietyName) : `<span class="muted">${esc(t('seeds.table.noVariety'))}</span>`}</td>
               <td class="seed-num"><strong>${formatNumber(group.plantsToOrder, 0)}</strong></td>
               <td class="seed-num">${formatNumber(group.plantings, 0)}</td>
             </tr>
@@ -333,7 +340,7 @@ function boughtTable(groups) {
   `;
 }
 
-function seedSection({ eyebrow, title, description, count, content, countUnit = ['referencia', 'referencias'] }) {
+function seedSection({ eyebrow, title, description, countText, content }) {
   return `
     <section class="card seed-section">
       <div class="card-head">
@@ -342,7 +349,7 @@ function seedSection({ eyebrow, title, description, count, content, countUnit = 
           <h3>${title}</h3>
           <p class="hint seed-section-sub">${description}</p>
         </div>
-        <span class="badge badge-neutral">${count} ${pluralize(count, countUnit[0], countUnit[1])}</span>
+        <span class="badge badge-neutral">${esc(countText)}</span>
       </div>
       ${content}
     </section>
@@ -380,14 +387,14 @@ export function renderSeeds(state, ui) {
   const pageHead = `
     <section class="page-head">
       <div>
-        <p class="eyebrow">Compras y semilleros</p>
-        <h2>Semillas y plantones</h2>
-        <p class="page-sub">Listas generadas con las siembras de la temporada ${season}. El stock de semillas se descuenta de la compra y los semilleros reales guardan lo que has sembrado en bandejas.</p>
+        <p class="eyebrow">${esc(t('seeds.eyebrow'))}</p>
+        <h2>${esc(t('seeds.title'))}</h2>
+        <p class="page-sub">${esc(t('seeds.subtitle', { season }))}</p>
       </div>
       <div class="page-actions">
-        <button class="btn btn-soft" data-action="new-seed-stock">${icon('seed', 16)} Añadir semilla</button>
-        <button class="btn btn-primary" data-action="new-nursery">${icon('tray', 16)} Registrar semillero</button>
-        <button class="btn btn-soft" data-action="print-seeds">${icon('print', 16)} Imprimir / PDF</button>
+        <button class="btn btn-soft" data-action="new-seed-stock">${icon('seed', 16)} ${esc(t('seeds.addSeed'))}</button>
+        <button class="btn btn-primary" data-action="new-nursery">${icon('tray', 16)} ${esc(t('seeds.registerNursery'))}</button>
+        <button class="btn btn-soft" data-action="print-seeds">${icon('print', 16)} ${esc(t('seeds.print'))}</button>
       </div>
     </section>
   `;
@@ -400,44 +407,50 @@ export function renderSeeds(state, ui) {
   const references = seeds.length + bought.length;
 
   const stats = data.plantings === 0 ? '' : `
-    <section class="stat-grid" aria-label="Resumen de semillas y plantones">
+    <section class="stat-grid" aria-label="${esc(t('seeds.stats.aria'))}">
       ${statCard({
         iconName: 'seed',
-        label: 'Semillas a comprar',
+        label: esc(t('seeds.stats.seedsTitle')),
         value: `${formatNumber(data.totals.seedGramsToBuy, 2)} g`,
-        sub: `${data.seeds.length} ${pluralize(data.seeds.length, 'referencia', 'referencias')} · ${formatNumber(data.totals.seedCount, 0)} semillas`,
+        sub: esc(t('seeds.stats.seedsSub', { references: tc('seeds.reference', data.seeds.length), seeds: tc('seeds.seed', data.totals.seedCount) })),
         tone: 'tone-amber',
       })}
       ${statCard({
         iconName: 'tray',
-        label: 'Bandejas a preparar',
+        label: esc(t('seeds.stats.traysTitle')),
         value: formatNumber(data.totals.selfTrays, 0),
-        sub: `${data.self.length} ${pluralize(data.self.length, 'semillero', 'semilleros')}`,
+        sub: esc(tc('seeds.nursery', data.self.length)),
         tone: 'tone-blue',
       })}
       ${statCard({
         iconName: 'sprout',
-        label: 'Plantones a producir',
+        label: esc(t('seeds.stats.plantsTitle')),
         value: formatNumber(data.totals.selfPlants, 0),
-        sub: 'Incluye la pérdida de semillero',
+        sub: esc(t('seeds.stats.plantsSub')),
         tone: 'tone-green',
       })}
       ${statCard({
         iconName: 'leaf',
-        label: 'Plantones a comprar',
+        label: esc(t('seeds.stats.boughtTitle')),
         value: formatNumber(data.totals.boughtPlants, 0),
-        sub: `${data.bought.length} ${pluralize(data.bought.length, 'referencia', 'referencias')}`,
+        sub: esc(tc('seeds.reference', data.bought.length)),
         tone: 'tone-terra',
       })}
     </section>
   `;
 
+  const issueReason = (reason) => {
+    if (reason === 'falta el tamaño de bandeja') return t('seeds.issue.reason.traySize');
+    if (reason === 'faltan semillas por gramo') return t('seeds.issue.reason.seedsPerGram');
+    return reason;
+  };
+
   const issueCard = data.issues.length === 0 ? '' : `
     <section class="card seed-issue-card">
       <div class="card-head">
         <div>
-          <p class="eyebrow">Revisar catálogo</p>
-          <h3>Faltan datos para calcular algunas cantidades</h3>
+          <p class="eyebrow">${esc(t('seeds.issue.eyebrow'))}</p>
+          <h3>${esc(t('seeds.issue.title'))}</h3>
         </div>
       </div>
       <ul class="seed-issue-list">
@@ -445,31 +458,29 @@ export function renderSeeds(state, ui) {
           <li>
             ${icon('alert', 14)}
             <span>
-              <strong>${esc(issue.cropName)}</strong>: ${issue.reasons.map((reason) => esc(reason)).join(' y ')}${issue.varieties.length ? ` (${issue.varieties.map((name) => esc(name)).join(', ')})` : ''}.
+              <strong>${esc(issue.cropName)}</strong>: ${issue.reasons.map((reason) => esc(issueReason(reason))).join(` ${esc(t('seeds.issue.and'))} `)}${issue.varieties.length ? ` (${issue.varieties.map((name) => esc(name)).join(', ')})` : ''}.
             </span>
           </li>
         `).join('')}
       </ul>
-      <p class="hint">Completa esos datos en el <a href="#/catalogo">catálogo de cultivos</a>. Las cantidades afectadas aparecen como «Falta dato».</p>
+      <p class="hint">${esc(t('seeds.issue.hintBefore'))} <a href="#/catalogo">${esc(t('seeds.issue.hintLink'))}</a>${esc(t('seeds.issue.hintAfter'))}</p>
     </section>
   `;
 
   const inventory = `
     <div class="seed-inventory-grid">
       ${seedSection({
-        eyebrow: 'Semillero',
-        title: 'Semilleros reales',
-        description: 'Lo que has sembrado en bandejas, con nacimiento y trasplante.',
-        count: nursery.length,
-        countUnit: ['semillero', 'semilleros'],
+        eyebrow: esc(t('seeds.inventory.nursery.eyebrow')),
+        title: esc(t('seeds.inventory.nursery.title')),
+        description: esc(t('seeds.inventory.nursery.description')),
+        countText: tc('seeds.nursery', nursery.length),
         content: nurserySection(nursery, query),
       })}
       ${seedSection({
-        eyebrow: 'Inventario',
-        title: 'Stock de semillas',
-        description: 'Lotes guardados. Se descuentan de las listas de compra de la temporada.',
-        count: stockLots.length,
-        countUnit: ['lote', 'lotes'],
+        eyebrow: esc(t('seeds.inventory.stock.eyebrow')),
+        title: esc(t('seeds.inventory.stock.title')),
+        description: esc(t('seeds.inventory.stock.description')),
+        countText: tc('seeds.lot', stockLots.length),
         content: stockSection(stockLots, state, query),
       })}
     </div>
@@ -479,51 +490,51 @@ export function renderSeeds(state, ui) {
     <div class="toolbar">
       <label class="search-box">
         ${icon('search', 17)}
-        <input id="seeds-search" type="search" data-search="seeds" value="${esc(query)}" placeholder="Buscar cultivo, variedad o familia..." aria-label="Buscar en semillas y plantones" autocomplete="off">
+        <input id="seeds-search" type="search" data-search="seeds" value="${esc(query)}" placeholder="${esc(t('seeds.searchPlaceholder'))}" aria-label="${esc(t('seeds.searchAria'))}" autocomplete="off">
       </label>
-      <span class="toolbar-count">${references} ${pluralize(references, 'referencia', 'referencias')}</span>
+      <span class="toolbar-count">${esc(tc('seeds.reference', references))}</span>
     </div>
   `;
 
   const results = data.plantings === 0 ? `
     <section class="empty-state card">
       <div class="empty-icon">${icon('seed', 34)}</div>
-      <h3>No hay siembras en la temporada ${season}</h3>
-      <p>Las listas de semillas y plantones se generan a partir de las siembras del plan. El stock y los semilleros reales puedes gestionarlos aunque todavía no haya siembras.</p>
+      <h3>${esc(t('seeds.empty.noPlantings.title', { season }))}</h3>
+      <p>${esc(t('seeds.empty.noPlantings.text'))}</p>
       <div class="empty-actions">
-        <a class="btn btn-primary" href="#/plan">${icon('sprout', 16)} Ir al plan de cultivos</a>
+        <a class="btn btn-primary" href="#/plan">${icon('sprout', 16)} ${esc(t('seeds.empty.goPlan'))}</a>
       </div>
     </section>
   ` : hasResults ? `
     ${seedSection({
-      eyebrow: 'Lista 1',
-      title: 'Semillas a comprar',
-      description: 'Incluye siembras directas y plántulas hechas en casa. La cantidad en gramos es orientativa.',
-      count: seeds.length,
+      eyebrow: esc(t('seeds.section.eyebrow1')),
+      title: esc(t('seeds.list.seeds.title')),
+      description: esc(t('seeds.list.seeds.description')),
+      countText: tc('seeds.reference', seeds.length),
       content: seedTable(seeds),
     })}
     ${seedSection({
-      eyebrow: 'Lista 2',
-      title: 'Plántulas a producir',
-      description: 'Semilleros para las plántulas hechas en casa, con la pérdida estimada ya aplicada.',
-      count: selfGroups.length,
+      eyebrow: esc(t('seeds.section.eyebrow2')),
+      title: esc(t('seeds.list.self.title')),
+      description: esc(t('seeds.list.self.description')),
+      countText: tc('seeds.reference', selfGroups.length),
       content: selfTable(selfGroups),
     })}
     ${seedSection({
-      eyebrow: 'Lista 3',
-      title: 'Plantones a comprar',
-      description: 'Plantas que se compran ya hechas y se plantan directamente en el bancal.',
-      count: bought.length,
+      eyebrow: esc(t('seeds.section.eyebrow3')),
+      title: esc(t('seeds.list.bought.title')),
+      description: esc(t('seeds.list.bought.description')),
+      countText: tc('seeds.reference', bought.length),
       content: boughtTable(bought),
     })}
-    <p class="catalog-note">${icon('info', 15)} El stock se descuenta de la compra. Cálculo: plantas necesarias × semillas por golpe × (1 + reserva). En semillero, las plantas a iniciar incluyen la pérdida estimada y las bandejas se redondean al alza.</p>
+    <p class="catalog-note">${icon('info', 15)} ${esc(t('seeds.note'))}</p>
   ` : `
     <section class="empty-state card">
       <div class="empty-icon">${icon('search', 34)}</div>
-      <h3>Sin resultados</h3>
-      <p>No hay semillas ni plantones que coincidan con «${esc(query)}».</p>
+      <h3>${esc(t('seeds.empty.noResults.title'))}</h3>
+      <p>${esc(t('seeds.empty.noResults.text', { query }))}</p>
       <div class="empty-actions">
-        <button class="btn btn-soft" data-action="clear-seeds-filters">Limpiar búsqueda</button>
+        <button class="btn btn-soft" data-action="clear-seeds-filters">${esc(t('seeds.empty.clear'))}</button>
       </div>
     </section>
   `;

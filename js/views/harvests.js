@@ -1,4 +1,5 @@
 import { HARVEST_UNITS } from '../constants.js';
+import { t, tc, tn } from '../i18n.js';
 import { harvestIncome, harvestReport } from '../model.js';
 import {
   cropIconContent,
@@ -8,7 +9,6 @@ import {
   formatMinutes,
   formatNumber,
   icon,
-  pluralize,
 } from '../utils.js';
 
 function statCard({ iconName, label, value, sub, tone = '' }) {
@@ -27,8 +27,8 @@ function cropCell(crop, variety) {
     <div class="table-crop">
       <span class="crop-emoji" style="--crop-color:${esc(crop?.color || '#4f8a5b')}">${cropIconContent(crop, 28)}</span>
       <div>
-        <strong>${esc(crop?.name || 'Cultivo')}</strong>
-        <span class="table-sub">${esc(variety?.name || 'Sin variedad')} · ${esc(crop?.family || 'Otras')}</span>
+        <strong>${esc(crop?.name || t('harvests.cropFallback'))}</strong>
+        <span class="table-sub">${esc(variety?.name || t('harvests.noVariety'))} · ${esc(crop?.family || t('catalog.crop.otherFamily'))}</span>
       </div>
     </div>
   `;
@@ -42,47 +42,54 @@ function qualityBadge(quality) {
     Regular: 'badge-warn',
     Baja: 'badge-danger',
   }[quality] || 'badge-neutral';
-  return `<span class="badge ${tone}">${esc(quality)}</span>`;
+  const qualityKey = {
+    Excelente: 'excellent',
+    Buena: 'good',
+    Regular: 'fair',
+    Baja: 'poor',
+  }[quality];
+  const label = qualityKey ? t(`harvests.quality.${qualityKey}`) : quality;
+  return `<span class="badge ${tone}">${esc(label)}</span>`;
 }
 
 function unitSummary(units, { onlyOther = false } = {}) {
   return HARVEST_UNITS
     .filter((unit) => units?.[unit.id] != null)
     .filter((unit) => !onlyOther || unit.toKg == null)
-    .map((unit) => `${formatNumber(units[unit.id], 2)} ${unit.label}`)
+    .map((unit) => `${formatNumber(units[unit.id], 2)} ${t(`harvests.unit.${unit.id}`)}`)
     .join(' · ');
 }
 
 function progressCell(entry) {
-  if (entry.expectedKg <= 0) return '<span class="muted small">Sin estimación</span>';
-  if (entry.percent == null) return '<span class="muted small">Sin kg</span>';
+  if (entry.expectedKg <= 0) return `<span class="muted small">${esc(t('harvests.yieldTable.noEstimate'))}</span>`;
+  if (entry.percent == null) return `<span class="muted small">${esc(t('harvests.yieldTable.noKg'))}</span>`;
   const width = Math.min(100, Math.max(0, entry.percent));
   return `
     <div class="harvest-progress">
       <div class="harvest-progress-track">
         <div class="harvest-progress-fill" style="width:${width.toFixed(1)}%"></div>
       </div>
-      <span class="harvest-progress-label">${formatNumber(entry.percent, 0)} % de lo estimado</span>
+      <span class="harvest-progress-label">${esc(t('harvests.yieldTable.percentOfEstimate', { pct: formatNumber(entry.percent, 0) }))}</span>
     </div>
   `;
 }
 
 function yieldTable(byPlanting) {
   if (byPlanting.length === 0) {
-    return `<div class="mini-empty">${icon('basket', 24)}<p>No hay siembras con cosechas registradas.</p></div>`;
+    return `<div class="mini-empty">${icon('basket', 24)}<p>${esc(t('harvests.yieldTable.noPlantings'))}</p></div>`;
   }
   return `
     <div class="table-wrap">
       <table class="table harvest-table harvest-yield-table">
-        <caption class="sr-only">Rendimiento cosechado frente al estimado por siembra</caption>
+        <caption class="sr-only">${esc(t('harvests.yieldTable.caption'))}</caption>
         <thead>
           <tr>
-            <th>Siembra</th>
-            <th>Bancal</th>
-            <th class="hv-num">Estimado</th>
-            <th class="hv-num">Cosechado</th>
-            <th>Avance</th>
-            <th class="hv-num">Tiempo</th>
+            <th>${esc(t('harvests.yieldTable.planting'))}</th>
+            <th>${esc(t('harvests.yieldTable.bed'))}</th>
+            <th class="hv-num">${esc(t('harvests.yieldTable.estimated'))}</th>
+            <th class="hv-num">${esc(t('harvests.yieldTable.harvested'))}</th>
+            <th>${esc(t('harvests.yieldTable.progress'))}</th>
+            <th class="hv-num">${esc(t('harvests.yieldTable.time'))}</th>
           </tr>
         </thead>
         <tbody>
@@ -92,15 +99,15 @@ function yieldTable(byPlanting) {
               <tr>
                 <td>${cropCell(entry.crop, entry.variety)}</td>
                 <td>
-                  <span>${esc(entry.bed?.name || 'Sin bancal')}</span>
+                  <span>${esc(entry.bed?.name || t('harvests.noBed'))}</span>
                   <span class="table-sub">${esc(entry.parcel?.name || '')}</span>
                 </td>
                 <td class="hv-num">${formatNumber(entry.expectedKg, 1)} kg</td>
                 <td class="hv-num">
                   ${entry.kgRecords > 0
                     ? `<strong>${formatNumber(entry.actualKg, 1)} kg</strong>`
-                    : '<span class="muted">Sin kg</span>'}
-                  <span class="table-sub">${entry.records} ${pluralize(entry.records, 'cosecha', 'cosechas')}${otherUnits ? ` · ${otherUnits}` : ''}</span>
+                    : `<span class="muted">${esc(t('harvests.yieldTable.noKg'))}</span>`}
+                  <span class="table-sub">${esc(tc('harvests.record', entry.records))}${otherUnits ? ` · ${esc(otherUnits)}` : ''}</span>
                 </td>
                 <td>${progressCell(entry)}</td>
                 <td class="hv-num">${formatMinutes(entry.workMinutes)}</td>
@@ -114,10 +121,11 @@ function yieldTable(byPlanting) {
 }
 
 function recordActions(record) {
+  const cropName = record.crop?.name || t('harvests.cropFallbackLower');
   return `
     <div class="row-actions">
-      <button class="icon-btn" data-action="edit-harvest" data-id="${esc(record.id)}" title="Editar cosecha" aria-label="Editar cosecha de ${esc(record.crop?.name || 'cultivo')}">${icon('edit', 16)}</button>
-      <button class="icon-btn danger" data-action="delete-harvest" data-id="${esc(record.id)}" title="Eliminar cosecha" aria-label="Eliminar cosecha de ${esc(record.crop?.name || 'cultivo')}">${icon('trash', 16)}</button>
+      <button class="icon-btn" data-action="edit-harvest" data-id="${esc(record.id)}" title="${esc(t('harvests.edit'))}" aria-label="${esc(t('harvests.editAria', { crop: cropName }))}">${icon('edit', 16)}</button>
+      <button class="icon-btn danger" data-action="delete-harvest" data-id="${esc(record.id)}" title="${esc(t('harvests.delete'))}" aria-label="${esc(t('harvests.deleteAria', { crop: cropName }))}">${icon('trash', 16)}</button>
     </div>
   `;
 }
@@ -130,34 +138,34 @@ function recordCards(state, records) {
           <div class="plan-card-head">
             <span class="crop-emoji" style="--crop-color:${esc(record.crop?.color || '#4f8a5b')}">${cropIconContent(record.crop, 28)}</span>
             <div class="plan-card-title">
-              <strong>${esc(record.crop?.name || 'Cultivo')}</strong>
-              <span class="muted small">${esc(record.variety?.name || 'Sin variedad')} · ${esc(record.crop?.family || 'Otras')}</span>
+              <strong>${esc(record.crop?.name || t('harvests.cropFallback'))}</strong>
+              <span class="muted small">${esc(record.variety?.name || t('harvests.noVariety'))} · ${esc(record.crop?.family || t('catalog.crop.otherFamily'))}</span>
             </div>
             ${recordActions(record)}
           </div>
           <div class="plan-card-meta">
-            <span class="badge badge-neutral">${icon('layers', 13)} ${esc(record.bed?.name || 'Sin bancal')}${record.parcel?.name ? ` · ${esc(record.parcel.name)}` : ''}</span>
+            <span class="badge badge-neutral">${icon('layers', 13)} ${esc(record.bed?.name || t('harvests.noBed'))}${record.parcel?.name ? ` · ${esc(record.parcel.name)}` : ''}</span>
             <span class="badge badge-neutral">${formatDate(record.date, { year: true })}</span>
             ${qualityBadge(record.quality)}
           </div>
           <div class="plan-card-dates">
             <div class="plan-date">
-              <span class="plan-date-label">Cantidad</span>
+              <span class="plan-date-label">${esc(t('harvests.card.quantity'))}</span>
               <span><strong>${formatNumber(record.quantity, 2)} ${esc(record.unitLabel)}</strong></span>
             </div>
             <div class="plan-date">
-              <span class="plan-date-label">Tiempo</span>
+              <span class="plan-date-label">${esc(t('harvests.card.time'))}</span>
               <span>${record.workMinutes > 0 ? formatMinutes(record.workMinutes) : '—'}</span>
             </div>
             ${harvestIncome(state, record) > 0 ? `
               <div class="plan-date">
-                <span class="plan-date-label">Ingresos</span>
+                <span class="plan-date-label">${esc(t('harvests.card.income'))}</span>
                 <span><strong>${formatMoney(harvestIncome(state, record))}</strong></span>
               </div>
             ` : ''}
             ${record.notes ? `
               <div class="plan-date">
-                <span class="plan-date-label">Notas</span>
+                <span class="plan-date-label">${esc(t('harvests.card.notes'))}</span>
                 <span>${esc(record.notes)}</span>
               </div>
             ` : ''}
@@ -170,22 +178,22 @@ function recordCards(state, records) {
 
 function recordList(state, records) {
   if (records.length === 0) {
-    return `<div class="mini-empty">${icon('basket', 24)}<p>No hay cosechas que coincidan con la búsqueda.</p></div>`;
+    return `<div class="mini-empty">${icon('basket', 24)}<p>${esc(t('harvests.noSearchMatch'))}</p></div>`;
   }
   return `
     <div class="table-wrap harvest-record-table-wrap">
       <table class="table harvest-table harvest-record-table">
-        <caption class="sr-only">Cosechas registradas</caption>
+        <caption class="sr-only">${esc(t('harvests.table.caption'))}</caption>
         <thead>
           <tr>
-            <th>Fecha</th>
-            <th>Siembra</th>
-            <th class="hv-num">Cantidad</th>
-            <th class="hv-num">Ingresos</th>
-            <th>Calidad</th>
-            <th class="hv-num">Tiempo</th>
-            <th>Notas</th>
-            <th><span class="sr-only">Acciones</span></th>
+            <th>${esc(t('harvests.table.date'))}</th>
+            <th>${esc(t('harvests.table.planting'))}</th>
+            <th class="hv-num">${esc(t('harvests.table.quantity'))}</th>
+            <th class="hv-num">${esc(t('harvests.table.income'))}</th>
+            <th>${esc(t('harvests.table.quality'))}</th>
+            <th class="hv-num">${esc(t('harvests.table.time'))}</th>
+            <th>${esc(t('harvests.table.notes'))}</th>
+            <th><span class="sr-only">${esc(t('harvests.table.actions'))}</span></th>
           </tr>
         </thead>
         <tbody>
@@ -194,7 +202,7 @@ function recordList(state, records) {
               <td>${formatDate(record.date, { year: true })}</td>
               <td>
                 ${cropCell(record.crop, record.variety)}
-                <span class="table-sub">${esc(record.bed?.name || 'Sin bancal')}${record.parcel?.name ? ` · ${esc(record.parcel.name)}` : ''}</span>
+                <span class="table-sub">${esc(record.bed?.name || t('harvests.noBed'))}${record.parcel?.name ? ` · ${esc(record.parcel.name)}` : ''}</span>
               </td>
               <td class="hv-num">
                 <strong>${formatNumber(record.quantity, 2)}</strong> ${esc(record.unitLabel)}
@@ -221,9 +229,9 @@ function cropBars(byCrop) {
     <section class="card harvest-section">
       <div class="card-head">
         <div>
-          <p class="eyebrow">Resumen</p>
-          <h3>Kilos por cultivo</h3>
-          <p class="hint harvest-section-sub">Solo incluye las cosechas registradas en kg o g.</p>
+          <p class="eyebrow">${esc(t('harvests.cropBars.eyebrow'))}</p>
+          <h3>${esc(t('harvests.cropBars.title'))}</h3>
+          <p class="hint harvest-section-sub">${esc(t('harvests.cropBars.hint'))}</p>
         </div>
       </div>
       <div class="family-bars">
@@ -231,8 +239,8 @@ function cropBars(byCrop) {
           <div class="family-bar-row">
             <div class="family-bar-label">
               <span class="family-dot" style="--fc:${esc(entry.crop?.color || '#4f8a5b')}"></span>
-              <span>${esc(entry.crop?.name || 'Cultivo')}</span>
-              <span class="family-bar-count">${entry.records} ${pluralize(entry.records, 'registro', 'registros')} · ${formatMinutes(entry.workMinutes)}</span>
+              <span>${esc(entry.crop?.name || t('harvests.cropFallback'))}</span>
+              <span class="family-bar-count">${esc(tc('harvests.record', entry.records))} · ${formatMinutes(entry.workMinutes)}</span>
             </div>
             <div class="family-bar-track">
               <div class="family-bar-fill" style="width:${Math.max(4, Math.round((entry.actualKg / maxKg) * 100))}%; background:${esc(entry.crop?.color || '#4f8a5b')}"></div>
@@ -258,14 +266,14 @@ export function renderHarvests(state, ui) {
   const pageHead = () => `
     <section class="page-head">
       <div>
-        <p class="eyebrow">Cuaderno de campo</p>
-        <h2>Cosechas</h2>
-        <p class="page-sub">Anota lo que recoltes, el tiempo empleado y compáralo con el rendimiento estimado. ${filterIsAll ? 'Mostrando todas las temporadas.' : `Mostrando la temporada ${activeSeason}.`}</p>
+        <p class="eyebrow">${esc(t('harvests.eyebrow'))}</p>
+        <h2>${esc(t('harvests.title'))}</h2>
+        <p class="page-sub">${esc(t('harvests.subtitle'))} ${esc(filterIsAll ? t('harvests.showingAll') : t('harvests.showingSeason', { season: activeSeason }))}</p>
       </div>
       <div class="page-actions">
-        ${report.records.length > 0 ? `<button class="btn btn-soft" data-action="export-harvests-csv">${icon('download', 16)} Exportar CSV</button>` : ''}
-        ${report.records.length > 0 ? `<button class="btn btn-soft" data-action="print-harvests">${icon('print', 16)} Imprimir / PDF</button>` : ''}
-        <button class="btn btn-primary" data-action="new-harvest">${icon('plus', 16)} Nueva cosecha</button>
+        ${report.records.length > 0 ? `<button class="btn btn-soft" data-action="export-harvests-csv">${icon('download', 16)} ${esc(t('harvests.exportCsv'))}</button>` : ''}
+        ${report.records.length > 0 ? `<button class="btn btn-soft" data-action="print-harvests">${icon('print', 16)} ${esc(t('harvests.print'))}</button>` : ''}
+        <button class="btn btn-primary" data-action="new-harvest">${icon('plus', 16)} ${esc(t('harvests.new'))}</button>
       </div>
     </section>
   `;
@@ -274,16 +282,16 @@ export function renderHarvests(state, ui) {
     <div class="toolbar">
       <label class="search-box">
         ${icon('search', 17)}
-        <input id="harvest-search" type="search" data-search="harvests" value="${esc(query)}" placeholder="Buscar cultivo, variedad, bancal o nota..." aria-label="Buscar cosechas" autocomplete="off">
+        <input id="harvest-search" type="search" data-search="harvests" value="${esc(query)}" placeholder="${esc(t('harvests.searchPlaceholder'))}" aria-label="${esc(t('harvests.searchAria'))}" autocomplete="off">
       </label>
       <label class="select-box">
-        <span class="sr-only">Filtrar por temporada</span>
-        <select data-filter="harvest-season" aria-label="Filtrar cosechas por temporada">
-          <option value="current" ${filterIsAll ? '' : 'selected'}>Temporada activa (${activeSeason})</option>
-          <option value="all" ${filterIsAll ? 'selected' : ''}>Todas las temporadas</option>
+        <span class="sr-only">${esc(t('harvests.filterAria'))}</span>
+        <select data-filter="harvest-season" aria-label="${esc(t('harvests.filterSeasonAria'))}">
+          <option value="current" ${filterIsAll ? '' : 'selected'}>${esc(t('harvests.filter.activeSeason', { season: activeSeason }))}</option>
+          <option value="all" ${filterIsAll ? 'selected' : ''}>${esc(t('harvests.filter.allSeasons'))}</option>
         </select>
       </label>
-      <span class="toolbar-count">${report.records.length} ${pluralize(report.records.length, 'registro', 'registros')} · ${report.byPlanting.length} ${pluralize(report.byPlanting.length, 'siembra', 'siembras')}</span>
+      <span class="toolbar-count">${esc(tc('harvests.record', report.records.length))} · ${esc(tc('units.planting', report.byPlanting.length))}</span>
     </div>
   `;
 
@@ -292,15 +300,15 @@ export function renderHarvests(state, ui) {
     const empty = `
       <section class="empty-state card">
         <div class="empty-icon">${icon('basket', 34)}</div>
-        <h3>${filterIsAll ? 'Todavía no hay cosechas registradas' : `No hay cosechas registradas en ${activeSeason}`}</h3>
+        <h3>${esc(filterIsAll ? t('harvests.empty.title.all') : t('harvests.empty.title.season', { season: activeSeason }))}</h3>
         <p>${filterIsAll
-          ? 'Cuando recolectes algo, regístralo aquí para llevar el control de kilos y tiempo de trabajo.'
+          ? esc(t('harvests.empty.text'))
           : hasHistory
-            ? `Hay ${allHistory.records.length} ${pluralize(allHistory.records.length, 'cosecha registrada', 'cosechas registradas')} en otras temporadas. Puedes verlas en el historial completo.`
-            : 'Cuando recolectes algo, regístralo aquí para llevar el control de kilos y tiempo de trabajo.'}</p>
+            ? esc(tn('harvests.empty.otherSeasons', allHistory.records.length, { count: allHistory.records.length }))
+            : esc(t('harvests.empty.text'))}</p>
         <div class="empty-actions">
-          <button class="btn btn-primary" data-action="new-harvest">${icon('plus', 16)} Nueva cosecha</button>
-          ${hasHistory && !filterIsAll ? `<button class="btn btn-soft" data-action="show-all-harvests">Ver todas las temporadas (${allHistory.records.length})</button>` : ''}
+          <button class="btn btn-primary" data-action="new-harvest">${icon('plus', 16)} ${esc(t('harvests.new'))}</button>
+          ${hasHistory && !filterIsAll ? `<button class="btn btn-soft" data-action="show-all-harvests">${esc(t('harvests.showAll', { count: allHistory.records.length }))}</button>` : ''}
         </div>
       </section>
     `;
@@ -313,50 +321,50 @@ export function renderHarvests(state, ui) {
       ${toolbar}
       <section class="empty-state card">
         <div class="empty-icon">${icon('search', 34)}</div>
-        <h3>Sin resultados</h3>
-        <p>No hay cosechas que coincidan con «${esc(query)}».</p>
+        <h3>${esc(t('harvests.noResults.title'))}</h3>
+        <p>${esc(t('harvests.noResults.text', { query }))}</p>
         <div class="empty-actions">
-          <button class="btn btn-soft" data-action="clear-harvest-search">Limpiar búsqueda</button>
+          <button class="btn btn-soft" data-action="clear-harvest-search">${esc(t('harvests.clear'))}</button>
         </div>
       </section>
     `;
   }
 
   const stats = `
-    <section class="stat-grid" aria-label="Resumen de cosechas">
+    <section class="stat-grid" aria-label="${esc(t('harvests.stats.aria'))}">
       ${statCard({
         iconName: 'basket',
-        label: 'Cosechado',
+        label: esc(t('harvests.stats.harvested')),
         value: `${formatNumber(report.totals.kg, 1)} kg`,
-        sub: `${report.totals.kgRecords} ${pluralize(report.totals.kgRecords, 'registro', 'registros')} en kg o g`,
+        sub: esc(t('harvests.stats.harvestedSub', { records: tc('harvests.record', report.totals.kgRecords) })),
         tone: 'tone-amber',
       })}
       ${statCard({
         iconName: 'clock',
-        label: 'Tiempo de trabajo',
+        label: esc(t('harvests.stats.workTime')),
         value: `${formatNumber(report.totals.workMinutes / 60, 1)} h`,
-        sub: `${formatNumber(report.totals.workMinutes, 0)} min en total`,
+        sub: esc(t('harvests.stats.workSub', { minutes: formatNumber(report.totals.workMinutes, 0) })),
         tone: 'tone-blue',
       })}
       ${statCard({
         iconName: 'checkSquare',
-        label: 'Cosechas registradas',
+        label: esc(t('harvests.stats.records')),
         value: report.totals.count,
-        sub: `${report.byPlanting.length} ${pluralize(report.byPlanting.length, 'siembra', 'siembras')} con cosecha`,
+        sub: esc(t('harvests.stats.recordsSub', { plantings: tc('units.planting', report.byPlanting.length) })),
         tone: 'tone-green',
       })}
       ${statCard({
         iconName: 'leaf',
-        label: 'Cultivos cosechados',
+        label: esc(t('harvests.stats.crops')),
         value: report.byCrop.length,
-        sub: 'Con al menos una recolección',
+        sub: esc(t('harvests.stats.cropsSub')),
         tone: 'tone-terra',
       })}
     </section>
   `;
 
   const otherUnitsNote = report.totals.otherUnitRecords > 0 ? `
-    <p class="catalog-note">${icon('info', 15)} ${report.totals.otherUnitRecords} ${pluralize(report.totals.otherUnitRecords, 'registro', 'registros')} en unidades, manojos o litros no se convierten a kilos y no se comparan con el rendimiento estimado.</p>
+    <p class="catalog-note">${icon('info', 15)} ${esc(t('harvests.otherUnits', { records: tc('harvests.record', report.totals.otherUnitRecords) }))}</p>
   ` : '';
 
   const sections = `
@@ -364,22 +372,22 @@ export function renderHarvests(state, ui) {
     <section class="card harvest-section">
       <div class="card-head">
         <div>
-          <p class="eyebrow">Rendimiento</p>
-          <h3>Rendimiento por siembra</h3>
-          <p class="hint harvest-section-sub">Cosechado frente al rendimiento estimado. El porcentaje es orientativo si la campaña aún no ha terminado.</p>
+          <p class="eyebrow">${esc(t('harvests.yield.eyebrow'))}</p>
+          <h3>${esc(t('harvests.yield.title'))}</h3>
+          <p class="hint harvest-section-sub">${esc(t('harvests.yield.hint'))}</p>
         </div>
-        <span class="badge badge-neutral">${report.byPlanting.length} ${pluralize(report.byPlanting.length, 'siembra', 'siembras')}</span>
+        <span class="badge badge-neutral">${esc(tc('units.planting', report.byPlanting.length))}</span>
       </div>
       ${yieldTable(report.byPlanting)}
     </section>
     <section class="card harvest-section">
       <div class="card-head">
         <div>
-          <p class="eyebrow">Registro</p>
-          <h3>Cosechas registradas</h3>
-          <p class="hint harvest-section-sub">Cada fila es una recolección con su fecha, cantidad y tiempo de trabajo.</p>
+          <p class="eyebrow">${esc(t('harvests.record.eyebrow'))}</p>
+          <h3>${esc(t('harvests.record.title'))}</h3>
+          <p class="hint harvest-section-sub">${esc(t('harvests.record.hint'))}</p>
         </div>
-        <span class="badge badge-neutral">${report.records.length} ${pluralize(report.records.length, 'registro', 'registros')}</span>
+        <span class="badge badge-neutral">${esc(tc('harvests.record', report.records.length))}</span>
       </div>
       ${recordList(state, report.records)}
     </section>
