@@ -23,8 +23,11 @@
 - **Clima local**: previsión, ventanas de cultivo, avisos, sensibilidad y formulario.
 - **Semillas y plantones**: compras, bandejas, semilleros, stock, faltantes y estados vacíos.
 - **Cosechas**: históricos, calidad, unidades, rendimiento, ingresos, tiempo y gráficos.
+- **Ventas**: conexión local con Huerto Mercadillo, importación, productos, historial y resumen.
+- **Cuaderno**: notas, fotos, filtros, vínculos con siembras y avisos.
+- **Informe de temporada**: resumen, rentabilidad, gráficos, plan, cosechas, ventas, costes y notas.
 - Fechas relativas, nombres de meses y días, números e importes usan el locales del idioma activo.
-- El service worker precachea los catálogos y usa la caché `surco-v1.10.0-i18n-pilot-4`.
+- El service worker precachea los catálogos y usa la caché `surco-v1.10.0-i18n-pilot-5`.
 - Pruebas de catálogos, marcadores, plurales y llamadas `t()`/`tn()`/`tc()`.
 
 ## Verificación
@@ -34,7 +37,7 @@
 
 ## Pendiente
 
-- Resto de vistas: Ventas, Cuaderno, Informe y el resto de Ajustes.
+- Resto de Ajustes, formularios y avisos de la aplicación, catálogo de cultivos y documentación.
 - Formularios y mensajes de `js/app.js` (altas, edición, borrado, validaciones y toasts).
 - Textos de `actions.js`, `constants.js`, `seed.js` y demás módulos auxiliares.
 - Catálogo de cultivos, variedades, familias y datos de ejemplo.
