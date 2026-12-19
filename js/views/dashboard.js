@@ -1,15 +1,16 @@
 import { familyColor } from '../constants.js';
 import { forecastAlerts, normalizeClimate } from '../climate.js';
+import { t, tc } from '../i18n.js';
 import { getBed, getCrop, getVariety, seasonSummary, taskStatus } from '../model.js';
-import { addDays, cropIconContent, esc, formatDate, formatNumber, formatRelative, icon, pluralize, todayISO } from '../utils.js';
+import { addDays, cropIconContent, esc, formatDate, formatNumber, formatRelative, icon, todayISO } from '../utils.js';
 
 function taskMeta(state, task) {
   if (task.auto) {
     const bed = getBed(state, task.bedId);
     const relative = formatRelative(task.dueDate);
-    return `${bed ? esc(bed.name) : 'Sin bancal'} · ${relative}`;
+    return `${bed ? esc(bed.name) : esc(t('common.noBed'))} · ${relative}`;
   }
-  return `Tarea manual · ${formatRelative(task.dueDate)}`;
+  return `${t('common.manualTask')} · ${formatRelative(task.dueDate)}`;
 }
 
 function statCard({ iconName, label, value, sub, tone = '' }) {
@@ -38,34 +39,42 @@ export function renderDashboard(state, ui) {
   const stats = [
     {
       iconName: 'layers',
-      label: 'Parcelas y bancales',
+      label: t('dashboard.stats.plots'),
       value: state.beds.length,
-      sub: `${state.parcels.length} ${pluralize(state.parcels.length, 'parcela', 'parcelas')} · ${formatNumber(summary.totalBedArea, 1)} m² disponibles`,
+      sub: t('dashboard.stats.plotsSub', {
+        parcels: tc('units.parcel', state.parcels.length),
+        area: formatNumber(summary.totalBedArea, 1),
+      }),
       tone: 'tone-green',
     },
     {
       iconName: 'sprout',
-      label: 'Cultivos planificados',
+      label: t('dashboard.stats.crops'),
       value: summary.plantings.length,
-      sub: `${summary.uniqueCrops} ${pluralize(summary.uniqueCrops, 'cultivo', 'cultivos')} · ${summary.uniqueVarieties} ${pluralize(summary.uniqueVarieties, 'variedad', 'variedades')}`,
+      sub: t('dashboard.stats.cropsSub', {
+        crops: tc('units.crop', summary.uniqueCrops),
+        varieties: tc('units.variety', summary.uniqueVarieties),
+      }),
       tone: 'tone-amber',
     },
     {
       iconName: 'ruler',
-      label: 'Superficie planificada',
+      label: t('dashboard.stats.planned'),
       value: `${formatNumber(summary.plannedArea, 1)} m²`,
-      sub: summary.totalBedArea > 0 ? `${Math.min(100, Math.round((summary.plannedArea / summary.totalBedArea) * 100))}% de los bancales` : 'Crea bancales para empezar',
+      sub: summary.totalBedArea > 0
+        ? t('dashboard.stats.plannedSub', { pct: Math.min(100, Math.round((summary.plannedArea / summary.totalBedArea) * 100)) })
+        : t('dashboard.stats.createBeds'),
       tone: 'tone-blue',
     },
     {
       iconName: 'checkSquare',
-      label: 'Tareas pendientes',
+      label: t('dashboard.stats.tasks'),
       value: summary.pendingTasks.length,
       sub: summary.overdueTasks.length > 0
-        ? `${summary.overdueTasks.length} ${pluralize(summary.overdueTasks.length, 'vencida', 'vencidas')}`
+        ? tc('units.overdue', summary.overdueTasks.length)
         : summary.weekTasks.length > 0
-          ? `${summary.weekTasks.length} esta semana`
-          : 'Todo al día',
+          ? t('dashboard.stats.weekTasks', { count: summary.weekTasks.length })
+          : t('dashboard.stats.todo'),
       tone: summary.overdueTasks.length > 0 ? 'tone-red' : 'tone-terra',
     },
   ];
@@ -73,16 +82,16 @@ export function renderDashboard(state, ui) {
   const onboarding = summary.plantings.length === 0 ? `
     <section class="empty-state card onboarding-card">
       <div class="empty-icon">${icon('sprout', 34)}</div>
-      <h3>Aún no hay cultivos en la temporada ${season}</h3>
-      <p>Empieza por crear tus parcelas y bancales. Después podrás planificar siembras, trasplantes y cosechas, y Surco generará las tareas por ti.</p>
+      <h3>${esc(t('dashboard.onboarding.noCrops', { season }))}</h3>
+      <p>${esc(t('dashboard.onboarding.intro'))}</p>
       <div class="empty-actions">
         ${state.beds.length > 0
-          ? '<button class="btn btn-primary" data-action="new-planting">Nueva siembra</button>'
-          : '<a class="btn btn-primary" href="#/parcelas">Crear parcela y bancal</a>'}
-        <a class="btn btn-soft" href="#/parcelas">Parcelas y bancales</a>
-        <a class="btn btn-soft" href="#/catalogo">Ver catálogo</a>
+          ? `<button class="btn btn-primary" data-action="new-planting">${esc(t('dashboard.actions.newPlanting'))}</button>`
+          : `<a class="btn btn-primary" href="#/parcelas">${esc(t('dashboard.actions.createParcels'))}</a>`}
+        <a class="btn btn-soft" href="#/parcelas">${esc(t('dashboard.actions.plots'))}</a>
+        <a class="btn btn-soft" href="#/catalogo">${esc(t('dashboard.actions.viewCatalog'))}</a>
       </div>
-      ${state.beds.length === 0 ? '<p class="hint">Aún no tienes bancales. Créalos en <strong>Parcelas</strong> para poder plantar.</p>' : ''}
+      ${state.beds.length === 0 ? `<p class="hint">${esc(t('dashboard.onboarding.noBeds'))}</p>` : ''}
     </section>
   ` : '';
 
@@ -90,9 +99,9 @@ export function renderDashboard(state, ui) {
   const climateAlerts = forecastAlerts(climate);
   const climateNotice = climateAlerts.length > 0 ? `
     <div class="callout warn climate-dashboard-alert">
-      <div class="callout-title">Aviso de clima</div>
-      <p><strong>${esc(climateAlerts[0].message)}</strong>${climateAlerts[0].type === 'frost' ? ' · Protege los cultivos sensibles.' : ''}</p>
-      <a class="text-link" href="#/clima">Ver clima ${icon('arrowRight', 14)}</a>
+      <div class="callout-title">${esc(t('dashboard.climate.alert'))}</div>
+      <p><strong>${esc(climateAlerts[0].message)}</strong>${climateAlerts[0].type === 'frost' ? ` · ${esc(t('dashboard.climate.protect'))}` : ''}</p>
+      <a class="text-link" href="#/clima">${esc(t('dashboard.climate.view'))} ${icon('arrowRight', 14)}</a>
     </div>
   ` : '';
 
@@ -100,16 +109,16 @@ export function renderDashboard(state, ui) {
     <section class="card card-list">
       <div class="card-head">
         <div>
-          <p class="eyebrow">Próximos 14 días</p>
-          <h3>Tareas que vienen</h3>
+          <p class="eyebrow">${esc(t('dashboard.tasks.eyebrow'))}</p>
+          <h3>${esc(t('dashboard.tasks.title'))}</h3>
         </div>
-        <a class="text-link" href="#/tareas">Ver todas ${icon('arrowRight', 14)}</a>
+        <a class="text-link" href="#/tareas">${esc(t('dashboard.tasks.viewAll'))} ${icon('arrowRight', 14)}</a>
       </div>
       ${upcomingTasks.length === 0 ? `
         <div class="mini-empty">
           ${icon('checkSquare', 24)}
-          <p>No hay tareas próximas.</p>
-          <button class="btn btn-sm btn-soft" data-action="new-task">Añadir una tarea</button>
+          <p>${esc(t('dashboard.tasks.empty'))}</p>
+          <button class="btn btn-sm btn-soft" data-action="new-task">${esc(t('dashboard.tasks.add'))}</button>
         </div>
       ` : `
         <ul class="task-mini-list">
@@ -120,7 +129,7 @@ export function renderDashboard(state, ui) {
               : `<span>${esc(task.title)}</span>`;
             return `
               <li class="task-mini-item ${status === 'overdue' ? 'is-overdue' : ''}">
-                <button class="task-check" data-action="toggle-task" data-task-id="${esc(task.id)}" aria-label="Marcar como hecha: ${esc(task.title)}" title="Marcar como hecha"></button>
+                <button class="task-check" data-action="toggle-task" data-task-id="${esc(task.id)}" aria-label="${esc(t('dashboard.tasks.markDoneAria', { title: task.title }))}" title="${esc(t('dashboard.tasks.markDone'))}"></button>
                 <div class="task-mini-body">
                   <div class="task-mini-title">${title}</div>
                   <div class="task-mini-meta">${taskMeta(state, task)}</div>
@@ -138,15 +147,15 @@ export function renderDashboard(state, ui) {
     <section class="card card-list">
       <div class="card-head">
         <div>
-          <p class="eyebrow">Próximas recolecciones</p>
-          <h3>Cosechas a la vista</h3>
+          <p class="eyebrow">${esc(t('dashboard.harvests.eyebrow'))}</p>
+          <h3>${esc(t('dashboard.harvests.title'))}</h3>
         </div>
-        <a class="text-link" href="#/plan">Ver plan ${icon('arrowRight', 14)}</a>
+        <a class="text-link" href="#/plan">${esc(t('dashboard.harvests.viewPlan'))} ${icon('arrowRight', 14)}</a>
       </div>
       ${upcomingHarvests.length === 0 ? `
         <div class="mini-empty">
           ${icon('leaf', 24)}
-          <p>No hay cosechas previstas en la temporada.</p>
+          <p>${esc(t('dashboard.harvests.empty'))}</p>
         </div>
       ` : `
         <ul class="harvest-list">
@@ -156,16 +165,19 @@ export function renderDashboard(state, ui) {
             const end = planting.harvestEnd || planting.harvestStart;
             const active = planting.harvestStart <= today && end >= today;
             const label = active
-              ? `En cosecha hasta ${formatDate(end, { year: true })}`
-              : `Inicio ${formatDate(planting.harvestStart, { year: true })} · ${formatRelative(planting.harvestStart, today)}`;
+              ? t('dashboard.harvests.until', { date: formatDate(end, { year: true }) })
+              : t('dashboard.harvests.start', {
+                date: formatDate(planting.harvestStart, { year: true }),
+                relative: formatRelative(planting.harvestStart, today),
+              });
             return `
               <li class="harvest-item">
           <span class="crop-emoji" style="--crop-color:${esc(crop?.color || '#4f8a5b')}">${cropIconContent(crop, 28)}</span>
                 <div class="harvest-body">
-                  <div class="harvest-name">${esc(crop?.name || 'Cultivo')}</div>
-                  <div class="harvest-meta">${getBed(state, planting.bedId)?.name ? esc(getBed(state, planting.bedId).name) : 'Sin bancal'}${variety?.name ? ` · ${esc(variety.name)}` : ''}</div>
+                  <div class="harvest-name">${esc(crop?.name || t('common.crop'))}</div>
+                  <div class="harvest-meta">${getBed(state, planting.bedId)?.name ? esc(getBed(state, planting.bedId).name) : esc(t('common.noBed'))}${variety?.name ? ` · ${esc(variety.name)}` : ''}</div>
                 </div>
-                <span class="badge ${active ? 'badge-harvest' : 'badge-neutral'}">${active ? 'En cosecha' : formatRelative(planting.harvestStart, today)}</span>
+                <span class="badge ${active ? 'badge-harvest' : 'badge-neutral'}">${active ? esc(t('dashboard.harvests.active')) : formatRelative(planting.harvestStart, today)}</span>
               </li>
             `;
           }).join('')}
@@ -179,14 +191,14 @@ export function renderDashboard(state, ui) {
     <section class="card">
       <div class="card-head">
         <div>
-          <p class="eyebrow">Diversidad</p>
-          <h3>Familias en la temporada</h3>
+          <p class="eyebrow">${esc(t('dashboard.families.eyebrow'))}</p>
+          <h3>${esc(t('dashboard.families.title'))}</h3>
         </div>
       </div>
       ${summary.families.length === 0 ? `
         <div class="mini-empty">
           ${icon('leaf', 24)}
-          <p>Añade cultivos para ver la distribución por familias.</p>
+          <p>${esc(t('dashboard.families.empty'))}</p>
         </div>
       ` : `
         <div class="family-bars">
@@ -195,7 +207,7 @@ export function renderDashboard(state, ui) {
               <div class="family-bar-label">
                 <span class="family-dot" style="--fc:${familyColor(family.family)}"></span>
                 <span>${esc(family.family)}</span>
-                <span class="family-bar-count">${family.count} ${pluralize(family.count, 'siembra', 'siembras')}</span>
+                <span class="family-bar-count">${tc('units.planting', family.count)}</span>
               </div>
               <div class="family-bar-track">
                 <div class="family-bar-fill" style="width:${Math.max(4, Math.round((family.areaM2 / familyMax) * 100))}%; background:${familyColor(family.family)}"></div>
@@ -212,15 +224,15 @@ export function renderDashboard(state, ui) {
     <section class="card">
       <div class="card-head">
         <div>
-          <p class="eyebrow">Rotaciones</p>
-          <h3>${summary.rotationAlerts.length > 0 ? 'Revisa estas repeticiones' : 'Rotación al día'}</h3>
+          <p class="eyebrow">${esc(t('dashboard.rotation.eyebrow'))}</p>
+          <h3>${esc(summary.rotationAlerts.length > 0 ? t('dashboard.rotation.review') : t('dashboard.rotation.ok'))}</h3>
         </div>
-        <a class="text-link" href="#/rotaciones">Ver rotaciones ${icon('arrowRight', 14)}</a>
+        <a class="text-link" href="#/rotaciones">${esc(t('dashboard.rotation.view'))} ${icon('arrowRight', 14)}</a>
       </div>
       ${summary.rotationAlerts.length === 0 ? `
         <div class="rotation-ok">
           ${icon('check', 18)}
-          <p>No hay familias repetidas en el mismo bancal dentro de los últimos ${state.settings.rotationYears} ${pluralize(state.settings.rotationYears, 'año', 'años')}.</p>
+          <p>${esc(t('dashboard.rotation.noRepeat', { years: tc('units.year', state.settings.rotationYears) }))}</p>
         </div>
       ` : `
         <ul class="alert-list">
@@ -228,8 +240,13 @@ export function renderDashboard(state, ui) {
             <li class="alert-item">
               <span class="alert-icon">${icon('alert', 16)}</span>
               <div>
-                <strong>${esc(getCrop(state, planting.cropId)?.name || 'Cultivo')}</strong>
-                <p>${esc(conflict.family)} ya estuvo en ${esc(getBed(state, planting.bedId)?.name || 'este bancal')} en ${conflict.prior.season} (hace ${conflict.gapYears} ${pluralize(conflict.gapYears, 'año', 'años')}).</p>
+                <strong>${esc(getCrop(state, planting.cropId)?.name || t('common.crop'))}</strong>
+                <p>${t('dashboard.rotation.alert', {
+                  family: esc(conflict.family),
+                  bed: getBed(state, planting.bedId)?.name ? esc(getBed(state, planting.bedId).name) : esc(t('dashboard.rotation.thisBed')),
+                  season: conflict.prior.season,
+                  gap: tc('units.year', conflict.gapYears),
+                })}</p>
               </div>
             </li>
           `).join('')}
@@ -241,22 +258,22 @@ export function renderDashboard(state, ui) {
   return `
     <section class="page-head">
       <div>
-        <p class="eyebrow">Resumen</p>
-        <h2>Tu temporada ${season}</h2>
-        <p class="page-sub">${esc(state.settings.farmName)} · un vistazo a lo que hay planificado y a lo que viene.</p>
+        <p class="eyebrow">${esc(t('dashboard.page.eyebrow'))}</p>
+        <h2>${esc(t('dashboard.page.title', { season }))}</h2>
+        <p class="page-sub">${esc(t('dashboard.page.subtitle', { farm: state.settings.farmName }))}</p>
       </div>
       <div class="page-actions">
-        <a class="btn btn-soft" href="#/informe">${icon('chart', 16)} Informe</a>
-        <button class="btn btn-primary" data-action="new-planting" aria-keyshortcuts="Alt+N">${icon('plus', 16)} Nueva siembra</button>
-        <button class="btn btn-soft" data-action="new-task" aria-keyshortcuts="Alt+T">${icon('plus', 16)} Nueva tarea</button>
-        <button class="btn btn-soft" data-action="new-harvest">${icon('basket', 16)} Registrar cosecha</button>
+        <a class="btn btn-soft" href="#/informe">${icon('chart', 16)} ${esc(t('dashboard.actions.report'))}</a>
+        <button class="btn btn-primary" data-action="new-planting" aria-keyshortcuts="Alt+N">${icon('plus', 16)} ${esc(t('dashboard.actions.newPlanting'))}</button>
+        <button class="btn btn-soft" data-action="new-task" aria-keyshortcuts="Alt+T">${icon('plus', 16)} ${esc(t('dashboard.actions.newTask'))}</button>
+        <button class="btn btn-soft" data-action="new-harvest">${icon('basket', 16)} ${esc(t('dashboard.actions.newHarvest'))}</button>
       </div>
     </section>
 
     ${climateNotice}
     ${onboarding}
 
-    <section class="stat-grid" aria-label="Resumen de la temporada">
+    <section class="stat-grid" aria-label="${esc(t('dashboard.page.summaryAria'))}">
       ${stats.map(statCard).join('')}
     </section>
 

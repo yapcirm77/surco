@@ -1,4 +1,5 @@
-import { MONTHS_SHORT, familyColor } from '../constants.js';
+import { familyColor } from '../constants.js';
+import { shortMonthNames, t, tc } from '../i18n.js';
 import {
   getBed,
   getCrop,
@@ -18,7 +19,6 @@ import {
   formatNumber,
   icon,
   normalizeText,
-  pluralize,
   safeColor,
 } from '../utils.js';
 
@@ -72,57 +72,61 @@ function timelineSegments(item, season) {
 
 function alertPill(item, state) {
   if (!item.conflict) return '';
-  const years = item.conflict.gapYears;
-  return `<span class="badge badge-danger" title="${esc(item.conflict.family)} también estuvo en este bancal en ${item.conflict.prior.season}">${icon('alert', 13)} Repite ${esc(item.conflict.family)} (${item.conflict.prior.season})</span>`;
+  const title = t('plan.repeatTitle', { family: item.conflict.family, season: item.conflict.prior.season });
+  return `<span class="badge badge-danger" title="${esc(title)}">${icon('alert', 13)} ${esc(t('plan.repeat', { family: item.conflict.family }))}</span>`;
 }
 
 function rowActions(item) {
+  const cropName = item.crop?.name || t('plan.cropFallback');
   return `
-    <button class="icon-btn" data-action="edit-planting" data-id="${esc(item.id)}" title="Editar siembra" aria-label="Editar ${esc(item.crop?.name || 'siembra')}">${icon('edit', 16)}</button>
-    <button class="icon-btn" data-action="duplicate-planting" data-id="${esc(item.id)}" title="Duplicar siembra" aria-label="Duplicar ${esc(item.crop?.name || 'siembra')}">${icon('copy', 16)}</button>
-    <button class="icon-btn danger" data-action="delete-planting" data-id="${esc(item.id)}" title="Eliminar siembra" aria-label="Eliminar ${esc(item.crop?.name || 'siembra')}">${icon('trash', 16)}</button>
+    <button class="icon-btn" data-action="edit-planting" data-id="${esc(item.id)}" title="${esc(t('plan.actions.edit'))}" aria-label="${esc(t('plan.actions.editAria', { crop: cropName }))}">${icon('edit', 16)}</button>
+    <button class="icon-btn" data-action="duplicate-planting" data-id="${esc(item.id)}" title="${esc(t('plan.actions.duplicate'))}" aria-label="${esc(t('plan.actions.duplicateAria', { crop: cropName }))}">${icon('copy', 16)}</button>
+    <button class="icon-btn danger" data-action="delete-planting" data-id="${esc(item.id)}" title="${esc(t('plan.actions.delete'))}" aria-label="${esc(t('plan.actions.deleteAria', { crop: cropName }))}">${icon('trash', 16)}</button>
   `;
 }
 
 function selectionCheckbox(item, selected) {
+  const cropName = item.crop?.name || t('plan.cropFallback');
   return `
-    <label class="plan-select-check" title="Seleccionar siembra">
-      <input type="checkbox" data-plan-select data-id="${esc(item.id)}" ${selected.has(item.id) ? 'checked' : ''} aria-label="Seleccionar ${esc(item.crop?.name || 'siembra')}">
+    <label class="plan-select-check" title="${esc(t('plan.actions.select'))}">
+      <input type="checkbox" data-plan-select data-id="${esc(item.id)}" ${selected.has(item.id) ? 'checked' : ''} aria-label="${esc(t('plan.actions.selectAria', { crop: cropName }))}">
     </label>
   `;
 }
 
 function renderTimeline(items, season, selectionMode = false, selected = new Set()) {
+  const months = shortMonthNames();
   return `
     <div class="timeline-wrap">
-      <div class="timeline-scroll-hint">${icon('arrowRight', 14)} Desliza para ver todos los meses</div>
-      <div class="timeline" role="table" aria-label="Cronograma de cultivos ${season}">
+      <div class="timeline-scroll-hint">${icon('arrowRight', 14)} ${esc(t('plan.timeline.swipe'))}</div>
+      <div class="timeline" role="table" aria-label="${esc(t('plan.timeline.aria', { season }))}">
         <div class="tl-row tl-head" role="row">
-          <div class="tl-crop" role="columnheader">Cultivo</div>
+          <div class="tl-crop" role="columnheader">${esc(t('plan.timeline.crop'))}</div>
           <div class="tl-months" role="columnheader">
-            ${MONTHS_SHORT.map((month) => `<span class="tl-month-label">${month}</span>`).join('')}
+            ${months.map((month) => `<span class="tl-month-label">${esc(month)}</span>`).join('')}
           </div>
-          <div class="tl-bed" role="columnheader">Bancal</div>
-          <div class="tl-actions" role="columnheader"><span class="sr-only">Acciones</span></div>
+          <div class="tl-bed" role="columnheader">${esc(t('plan.timeline.bed'))}</div>
+          <div class="tl-actions" role="columnheader"><span class="sr-only">${esc(t('plan.timeline.actions'))}</span></div>
         </div>
         ${items.map((item) => {
           const segments = timelineSegments(item, season);
           const color = safeColor(item.crop?.color);
           const startType = getStartType(item);
+          const harvestRange = `${formatDate(item.harvestStart)}–${formatDate(item.harvestEnd || item.harvestStart)}`;
           const barTitle = startType === 'self'
-            ? `Semillero ${formatDate(item.sowDate)} · Trasplante ${formatDate(item.transplantDate)} · Cosecha ${formatDate(item.harvestStart)}–${formatDate(item.harvestEnd || item.harvestStart)}`
+            ? t('plan.timeline.bar.self', { sow: formatDate(item.sowDate), transplant: formatDate(item.transplantDate), harvest: harvestRange })
             : startType === 'bought'
-              ? `Plantación ${formatDate(item.sowDate)} · Cosecha ${formatDate(item.harvestStart)}–${formatDate(item.harvestEnd || item.harvestStart)}`
-              : `Siembra ${formatDate(item.sowDate)} · Cosecha ${formatDate(item.harvestStart)}–${formatDate(item.harvestEnd || item.harvestStart)}`;
+              ? t('plan.timeline.bar.bought', { sow: formatDate(item.sowDate), harvest: harvestRange })
+              : t('plan.timeline.bar.direct', { sow: formatDate(item.sowDate), harvest: harvestRange });
           return `
             <div class="tl-row${selected.has(item.id) ? ' is-selected' : ''}" role="row" style="--crop-color:${color}">
               <div class="tl-crop" role="cell">
                 ${selectionMode ? selectionCheckbox(item, selected) : ''}
                 <span class="crop-emoji" style="--crop-color:${color}">${cropIconContent(item.crop, 24)}</span>
                 <div class="tl-crop-text">
-                  <div class="tl-crop-name">${esc(item.crop?.name || 'Cultivo')}</div>
-                  <div class="tl-crop-meta">${esc(item.variety?.name || 'Sin variedad')} · ${esc(item.crop?.family || 'Otras')}</div>
-                  ${item.conflict ? `<div class="tl-crop-alert">${icon('alert', 13)} Familia repetida (${item.conflict.prior.season})</div>` : ''}
+                  <div class="tl-crop-name">${esc(item.crop?.name || t('plan.cropFallback'))}</div>
+                  <div class="tl-crop-meta">${esc(item.variety?.name || t('plan.noVariety'))} · ${esc(item.crop?.family || t('plan.otherFamily'))}</div>
+                  ${item.conflict ? `<div class="tl-crop-alert">${icon('alert', 13)} ${esc(t('plan.timeline.repeatedFamily', { season: item.conflict.prior.season }))}</div>` : ''}
                 </div>
               </div>
               <div class="tl-track" role="cell" title="${esc(barTitle)}">
@@ -130,10 +134,10 @@ function renderTimeline(items, season, selectionMode = false, selected = new Set
                   ${segments.nursery ? `<span class="tl-nursery" style="${segments.nursery.style}"></span>` : ''}
                   ${segments.growth ? `<span class="tl-bar tl-growth" style="${segments.growth.style}"></span>` : ''}
                   ${segments.harvest ? `<span class="tl-bar tl-harvest" style="${segments.harvest.style}"></span>` : ''}
-                ` : `<span class="tl-outside">Fuera de ${season}</span>`}
+                ` : `<span class="tl-outside">${esc(t('plan.timeline.outside', { season }))}</span>`}
               </div>
               <div class="tl-bed" role="cell">
-                <span class="tl-bed-name">${esc(item.bed?.name || 'Sin bancal')}</span>
+                <span class="tl-bed-name">${esc(item.bed?.name || t('plan.noBed'))}</span>
                 <span class="tl-bed-sub">${esc(item.parcel?.name || '')}</span>
               </div>
               <div class="tl-actions" role="cell">${rowActions(item)}</div>
@@ -142,10 +146,10 @@ function renderTimeline(items, season, selectionMode = false, selected = new Set
         }).join('')}
       </div>
       <div class="timeline-legend">
-        <span><i class="legend-dot legend-nursery"></i> Semillero</span>
-        <span><i class="legend-dot legend-growth"></i> Crecimiento</span>
-        <span><i class="legend-dot legend-harvest"></i> Cosecha</span>
-        <span class="legend-note">Las barras se recortan al año ${season}.</span>
+        <span><i class="legend-dot legend-nursery"></i> ${esc(t('plan.timeline.nursery'))}</span>
+        <span><i class="legend-dot legend-growth"></i> ${esc(t('plan.timeline.growth'))}</span>
+        <span><i class="legend-dot legend-harvest"></i> ${esc(t('plan.timeline.harvest'))}</span>
+        <span class="legend-note">${esc(t('plan.timeline.cutNote', { season }))}</span>
       </div>
     </div>
   `;
@@ -157,20 +161,20 @@ function renderTable(items, state, { selectionMode = false, selected = new Set()
       <table class="table plan-table">
         <thead>
           <tr>
-            <th>Cultivo</th>
-            <th>Bancal</th>
-            <th>Inicio</th>
-            <th>Cosecha</th>
-            <th>Plantas / superficie</th>
-            <th>Rotación</th>
-            ${print ? '' : '<th><span class="sr-only">Acciones</span></th>'}
+            <th>${esc(t('plan.table.crop'))}</th>
+            <th>${esc(t('plan.table.bed'))}</th>
+            <th>${esc(t('plan.table.start'))}</th>
+            <th>${esc(t('plan.table.harvest'))}</th>
+            <th>${esc(t('plan.table.plants'))}</th>
+            <th>${esc(t('plan.table.rotation'))}</th>
+            ${print ? '' : `<th><span class="sr-only">${esc(t('plan.table.actions'))}</span></th>`}
           </tr>
         </thead>
         <tbody>
           ${items.map((item) => {
             const color = safeColor(item.crop?.color);
             const startType = getStartType(item);
-            const startLabel = startType === 'self' ? 'Semillero' : startType === 'bought' ? 'Plantación' : 'Siembra directa';
+            const startLabel = startType === 'self' ? t('plan.start.nursery') : startType === 'bought' ? t('plan.start.planting') : t('plan.start.direct');
             return `
               <tr class="${selected.has(item.id) ? 'is-selected' : ''}">
                 <td>
@@ -178,30 +182,30 @@ function renderTable(items, state, { selectionMode = false, selected = new Set()
                     ${selectionMode && !print ? selectionCheckbox(item, selected) : ''}
                     <span class="crop-emoji" style="--crop-color:${color}">${cropIconContent(item.crop, 24)}</span>
                     <div>
-                      <strong>${esc(item.crop?.name || 'Cultivo')}</strong>
-                      <span class="table-sub">${esc(item.variety?.name || 'Sin variedad')} · ${esc(item.crop?.family || 'Otras')}</span>
+                      <strong>${esc(item.crop?.name || t('plan.cropFallback'))}</strong>
+                      <span class="table-sub">${esc(item.variety?.name || t('plan.noVariety'))} · ${esc(item.crop?.family || t('plan.otherFamily'))}</span>
                     </div>
                   </div>
                 </td>
                 <td>
-                  <span>${esc(item.bed?.name || 'Sin bancal')}</span>
+                  <span>${esc(item.bed?.name || t('plan.noBed'))}</span>
                   <span class="table-sub">${esc(item.parcel?.name || '')}</span>
                 </td>
                 <td>
-                  <span>${startLabel} ${formatDate(item.sowDate, { year: true })}</span>
-                  ${startType === 'self' && item.transplantDate ? `<span class="table-sub">Trasplante ${formatDate(item.transplantDate, { year: true })}</span>` : ''}
+                  <span>${esc(startLabel)} ${formatDate(item.sowDate, { year: true })}</span>
+                  ${startType === 'self' && item.transplantDate ? `<span class="table-sub">${esc(t('plan.transplant'))} ${formatDate(item.transplantDate, { year: true })}</span>` : ''}
                 </td>
                 <td>
                   <span>${formatDate(item.harvestStart, { year: true })}</span>
-                  <span class="table-sub">hasta ${formatDate(item.harvestEnd || item.harvestStart, { year: true })}</span>
+                  <span class="table-sub">${esc(t('plan.until', { date: formatDate(item.harvestEnd || item.harvestStart, { year: true }) }))}</span>
                 </td>
                 <td>
-                  <span>${item.metrics.plants} ${pluralize(item.metrics.plants, 'planta', 'plantas')}</span>
-                  <span class="table-sub">${formatNumber(item.metrics.areaM2, 1)} m² · ${item.rows} ${pluralize(item.rows, 'fila', 'filas')}</span>
+                  <span>${tc('units.plant', item.metrics.plants)}</span>
+                  <span class="table-sub">${formatNumber(item.metrics.areaM2, 1)} m² · ${tc('units.row', item.rows)}</span>
                 </td>
                 <td>${item.conflict
-                  ? `<span class="badge badge-danger" title="Familia repetida en este bancal">${icon('alert', 13)} ${esc(item.conflict.family)}</span><span class="table-sub">Antes ${esc(item.conflict.priorCrop?.name || '')} (${item.conflict.prior.season})</span>`
-                  : `<span class="badge badge-ok">${icon('check', 13)} Correcta</span>`}</td>
+                  ? `<span class="badge badge-danger" title="${esc(t('plan.rotation.repeatedTitle'))}">${icon('alert', 13)} ${esc(item.conflict.family)}</span><span class="table-sub">${esc(t('plan.rotation.before', { crop: item.conflict.priorCrop?.name || t('plan.cropFallback'), season: item.conflict.prior.season }))}</span>`
+                  : `<span class="badge badge-ok">${icon('check', 13)} ${esc(t('plan.rotation.correct'))}</span>`}</td>
                 ${print ? '' : `<td><div class="row-actions">${rowActions(item)}</div></td>`}
               </tr>
             `;
@@ -218,40 +222,40 @@ function renderCards(items, selectionMode = false, selected = new Set()) {
       ${items.map((item) => {
         const color = safeColor(item.crop?.color);
         const startType = getStartType(item);
-        const startLabel = startType === 'self' ? 'Semillero' : startType === 'bought' ? 'Plantación' : 'Siembra';
+        const startLabel = startType === 'self' ? t('plan.start.nursery') : startType === 'bought' ? t('plan.start.planting') : t('plan.start.sowing');
         return `
           <article class="plan-card${selected.has(item.id) ? ' is-selected' : ''}">
             <div class="plan-card-head">
               ${selectionMode ? selectionCheckbox(item, selected) : ''}
               <span class="crop-emoji" style="--crop-color:${color}">${cropIconContent(item.crop, 24)}</span>
               <div class="plan-card-title">
-                <strong>${esc(item.crop?.name || 'Cultivo')}</strong>
-                <span class="muted small">${esc(item.variety?.name || 'Sin variedad')} · ${esc(item.crop?.family || 'Otras')}</span>
+                <strong>${esc(item.crop?.name || t('plan.cropFallback'))}</strong>
+                <span class="muted small">${esc(item.variety?.name || t('plan.noVariety'))} · ${esc(item.crop?.family || t('plan.otherFamily'))}</span>
               </div>
               <div class="row-actions">${rowActions(item)}</div>
             </div>
             <div class="plan-card-meta">
-              <span class="badge badge-neutral">${icon('layers', 13)} ${esc(item.bed?.name || 'Sin bancal')}${item.parcel?.name ? ` · ${esc(item.parcel.name)}` : ''}</span>
-              ${item.conflict ? `<span class="badge badge-danger">${icon('alert', 13)} Repite ${esc(item.conflict.family)}</span>` : ''}
+              <span class="badge badge-neutral">${icon('layers', 13)} ${esc(item.bed?.name || t('plan.noBed'))}${item.parcel?.name ? ` · ${esc(item.parcel.name)}` : ''}</span>
+              ${item.conflict ? `<span class="badge badge-danger">${icon('alert', 13)} ${esc(t('plan.repeat', { family: item.conflict.family }))}</span>` : ''}
             </div>
             <div class="plan-card-dates">
               <div class="plan-date">
-                <span class="plan-date-label">${startLabel}</span>
+                <span class="plan-date-label">${esc(startLabel)}</span>
                 <span>${formatDate(item.sowDate, { year: true })}</span>
               </div>
               ${startType === 'self' && item.transplantDate ? `
                 <div class="plan-date">
-                  <span class="plan-date-label">Trasplante</span>
+                  <span class="plan-date-label">${esc(t('plan.transplant'))}</span>
                   <span>${formatDate(item.transplantDate, { year: true })}</span>
                 </div>
               ` : ''}
               <div class="plan-date">
-                <span class="plan-date-label">Cosecha</span>
+                <span class="plan-date-label">${esc(t('plan.timeline.harvest'))}</span>
                 <span>${formatDate(item.harvestStart, { year: true })} → ${formatDate(item.harvestEnd || item.harvestStart, { year: true })}</span>
               </div>
             </div>
             <div class="plan-card-metrics">
-              ${item.metrics.plants} ${pluralize(item.metrics.plants, 'planta', 'plantas')} · ${formatNumber(item.metrics.areaM2, 1)} m² · ${item.rows} ${pluralize(item.rows, 'fila', 'filas')}
+              ${tc('units.plant', item.metrics.plants)} · ${formatNumber(item.metrics.areaM2, 1)} m² · ${tc('units.row', item.rows)}
             </div>
           </article>
         `;
@@ -279,75 +283,75 @@ export function renderPlan(state, ui) {
   return `
     <section class="page-head">
       <div>
-        <p class="eyebrow">Planificación</p>
-        <h2>Plan de cultivos</h2>
-        <p class="page-sub">Temporada ${season}. Organiza siembras, trasplantes y plantaciones, visualiza su evolución y detecta rotaciones repetidas.</p>
+        <p class="eyebrow">${esc(t('plan.eyebrow'))}</p>
+        <h2>${esc(t('plan.title'))}</h2>
+        <p class="page-sub">${esc(t('plan.subtitle', { season }))}</p>
       </div>
       <div class="page-actions">
-        <button class="btn btn-primary" data-action="new-planting" aria-keyshortcuts="Alt+N">${icon('plus', 16)} Nueva siembra</button>
+        <button class="btn btn-primary" data-action="new-planting" aria-keyshortcuts="Alt+N">${icon('plus', 16)} ${esc(t('plan.new'))}</button>
       </div>
     </section>
 
     ${selectionMode ? `
-      <div class="batch-bar" role="region" aria-label="Edición por lotes">
-        <div class="batch-info"><strong>${selectedCount}</strong> ${pluralize(selectedCount, 'siembra seleccionada', 'siembras seleccionadas')}</div>
+      <div class="batch-bar" role="region" aria-label="${esc(t('plan.batch.aria'))}">
+        <div class="batch-info"><strong>${esc(tc('units.selectedPlanting', selectedCount))}</strong></div>
         <div class="batch-actions">
-          <button type="button" class="btn btn-soft btn-sm" data-action="plan-select-visible">${icon('check', 14)} Seleccionar visibles</button>
-          <button type="button" class="btn btn-soft btn-sm" data-action="batch-move-bed" ${selectedCount ? '' : 'disabled'}>${icon('layers', 14)} Mover a bancal</button>
-          <button type="button" class="btn btn-soft btn-sm" data-action="batch-change-season" ${selectedCount ? '' : 'disabled'}>${icon('calendar', 14)} Cambiar temporada</button>
-          <button type="button" class="btn btn-soft btn-sm" data-action="batch-shift-dates" ${selectedCount ? '' : 'disabled'}>${icon('clock', 14)} Desplazar fechas</button>
-          <button type="button" class="btn btn-danger btn-sm" data-action="batch-delete" ${selectedCount ? '' : 'disabled'}>${icon('trash', 14)} Eliminar</button>
+          <button type="button" class="btn btn-soft btn-sm" data-action="plan-select-visible">${icon('check', 14)} ${esc(t('plan.batch.selectVisible'))}</button>
+          <button type="button" class="btn btn-soft btn-sm" data-action="batch-move-bed" ${selectedCount ? '' : 'disabled'}>${icon('layers', 14)} ${esc(t('plan.batch.moveBed'))}</button>
+          <button type="button" class="btn btn-soft btn-sm" data-action="batch-change-season" ${selectedCount ? '' : 'disabled'}>${icon('calendar', 14)} ${esc(t('plan.batch.changeSeason'))}</button>
+          <button type="button" class="btn btn-soft btn-sm" data-action="batch-shift-dates" ${selectedCount ? '' : 'disabled'}>${icon('clock', 14)} ${esc(t('plan.batch.shiftDates'))}</button>
+          <button type="button" class="btn btn-danger btn-sm" data-action="batch-delete" ${selectedCount ? '' : 'disabled'}>${icon('trash', 14)} ${esc(t('plan.batch.delete'))}</button>
         </div>
       </div>
     ` : ''}
 
     ${all.length > 0 ? `
       <div class="page-tools plan-tools">
-        <button type="button" class="btn btn-soft btn-sm" data-action="toggle-plan-selection">${icon(selectionMode ? 'x' : 'checkSquare', 15)} ${selectionMode ? 'Cancelar selección' : 'Seleccionar'}</button>
-        <button type="button" class="btn btn-soft btn-sm" data-action="export-plan-csv">${icon('download', 15)} Exportar CSV</button>
-        <button type="button" class="btn btn-soft btn-sm" data-action="print-plan">${icon('print', 15)} Imprimir / PDF</button>
-        <button type="button" class="btn btn-soft btn-sm" data-action="duplicate-season">${icon('copy', 15)} Duplicar temporada</button>
+        <button type="button" class="btn btn-soft btn-sm" data-action="toggle-plan-selection">${icon(selectionMode ? 'x' : 'checkSquare', 15)} ${esc(selectionMode ? t('plan.batch.cancelSelection') : t('plan.batch.select'))}</button>
+        <button type="button" class="btn btn-soft btn-sm" data-action="export-plan-csv">${icon('download', 15)} ${esc(t('plan.exportCsv'))}</button>
+        <button type="button" class="btn btn-soft btn-sm" data-action="print-plan">${icon('print', 15)} ${esc(t('plan.print'))}</button>
+        <button type="button" class="btn btn-soft btn-sm" data-action="duplicate-season">${icon('copy', 15)} ${esc(t('plan.duplicateSeason'))}</button>
       </div>
     ` : ''}
 
     <div class="toolbar toolbar-plan">
       <label class="search-box">
         ${icon('search', 17)}
-        <input id="plan-search" type="search" data-search="plan" value="${esc(query)}" placeholder="Buscar cultivo, variedad o bancal..." aria-label="Buscar siembras" autocomplete="off">
+        <input id="plan-search" type="search" data-search="plan" value="${esc(query)}" placeholder="${esc(t('plan.search.placeholder'))}" aria-label="${esc(t('plan.search.aria'))}" autocomplete="off">
       </label>
       <label class="select-box">
-        <span class="sr-only">Filtrar por parcela</span>
-        <select data-filter="plan-parcel" aria-label="Filtrar por parcela">
-          <option value="all">Todas las parcelas</option>
+        <span class="sr-only">${esc(t('plan.filter.parcelAria'))}</span>
+        <select data-filter="plan-parcel" aria-label="${esc(t('plan.filter.parcelAria'))}">
+          <option value="all">${esc(t('plan.filter.allParcels'))}</option>
           ${state.parcels.map((parcel) => `<option value="${esc(parcel.id)}" ${parcel.id === parcelId ? 'selected' : ''}>${esc(parcel.name)}</option>`).join('')}
         </select>
       </label>
-      <div class="segmented" role="group" aria-label="Vista del plan">
-        <button class="seg-btn ${view === 'timeline' ? 'is-active' : ''}" data-action="set-plan-view" data-view="timeline" aria-pressed="${view === 'timeline'}">${icon('timeline', 16)} Cronograma</button>
-        <button class="seg-btn ${view === 'list' ? 'is-active' : ''}" data-action="set-plan-view" data-view="list" aria-pressed="${view === 'list'}">${icon('list', 16)} Lista</button>
+      <div class="segmented" role="group" aria-label="${esc(t('plan.view.aria'))}">
+        <button class="seg-btn ${view === 'timeline' ? 'is-active' : ''}" data-action="set-plan-view" data-view="timeline" aria-pressed="${view === 'timeline'}">${icon('timeline', 16)} ${esc(t('plan.view.timeline'))}</button>
+        <button class="seg-btn ${view === 'list' ? 'is-active' : ''}" data-action="set-plan-view" data-view="list" aria-pressed="${view === 'list'}">${icon('list', 16)} ${esc(t('plan.view.list'))}</button>
       </div>
-      <span class="toolbar-count">${filtered.length} ${pluralize(filtered.length, 'siembra', 'siembras')} · ${formatNumber(totalArea, 1)} m²</span>
+      <span class="toolbar-count">${tc('units.planting', filtered.length)} · ${formatNumber(totalArea, 1)} m²</span>
     </div>
 
     ${all.length === 0 ? `
       <section class="empty-state card">
         <div class="empty-icon">${icon('sprout', 34)}</div>
-        <h3>No hay siembras planificadas para ${season}</h3>
-        <p>${hasBeds ? 'Añade tu primera siembra y Surco calculará las fechas de trasplante y cosecha, y generará las tareas.' : 'Primero crea una parcela y al menos un bancal; después podrás planificar tus cultivos.'}</p>
+        <h3>${esc(t('plan.empty.noPlantings', { season }))}</h3>
+        <p>${esc(hasBeds ? t('plan.empty.withBeds') : t('plan.empty.noBeds'))}</p>
         <div class="empty-actions">
           ${hasBeds
-        ? `<button class="btn btn-primary" data-action="new-planting" aria-keyshortcuts="Alt+N">${icon('plus', 16)} Nueva siembra</button>`
-            : `<a class="btn btn-primary" href="#/parcelas">${icon('plus', 16)} Crear parcela y bancal</a>`}
-          <a class="btn btn-soft" href="#/catalogo">Ver catálogo</a>
+        ? `<button class="btn btn-primary" data-action="new-planting" aria-keyshortcuts="Alt+N">${icon('plus', 16)} ${esc(t('plan.empty.newPlanting'))}</button>`
+            : `<a class="btn btn-primary" href="#/parcelas">${icon('plus', 16)} ${esc(t('plan.empty.createParcel'))}</a>`}
+          <a class="btn btn-soft" href="#/catalogo">${esc(t('plan.empty.viewCatalog'))}</a>
         </div>
       </section>
     ` : filtered.length === 0 ? `
       <section class="empty-state card">
         <div class="empty-icon">${icon('search', 34)}</div>
-        <h3>Sin resultados</h3>
-        <p>No hay siembras que coincidan con la búsqueda o la parcela elegida.</p>
+        <h3>${esc(t('plan.empty.noResults'))}</h3>
+        <p>${esc(t('plan.empty.noResultsText'))}</p>
         <div class="empty-actions">
-          <button class="btn btn-soft" data-action="clear-plan-filters">Limpiar filtros</button>
+          <button class="btn btn-soft" data-action="clear-plan-filters">${esc(t('plan.empty.clearFilters'))}</button>
         </div>
       </section>
     ` : (view === 'timeline'

@@ -1,6 +1,7 @@
 import { APP_NAME, APP_VERSION } from '../constants.js';
 import { backupStorageAvailable, getBackupMeta } from '../backups.js';
 import { readSyncConfig } from '../sync.js';
+import { currentLocale, t } from '../i18n.js';
 import { esc, formatBytes, formatDateTime, icon, pluralize } from '../utils.js';
 
 export function renderSettings(state, ui) {
@@ -23,6 +24,24 @@ export function renderSettings(state, ui) {
     </section>
 
     <div class="settings-grid">
+      <section class="card">
+        <div class="card-head">
+          <div>
+            <p class="eyebrow">${esc(t('settings.language.eyebrow'))}</p>
+            <h3>${esc(t('settings.language.title'))}</h3>
+          </div>
+        </div>
+        <label class="field">
+          <span>${esc(t('settings.language.label'))}</span>
+          <select id="language-select" aria-label="${esc(t('settings.language.label'))}">
+            <option value="es" ${currentLocale() === 'es' ? 'selected' : ''}>${esc(t('settings.language.spanish'))}</option>
+            <option value="en" ${currentLocale() === 'en' ? 'selected' : ''}>${esc(t('settings.language.english'))}</option>
+          </select>
+          <small class="hint">${esc(t('settings.language.description'))} ${esc(t('settings.language.hint'))}</small>
+        </label>
+        <p class="hint">${esc(t('settings.language.pilot'))}</p>
+      </section>
+
       <section class="card">
         <div class="card-head">
           <div>
