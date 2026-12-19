@@ -228,7 +228,7 @@ export function renderSettings(state, ui) {
           <span class="badge badge-ok">${esc(t('settings.about.status'))}</span>
         </div>
         <p class="settings-text">${esc(t('settings.about.text1'))}</p>
-        <p class="settings-text">${esc(t('settings.about.text2Before'))} <a href="docs/Surco-Manual-Usuario.pdf" target="_blank" rel="noopener">${esc(t('settings.about.manual'))}</a>${esc(t('settings.about.text2After'))}</p>
+        <p class="settings-text">${esc(t('settings.about.text2Before'))} <a href="${currentLocale() === 'en' ? 'docs/Surco-User-Manual-EN.pdf' : 'docs/Surco-Manual-Usuario.pdf'}" target="_blank" rel="noopener">${esc(t('settings.about.manual'))}</a>${esc(t('settings.about.text2After'))}</p>
         <p class="settings-text">${esc(t('settings.about.text3'))}</p>
         <p class="settings-text">${esc(t('settings.about.license'))}</p>
         <div class="install-actions">
