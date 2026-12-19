@@ -1,5 +1,6 @@
 import { t, tc, tn } from '../i18n.js';
 import { readHuertoMercadilloBridge, salesReport } from '../sales.js';
+import { getCrop, getVariety } from '../model.js';
 import { cropIconContent, esc, formatDate, formatDateTime, formatMoney, formatNumber, icon, normalizeText } from '../utils.js';
 
 function statCard({ iconName, label, value, sub, tone = '' }) {
@@ -24,14 +25,14 @@ function paymentLabel(sale) {
 }
 
 function cropOptions(state, selectedId) {
-  const crops = state.crops.slice().sort((a, b) => String(a.name).localeCompare(String(b.name), 'es'));
+  const crops = state.crops.map((crop) => getCrop(state, crop.id)).sort((a, b) => String(a.name).localeCompare(String(b.name), 'es'));
   return `<option value="">${esc(t('sales.mapping.unassigned'))}</option>${crops.map((crop) => `
     <option value="${esc(crop.id)}" ${crop.id === selectedId ? 'selected' : ''}>${crop.icon || '🌱'} ${esc(crop.name)}</option>
   `).join('')}`;
 }
 
 function varietyOptions(state, cropId, selectedId) {
-  const varieties = state.varieties.filter((variety) => variety.cropId === cropId);
+  const varieties = state.varieties.filter((variety) => variety.cropId === cropId).map((variety) => getVariety(state, variety.id));
   if (varieties.length === 0) return `<option value="">${esc(t('sales.mapping.noVariety'))}</option>`;
   return `<option value="">${esc(t('sales.mapping.noVariety'))}</option>${varieties.map((variety) => `
     <option value="${esc(variety.id)}" ${variety.id === selectedId ? 'selected' : ''}>${esc(variety.name)}</option>
@@ -63,8 +64,8 @@ function mappingTable(state, report) {
           </thead>
           <tbody>
             ${report.byProduct.map((product) => {
-              const crop = product.cropId ? state.crops.find((item) => item.id === product.cropId) || null : null;
-              const variety = product.varietyId ? state.varieties.find((item) => item.id === product.varietyId) || null : null;
+              const crop = product.cropId ? getCrop(state, product.cropId) : null;
+              const variety = product.varietyId ? getVariety(state, product.varietyId) : null;
               return `
                 <tr class="sales-map-row ${crop ? '' : 'is-unmapped'}" data-sale-row data-product-key="${esc(product.productKey)}">
                   <td>

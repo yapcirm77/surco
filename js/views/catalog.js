@@ -1,7 +1,7 @@
 import { FAMILY_LIST, familyColor } from '../constants.js';
-import { t, tc, tn } from '../i18n.js';
+import { getLocaleTag, t, tc, tn } from '../i18n.js';
 import { cropIconContent, esc, formatNumber, icon, normalizeText } from '../utils.js';
-import { associationTypeLabel, getCrop, sunExposureLabel } from '../model.js';
+import { associationTypeLabel, familyLabel, getCrop, getVariety, sunExposureLabel } from '../model.js';
 
 export function renderCatalog(state, ui) {
   const query = ui.catalog.query || '';
@@ -10,12 +10,12 @@ export function renderCatalog(state, ui) {
   const q = normalizeText(query);
   const crops = state.crops
     .filter((crop) => familyFilter === 'all' || crop.family === familyFilter)
-    .filter((crop) => !q || normalizeText(`${crop.name} ${crop.family} ${(state.varieties.filter((variety) => variety.cropId === crop.id).map((variety) => variety.name).join(' '))}`).includes(q))
-    .slice()
-    .sort((a, b) => String(a.name).localeCompare(String(b.name), 'es'));
+    .map((crop) => getCrop(state, crop.id))
+    .filter((crop) => !q || normalizeText(`${crop.name} ${crop.family} ${state.varieties.filter((variety) => variety.cropId === crop.id).map((variety) => getVariety(state, variety.id)?.name || '').join(' ')}`).includes(q))
+    .sort((a, b) => String(a.name).localeCompare(String(b.name), getLocaleTag()));
 
   const cropCards = crops.map((crop) => {
-    const varieties = state.varieties.filter((variety) => variety.cropId === crop.id);
+    const varieties = state.varieties.filter((variety) => variety.cropId === crop.id).map((variety) => getVariety(state, variety.id));
     const shownVarieties = varieties.slice(0, 4);
     return `
       <article class="card crop-card">
@@ -96,7 +96,7 @@ export function renderCatalog(state, ui) {
         <span class="sr-only">${esc(t('catalog.filterFamilyAria'))}</span>
         <select data-filter="catalog-family" aria-label="${esc(t('catalog.filterFamilyAria'))}">
           <option value="all">${esc(t('catalog.allFamilies'))}</option>
-          ${families.map((family) => `<option value="${esc(family)}" ${family === familyFilter ? 'selected' : ''}>${esc(family)}</option>`).join('')}
+          ${families.map((family) => `<option value="${esc(family)}" ${family === familyFilter ? 'selected' : ''}>${esc(familyLabel(family))}</option>`).join('')}
         </select>
       </label>
       <span class="toolbar-count">${esc(tc('catalog.results', crops.length))}</span>

@@ -9,6 +9,7 @@ import {
   bedCoverKindLabel,
   bedCoversForSeason,
   getCrop,
+  getVariety,
   seasonPlantings,
   sunExposureLabel,
 } from '../model.js';
@@ -17,9 +18,7 @@ import { cropIconContent, esc, formatNumber, icon } from '../utils.js';
 function plantingChip(state, planting) {
   const crop = getCrop(state, planting.cropId);
   if (!crop) return '';
-  const variety = planting.varietyId
-    ? (state.varieties || []).find((item) => item.id === planting.varietyId)
-    : null;
+  const variety = getVariety(state, planting.varietyId);
   const label = [crop.name, variety?.name].filter(Boolean).join(' · ');
   return `
     <button type="button"
