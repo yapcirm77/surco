@@ -241,7 +241,7 @@ export function getStartType(planting) {
 }
 
 export function startTypeLabel(planting) {
-  return START_TYPE_LABELS[getStartType(planting)] || START_TYPE_LABELS.direct;
+  return t(`start.${getStartType(planting)}`);
 }
 
 export function seedParams(crop) {

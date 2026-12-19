@@ -1607,7 +1607,7 @@ export function planCsv({ season = null, query = '', parcelId = 'all' } = {}) {
       variety?.name || '',
       bed?.name || '',
       parcel?.name || '',
-      START_TYPE_LABELS[getStartType(planting)] || '',
+      t(`start.${getStartType(planting)}`),
       planting.sowDate || '',
       planting.transplantDate || '',
       planting.harvestStart || '',

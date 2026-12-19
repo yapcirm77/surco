@@ -567,12 +567,12 @@ function modalHead(eyebrow, title, subtitle = '') {
         <h3>${esc(title)}</h3>
         ${subtitle ? `<p class="modal-sub">${esc(subtitle)}</p>` : ''}
       </div>
-      <button type="button" class="icon-btn" data-action="close-modal" aria-label="Cerrar">${icon('x', 20)}</button>
+      <button type="button" class="icon-btn" data-action="close-modal" aria-label="${esc(t('forms.close'))}">${icon('x', 20)}</button>
     </div>
   `;
 }
 
-function formModal({ form, eyebrow, title, subtitle = '', body, submitLabel = 'Guardar', cancelLabel = 'Cancelar', danger = false }) {
+function formModal({ form, eyebrow, title, subtitle = '', body, submitLabel = t('forms.save'), cancelLabel = t('forms.cancel'), danger = false }) {
   return `
     <form class="modal-form" data-form="${form}">
       ${modalHead(eyebrow, title, subtitle)}
@@ -633,15 +633,15 @@ function closeModal() {
   }
 }
 
-function askConfirm({ title, message, confirmLabel = 'Confirmar', cancelLabel = 'Cancelar', tone = 'danger', onConfirm }) {
+function askConfirm({ title, message, confirmLabel = t('forms.confirm'), cancelLabel = t('forms.cancel'), tone = 'danger', onConfirm }) {
   pendingConfirm = onConfirm;
   openModal(`
     <div class="modal-head">
       <div>
-        <p class="eyebrow">Confirmar</p>
+        <p class="eyebrow">${esc(t('forms.confirm'))}</p>
         <h3>${esc(title)}</h3>
       </div>
-      <button type="button" class="icon-btn" data-action="close-modal" aria-label="Cerrar">${icon('x', 20)}</button>
+      <button type="button" class="icon-btn" data-action="close-modal" aria-label="${esc(t('forms.close'))}">${icon('x', 20)}</button>
     </div>
     <div class="modal-body">
       <p class="confirm-text">${esc(message)}</p>
@@ -671,14 +671,14 @@ function setOnboardingMarker(value) {
 
 function onboardingHead(step, title, subtitle = '') {
   const progress = step
-    ? `<div class="onboarding-progress" aria-label="Paso ${step} de 3">
+    ? `<div class="onboarding-progress" aria-label="${esc(t('onboarding.progressAria', { step }))}">
         ${[1, 2, 3].map((number) => `<span class="${number === step ? 'is-active' : ''} ${number < step ? 'is-done' : ''}">${number}</span>`).join('')}
       </div>`
     : '';
   return `
     <div class="modal-head onboarding-head">
       <div>
-        <p class="eyebrow">Primeros pasos</p>
+        <p class="eyebrow">${esc(t('onboarding.eyebrow'))}</p>
         <h3>${esc(title)}</h3>
         ${subtitle ? `<p class="modal-sub">${esc(subtitle)}</p>` : ''}
       </div>
@@ -690,20 +690,20 @@ function onboardingHead(step, title, subtitle = '') {
 function onboardingWelcomeHtml() {
   return `
     <div class="modal-form onboarding-modal">
-      ${onboardingHead(null, 'Empieza tu huerto', 'Elige cómo quieres arrancar. Podrás cambiar los datos y las siembras cuando quieras.')}
+      ${onboardingHead(null, t('onboarding.welcome.title'), t('onboarding.welcome.subtitle'))}
       <div class="modal-body">
         <div class="onboarding-choice-grid">
           <button type="button" class="onboarding-choice" data-action="onboarding-demo">
             <span class="onboarding-choice-icon">${icon('sprout', 26)}</span>
-            <strong>Probar con datos de ejemplo</strong>
-            <span>Un huerto completo de 2027 con parcelas, siembras, tareas, semilleros, cosechas y costes para explorar la app.</span>
-            <em>Recomendado para verla funcionando</em>
+            <strong>${esc(t('onboarding.welcome.demo'))}</strong>
+            <span>${esc(t('onboarding.welcome.demoText'))}</span>
+            <em>${esc(t('onboarding.welcome.demoRecommended'))}</em>
           </button>
           <button type="button" class="onboarding-choice" data-action="onboarding-empty">
             <span class="onboarding-choice-icon">${icon('leaf', 26)}</span>
-            <strong>Empezar mi huerto desde cero</strong>
-            <span>Te guiaré en tres pasos: nombre del huerto, primera parcela/bancal y primera siembra.</span>
-            <em>3 pasos · tu catálogo de cultivos sigue disponible</em>
+            <strong>${esc(t('onboarding.welcome.empty'))}</strong>
+            <span>${esc(t('onboarding.welcome.emptyText'))}</span>
+            <em>${esc(t('onboarding.welcome.emptyHint'))}</em>
           </button>
         </div>
       </div>
@@ -714,9 +714,9 @@ function onboardingWelcomeHtml() {
 function openOnboardingWelcome() {
   onboardingActive = true;
   onboardingDraft = {
-    farmName: 'Mi huerto',
-    parcelName: 'Parcela 1',
-    bedName: 'Bancal 1',
+    farmName: t('onboarding.farm.default'),
+    parcelName: t('onboarding.bed.defaultParcel'),
+    bedName: t('onboarding.bed.defaultBed'),
     bedLengthM: 8,
     bedWidthM: 1.2,
     cropId: '',
@@ -733,17 +733,17 @@ function openOnboardingFarm() {
   onboardingActive = true;
   openModal(`
     <form class="modal-form onboarding-modal" data-form="onboarding-farm">
-      ${onboardingHead(1, 'Nombre del huerto', 'Aparecerá en la barra superior y en el informe de temporada.')}
+      ${onboardingHead(1, t('onboarding.farm.title'), t('onboarding.farm.subtitle'))}
       <div class="modal-body">
         <label class="field">
-          <span>Nombre del huerto</span>
-          <input name="farmName" type="text" value="${esc(onboardingDraft?.farmName || 'Mi huerto')}" maxlength="60" required autocomplete="off" placeholder="Ej. Huerto de casa">
+          <span>${esc(t('ui.label.gardenName'))}</span>
+          <input name="farmName" type="text" value="${esc(onboardingDraft?.farmName || t('onboarding.farm.default'))}" maxlength="60" required autocomplete="off" placeholder="${esc(t('onboarding.farm.placeholder'))}">
         </label>
       </div>
       <p class="form-error" role="alert" hidden></p>
       <div class="modal-foot">
-        <button type="button" class="btn btn-ghost" data-action="onboarding-back">Atrás</button>
-        <button type="submit" class="btn btn-primary">Siguiente</button>
+        <button type="button" class="btn btn-ghost" data-action="onboarding-back">${esc(t('forms.back'))}</button>
+        <button type="submit" class="btn btn-primary">${esc(t('forms.next'))}</button>
       </div>
     </form>
   `);
@@ -754,33 +754,33 @@ function openOnboardingBed() {
   const draft = onboardingDraft || {};
   openModal(`
     <form class="modal-form onboarding-modal" data-form="onboarding-bed">
-      ${onboardingHead(2, 'Primera parcela y bancal', 'Los bancales son las superficies donde colocas las siembras.')}
+      ${onboardingHead(2, t('onboarding.bed.title'), t('onboarding.bed.subtitle'))}
       <div class="modal-body">
         <div class="form-grid form-grid-2">
           <label class="field">
-            <span>Nombre de la parcela</span>
-            <input name="parcelName" type="text" value="${esc(draft.parcelName || 'Parcela 1')}" maxlength="50" required autocomplete="off">
+            <span>${esc(t('ui.label.plotName'))}</span>
+            <input name="parcelName" type="text" value="${esc(draft.parcelName || t('onboarding.bed.defaultParcel'))}" maxlength="50" required autocomplete="off">
           </label>
           <label class="field">
-            <span>Nombre del bancal</span>
-            <input name="bedName" type="text" value="${esc(draft.bedName || 'Bancal 1')}" maxlength="50" required autocomplete="off">
+            <span>${esc(t('ui.label.bedName'))}</span>
+            <input name="bedName" type="text" value="${esc(draft.bedName || t('onboarding.bed.defaultBed'))}" maxlength="50" required autocomplete="off">
           </label>
         </div>
         <div class="form-grid form-grid-2">
           <label class="field">
-            <span>Largo del bancal (m)</span>
+            <span>${esc(t('ui.label.bedLengthM'))}</span>
             <input name="bedLengthM" type="number" value="${esc(draft.bedLengthM ?? 8)}" min="0.1" step="0.1" required>
           </label>
           <label class="field">
-            <span>Ancho del bancal (m)</span>
+            <span>${esc(t('ui.label.bedWidthM'))}</span>
             <input name="bedWidthM" type="number" value="${esc(draft.bedWidthM ?? 1.2)}" min="0.1" step="0.1" required>
           </label>
         </div>
       </div>
       <p class="form-error" role="alert" hidden></p>
       <div class="modal-foot">
-        <button type="button" class="btn btn-ghost" data-action="onboarding-back">Atrás</button>
-        <button type="submit" class="btn btn-primary">Siguiente</button>
+        <button type="button" class="btn btn-ghost" data-action="onboarding-back">${esc(t('forms.back'))}</button>
+        <button type="submit" class="btn btn-primary">${esc(t('forms.next'))}</button>
       </div>
     </form>
   `);
@@ -797,51 +797,51 @@ function openOnboardingPlanting() {
   const varieties = state.varieties.filter((variety) => variety.cropId === cropId);
   openModal(`
     <form class="modal-form onboarding-modal" data-form="onboarding-planting">
-      ${onboardingHead(3, 'Primera siembra', 'Puedes ajustar los días y el tipo de inicio desde el catálogo o el plan.')}
+      ${onboardingHead(3, t('onboarding.planting.title'), t('onboarding.planting.subtitle'))}
       <div class="modal-body">
         <div class="form-grid form-grid-2">
           <label class="field">
-            <span>Cultivo</span>
+            <span>${esc(t('ui.label.crop'))}</span>
             <select id="onboarding-crop" name="cropId" required>
               ${state.crops.map((item) => `<option value="${esc(item.id)}" ${item.id === cropId ? 'selected' : ''}>${esc(item.icon || '🌱')} ${esc(item.name)}</option>`).join('')}
             </select>
           </label>
           <label class="field">
-            <span>Variedad (opcional)</span>
+            <span>${esc(t('ui.label.varietyOptional'))}</span>
             <select id="onboarding-variety" name="varietyId">
-              <option value="">Sin variedad</option>
+              <option value="">${esc(t('forms.noVariety'))}</option>
               ${varieties.map((variety) => `<option value="${esc(variety.id)}" ${variety.id === draft.varietyId ? 'selected' : ''}>${esc(variety.name)}</option>`).join('')}
             </select>
           </label>
         </div>
         <div class="form-grid form-grid-2">
           <label class="field">
-            <span>Tipo de inicio</span>
+            <span>${esc(t('ui.label.startType'))}</span>
             <select name="startType" required>
-              ${START_TYPES.map((type) => `<option value="${type}" ${type === startType ? 'selected' : ''}>${esc(START_TYPE_LABELS[type] || type)}</option>`).join('')}
+              ${START_TYPES.map((type) => `<option value="${type}" ${type === startType ? 'selected' : ''}>${esc(t(`start.${type}`))}</option>`).join('')}
             </select>
           </label>
           <label class="field">
-            <span>Fecha de siembra o plantación</span>
+            <span>${esc(t('ui.label.sowingPlantingDate'))}</span>
             <input name="sowDate" type="date" value="${esc(draft.sowDate || todayISO())}" required>
           </label>
         </div>
         <div class="form-grid form-grid-2">
           <label class="field">
-            <span>Largo a sembrar (m)</span>
+            <span>${esc(t('ui.label.lengthToSow'))}</span>
             <input name="plantingLengthM" type="number" value="${esc(draft.plantingLengthM ?? 4)}" min="0.1" step="0.1" required>
           </label>
           <label class="field">
-            <span>Filas</span>
+            <span>${esc(t('ui.label.rows'))}</span>
             <input name="plantingRows" type="number" value="${esc(draft.plantingRows ?? 1)}" min="1" step="1" required>
           </label>
         </div>
       </div>
       <p class="form-error" role="alert" hidden></p>
       <div class="modal-foot">
-        <button type="button" class="btn btn-ghost" data-action="onboarding-back">Atrás</button>
-        <button type="button" class="btn btn-ghost" data-action="onboarding-skip-planting">Omitir siembra</button>
-        <button type="submit" class="btn btn-primary">Crear huerto</button>
+        <button type="button" class="btn btn-ghost" data-action="onboarding-back">${esc(t('forms.back'))}</button>
+        <button type="button" class="btn btn-ghost" data-action="onboarding-skip-planting">${esc(t('onboarding.planting.skip'))}</button>
+        <button type="submit" class="btn btn-primary">${esc(t('onboarding.planting.create'))}</button>
       </div>
     </form>
   `);
@@ -851,7 +851,7 @@ function openOnboardingPlanting() {
     cropSelect.addEventListener('change', () => {
       const nextCropId = cropSelect.value;
       const nextVarieties = state.varieties.filter((variety) => variety.cropId === nextCropId);
-      varietySelect.innerHTML = `<option value="">Sin variedad</option>${nextVarieties.map((variety) => `<option value="${esc(variety.id)}">${esc(variety.name)}</option>`).join('')}`;
+      varietySelect.innerHTML = `<option value="">${esc(t('forms.noVariety'))}</option>${nextVarieties.map((variety) => `<option value="${esc(variety.id)}">${esc(variety.name)}</option>`).join('')}`;
     });
   }
 }
@@ -866,15 +866,15 @@ function captureOnboardingForm() {
 function finishOnboarding({ includePlanting = true } = {}) {
   const draft = onboardingDraft || {};
   actions.restoreEmpty();
-  actions.updateSettings({ farmName: String(draft.farmName || 'Mi huerto').trim() || 'Mi huerto' });
+  actions.updateSettings({ farmName: String(draft.farmName || t('onboarding.farm.default')).trim() || t('onboarding.farm.default') });
   const parcel = actions.addParcel({
-    name: String(draft.parcelName || 'Parcela 1').trim() || 'Parcela 1',
+    name: String(draft.parcelName || t('onboarding.bed.defaultParcel')).trim() || 'Parcela 1',
     color: '#4f8a5b',
     notes: '',
   });
   const bed = actions.addBed({
     parcelId: parcel.id,
-    name: String(draft.bedName || 'Bancal 1').trim() || 'Bancal 1',
+    name: String(draft.bedName || t('onboarding.bed.defaultBed')).trim() || 'Bancal 1',
     lengthM: Math.max(0.1, Number(draft.bedLengthM) || 8),
     widthM: Math.max(0.1, Number(draft.bedWidthM) || 1.2),
     notes: '',
@@ -941,25 +941,25 @@ function openParcelModal(parcelId = null) {
   const parcel = parcelId ? state.parcels.find((item) => item.id === parcelId) : null;
   openModal(formModal({
     form: 'parcel',
-    eyebrow: 'Parcelas y bancales',
-    title: parcel ? 'Editar parcela' : 'Nueva parcela',
-    subtitle: 'Agrupa los bancales por zona, riego o ubicación.',
+    eyebrow: t('forms.plotsBeds'),
+    title: parcel ? t('forms.parcel.editTitle') : t('forms.parcel.newTitle'),
+    subtitle: t('forms.parcel.subtitle'),
     body: `
       <input type="hidden" name="id" value="${esc(parcel?.id || '')}">
       <label class="field">
-        <span>Nombre de la parcela</span>
-        <input name="name" type="text" value="${esc(parcel?.name || '')}" maxlength="50" required autocomplete="off" placeholder="Ej. Huerto de casa">
+        <span>${esc(t('ui.label.plotName'))}</span>
+        <input name="name" type="text" value="${esc(parcel?.name || '')}" maxlength="50" required autocomplete="off" placeholder="${esc(t('onboarding.farm.placeholder'))}">
       </label>
       <label class="field field-color">
-        <span>Color para identificarla</span>
+        <span>${esc(t('ui.label.identifyColor'))}</span>
         <input name="color" type="color" value="${safeColor(parcel?.color, '#4f8a5b')}">
       </label>
       <label class="field">
-        <span>Notas</span>
-        <textarea name="notes" rows="2" placeholder="Riego, orientación, observaciones...">${esc(parcel?.notes || '')}</textarea>
+        <span>${esc(t('ui.label.notes'))}</span>
+        <textarea name="notes" rows="2" placeholder="${esc(t('forms.parcel.notesPlaceholder'))}">${esc(parcel?.notes || '')}</textarea>
       </label>
     `,
-    submitLabel: parcel ? 'Guardar cambios' : 'Crear parcela',
+    submitLabel: parcel ? t('forms.saveChanges') : t('forms.parcel.create'),
   }));
 }
 
@@ -971,64 +971,64 @@ function openBedModal(bedId = null, parcelId = null) {
     return;
   }
   const selectedParcel = bed?.parcelId || parcelId || state.parcels[0]?.id;
-  const defaultName = `Bancal ${state.beds.length + 1}`;
+  const defaultName = t('forms.bed.defaultName', { number: state.beds.length + 1 });
   openModal(formModal({
     form: 'bed',
-    eyebrow: 'Parcelas y bancales',
-    title: bed ? 'Editar bancal' : 'Nuevo bancal',
+    eyebrow: t('forms.plotsBeds'),
+    title: bed ? t('forms.bed.editTitle') : t('forms.bed.newTitle'),
     subtitle: bed
-      ? 'Indica el largo y el ancho para calcular la superficie y el número de plantas.'
-      : 'Indica el largo y el ancho. Puedes crear varios bancales iguales a la vez.',
+      ? t('forms.bed.editSubtitle')
+      : t('forms.bed.newSubtitle'),
     body: `
       <input type="hidden" name="id" value="${esc(bed?.id || '')}">
       <div class="form-grid form-grid-2">
         <label class="field">
-          <span>Parcela</span>
+          <span>${esc(t('ui.label.plot'))}</span>
           <select name="parcelId" required>
             ${state.parcels.map((parcel) => `<option value="${esc(parcel.id)}" ${parcel.id === selectedParcel ? 'selected' : ''}>${esc(parcel.name)}</option>`).join('')}
           </select>
         </label>
         <label class="field">
-          <span>Nombre del bancal</span>
+          <span>${esc(t('ui.label.bedName'))}</span>
           <input name="name" type="text" value="${esc(bed?.name || defaultName)}" maxlength="50" required autocomplete="off">
         </label>
       </div>
       <div class="form-grid form-grid-2">
         <label class="field">
-          <span>Largo (m)</span>
+          <span>${esc(t('ui.label.lengthM'))}</span>
           <input name="lengthM" type="number" value="${esc(bed?.lengthM ?? 8)}" min="0.1" step="0.1" required>
         </label>
         <label class="field">
-          <span>Ancho (m)</span>
+          <span>${esc(t('ui.label.widthM'))}</span>
           <input name="widthM" type="number" value="${esc(bed?.widthM ?? 1.2)}" min="0.1" step="0.1" required>
         </label>
       </div>
       ${bed ? '' : `
       <label class="field">
-        <span>Número de bancales iguales</span>
+        <span>${esc(t('ui.label.identicalBeds'))}</span>
         <input name="quantity" type="number" value="1" min="1" max="200" step="1">
-        <small class="hint">Si indicas más de uno, se crearán con el mismo largo, ancho, asoleamiento y notas, numerados a partir del nombre.</small>
+        <small class="hint">${esc(t('forms.bed.quantityHint'))}</small>
       </label>`}
       <label class="field">
-        <span>Asoleamiento del bancal</span>
+        <span>${esc(t('ui.label.bedSun'))}</span>
         <select name="sunExposure">
-          ${SUN_EXPOSURES.map((item) => `<option value="${esc(item.id)}" ${item.id === (bed?.sunExposure || 'full') ? 'selected' : ''}>${esc(item.label)}</option>`).join('')}
+          ${SUN_EXPOSURES.map((item) => `<option value="${esc(item.id)}" ${item.id === (bed?.sunExposure || 'full') ? 'selected' : ''}>${esc(sunExposureLabel(item.id))}</option>`).join('')}
         </select>
-        <small class="hint">Surco avisará si un cultivo necesita más luz de la que recibe el bancal.</small>
+        <small class="hint">${esc(t('forms.bed.sunHint'))}</small>
       </label>
       <label class="field">
-        <span>Notas</span>
-        <textarea name="notes" rows="2" placeholder="Orientación, riego, acolchado...">${esc(bed?.notes || '')}</textarea>
+        <span>${esc(t('ui.label.notes'))}</span>
+        <textarea name="notes" rows="2" placeholder="${esc(t('forms.bed.notesPlaceholder'))}">${esc(bed?.notes || '')}</textarea>
       </label>
     `,
-    submitLabel: bed ? 'Guardar cambios' : 'Crear bancal',
+    submitLabel: bed ? t('forms.saveChanges') : t('forms.bed.create'),
   }));
   const quantityInput = modalRoot.querySelector('form[data-form="bed"] input[name="quantity"]');
   const submitButton = modalRoot.querySelector('form[data-form="bed"] button[type="submit"]');
   if (quantityInput && submitButton) {
     const updateSubmitLabel = () => {
       const count = Math.max(1, Math.min(200, Math.round(Number(quantityInput.value) || 1)));
-      submitButton.textContent = count > 1 ? `Crear ${count} bancales` : 'Crear bancal';
+      submitButton.textContent = count > 1 ? t('forms.bed.createMany', { count }) : t('forms.bed.create');
     };
     quantityInput.addEventListener('input', updateSubmitLabel);
     updateSubmitLabel();
@@ -1050,36 +1050,36 @@ function openBedCoverModal(coverId = null, bedId = null) {
   const selectedBed = cover?.bedId || bedId || state.beds[0].id;
   openModal(formModal({
     form: 'bed-cover',
-    eyebrow: 'Suelo',
-    title: cover ? 'Editar descanso o abono verde' : 'Descanso o abono verde',
-    subtitle: 'Planifica un periodo sin cultivo o una siembra de abono verde en un bancal.',
+    eyebrow: t('forms.cover.eyebrow'),
+    title: cover ? t('forms.cover.editTitle') : t('forms.cover.newTitle'),
+    subtitle: t('forms.cover.subtitle'),
     body: `
       <input type="hidden" name="id" value="${esc(cover?.id || '')}">
       <div class="form-grid form-grid-2">
         <label class="field">
-          <span>Temporada</span>
+          <span>${esc(t('ui.label.season'))}</span>
           <input name="season" type="number" value="${esc(season)}" min="2000" max="2200" step="1" required>
         </label>
         <label class="field">
-          <span>Bancal</span>
+          <span>${esc(t('ui.label.bed'))}</span>
           <select name="bedId" required>
             ${state.beds.map((bed) => {
               const parcel = getParcel(state, bed.parcelId);
-              return `<option value="${esc(bed.id)}" ${bed.id === selectedBed ? 'selected' : ''}>${esc(parcel?.name || 'Parcela')} · ${esc(bed.name)}</option>`;
+              return `<option value="${esc(bed.id)}" ${bed.id === selectedBed ? 'selected' : ''}>${esc(parcel?.name || t('forms.cover.parcelFallback'))} · ${esc(bed.name)}</option>`;
             }).join('')}
           </select>
         </label>
       </div>
       <div class="form-grid form-grid-2">
         <label class="field">
-          <span>Tipo</span>
+          <span>${esc(t('ui.label.type'))}</span>
           <select name="kind">
-            ${BED_COVER_KINDS.map((kind) => `<option value="${esc(kind.id)}" ${kind.id === (cover?.kind || 'rest') ? 'selected' : ''}>${esc(kind.label)}</option>`).join('')}
+            ${BED_COVER_KINDS.map((kind) => `<option value="${esc(kind.id)}" ${kind.id === (cover?.kind || 'rest') ? 'selected' : ''}>${esc(bedCoverKindLabel(kind.id))}</option>`).join('')}
           </select>
         </label>
         <label class="field">
-          <span>Especie de abono verde</span>
-          <input name="species" type="text" value="${esc(cover?.species || '')}" list="green-manure-species" maxlength="60" placeholder="Veza, mostaza, facelia...">
+          <span>${esc(t('ui.label.greenManureSpecies'))}</span>
+          <input name="species" type="text" value="${esc(cover?.species || '')}" list="green-manure-species" maxlength="60" placeholder="${esc(t('forms.cover.speciesPlaceholder'))}">
           <datalist id="green-manure-species">
             ${GREEN_MANURE_SPECIES.map((species) => `<option value="${esc(species)}"></option>`).join('')}
           </datalist>
@@ -1087,20 +1087,20 @@ function openBedCoverModal(coverId = null, bedId = null) {
       </div>
       <div class="form-grid form-grid-2">
         <label class="field">
-          <span>Desde</span>
+          <span>${esc(t('ui.label.from'))}</span>
           <input name="fromDate" type="date" value="${esc(cover?.fromDate || `${season}-06-01`)}" required>
         </label>
         <label class="field">
-          <span>Hasta</span>
+          <span>${esc(t('ui.label.to'))}</span>
           <input name="toDate" type="date" value="${esc(cover?.toDate || `${season}-08-31`)}" required>
         </label>
       </div>
       <label class="field">
-        <span>Notas</span>
-        <textarea name="notes" rows="2" placeholder="Motivo del descanso, siembra prevista, incorporación...">${esc(cover?.notes || '')}</textarea>
+        <span>${esc(t('ui.label.notes'))}</span>
+        <textarea name="notes" rows="2" placeholder="${esc(t('forms.cover.notesPlaceholder'))}">${esc(cover?.notes || '')}</textarea>
       </label>
     `,
-    submitLabel: cover ? 'Guardar cambios' : 'Guardar descanso',
+    submitLabel: cover ? t('forms.saveChanges') : t('forms.cover.save'),
   }));
 }
 
@@ -1108,24 +1108,24 @@ function openCropModal(cropId = null) {
   const state = getState();
   const crop = cropId ? state.crops.find((item) => item.id === cropId) : null;
   const defaults = crop || {
-    name: '', family: 'Otras', icon: '🌱', color: '#4f8a5b',
+    name: '', family: t('catalog.crop.otherFamily'), icon: '🌱', color: '#4f8a5b',
     daysNursery: 0, daysToHarvest: 60, harvestDays: 30, spacingCm: 30, rowSpacingCm: 40, yieldKgM2: 1, salePrice: 0, sunNeed: 'full', notes: '',
     seedsPerGram: 0, seedsPerHole: 1, seedExtraPct: 10, trayCells: 40, nurseryLossPct: 10,
   };
   openModal(formModal({
     form: 'crop',
-    eyebrow: 'Catálogo',
-    title: crop ? 'Editar cultivo' : 'Nuevo cultivo',
-    subtitle: 'Los días, marcos y datos de semillas son orientativos. Puedes ajustarlos cuando quieras.',
+    eyebrow: t('forms.crop.eyebrow'),
+    title: crop ? t('forms.crop.editTitle') : t('forms.crop.newTitle'),
+    subtitle: t('forms.crop.subtitle'),
     body: `
       <input type="hidden" name="id" value="${esc(crop?.id || '')}">
       <div class="form-grid form-grid-2">
         <label class="field">
-          <span>Nombre del cultivo</span>
-          <input name="name" type="text" value="${esc(defaults.name)}" maxlength="50" required autocomplete="off" placeholder="Ej. Tomate">
+          <span>${esc(t('ui.label.cropName'))}</span>
+          <input name="name" type="text" value="${esc(defaults.name)}" maxlength="50" required autocomplete="off" placeholder="${esc(t('forms.crop.namePlaceholder'))}">
         </label>
         <label class="field">
-          <span>Familia botánica</span>
+          <span>${esc(t('ui.label.botanicalFamily'))}</span>
           <input name="family" type="text" value="${esc(defaults.family)}" list="family-options" maxlength="40" required autocomplete="off">
           <datalist id="family-options">
             ${familyOptionsList().map((family) => `<option value="${esc(family)}"></option>`).join('')}
@@ -1134,94 +1134,94 @@ function openCropModal(cropId = null) {
       </div>
       <div class="form-grid form-grid-2">
         <label class="field field-icon">
-          <span>Icono (emoji)</span>
+          <span>${esc(t('ui.label.icon'))}</span>
           <input name="icon" type="text" value="${esc(defaults.icon)}" maxlength="8" placeholder="🌱">
-          <small class="hint">Los cultivos del catálogo usan un icono ilustrado; el emoji se usa en listas y como respaldo.</small>
+          <small class="hint">${esc(t('forms.crop.iconHint'))}</small>
         </label>
         <label class="field field-color">
-          <span>Color</span>
+          <span>${esc(t('ui.label.color'))}</span>
           <input name="color" type="color" value="${safeColor(defaults.color, '#4f8a5b')}">
         </label>
       </div>
       <div class="form-grid form-grid-3">
         <label class="field">
-          <span>Días en semillero</span>
+          <span>${esc(t('ui.label.daysNursery'))}</span>
           <input name="daysNursery" type="number" value="${esc(defaults.daysNursery)}" min="0" step="1" required>
-          <small class="hint">0 si es de siembra directa.</small>
+          <small class="hint">${esc(t('forms.crop.directHint'))}</small>
         </label>
         <label class="field">
-          <span>Días hasta cosecha</span>
+          <span>${esc(t('ui.label.daysToHarvest'))}</span>
           <input name="daysToHarvest" type="number" value="${esc(defaults.daysToHarvest)}" min="0" step="1" required>
-          <small class="hint">Desde el trasplante o desde la siembra directa.</small>
+          <small class="hint">${esc(t('forms.crop.daysToHarvestHint'))}</small>
         </label>
         <label class="field">
-          <span>Duración de cosecha</span>
+          <span>${esc(t('ui.label.harvestDuration'))}</span>
           <input name="harvestDays" type="number" value="${esc(defaults.harvestDays)}" min="0" step="1" required>
-          <small class="hint">Días que suele durar la recolección.</small>
+          <small class="hint">${esc(t('forms.crop.harvestDaysHint'))}</small>
         </label>
       </div>
       <div class="form-grid form-grid-3">
         <label class="field">
-          <span>Entre plantas (cm)</span>
+          <span>${esc(t('ui.label.betweenPlants'))}</span>
           <input name="spacingCm" type="number" value="${esc(defaults.spacingCm)}" min="1" step="1" required>
         </label>
         <label class="field">
-          <span>Entre filas (cm)</span>
+          <span>${esc(t('ui.label.betweenRows'))}</span>
           <input name="rowSpacingCm" type="number" value="${esc(defaults.rowSpacingCm)}" min="1" step="1" required>
         </label>
         <label class="field">
-          <span>Rendimiento (kg/m²)</span>
+          <span>${esc(t('ui.label.yield'))}</span>
           <input name="yieldKgM2" type="number" value="${esc(defaults.yieldKgM2)}" min="0" step="0.1" required>
         </label>
       </div>
       <label class="field">
-        <span>Precio de venta orientativo (€/kg)</span>
+        <span>${esc(t('ui.label.guideSalePrice'))}</span>
         <input name="salePrice" type="number" value="${esc(defaults.salePrice ?? 0)}" min="0" step="0.1">
-        <small class="hint">Se usa para estimar ingresos si una cosecha no tiene precio propio.</small>
+        <small class="hint">${esc(t('forms.crop.salePriceHint'))}</small>
       </label>
       <label class="field">
-        <span>Asoleamiento que necesita</span>
+        <span>${esc(t('ui.label.sunNeed'))}</span>
         <select name="sunNeed">
-          ${SUN_EXPOSURES.map((item) => `<option value="${esc(item.id)}" ${item.id === (defaults.sunNeed || 'full') ? 'selected' : ''}>${esc(item.label)}</option>`).join('')}
+          ${SUN_EXPOSURES.map((item) => `<option value="${esc(item.id)}" ${item.id === (defaults.sunNeed || 'full') ? 'selected' : ''}>${esc(sunExposureLabel(item.id))}</option>`).join('')}
         </select>
-        <small class="hint">Se compara con el asoleamiento del bancal al planificar una siembra.</small>
+        <small class="hint">${esc(t('forms.crop.sunHint'))}</small>
       </label>
-      <p class="form-section-title">Semillas y semillero</p>
+      <p class="form-section-title">${esc(t('forms.crop.seedsTitle'))}</p>
       <div class="form-grid form-grid-3">
         <label class="field">
-          <span>Semillas por gramo</span>
+          <span>${esc(t('ui.label.seedsPerGram'))}</span>
           <input name="seedsPerGram" type="number" value="${esc(defaults.seedsPerGram ?? 0)}" min="0" step="0.1">
-          <small class="hint">0 si no se multiplica por semilla.</small>
+          <small class="hint">${esc(t('forms.crop.seedsPerGramHint'))}</small>
         </label>
         <label class="field">
-          <span>Semillas por golpe</span>
+          <span>${esc(t('ui.label.seedsPerHole'))}</span>
           <input name="seedsPerHole" type="number" value="${esc(defaults.seedsPerHole ?? 1)}" min="1" step="1">
-          <small class="hint">Semillas por alvéolo o golpe.</small>
+          <small class="hint">${esc(t('forms.crop.seedsPerHoleHint'))}</small>
         </label>
         <label class="field">
-          <span>Reserva de semillas (%)</span>
+          <span>${esc(t('ui.label.seedReserve'))}</span>
           <input name="seedExtraPct" type="number" value="${esc(defaults.seedExtraPct ?? 10)}" min="0" step="1">
-          <small class="hint">Margen extra para compensar fallos.</small>
+          <small class="hint">${esc(t('forms.crop.seedExtraPctHint'))}</small>
         </label>
       </div>
       <div class="form-grid form-grid-3">
         <label class="field">
-          <span>Celdas por bandeja</span>
+          <span>${esc(t('ui.label.cellsPerTray'))}</span>
           <input name="trayCells" type="number" value="${esc(defaults.trayCells ?? 40)}" min="0" step="1">
-          <small class="hint">Celdas de la bandeja que usas.</small>
+          <small class="hint">${esc(t('forms.crop.trayCellsHint'))}</small>
         </label>
         <label class="field">
-          <span>Pérdida en semillero (%)</span>
+          <span>${esc(t('ui.label.nurseryLoss'))}</span>
           <input name="nurseryLossPct" type="number" value="${esc(defaults.nurseryLossPct ?? 10)}" min="0" max="95" step="1">
-          <small class="hint">Plantas que no llegan al trasplante.</small>
+          <small class="hint">${esc(t('forms.crop.nurseryLossPctHint'))}</small>
         </label>
       </div>
       <label class="field">
-        <span>Notas de cultivo</span>
-        <textarea name="notes" rows="2" placeholder="Tutorizar, aporcar, riego, plagas...">${esc(defaults.notes || '')}</textarea>
+        <span>${esc(t('ui.label.growingNotes'))}</span>
+        <textarea name="notes" rows="2" placeholder="${esc(t('forms.crop.notesPlaceholder'))}">${esc(defaults.notes || '')}</textarea>
       </label>
     `,
-    submitLabel: crop ? 'Guardar cambios' : 'Crear cultivo',
+    submitLabel: crop ? t('forms.saveChanges') : t('forms.crop.create'),
   }));
 }
 
@@ -1244,33 +1244,33 @@ function openAssociationModal(associationId = null) {
   )).join('');
   openModal(formModal({
     form: 'association',
-    eyebrow: 'Agronomía',
-    title: association ? 'Editar asociación' : 'Nueva asociación',
-    subtitle: 'Indica si dos cultivos se llevan bien o mal en el mismo bancal.',
+    eyebrow: t('forms.assoc.eyebrow'),
+    title: association ? t('forms.assoc.editTitle') : t('forms.assoc.newTitle'),
+    subtitle: t('forms.assoc.subtitle'),
     body: `
       <input type="hidden" name="id" value="${esc(association?.id || '')}">
       <div class="form-grid form-grid-2">
         <label class="field">
-          <span>Cultivo A</span>
+          <span>${esc(t('ui.label.cropA'))}</span>
           <select name="cropA" required>${cropOptions(association?.cropA || crops[0].id)}</select>
         </label>
         <label class="field">
-          <span>Cultivo B</span>
+          <span>${esc(t('ui.label.cropB'))}</span>
           <select name="cropB" required>${cropOptions(association?.cropB || crops[1].id)}</select>
         </label>
       </div>
       <label class="field">
-        <span>Tipo de relación</span>
+        <span>${esc(t('ui.label.relationshipType'))}</span>
         <select name="type">
-          ${ASSOCIATION_TYPES.map((type) => `<option value="${esc(type.id)}" ${type.id === (association?.type || 'good') ? 'selected' : ''}>${esc(type.label)}</option>`).join('')}
+          ${ASSOCIATION_TYPES.map((type) => `<option value="${esc(type.id)}" ${type.id === (association?.type || 'good') ? 'selected' : ''}>${esc(associationTypeLabel(type.id))}</option>`).join('')}
         </select>
       </label>
       <label class="field">
-        <span>Notas</span>
-        <textarea name="notes" rows="2" placeholder="Distancia, beneficio o precaución...">${esc(association?.notes || '')}</textarea>
+        <span>${esc(t('ui.label.notes'))}</span>
+        <textarea name="notes" rows="2" placeholder="${esc(t('forms.assoc.notesPlaceholder'))}">${esc(association?.notes || '')}</textarea>
       </label>
     `,
-    submitLabel: association ? 'Guardar cambios' : 'Guardar asociación',
+    submitLabel: association ? t('forms.saveChanges') : t('forms.assoc.save'),
   }));
 }
 
@@ -1283,15 +1283,15 @@ function openVarietiesModal(cropId) {
   }
   const varieties = state.varieties.filter((variety) => variety.cropId === cropId);
   openModal(`
-    ${modalHead('Catálogo', `Variedades de ${crop.name}`, 'Las variedades son opcionales; te ayudan a recordar qué has plantado cada temporada.')}
+    ${modalHead(t('forms.crop.eyebrow'), t('forms.varieties.title', { crop: crop.name }), t('forms.varieties.subtitle'))}
     <div class="modal-body">
-      ${varieties.length === 0 ? '<p class="muted">Todavía no hay variedades para este cultivo.</p>' : `
+      ${varieties.length === 0 ? `<p class="muted">${esc(t('forms.varieties.empty'))}</p>` : `
         <ul class="variety-list">
           ${varieties.map((variety) => `
             <li class="variety-list-item">
               <span class="crop-emoji" style="--crop-color:${esc(crop.color || '#4f8a5b')}">${cropIconContent(crop, 24)}</span>
               <span class="variety-list-name">${esc(variety.name)}</span>
-              <button type="button" class="icon-btn danger" data-action="delete-variety" data-id="${esc(variety.id)}" data-crop-id="${esc(cropId)}" title="Eliminar variedad" aria-label="Eliminar variedad ${esc(variety.name)}">${icon('trash', 15)}</button>
+              <button type="button" class="icon-btn danger" data-action="delete-variety" data-id="${esc(variety.id)}" data-crop-id="${esc(cropId)}" title="${esc(t('forms.varieties.delete'))}" aria-label="${esc(t('forms.varieties.deleteAria', { name: variety.name }))}">${icon('trash', 15)}</button>
             </li>
           `).join('')}
         </ul>
@@ -1300,22 +1300,22 @@ function openVarietiesModal(cropId) {
     <form class="variety-add-form" data-form="variety">
       <input type="hidden" name="cropId" value="${esc(cropId)}">
       <label class="field">
-        <span>Añadir variedad</span>
+        <span>${esc(t('ui.label.addVariety'))}</span>
         <div class="inline-field">
           <input name="name" type="text" maxlength="40" required placeholder="Ej. Cherry, Romana..." autocomplete="off">
-          <button type="submit" class="btn btn-primary">${icon('plus', 15)} Añadir</button>
+          <button type="submit" class="btn btn-primary">${icon('plus', 15)} ${esc(t('forms.add'))}</button>
         </div>
       </label>
     </form>
     <div class="modal-foot">
-      <button type="button" class="btn btn-ghost" data-action="close-modal">Cerrar</button>
+      <button type="button" class="btn btn-ghost" data-action="close-modal">${esc(t('forms.close'))}</button>
     </div>
   `);
 }
 
 function varietyOptions(state, cropId, selectedId) {
   const varieties = state.varieties.filter((variety) => variety.cropId === cropId);
-  return `<option value="">Sin variedad</option>${varieties.map((variety) => `<option value="${esc(variety.id)}" ${variety.id === selectedId ? 'selected' : ''}>${esc(variety.name)}</option>`).join('')}`;
+  return `<option value="">${esc(t('forms.noVariety'))}</option>${varieties.map((variety) => `<option value="${esc(variety.id)}" ${variety.id === selectedId ? 'selected' : ''}>${esc(variety.name)}</option>`).join('')}`;
 }
 
 function bedOptions(state, selectedId) {
@@ -1329,7 +1329,7 @@ function bedOptions(state, selectedId) {
 }
 
 function startTypeOptions(selected) {
-  return START_TYPES.map((type) => `<option value="${type}" ${type === selected ? 'selected' : ''}>${esc(START_TYPE_LABELS[type])}</option>`).join('');
+  return START_TYPES.map((type) => `<option value="${type}" ${type === selected ? 'selected' : ''}>${esc(t(`start.${type}`))}</option>`).join('');
 }
 
 function openPlantingModal(plantingId = null, { duplicate = false } = {}) {
@@ -1385,13 +1385,13 @@ function openPlantingModal(plantingId = null, { duplicate = false } = {}) {
       <input type="hidden" name="season" value="${esc(season)}">
       <div class="form-grid form-grid-2">
         <label class="field">
-          <span>Cultivo</span>
+          <span>${esc(t('ui.label.crop'))}</span>
           <select id="pf-crop" name="cropId" required>
             ${sortedCrops.map((item) => `<option value="${esc(item.id)}" ${item.id === cropId ? 'selected' : ''}>${esc(item.icon || '🌱')} ${esc(item.name)}</option>`).join('')}
           </select>
         </label>
         <label class="field">
-          <span>Variedad</span>
+          <span>${esc(t('ui.label.variety'))}</span>
           <select id="pf-variety" name="varietyId">
             ${varietyOptions(state, cropId, varietyId)}
           </select>
@@ -1399,13 +1399,13 @@ function openPlantingModal(plantingId = null, { duplicate = false } = {}) {
       </div>
       <div class="form-grid form-grid-2">
         <label class="field">
-          <span>Bancal</span>
+          <span>${esc(t('ui.label.bed'))}</span>
           <select id="pf-bed" name="bedId" required>
             ${bedOptions(state, bedId)}
           </select>
         </label>
         <label class="field">
-          <span>Tipo de inicio</span>
+          <span>${esc(t('ui.label.startType'))}</span>
           <select id="pf-start" name="startType" required>
             ${startTypeOptions(startType)}
           </select>
@@ -1417,27 +1417,27 @@ function openPlantingModal(plantingId = null, { duplicate = false } = {}) {
           <input id="pf-sow" type="date" name="sowDate" value="${esc(sowDate)}" required>
         </label>
         <label class="field">
-          <span>Longitud (m)</span>
+          <span>${esc(t('ui.label.length'))}</span>
           <input id="pf-length" type="number" name="lengthM" value="${esc(lengthM)}" min="0.1" step="0.1" required>
         </label>
         <label class="field">
-          <span>Filas</span>
+          <span>${esc(t('ui.label.rows'))}</span>
           <input id="pf-rows" type="number" name="rows" value="${esc(rows)}" min="1" step="1" required>
         </label>
       </div>
       <div class="form-grid form-grid-3">
         <label class="field">
-          <span>Días en semillero</span>
+          <span>${esc(t('ui.label.daysNursery'))}</span>
           <input id="pf-nursery" type="number" name="daysNursery" value="${esc(daysNursery)}" min="${startType === 'self' ? '1' : '0'}" step="1" ${startType === 'self' ? 'required' : 'disabled'}>
           <small class="hint">Solo para plántulas hechas en casa.</small>
         </label>
         <label class="field">
-          <span>Días hasta cosecha</span>
+          <span>${esc(t('ui.label.daysToHarvest'))}</span>
           <input id="pf-harvest" type="number" name="daysToHarvest" value="${esc(daysToHarvest)}" min="0" step="1" required>
           <small class="hint">Desde el trasplante o, si días en semillero es 0, desde la siembra.</small>
         </label>
         <label class="field">
-          <span>Duración de cosecha (días)</span>
+          <span>${esc(t('ui.label.harvestDurationDays'))}</span>
           <input id="pf-duration" type="number" name="harvestDays" value="${esc(harvestDays)}" min="0" step="1" required>
         </label>
       </div>
@@ -1446,7 +1446,7 @@ function openPlantingModal(plantingId = null, { duplicate = false } = {}) {
       <div class="planting-rotation" id="pf-rotation"></div>
       <div class="planting-climate" id="pf-climate"></div>
       <label class="field">
-        <span>Notas</span>
+        <span>${esc(t('ui.label.notes'))}</span>
         <textarea name="notes" rows="2" placeholder="Observaciones de esta siembra...">${esc(notes)}</textarea>
       </label>
       <fieldset class="itinerary-picker">
@@ -1499,7 +1499,7 @@ function wirePlantingForm() {
     const current = varietySelect.value;
     const cropId = cropSelect.value;
     const options = state.varieties.filter((variety) => variety.cropId === cropId);
-    varietySelect.innerHTML = `<option value="">Sin variedad</option>${options.map((variety) => `<option value="${esc(variety.id)}" ${variety.id === current ? 'selected' : ''}>${esc(variety.name)}</option>`).join('')}`;
+    varietySelect.innerHTML = `<option value="">${esc(t('forms.noVariety'))}</option>${options.map((variety) => `<option value="${esc(variety.id)}" ${variety.id === current ? 'selected' : ''}>${esc(variety.name)}</option>`).join('')}`;
   }
 
   function applyCropDefaults() {
@@ -1800,22 +1800,22 @@ function openHarvestModal(harvestId = null) {
     body: `
       <input type="hidden" name="id" value="${esc(existing?.id || '')}">
       <label class="field">
-        <span>Siembra</span>
+        <span>${esc(t('ui.label.sowing'))}</span>
         <select id="hf-planting" name="plantingId" required>
           ${harvestPlantingOptions(state, plantings, plantingId)}
         </select>
       </label>
       <div class="form-grid form-grid-3">
         <label class="field">
-          <span>Fecha de cosecha</span>
+          <span>${esc(t('ui.label.harvestDate'))}</span>
           <input id="hf-date" type="date" name="date" value="${esc(date)}" required>
         </label>
         <label class="field">
-          <span>Cantidad</span>
+          <span>${esc(t('ui.label.quantity'))}</span>
           <input id="hf-quantity" type="number" name="quantity" value="${esc(quantity)}" min="0.01" step="0.01" required>
         </label>
         <label class="field">
-          <span>Unidad</span>
+          <span>${esc(t('ui.label.unit'))}</span>
           <select id="hf-unit" name="unit" required>
             ${HARVEST_UNITS.map((item) => `<option value="${item.id}" ${item.id === unit ? 'selected' : ''}>${esc(item.label)}</option>`).join('')}
           </select>
@@ -1823,14 +1823,14 @@ function openHarvestModal(harvestId = null) {
       </div>
       <div class="form-grid form-grid-2">
         <label class="field">
-          <span>Calidad (opcional)</span>
+          <span>${esc(t('ui.label.qualityOptional'))}</span>
           <select name="quality">
             <option value="">Sin indicar</option>
             ${HARVEST_QUALITIES.map((item) => `<option value="${esc(item)}" ${item === quality ? 'selected' : ''}>${esc(item)}</option>`).join('')}
           </select>
         </label>
         <label class="field">
-          <span>Tiempo de trabajo (min)</span>
+          <span>${esc(t('ui.label.workTimeMin'))}</span>
           <input id="hf-minutes" type="number" name="workMinutes" value="${esc(workMinutes)}" min="0" step="5">
         </label>
       </div>
@@ -1842,7 +1842,7 @@ function openHarvestModal(harvestId = null) {
       <p class="hint">Solo las cosechas en kg o g se convierten a kilos para compararlas con el rendimiento estimado. Unidades, manojos y litros se guardan como cifras independientes.</p>
       <div class="planting-preview" id="hf-preview"></div>
       <label class="field">
-        <span>Notas</span>
+        <span>${esc(t('ui.label.notes'))}</span>
         <textarea name="notes" rows="2" placeholder="Calidad, incidencias, destino de la cosecha...">${esc(notes)}</textarea>
       </label>
     `,
@@ -1944,16 +1944,16 @@ function openLaborModal(laborId = null) {
       <input type="hidden" name="id" value="${esc(existing?.id || '')}">
       <input type="hidden" name="season" value="${esc(season)}">
       <label class="field">
-        <span>Descripción</span>
+        <span>${esc(t('ui.label.description'))}</span>
         <input id="lf-description" type="text" name="description" value="${esc(description)}" maxlength="120" placeholder="Preparar el bancal, desherbar, regar..." required autocomplete="off">
       </label>
       <div class="form-grid form-grid-2">
         <label class="field">
-          <span>Fecha</span>
+          <span>${esc(t('ui.label.date'))}</span>
           <input id="lf-date" type="date" name="date" value="${esc(date)}" required>
         </label>
         <label class="field">
-          <span>Siembra (opcional)</span>
+          <span>${esc(t('ui.label.sowingOptional'))}</span>
           <select id="lf-planting" name="plantingId">
             <option value="">Sin vincular · labor general</option>
             ${harvestPlantingOptions(state, state.plantings, plantingId)}
@@ -1962,17 +1962,17 @@ function openLaborModal(laborId = null) {
       </div>
       <div class="form-grid form-grid-2">
         <label class="field">
-          <span>Tiempo (min)</span>
+          <span>${esc(t('ui.label.timeMin'))}</span>
           <input id="lf-minutes" type="number" name="minutes" value="${esc(minutes)}" min="1" step="1" required>
         </label>
         <label class="field">
-          <span>Coste por hora (€)</span>
+          <span>${esc(t('ui.label.hourlyCost'))}</span>
           <input id="lf-rate" type="number" name="hourlyRate" value="${esc(hourlyRate)}" min="0" step="0.5" required>
         </label>
       </div>
       <p class="hint" id="labor-preview"></p>
       <label class="field">
-        <span>Notas</span>
+        <span>${esc(t('ui.label.notes'))}</span>
         <textarea name="notes" rows="2" placeholder="Personas, herramientas, incidencias...">${esc(notes)}</textarea>
       </label>
     `,
@@ -2020,16 +2020,16 @@ function openCostModal(costId = null) {
       <input type="hidden" name="id" value="${esc(existing?.id || '')}">
       <input type="hidden" name="season" value="${esc(season)}">
       <label class="field">
-        <span>Descripción</span>
+        <span>${esc(t('ui.label.description'))}</span>
         <input id="cf-description" type="text" name="description" value="${esc(description)}" maxlength="120" placeholder="Semillas, mantillo, riego..." required autocomplete="off">
       </label>
       <div class="form-grid form-grid-2">
         <label class="field">
-          <span>Fecha</span>
+          <span>${esc(t('ui.label.date'))}</span>
           <input id="cf-date" type="date" name="date" value="${esc(date)}" required>
         </label>
         <label class="field">
-          <span>Categoría</span>
+          <span>${esc(t('ui.label.category'))}</span>
           <select id="cf-category" name="category" required>
             ${COST_CATEGORIES.map((item) => `<option value="${esc(item.id)}" ${item.id === category ? 'selected' : ''}>${esc(item.label)}</option>`).join('')}
           </select>
@@ -2037,11 +2037,11 @@ function openCostModal(costId = null) {
       </div>
       <div class="form-grid form-grid-2">
         <label class="field">
-          <span>Importe (€)</span>
+          <span>${esc(t('ui.label.amount'))}</span>
           <input id="cf-amount" type="number" name="amount" value="${esc(amount)}" min="0.01" step="0.01" required>
         </label>
         <label class="field">
-          <span>Siembra (opcional)</span>
+          <span>${esc(t('ui.label.sowingOptional'))}</span>
           <select id="cf-planting" name="plantingId">
             <option value="">Sin vincular · coste general</option>
             ${harvestPlantingOptions(state, state.plantings, plantingId)}
@@ -2049,7 +2049,7 @@ function openCostModal(costId = null) {
         </label>
       </div>
       <label class="field">
-        <span>Notas</span>
+        <span>${esc(t('ui.label.notes'))}</span>
         <textarea name="notes" rows="2" placeholder="Proveedor, cantidad, factura...">${esc(notes)}</textarea>
       </label>
     `,
@@ -2079,7 +2079,7 @@ function openBatchMoveModal() {
     subtitle: `${selected.length} ${selected.length === 1 ? 'siembra seleccionada' : 'siembras seleccionadas'}. Elige el bancal de destino.`,
     body: `
       <label class="field">
-        <span>Bancal de destino</span>
+        <span>${esc(t('ui.label.destinationBed'))}</span>
         <select id="bm-bed" name="bedId" required>${bedOptions(state, '')}</select>
       </label>
       <p class="hint">Se actualizará el bancal de cada siembra seleccionada. Las fechas, el cultivo y la variedad no cambian.</p>
@@ -2103,7 +2103,7 @@ function openBatchSeasonModal() {
     subtitle: `${selected.length} ${selected.length === 1 ? 'siembra seleccionada' : 'siembras seleccionadas'}. Las fechas se ajustan al mismo día y mes de la temporada destino.`,
     body: `
       <label class="field">
-        <span>Temporada destino</span>
+        <span>${esc(t('ui.label.targetSeason'))}</span>
         <input id="bs-season" type="number" name="season" value="${target}" min="1900" max="2200" step="1" required>
       </label>
       <p class="hint">Las labores y costes vinculados a esas siembras también pasarán a la temporada destino. Las cosechas ya registradas siguen vinculadas a la siembra.</p>
@@ -2126,7 +2126,7 @@ function openBatchShiftModal() {
     subtitle: `${selected.length} ${selected.length === 1 ? 'siembra seleccionada' : 'siembras seleccionadas'}. Se moverán la siembra, el trasplante y la cosecha.`,
     body: `
       <label class="field">
-        <span>Días de desplazamiento</span>
+        <span>${esc(t('ui.label.shiftDays'))}</span>
         <input id="bd-days" type="number" name="days" value="7" min="-3650" max="3650" step="1" required>
       </label>
       <p class="hint">Usa un número negativo para adelantar las fechas. El cambio se aplica a la fecha de siembra o plantación y se recalculan las demás.</p>
@@ -2151,7 +2151,7 @@ function openDuplicateSeasonModal() {
     subtitle: `Se copiarán ${count} ${count === 1 ? 'siembra' : 'siembras'} de ${sourceSeason} a la temporada destino.`,
     body: `
       <label class="field">
-        <span>Temporada destino</span>
+        <span>${esc(t('ui.label.targetSeason'))}</span>
         <input id="ds-season" type="number" name="toSeason" value="${target}" min="1900" max="2200" step="1" required>
       </label>
       <p class="hint">Las fechas se ajustan al mismo día y mes de la temporada destino. Se mantienen las observaciones de cada siembra y los itinerarios aplicados. No se copian las notas del cuaderno, ni cosechas, labores o costes.</p>
@@ -2181,28 +2181,28 @@ function openTaskModal(prefillDate = todayISO(), taskId = null) {
     body: `
       <input type="hidden" name="id" value="${esc(existing?.id || '')}">
       <label class="field">
-        <span>Título de la tarea</span>
+        <span>${esc(t('ui.label.taskTitle'))}</span>
         <input name="title" type="text" maxlength="80" required autocomplete="off" placeholder="Ej. Comprar semillas de lechuga" value="${esc(existing?.title || '')}">
       </label>
       <div class="form-grid form-grid-2">
         <label class="field">
-          <span>Fecha</span>
+          <span>${esc(t('ui.label.date'))}</span>
           <input name="dueDate" type="date" value="${esc(dueDate)}" required>
         </label>
         <label class="field">
-          <span>Repetir</span>
+          <span>${esc(t('ui.label.repeat'))}</span>
           <select id="tf-recurrence" name="recurrence">
             ${TASK_RECURRENCES.map((item) => `<option value="${item.id}" ${item.id === recurrence ? 'selected' : ''}>${esc(item.label)}</option>`).join('')}
           </select>
         </label>
       </div>
       <label class="field" id="tf-until-field">
-        <span>Repetir hasta</span>
+        <span>${esc(t('ui.label.repeatUntil'))}</span>
         <input id="tf-until" name="repeatUntil" type="date" value="${esc(repeatUntil)}">
         <small class="hint">Opcional. Si se deja vacío, la tarea se repite indefinidamente.</small>
       </label>
       <label class="field">
-        <span>Notas</span>
+        <span>${esc(t('ui.label.notes'))}</span>
         <textarea name="notes" rows="2" placeholder="Detalles opcionales...">${esc(existing?.notes || '')}</textarea>
       </label>
     `,
@@ -2252,27 +2252,27 @@ function openSeedStockModal(stockId = null) {
       <input type="hidden" name="id" value="${esc(existing?.id || '')}">
       <div class="form-grid form-grid-2">
         <label class="field">
-          <span>Cultivo</span>
+          <span>${esc(t('ui.label.crop'))}</span>
           <select id="ss-crop" name="cropId" required>
             ${sortedCrops.map((crop) => `<option value="${esc(crop.id)}" ${crop.id === cropId ? 'selected' : ''}>${esc(crop.icon || '🌱')} ${esc(crop.name)}</option>`).join('')}
           </select>
         </label>
         <label class="field">
-          <span>Variedad</span>
+          <span>${esc(t('ui.label.variety'))}</span>
           <select id="ss-variety" name="varietyId">${varietyOptions(state, cropId, varietyId)}</select>
         </label>
       </div>
       <div class="form-grid form-grid-3">
         <label class="field">
-          <span>Lote o sobre</span>
+          <span>${esc(t('ui.label.lotOrPacket'))}</span>
           <input name="label" type="text" maxlength="60" value="${esc(existing?.label || '')}" placeholder="Ej. Sobre 2026">
         </label>
         <label class="field">
-          <span>Cantidad</span>
+          <span>${esc(t('ui.label.quantity'))}</span>
           <input name="quantity" type="number" min="0.01" step="0.01" value="${esc(existing?.quantity ?? 1)}" required>
         </label>
         <label class="field">
-          <span>Unidad</span>
+          <span>${esc(t('ui.label.unit'))}</span>
           <select name="unit">
             ${SEED_STOCK_UNITS.map((unit) => `<option value="${unit.id}" ${unit.id === (existing?.unit || 'g') ? 'selected' : ''}>${esc(unit.label)}</option>`).join('')}
           </select>
@@ -2280,16 +2280,16 @@ function openSeedStockModal(stockId = null) {
       </div>
       <div class="form-grid form-grid-2">
         <label class="field">
-          <span>Proveedor</span>
+          <span>${esc(t('ui.label.supplier'))}</span>
           <input name="provider" type="text" maxlength="60" value="${esc(existing?.provider || '')}" placeholder="Opcional">
         </label>
         <label class="field">
-          <span>Caduca</span>
+          <span>${esc(t('ui.label.expires'))}</span>
           <input name="expiresOn" type="date" value="${esc(existing?.expiresOn || '')}">
         </label>
       </div>
       <label class="field">
-        <span>Notas</span>
+        <span>${esc(t('ui.label.notes'))}</span>
         <textarea name="notes" rows="2" placeholder="Detalles opcionales...">${esc(existing?.notes || '')}</textarea>
       </label>
     `,
@@ -2346,53 +2346,53 @@ function openNurseryModal(batchId = null) {
       <input type="hidden" name="season" value="${esc(season)}">
       <div class="form-grid form-grid-2">
         <label class="field">
-          <span>Cultivo</span>
+          <span>${esc(t('ui.label.crop'))}</span>
           <select id="nf-crop" name="cropId" required>
             ${sortedCrops.map((item) => `<option value="${esc(item.id)}" ${item.id === cropId ? 'selected' : ''}>${esc(item.icon || '🌱')} ${esc(item.name)}</option>`).join('')}
           </select>
         </label>
         <label class="field">
-          <span>Variedad</span>
+          <span>${esc(t('ui.label.variety'))}</span>
           <select id="nf-variety" name="varietyId">${varietyOptions(state, cropId, varietyId)}</select>
         </label>
       </div>
       <div class="form-grid form-grid-3">
         <label class="field">
-          <span>Fecha de siembra</span>
+          <span>${esc(t('ui.label.sowingDate'))}</span>
           <input id="nf-sow" name="sowDate" type="date" value="${esc(sowDate)}" required>
         </label>
         <label class="field">
-          <span>Bandejas</span>
+          <span>${esc(t('ui.label.trays'))}</span>
           <input id="nf-trays" name="trays" type="number" min="1" step="1" value="${esc(trays)}" required>
         </label>
         <label class="field">
-          <span>Celdas por bandeja</span>
+          <span>${esc(t('ui.label.cellsPerTray'))}</span>
           <input id="nf-cells" name="trayCells" type="number" min="1" step="1" value="${esc(trayCells)}" required>
         </label>
       </div>
       <p class="hint nursery-form-preview" id="nf-preview"></p>
       <div class="form-grid form-grid-3">
         <label class="field">
-          <span>Semillas sembradas</span>
+          <span>${esc(t('ui.label.seedsSown'))}</span>
           <input id="nf-sown" name="sownSeeds" type="number" min="1" step="1" value="${esc(sownSeeds)}" required>
         </label>
         <label class="field">
-          <span>Nacidas</span>
+          <span>${esc(t('ui.label.germinated'))}</span>
           <input name="germinated" type="number" min="0" step="1" value="${esc(germinated)}" required>
         </label>
         <label class="field">
-          <span>Trasplantadas</span>
+          <span>${esc(t('ui.label.transplanted'))}</span>
           <input name="transplanted" type="number" min="0" step="1" value="${esc(transplanted)}" required>
         </label>
       </div>
       <div class="form-grid form-grid-2">
         <label class="field">
-          <span>Fecha de trasplante</span>
+          <span>${esc(t('ui.label.transplantDate'))}</span>
           <input name="transplantDate" type="date" value="${esc(transplantDate)}">
           <small class="hint">Opcional. Si está vacía, se muestra la fecha prevista según el cultivo.</small>
         </label>
         <label class="field">
-          <span>Notas</span>
+          <span>${esc(t('ui.label.notes'))}</span>
           <textarea name="notes" rows="2" placeholder="Sustrato, incidencias, observaciones...">${esc(notes)}</textarea>
         </label>
       </div>
@@ -2481,11 +2481,11 @@ function openItineraryModal(itineraryId = null) {
     body: `
       <input type="hidden" name="id" value="${esc(isEdit ? existing.id : '')}">
       <label class="field">
-        <span>Nombre del itinerario</span>
+        <span>${esc(t('ui.label.itineraryName'))}</span>
         <input id="itf-name" name="name" type="text" maxlength="80" required autocomplete="off" value="${esc(existing?.name || '')}" placeholder="Ej. Cuidados del tomate">
       </label>
       <label class="field">
-        <span>Descripción (opcional)</span>
+        <span>${esc(t('ui.label.descriptionOptional'))}</span>
         <textarea name="description" rows="2" placeholder="Para qué sirve o a qué cultivos lo aplicas...">${esc(existing?.description || '')}</textarea>
       </label>
     `,
@@ -2517,7 +2517,7 @@ function openItineraryTaskModal(itineraryId, taskId = null) {
       <input type="hidden" name="id" value="${esc(isEdit ? existing.id : '')}">
       <input type="hidden" name="itineraryId" value="${esc(itinerary.id)}">
       <label class="field">
-        <span>Título de la tarea</span>
+        <span>${esc(t('ui.label.taskTitle'))}</span>
         <input name="title" type="text" list="itinerary-task-titles" maxlength="80" required autocomplete="off" value="${esc(existing?.title || '')}" placeholder="Ej. Tutorar">
         <datalist id="itinerary-task-titles">
           <option value="Revisar riego"></option>
@@ -2532,13 +2532,13 @@ function openItineraryTaskModal(itineraryId, taskId = null) {
       </label>
       <div class="form-grid form-grid-2">
         <label class="field">
-          <span>Hito de la siembra</span>
+          <span>${esc(t('ui.label.plantingMilestone'))}</span>
           <select name="anchor" required>
             ${ITINERARY_ANCHORS.map((anchor) => `<option value="${esc(anchor.id)}" ${anchor.id === (existing?.anchor || 'planting') ? 'selected' : ''}>${esc(anchor.label)}</option>`).join('')}
           </select>
         </label>
         <label class="field">
-          <span>Relación con el hito</span>
+          <span>${esc(t('ui.label.milestoneRelation'))}</span>
           <select name="direction">
             <option value="after" ${direction === 'after' ? 'selected' : ''}>Después</option>
             <option value="before" ${direction === 'before' ? 'selected' : ''}>Antes</option>
@@ -2546,12 +2546,12 @@ function openItineraryTaskModal(itineraryId, taskId = null) {
         </label>
       </div>
       <label class="field">
-        <span>Días de diferencia</span>
+        <span>${esc(t('ui.label.daysDifference'))}</span>
         <input name="days" type="number" min="0" max="365" step="1" value="${esc(days)}" required>
         <small class="hint">Usa 0 para el mismo día. Por ejemplo, 7 días después del paso al bancal o 14 días antes del inicio de cosecha.</small>
       </label>
       <label class="field">
-        <span>Notas (opcional)</span>
+        <span>${esc(t('ui.label.notesOptional'))}</span>
         <textarea name="notes" rows="2" placeholder="Detalles para hacer la tarea...">${esc(existing?.notes || '')}</textarea>
       </label>
       <p class="hint">Si una siembra no tiene el hito elegido, por ejemplo «Siembra en semillero» en una siembra directa, esta tarea se omite para esa siembra.</p>
@@ -2576,7 +2576,7 @@ function openItineraryApplyModal(itineraryId) {
         <p class="muted">No hay siembras en la temporada ${esc(season)}. Crea una siembra en el plan y vuelve a aplicar el itinerario.</p>
       </div>
       <div class="modal-foot">
-        <button type="button" class="btn btn-ghost" data-action="close-modal">Cerrar</button>
+        <button type="button" class="btn btn-ghost" data-action="close-modal">${esc(t('forms.close'))}</button>
       </div>
     `);
     return;
@@ -2701,11 +2701,11 @@ function openNoteModal(noteId = null) {
       <input type="hidden" name="id" value="${esc(isEdit ? existing.id : '')}">
       <div class="form-grid form-grid-2">
         <label class="field">
-          <span>Fecha</span>
+          <span>${esc(t('ui.label.date'))}</span>
           <input id="note-date" name="date" type="date" value="${esc(existing?.date || todayISO())}" required>
         </label>
         <label class="field">
-          <span>Siembra relacionada</span>
+          <span>${esc(t('ui.label.relatedPlanting'))}</span>
           <select name="plantingId" id="note-planting">
             <option value="">Nota general</option>
             ${notePlantingOptions(state, existing?.plantingId || '')}
@@ -2713,11 +2713,11 @@ function openNoteModal(noteId = null) {
         </label>
       </div>
       <label class="field">
-        <span>Título</span>
+        <span>${esc(t('ui.label.title'))}</span>
         <input name="title" type="text" maxlength="100" required autocomplete="off" value="${esc(existing?.title || '')}" placeholder="Ej. Primeros frutos cuajados">
       </label>
       <label class="field">
-        <span>Texto</span>
+        <span>${esc(t('ui.label.text'))}</span>
         <textarea name="text" rows="3" maxlength="4000" placeholder="Observaciones, incidencias, tratamientos...">${esc(existing?.text || '')}</textarea>
       </label>
       <div class="note-photo-field">
@@ -2812,7 +2812,7 @@ function openNotePhotoModal(noteId) {
     </div>
     <div class="modal-foot">
       <button type="button" class="btn btn-soft" data-action="edit-note" data-id="${esc(note.id)}">${icon('edit', 16)} Editar nota</button>
-      <button type="button" class="btn btn-ghost" data-action="close-modal">Cerrar</button>
+      <button type="button" class="btn btn-ghost" data-action="close-modal">${esc(t('forms.close'))}</button>
     </div>
   `);
 }
@@ -2877,7 +2877,7 @@ function openDayModal(date) {
     </div>
     <div class="modal-foot">
       <button type="button" class="btn btn-soft" data-action="new-task-day" data-date="${esc(date)}">${icon('plus', 15)} Añadir tarea</button>
-      <button type="button" class="btn btn-ghost" data-action="close-modal">Cerrar</button>
+      <button type="button" class="btn btn-ghost" data-action="close-modal">${esc(t('forms.close'))}</button>
     </div>
   `);
 }
@@ -2887,21 +2887,21 @@ function openKeyboardHelp() {
     ${modalHead('Accesibilidad', 'Atajos de teclado', 'Surco funciona con teclado y lectores de pantalla. Estos atajos no se activan mientras escribes en un campo.')}
     <div class="modal-body">
       <ul class="shortcut-list">
-        <li><kbd>?</kbd><span>Abrir esta ayuda</span></li>
-        <li><kbd>Alt</kbd> + <kbd>1</kbd><span>Resumen</span></li>
-        <li><kbd>Alt</kbd> + <kbd>2</kbd><span>Plan de cultivos</span></li>
-        <li><kbd>Alt</kbd> + <kbd>3</kbd><span>Calendario</span></li>
-        <li><kbd>Alt</kbd> + <kbd>4</kbd><span>Tareas</span></li>
-        <li><kbd>Alt</kbd> + <kbd>5</kbd><span>Informe de temporada</span></li>
-        <li><kbd>Alt</kbd> + <kbd>6</kbd><span>Ajustes</span></li>
-        <li><kbd>Alt</kbd> + <kbd>N</kbd><span>Nueva siembra</span></li>
-        <li><kbd>Alt</kbd> + <kbd>T</kbd><span>Nueva tarea</span></li>
-        <li><kbd>Tab</kbd> / <kbd>Mayús</kbd> + <kbd>Tab</kbd><span>Moverse dentro de un diálogo</span></li>
-        <li><kbd>Esc</kbd><span>Cerrar un diálogo o el menú móvil</span></li>
+        <li><kbd>?</kbd><span>${esc(t('ui.label.openHelp'))}</span></li>
+        <li><kbd>Alt</kbd> + <kbd>1</kbd><span>${esc(t('ui.label.summary'))}</span></li>
+        <li><kbd>Alt</kbd> + <kbd>2</kbd><span>${esc(t('ui.label.cropPlan'))}</span></li>
+        <li><kbd>Alt</kbd> + <kbd>3</kbd><span>${esc(t('ui.label.calendar'))}</span></li>
+        <li><kbd>Alt</kbd> + <kbd>4</kbd><span>${esc(t('ui.label.tasks'))}</span></li>
+        <li><kbd>Alt</kbd> + <kbd>5</kbd><span>${esc(t('ui.label.seasonReport'))}</span></li>
+        <li><kbd>Alt</kbd> + <kbd>6</kbd><span>${esc(t('ui.label.settings'))}</span></li>
+        <li><kbd>Alt</kbd> + <kbd>N</kbd><span>${esc(t('ui.label.newPlanting'))}</span></li>
+        <li><kbd>Alt</kbd> + <kbd>T</kbd><span>${esc(t('ui.label.newTask'))}</span></li>
+        <li><kbd>Tab</kbd> / <kbd>Mayús</kbd> + <kbd>Tab</kbd><span>${esc(t('ui.label.moveDialog'))}</span></li>
+        <li><kbd>Esc</kbd><span>${esc(t('ui.label.closeDialogMenu'))}</span></li>
       </ul>
       <p class="hint">Los campos de formulario y los botones muestran un contorno de foco visible. Si el sistema tiene activada la reducción de movimiento, Surco desactiva las animaciones.</p>
     </div>
-    <div class="modal-foot"><button type="button" class="btn btn-ghost" data-action="close-modal">Cerrar</button></div>
+    <div class="modal-foot"><button type="button" class="btn btn-ghost" data-action="close-modal">${esc(t('forms.close'))}</button></div>
   `);
 }
 
@@ -2931,7 +2931,7 @@ function openInstallHelp() {
       </div>
     </div>
     <div class="modal-foot">
-      <button type="button" class="btn btn-ghost" data-action="close-modal">Cerrar</button>
+      <button type="button" class="btn btn-ghost" data-action="close-modal">${esc(t('forms.close'))}</button>
     </div>
   `);
 }
@@ -2942,7 +2942,7 @@ async function openBackupsModal() {
     openModal(`
       ${modalHead('Copias', 'Copias automáticas', 'Este navegador no permite el almacenamiento local de copias.')}
       <div class="modal-body"><p class="muted">Puedes seguir usando la copia JSON manual desde Ajustes.</p></div>
-      <div class="modal-foot"><button type="button" class="btn btn-ghost" data-action="close-modal">Cerrar</button></div>
+      <div class="modal-foot"><button type="button" class="btn btn-ghost" data-action="close-modal">${esc(t('forms.close'))}</button></div>
     `);
     return;
   }
@@ -2975,7 +2975,7 @@ async function openBackupsModal() {
     </div>
     <div class="modal-foot">
       ${backups.length > 0 ? `<button type="button" class="btn btn-ghost danger" data-action="clear-backups">Borrar todas</button>` : ''}
-      <button type="button" class="btn btn-ghost" data-action="close-modal">Cerrar</button>
+      <button type="button" class="btn btn-ghost" data-action="close-modal">${esc(t('forms.close'))}</button>
     </div>
   `);
 }
