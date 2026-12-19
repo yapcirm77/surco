@@ -1,4 +1,4 @@
-import { MONTHS_SHORT } from './constants.js';
+import { shortMonthNames } from './i18n.js';
 
 export const FROST_THRESHOLD_C = 0;
 export const FROST_ALERT_THRESHOLD_C = 2;
@@ -126,7 +126,7 @@ export function climateConfigured(climate) {
 export function formatMonthDay(value) {
   const parsed = parseMonthDay(value);
   if (!parsed) return '—';
-  return `${parsed.day} ${MONTHS_SHORT[parsed.month - 1]}`;
+  return `${parsed.day} ${shortMonthNames()[parsed.month - 1]}`;
 }
 
 function dateFromMonthDay(year, value) {

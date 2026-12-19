@@ -15,7 +15,7 @@ import {
   SUN_EXPOSURE_LABELS,
 } from './constants.js';
 import { addDays, normalizeText, todayISO, sum } from './utils.js';
-import { t } from './i18n.js';
+import { t, tn } from './i18n.js';
 import { salesReport } from './sales.js';
 
 export const TASK_TYPE_LABELS = {
@@ -50,11 +50,11 @@ export function getParcelOfBed(state, bedId) {
 }
 
 export function sunExposureLabel(id) {
-  return SUN_EXPOSURE_LABELS[id] || SUN_EXPOSURE_LABELS.full;
+  return t(`sun.${SUN_EXPOSURE_LABELS[id] ? id : 'full'}`);
 }
 
 export function bedCoverKindLabel(id) {
-  return BED_COVER_KIND_LABELS[id] || BED_COVER_KIND_LABELS.rest;
+  return t(`cover.${BED_COVER_KIND_LABELS[id] ? id : 'rest'}`);
 }
 
 export function associationTypeLabel(id) {
@@ -171,13 +171,13 @@ export function autoItineraryTaskId(itineraryId, itineraryTaskId, plantingId) {
 }
 
 export function itineraryAnchorLabel(anchor) {
-  return ITINERARY_ANCHORS.find((item) => item.id === anchor)?.label || 'Paso al bancal';
+  return t(`itineraries.anchor.${ITINERARY_ANCHORS.some((item) => item.id === anchor) ? anchor : 'planting'}`);
 }
 
 export function itineraryOffsetLabel(offsetDays) {
   const days = Math.round(Number(offsetDays) || 0);
-  if (days === 0) return 'El mismo día';
-  return `${Math.abs(days)} ${Math.abs(days) === 1 ? 'día' : 'días'} ${days > 0 ? 'después' : 'antes'}`;
+  if (days === 0) return t('itineraries.offset.sameDay');
+  return tn(days > 0 ? 'itineraries.offset.after' : 'itineraries.offset.before', Math.abs(days), { count: Math.abs(days) });
 }
 
 export function itineraryAnchorDate(planting, anchor) {
