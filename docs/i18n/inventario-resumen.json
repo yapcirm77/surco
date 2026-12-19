@@ -1,0 +1,213 @@
+{
+  "version": "1.10.0",
+  "fecha": "2026-12-19",
+  "metodo": "Extracción estática con Acorn 8.19.2; se cuentan literales de cadena y plantillas HTML; se excluyen claves técnicas, rutas, selectores, CSS, eventos y atajos de teclado.",
+  "archivos_js": 31,
+  "cadenas_y_plantillas_brutas": 5822,
+  "bloques_candidatos": 1396,
+  "bloques_candidatos_unicos": 1104,
+  "bloques_plantilla": 315,
+  "bloques_cadena": 1081,
+  "segmentos_visibles": 1887,
+  "segmentos_visibles_unicos": 1342,
+  "segmentos_interfaz": 1688,
+  "segmentos_interfaz_unicos": 1191,
+  "segmentos_catalogo_demo": 199,
+  "segmentos_catalogo_demo_unicos": 153,
+  "por_archivo": [
+    {
+      "archivo": "js/actions.js",
+      "area": "Validaciones y mensajes de acciones",
+      "bloques": 95,
+      "segmentos": 96
+    },
+    {
+      "archivo": "js/app.js",
+      "area": "Interfaz general y formularios",
+      "bloques": 617,
+      "segmentos": 792
+    },
+    {
+      "archivo": "js/associations.js",
+      "area": "Asociaciones de cultivos",
+      "bloques": 5,
+      "segmentos": 5
+    },
+    {
+      "archivo": "js/backups.js",
+      "area": "Copias de seguridad",
+      "bloques": 7,
+      "segmentos": 7
+    },
+    {
+      "archivo": "js/climate.js",
+      "area": "Clima y fechas de heladas",
+      "bloques": 15,
+      "segmentos": 16
+    },
+    {
+      "archivo": "js/constants.js",
+      "area": "Etiquetas de opciones, familias y unidades",
+      "bloques": 26,
+      "segmentos": 26
+    },
+    {
+      "archivo": "js/model.js",
+      "area": "Mensajes del modelo",
+      "bloques": 18,
+      "segmentos": 18
+    },
+    {
+      "archivo": "js/photos.js",
+      "area": "Fotos",
+      "bloques": 4,
+      "segmentos": 4
+    },
+    {
+      "archivo": "js/sales.js",
+      "area": "Ventas y puente con Huerto Mercadillo",
+      "bloques": 8,
+      "segmentos": 8
+    },
+    {
+      "archivo": "js/seed.js",
+      "area": "Catálogo, variedades y datos de ejemplo",
+      "bloques": 199,
+      "segmentos": 199
+    },
+    {
+      "archivo": "js/store.js",
+      "area": "Almacenamiento local",
+      "bloques": 5,
+      "segmentos": 5
+    },
+    {
+      "archivo": "js/sync.js",
+      "area": "Sincronización WebDAV",
+      "bloques": 16,
+      "segmentos": 16
+    },
+    {
+      "archivo": "js/utils.js",
+      "area": "Utilidades y formatos",
+      "bloques": 3,
+      "segmentos": 5
+    },
+    {
+      "archivo": "js/views/calendar.js",
+      "area": "Calendario",
+      "bloques": 5,
+      "segmentos": 8
+    },
+    {
+      "archivo": "js/views/catalog.js",
+      "area": "Catálogo",
+      "bloques": 12,
+      "segmentos": 36
+    },
+    {
+      "archivo": "js/views/climate.js",
+      "area": "Clima local",
+      "bloques": 24,
+      "segmentos": 52
+    },
+    {
+      "archivo": "js/views/costs.js",
+      "area": "Mano de obra y costes",
+      "bloques": 10,
+      "segmentos": 16
+    },
+    {
+      "archivo": "js/views/dashboard.js",
+      "area": "Resumen",
+      "bloques": 36,
+      "segmentos": 57
+    },
+    {
+      "archivo": "js/views/harvests.js",
+      "area": "Cosechas",
+      "bloques": 40,
+      "segmentos": 70
+    },
+    {
+      "archivo": "js/views/itineraries.js",
+      "area": "Itinerarios",
+      "bloques": 4,
+      "segmentos": 16
+    },
+    {
+      "archivo": "js/views/map.js",
+      "area": "Mapa de campo",
+      "bloques": 8,
+      "segmentos": 18
+    },
+    {
+      "archivo": "js/views/notes.js",
+      "area": "Cuaderno",
+      "bloques": 7,
+      "segmentos": 21
+    },
+    {
+      "archivo": "js/views/parcels.js",
+      "area": "Parcelas y bancales",
+      "bloques": 7,
+      "segmentos": 20
+    },
+    {
+      "archivo": "js/views/plan.js",
+      "area": "Plan de cultivos",
+      "bloques": 31,
+      "segmentos": 64
+    },
+    {
+      "archivo": "js/views/report.js",
+      "area": "Informe de temporada",
+      "bloques": 26,
+      "segmentos": 49
+    },
+    {
+      "archivo": "js/views/rotations.js",
+      "area": "Rotaciones",
+      "bloques": 20,
+      "segmentos": 30
+    },
+    {
+      "archivo": "js/views/sales.js",
+      "area": "Ventas",
+      "bloques": 39,
+      "segmentos": 65
+    },
+    {
+      "archivo": "js/views/seeds.js",
+      "area": "Semillas y plantones",
+      "bloques": 60,
+      "segmentos": 101
+    },
+    {
+      "archivo": "js/views/settings.js",
+      "area": "Ajustes",
+      "bloques": 19,
+      "segmentos": 20
+    },
+    {
+      "archivo": "js/views/tasks.js",
+      "area": "Tareas",
+      "bloques": 28,
+      "segmentos": 45
+    },
+    {
+      "archivo": "sw.js",
+      "area": "Mensajes sin conexión del service worker",
+      "bloques": 2,
+      "segmentos": 2
+    }
+  ],
+  "documentacion": {
+    "manual_paginas": 57,
+    "manual_palabras": 12295,
+    "documentacion_paginas": 34,
+    "documentacion_palabras": 9127,
+    "readme_palabras": 4211
+  },
+  "nota": "El número de mensajes reales de i18n será distinto del número de fragmentos: algunos textos se unirán y otros se dividirán al extraerlos a claves."
+}
