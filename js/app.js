@@ -57,6 +57,7 @@ import {
   bedCoverOverlap,
   bedCoversForSeason,
   computeDates,
+  costCategoryLabel,
   eventsBetween,
   getBed,
   getCrop,
@@ -64,6 +65,7 @@ import {
   getParcel,
   getStartType,
   getVariety,
+  harvestQualityLabel,
   harvestUnitLabel,
   harvestsOnDate,
   plantingHarvestTotals,
@@ -77,7 +79,7 @@ import {
   suggestRows,
 } from './model.js';
 import { getState, hadStoredState, hydratePhotos, subscribe } from './store.js';
-import { initI18n, setLocale, t, tn } from './i18n.js';
+import { initI18n, setLocale, t, tc, tn } from './i18n.js';
 import {
   addDays,
   bedNameSequence,
@@ -1369,15 +1371,15 @@ function openPlantingModal(plantingId = null, { duplicate = false } = {}) {
   const harvestDays = existing?.harvestDays ?? crop?.harvestDays ?? 0;
   const notes = existing?.notes || '';
   const selectedItineraries = new Set(Array.isArray(existing?.itineraryIds) ? existing.itineraryIds : []);
-  const title = duplicate ? 'Duplicar siembra' : isEdit ? 'Editar siembra' : 'Nueva siembra';
+  const title = duplicate ? t('planting.duplicateTitle') : isEdit ? t('planting.editTitle') : t('planting.newTitle');
   const subtitle = duplicate
-    ? 'Se creará una nueva siembra con los mismos datos. Ajusta fechas, bancal o variedad antes de guardar.'
-    : `Temporada ${season}. Surco calculará la siembra, el trasplante y la cosecha según el tipo de inicio.`;
+    ? t('planting.duplicateSubtitle')
+    : t('planting.seasonSubtitle', { season });
   const sortedCrops = state.crops.slice().sort((a, b) => String(a.name).localeCompare(String(b.name), 'es'));
 
   openModal(formModal({
     form: 'planting',
-    eyebrow: 'Plan de cultivos',
+    eyebrow: t('ui.label.cropPlan'),
     title,
     subtitle,
     body: `
@@ -1413,7 +1415,7 @@ function openPlantingModal(plantingId = null, { duplicate = false } = {}) {
       </div>
       <div class="form-grid form-grid-3">
         <label class="field">
-          <span id="pf-sow-label">Fecha de siembra o plantación</span>
+          <span id="pf-sow-label">${esc(t('ui.label.sowingPlantingDate'))}</span>
           <input id="pf-sow" type="date" name="sowDate" value="${esc(sowDate)}" required>
         </label>
         <label class="field">
@@ -1429,29 +1431,29 @@ function openPlantingModal(plantingId = null, { duplicate = false } = {}) {
         <label class="field">
           <span>${esc(t('ui.label.daysNursery'))}</span>
           <input id="pf-nursery" type="number" name="daysNursery" value="${esc(daysNursery)}" min="${startType === 'self' ? '1' : '0'}" step="1" ${startType === 'self' ? 'required' : 'disabled'}>
-          <small class="hint">Solo para plántulas hechas en casa.</small>
+          <small class="hint">${esc(t('planting.nurseryHint'))}</small>
         </label>
         <label class="field">
           <span>${esc(t('ui.label.daysToHarvest'))}</span>
           <input id="pf-harvest" type="number" name="daysToHarvest" value="${esc(daysToHarvest)}" min="0" step="1" required>
-          <small class="hint">Desde el trasplante o, si días en semillero es 0, desde la siembra.</small>
+          <small class="hint">${esc(t('planting.harvestDaysHint'))}</small>
         </label>
         <label class="field">
           <span>${esc(t('ui.label.harvestDurationDays'))}</span>
           <input id="pf-duration" type="number" name="harvestDays" value="${esc(harvestDays)}" min="0" step="1" required>
         </label>
       </div>
-      <p class="hint">La siembra directa no usa semillero. Las plántulas compradas se plantan directamente en el bancal. Las plántulas hechas en casa necesitan al menos 1 día de semillero.</p>
+      <p class="hint">${esc(t('planting.explanation'))}</p>
       <div class="planting-preview" id="pf-preview"></div>
       <div class="planting-rotation" id="pf-rotation"></div>
       <div class="planting-climate" id="pf-climate"></div>
       <label class="field">
         <span>${esc(t('ui.label.notes'))}</span>
-        <textarea name="notes" rows="2" placeholder="Observaciones de esta siembra...">${esc(notes)}</textarea>
+        <textarea name="notes" rows="2" placeholder="${esc(t('planting.notesPlaceholder'))}">${esc(notes)}</textarea>
       </label>
       <fieldset class="itinerary-picker">
-        <legend>Itinerarios de tareas</legend>
-        <p class="hint">Marca las plantillas que quieres aplicar a esta siembra. Sus tareas aparecerán en Tareas y en el calendario con fechas relativas a la siembra.</p>
+        <legend>${esc(t('planting.itinerariesLegend'))}</legend>
+        <p class="hint">${esc(t('planting.itinerariesHint'))}</p>
         ${state.itineraries?.length
           ? `<div class="check-list">
               ${state.itineraries.map((itinerary) => `
@@ -1459,15 +1461,15 @@ function openPlantingModal(plantingId = null, { duplicate = false } = {}) {
                   <input type="checkbox" name="itineraryIds" value="${esc(itinerary.id)}" ${selectedItineraries.has(itinerary.id) ? 'checked' : ''}>
                   <span class="check-item-body">
                     <strong>${esc(itinerary.name)}</strong>
-                    <small>${(itinerary.tasks || []).length} ${(itinerary.tasks || []).length === 1 ? 'tarea' : 'tareas'}${itinerary.description ? ` · ${esc(itinerary.description)}` : ''}</small>
+                    <small>${esc(tc('units.task', (itinerary.tasks || []).length))}${itinerary.description ? ` · ${esc(itinerary.description)}` : ''}</small>
                   </span>
                 </label>
               `).join('')}
             </div>`
-          : '<p class="hint">No hay itinerarios todavía. Puedes crearlos en la sección Itinerarios.</p>'}
+          : `<p class="hint">${esc(t('planting.noItineraries'))}</p>`}
       </fieldset>
     `,
-    submitLabel: isEdit ? 'Guardar cambios' : duplicate ? 'Crear copia' : 'Añadir siembra',
+    submitLabel: isEdit ? t('forms.saveChanges') : duplicate ? t('planting.createCopy') : t('planting.add'),
   }));
   wirePlantingForm();
 }
@@ -1518,10 +1520,10 @@ function wirePlantingForm() {
   function updateSowLabel() {
     const startType = startSelect.value;
     sowLabel.textContent = startType === 'bought'
-      ? 'Fecha de plantación'
+      ? t('planting.date.planting')
       : startType === 'self'
-        ? 'Fecha de siembra en semillero'
-        : 'Fecha de siembra directa';
+        ? t('planting.date.nursery')
+        : t('planting.date.direct');
   }
 
   function syncStartTypeState({ setDefaultNursery = false } = {}) {
@@ -1570,7 +1572,7 @@ function wirePlantingForm() {
     };
     const metrics = plantingMetrics(state, temp);
     if (!crop || !bed || !sowDate) {
-      preview.innerHTML = '<span class="hint">Elige cultivo, bancal y fecha para ver las fechas calculadas.</span>';
+      preview.innerHTML = `<span class="hint">${esc(t('planting.preview.choose'))}</span>`;
       rotation.innerHTML = '';
       updateClimateNotice();
       return;
@@ -1578,31 +1580,31 @@ function wirePlantingForm() {
     const seed = seedNeeds(state, temp);
     let seedSummary = '';
     if (seed.startType === 'bought') {
-      seedSummary = `${seed.plantsToOrder} ${seed.plantsToOrder === 1 ? 'plantón a comprar' : 'plantones a comprar'}`;
+      seedSummary = tn('planting.seed.seedlingsToBuy', seed.plantsToOrder, { count: seed.plantsToOrder });
     } else if (!seed.seedDataComplete) {
-      seedSummary = 'Semillas: faltan datos del cultivo';
+      seedSummary = t('planting.seed.missingData');
     } else if (seed.startType === 'self') {
       const trays = seed.trayDataComplete
-        ? `${seed.traysToStart} ${seed.traysToStart === 1 ? 'bandeja' : 'bandejas'}`
-        : 'bandeja sin tamaño';
-      seedSummary = `${formatNumber(seed.seedsToBuy, 0)} semillas · ${trays} · ${formatNumber(seed.grams, 2)} g`;
+        ? tc('seeds.tray', seed.traysToStart)
+        : t('planting.seed.noTraySize');
+      seedSummary = `${formatNumber(seed.seedsToBuy, 0)} ${tn('seeds.seed', seed.seedsToBuy)} · ${trays} · ${formatNumber(seed.grams, 2)} g`;
     } else {
-      seedSummary = `${formatNumber(seed.seedsToBuy, 0)} semillas · ${formatNumber(seed.grams, 2)} g`;
+      seedSummary = `${formatNumber(seed.seedsToBuy, 0)} ${tn('seeds.seed', seed.seedsToBuy)} · ${formatNumber(seed.grams, 2)} g`;
     }
     preview.innerHTML = `
       <div class="preview-dates">
         ${startType === 'self'
-          ? `<span><strong>Semillero</strong> ${formatDate(sowDate, { year: true })}</span>
-             <span><strong>Trasplante</strong> ${formatDate(dates.transplantDate, { year: true })}</span>`
+          ? `<span><strong>${esc(t('planting.preview.nursery'))}</strong> ${formatDate(sowDate, { year: true })}</span>
+             <span><strong>${esc(t('planting.preview.transplant'))}</strong> ${formatDate(dates.transplantDate, { year: true })}</span>`
           : startType === 'bought'
-            ? `<span><strong>Plantación</strong> ${formatDate(sowDate, { year: true })}</span>`
-            : `<span><strong>Siembra directa</strong> ${formatDate(sowDate, { year: true })}</span>`}
-        <span><strong>Cosecha</strong> ${formatDate(dates.harvestStart, { year: true })} → ${formatDate(dates.harvestEnd, { year: true })}</span>
+            ? `<span><strong>${esc(t('planting.preview.planting'))}</strong> ${formatDate(sowDate, { year: true })}</span>`
+            : `<span><strong>${esc(t('planting.preview.direct'))}</strong> ${formatDate(sowDate, { year: true })}</span>`}
+        <span><strong>${esc(t('planting.preview.harvest'))}</strong> ${formatDate(dates.harvestStart, { year: true })} → ${formatDate(dates.harvestEnd, { year: true })}</span>
       </div>
       <div class="preview-metrics">
-        <span>${metrics.plants} ${metrics.plants === 1 ? 'planta' : 'plantas'}</span>
+        <span>${metrics.plants} ${tn('units.plant', metrics.plants)}</span>
         <span>${formatNumber(metrics.areaM2, 1)} m²</span>
-        <span>${metrics.yieldKg > 0 ? `~${formatNumber(metrics.yieldKg, 1)} kg` : 'Sin rendimiento estimado'}</span>
+        <span>${metrics.yieldKg > 0 ? `~${formatNumber(metrics.yieldKg, 1)} kg` : esc(t('planting.preview.noYield'))}</span>
         <span>${seedSummary}</span>
       </div>
     `;
@@ -1615,7 +1617,7 @@ function wirePlantingForm() {
       agronomy.push(`
         <div class="rotation-warning">
           ${icon('sun', 15)}
-          <p>El bancal es <strong>${esc(sun.haveLabel)}</strong> y este cultivo necesita <strong>${esc(sun.needLabel)}</strong>.</p>
+          <p>${esc(t('planting.warning.sun', { have: sun.haveLabel, need: sun.needLabel }))}</p>
         </div>
       `);
     }
@@ -1623,7 +1625,7 @@ function wirePlantingForm() {
       agronomy.push(`
         <div class="rotation-warning">
           ${icon('leaf', 15)}
-          <p>El bancal tiene <strong>${esc(bedCoverKindLabel(cover.kind).toLowerCase())}</strong>${cover.species ? ` de ${esc(cover.species)}` : ''} del ${formatDate(cover.fromDate, { year: true })} al ${formatDate(cover.toDate, { year: true })}. Revisa si las fechas se solapan con la siembra.</p>
+          <p>${esc(t('planting.warning.cover', { kind: bedCoverKindLabel(cover.kind).toLowerCase(), species: cover.species ? t('planting.warning.coverSpecies', { species: cover.species }) : '', from: formatDate(cover.fromDate, { year: true }), to: formatDate(cover.toDate, { year: true }) }))}</p>
         </div>
       `);
     }
@@ -1639,13 +1641,13 @@ function wirePlantingForm() {
       rotation.innerHTML = `
         <div class="rotation-warning">
           ${icon('alert', 15)}
-          <p><strong>${esc(conflict.family)}</strong> ya estuvo en este bancal en ${conflict.prior.season}. Repetir familia con ${conflict.gapYears} ${conflict.gapYears === 1 ? 'año' : 'años'} de diferencia puede favorecer plagas.</p>
+          <p>${esc(t('planting.warning.rotation', { family: conflict.family, season: conflict.prior.season, gap: tc('units.year', conflict.gapYears) }))}</p>
         </div>
         ${agronomy.join('')}
       `;
     } else {
       rotation.innerHTML = `
-        <div class="rotation-ok">${icon('check', 15)}<p>Sin conflictos de rotación para este bancal.</p></div>
+        <div class="rotation-ok">${icon('check', 15)}<p>${esc(t('planting.warning.noRotation'))}</p></div>
         ${agronomy.join('')}
       `;
     }
@@ -1683,17 +1685,17 @@ function wirePlantingForm() {
       return;
     }
     if (!advice.warnings.length) {
-      climateNotice.innerHTML = `<p class="hint climate-ok">${icon('check', 14)} Dentro de la ventana climática recomendada para ${esc(crop.name)}.</p>`;
+      climateNotice.innerHTML = `<p class="hint climate-ok">${icon('check', 14)} ${esc(t('planting.climate.ok', { crop: crop.name }))}</p>`;
       return;
     }
     const items = advice.warnings.map((warning) => `
-      <li>${esc(warning.message)} Ventana: ${formatDate(isoFromDate(warning.window.start))}–${formatDate(isoFromDate(warning.window.end))}.</li>
+      <li>${esc(warning.message)} ${esc(t('planting.climate.window', { start: formatDate(isoFromDate(warning.window.start)), end: formatDate(isoFromDate(warning.window.end)) }))}</li>
     `).join('');
     climateNotice.innerHTML = `
       <div class="callout warn">
-        <div class="callout-title">Aviso de clima</div>
+        <div class="callout-title">${esc(t('planting.climate.title'))}</div>
         <ul>${items}</ul>
-        <p class="hint">Puedes continuar; Surco no bloquea la siembra.</p>
+        <p class="hint">${esc(t('planting.climate.dismiss'))}</p>
       </div>
     `;
   }
@@ -1744,12 +1746,12 @@ function harvestPlantingOptions(state, plantings, selectedId) {
   return [...bySeason.entries()]
     .sort((a, b) => b[0] - a[0])
     .map(([season, items]) => `
-      <optgroup label="Temporada ${esc(season)}">
+      <optgroup label="${esc(t('ui.label.season'))} ${esc(season)}">
         ${items.map((planting) => {
           const crop = getCrop(state, planting.cropId);
           const variety = getVariety(state, planting.varietyId);
           const bed = getBed(state, planting.bedId);
-          const label = `${crop?.icon || '🌱'} ${crop?.name || 'Cultivo'}${variety ? ` · ${variety.name}` : ''} · ${bed?.name || 'Sin bancal'}`;
+          const label = `${crop?.icon || '🌱'} ${crop?.name || t('harvests.cropFallback')}${variety ? ` · ${variety.name}` : ''} · ${bed?.name || t('harvests.noBed')}`;
           return `<option value="${esc(planting.id)}" ${planting.id === selectedId ? 'selected' : ''}>${esc(label)}</option>`;
         }).join('')}
       </optgroup>
@@ -1794,9 +1796,9 @@ function openHarvestModal(harvestId = null) {
 
   openModal(formModal({
     form: 'harvest',
-    eyebrow: 'Cosechas',
-    title: existing ? 'Editar cosecha' : 'Nueva cosecha',
-    subtitle: 'Asocia la recolección a una siembra. Los kilos y gramos se usan para comparar con el rendimiento estimado; el resto de unidades se muestran sin convertir.',
+    eyebrow: t('harvests.title'),
+    title: existing ? t('harvests.edit') : t('harvests.new'),
+    subtitle: t('harvest.form.subtitle'),
     body: `
       <input type="hidden" name="id" value="${esc(existing?.id || '')}">
       <label class="field">
@@ -1817,7 +1819,7 @@ function openHarvestModal(harvestId = null) {
         <label class="field">
           <span>${esc(t('ui.label.unit'))}</span>
           <select id="hf-unit" name="unit" required>
-            ${HARVEST_UNITS.map((item) => `<option value="${item.id}" ${item.id === unit ? 'selected' : ''}>${esc(item.label)}</option>`).join('')}
+            ${HARVEST_UNITS.map((item) => `<option value="${item.id}" ${item.id === unit ? 'selected' : ''}>${esc(harvestUnitLabel(item.id))}</option>`).join('')}
           </select>
         </label>
       </div>
@@ -1825,8 +1827,8 @@ function openHarvestModal(harvestId = null) {
         <label class="field">
           <span>${esc(t('ui.label.qualityOptional'))}</span>
           <select name="quality">
-            <option value="">Sin indicar</option>
-            ${HARVEST_QUALITIES.map((item) => `<option value="${esc(item)}" ${item === quality ? 'selected' : ''}>${esc(item)}</option>`).join('')}
+            <option value="">${esc(t('harvest.quality.unset'))}</option>
+            ${HARVEST_QUALITIES.map((item) => `<option value="${esc(item)}" ${item === quality ? 'selected' : ''}>${esc(harvestQualityLabel(item))}</option>`).join('')}
           </select>
         </label>
         <label class="field">
@@ -1835,18 +1837,18 @@ function openHarvestModal(harvestId = null) {
         </label>
       </div>
       <label class="field">
-        <span id="hf-price-label">Precio de venta (€/kg)</span>
-        <input id="hf-price" type="number" name="price" value="${esc(price)}" min="0" step="0.01" placeholder="Opcional">
-        <small class="hint">En kg y g se interpreta como €/kg; en unidades, manojos o litros, como €/unidad. Si lo dejas vacío se usa el precio orientativo del cultivo.</small>
+        <span id="hf-price-label">${esc(t('harvest.pricePerKg'))}</span>
+        <input id="hf-price" type="number" name="price" value="${esc(price)}" min="0" step="0.01" placeholder="${esc(t('forms.optional'))}">
+        <small class="hint">${esc(t('harvest.priceHint'))}</small>
       </label>
-      <p class="hint">Solo las cosechas en kg o g se convierten a kilos para compararlas con el rendimiento estimado. Unidades, manojos y litros se guardan como cifras independientes.</p>
+      <p class="hint">${esc(t('harvest.unitsHint'))}</p>
       <div class="planting-preview" id="hf-preview"></div>
       <label class="field">
         <span>${esc(t('ui.label.notes'))}</span>
-        <textarea name="notes" rows="2" placeholder="Calidad, incidencias, destino de la cosecha...">${esc(notes)}</textarea>
+        <textarea name="notes" rows="2" placeholder="${esc(t('harvest.notesPlaceholder'))}">${esc(notes)}</textarea>
       </label>
     `,
-    submitLabel: existing ? 'Guardar cambios' : 'Registrar cosecha',
+    submitLabel: existing ? t('forms.saveChanges') : t('harvest.form.record'),
   }));
   wireHarvestForm();
 }
@@ -1866,37 +1868,37 @@ function wireHarvestForm() {
     if (!priceLabel) return;
     const unit = HARVEST_UNITS.find((item) => item.id === unitSelect.value);
     priceLabel.textContent = unit && unit.toKg != null
-      ? 'Precio de venta (€/kg)'
-      : 'Precio de venta (€/unidad)';
+      ? t('harvest.pricePerKg')
+      : t('harvest.pricePerUnit');
   }
 
   function updatePreview() {
     updatePriceLabel();
     const planting = state.plantings.find((item) => item.id === plantingSelect.value);
     if (!planting) {
-      preview.innerHTML = '<span class="hint">Selecciona una siembra para ver su rendimiento estimado.</span>';
+      preview.innerHTML = `<span class="hint">${esc(t('harvest.preview.choose'))}</span>`;
       return;
     }
     const metrics = plantingMetrics(state, planting);
     const totals = plantingHarvestTotals(state, planting.id, hiddenId.value || null);
     const otherUnits = HARVEST_UNITS
       .filter((unit) => unit.toKg == null && totals.units[unit.id] > 0)
-      .map((unit) => `${formatNumber(totals.units[unit.id], 2)} ${unit.label}`)
+      .map((unit) => `${formatNumber(totals.units[unit.id], 2)} ${harvestUnitLabel(unit.id)}`)
       .join(' · ');
     const date = dateInput.value;
     const end = planting.harvestEnd || planting.harvestStart;
     const outside = Boolean(date && planting.harvestStart && (date < planting.harvestStart || date > end));
     preview.innerHTML = `
       <div class="preview-dates">
-        <span><strong>Ventana</strong> ${formatDate(planting.harvestStart, { year: true })} → ${formatDate(end, { year: true })}</span>
-        <span><strong>Estimado</strong> ${metrics.yieldKg > 0 ? `${formatNumber(metrics.yieldKg, 1)} kg` : 'Sin estimación'}</span>
-        <span><strong>Cosechado hasta ahora</strong> ${formatNumber(totals.kg, 1)} kg</span>
-        ${outside ? '<span class="badge badge-warn">Fuera de la ventana prevista</span>' : ''}
+        <span><strong>${esc(t('harvest.preview.window'))}</strong> ${formatDate(planting.harvestStart, { year: true })} → ${formatDate(end, { year: true })}</span>
+        <span><strong>${esc(t('harvest.preview.estimate'))}</strong> ${metrics.yieldKg > 0 ? `${formatNumber(metrics.yieldKg, 1)} kg` : esc(t('harvest.preview.noEstimate'))}</span>
+        <span><strong>${esc(t('harvest.preview.harvested'))}</strong> ${formatNumber(totals.kg, 1)} kg</span>
+        ${outside ? `<span class="badge badge-warn">${esc(t('harvest.preview.outside'))}</span>` : ''}
       </div>
       <div class="preview-metrics">
-        <span>${metrics.plants} ${metrics.plants === 1 ? 'planta' : 'plantas'}</span>
+        <span>${metrics.plants} ${tn('units.plant', metrics.plants)}</span>
         <span>${formatNumber(metrics.areaM2, 1)} m²</span>
-        <span>${formatMinutes(totals.workMinutes)} trabajados</span>
+        <span>${esc(t('harvest.preview.worked', { time: formatMinutes(totals.workMinutes) }))}</span>
         ${otherUnits ? `<span>${otherUnits}</span>` : ''}
       </div>
     `;
@@ -1937,15 +1939,15 @@ function openLaborModal(laborId = null) {
 
   openModal(formModal({
     form: 'labor',
-    eyebrow: 'Mano de obra',
-    title: existing ? 'Editar labor' : 'Nueva labor',
-    subtitle: 'Anota el tiempo de una labor. Puedes vincularla a una siembra o dejarla como trabajo general.',
+    eyebrow: t('costs.work.title'),
+    title: existing ? t('costs.laborEdit') : t('costs.newLabor'),
+    subtitle: t('labor.form.subtitle'),
     body: `
       <input type="hidden" name="id" value="${esc(existing?.id || '')}">
       <input type="hidden" name="season" value="${esc(season)}">
       <label class="field">
         <span>${esc(t('ui.label.description'))}</span>
-        <input id="lf-description" type="text" name="description" value="${esc(description)}" maxlength="120" placeholder="Preparar el bancal, desherbar, regar..." required autocomplete="off">
+        <input id="lf-description" type="text" name="description" value="${esc(description)}" maxlength="120" placeholder="${esc(t('labor.descriptionPlaceholder'))}" required autocomplete="off">
       </label>
       <div class="form-grid form-grid-2">
         <label class="field">
@@ -1955,7 +1957,7 @@ function openLaborModal(laborId = null) {
         <label class="field">
           <span>${esc(t('ui.label.sowingOptional'))}</span>
           <select id="lf-planting" name="plantingId">
-            <option value="">Sin vincular · labor general</option>
+            <option value="">${esc(t('labor.unlinked'))}</option>
             ${harvestPlantingOptions(state, state.plantings, plantingId)}
           </select>
         </label>
@@ -1973,10 +1975,10 @@ function openLaborModal(laborId = null) {
       <p class="hint" id="labor-preview"></p>
       <label class="field">
         <span>${esc(t('ui.label.notes'))}</span>
-        <textarea name="notes" rows="2" placeholder="Personas, herramientas, incidencias...">${esc(notes)}</textarea>
+        <textarea name="notes" rows="2" placeholder="${esc(t('labor.notesPlaceholder'))}">${esc(notes)}</textarea>
       </label>
     `,
-    submitLabel: existing ? 'Guardar cambios' : 'Guardar labor',
+    submitLabel: existing ? t('forms.saveChanges') : t('labor.save'),
   }));
   wireLaborForm();
 }
@@ -1990,7 +1992,7 @@ function wireLaborForm() {
   const update = () => {
     const minutes = toNum(minutesInput.value);
     const rate = toNum(rateInput.value);
-    preview.textContent = `Coste estimado: ${formatMoney((minutes / 60) * rate)}`;
+    preview.textContent = t('labor.estimatedCost', { amount: formatMoney((minutes / 60) * rate) });
   };
   form.addEventListener('input', update);
   update();
@@ -2013,15 +2015,15 @@ function openCostModal(costId = null) {
 
   openModal(formModal({
     form: 'cost',
-    eyebrow: 'Costes',
-    title: existing ? 'Editar coste' : 'Nuevo coste',
-    subtitle: 'Añade un gasto de la temporada. Si lo vinculas a una siembra, se asignará a su cultivo; si no, se contabilizará como gasto general.',
+    eyebrow: t('cost.form.eyebrow'),
+    title: existing ? t('costs.costEdit') : t('costs.newCost'),
+    subtitle: t('cost.form.subtitle'),
     body: `
       <input type="hidden" name="id" value="${esc(existing?.id || '')}">
       <input type="hidden" name="season" value="${esc(season)}">
       <label class="field">
         <span>${esc(t('ui.label.description'))}</span>
-        <input id="cf-description" type="text" name="description" value="${esc(description)}" maxlength="120" placeholder="Semillas, mantillo, riego..." required autocomplete="off">
+        <input id="cf-description" type="text" name="description" value="${esc(description)}" maxlength="120" placeholder="${esc(t('cost.descriptionPlaceholder'))}" required autocomplete="off">
       </label>
       <div class="form-grid form-grid-2">
         <label class="field">
@@ -2031,7 +2033,7 @@ function openCostModal(costId = null) {
         <label class="field">
           <span>${esc(t('ui.label.category'))}</span>
           <select id="cf-category" name="category" required>
-            ${COST_CATEGORIES.map((item) => `<option value="${esc(item.id)}" ${item.id === category ? 'selected' : ''}>${esc(item.label)}</option>`).join('')}
+            ${COST_CATEGORIES.map((item) => `<option value="${esc(item.id)}" ${item.id === category ? 'selected' : ''}>${esc(costCategoryLabel(item.id))}</option>`).join('')}
           </select>
         </label>
       </div>
@@ -2043,17 +2045,17 @@ function openCostModal(costId = null) {
         <label class="field">
           <span>${esc(t('ui.label.sowingOptional'))}</span>
           <select id="cf-planting" name="plantingId">
-            <option value="">Sin vincular · coste general</option>
+            <option value="">${esc(t('cost.unlinked'))}</option>
             ${harvestPlantingOptions(state, state.plantings, plantingId)}
           </select>
         </label>
       </div>
       <label class="field">
         <span>${esc(t('ui.label.notes'))}</span>
-        <textarea name="notes" rows="2" placeholder="Proveedor, cantidad, factura...">${esc(notes)}</textarea>
+        <textarea name="notes" rows="2" placeholder="${esc(t('cost.notesPlaceholder'))}">${esc(notes)}</textarea>
       </label>
     `,
-    submitLabel: existing ? 'Guardar cambios' : 'Guardar coste',
+    submitLabel: existing ? t('forms.saveChanges') : t('cost.save'),
   }));
 }
 
@@ -2281,7 +2283,7 @@ function openSeedStockModal(stockId = null) {
       <div class="form-grid form-grid-2">
         <label class="field">
           <span>${esc(t('ui.label.supplier'))}</span>
-          <input name="provider" type="text" maxlength="60" value="${esc(existing?.provider || '')}" placeholder="Opcional">
+          <input name="provider" type="text" maxlength="60" value="${esc(existing?.provider || '')}" placeholder="${esc(t('forms.optional'))}">
         </label>
         <label class="field">
           <span>${esc(t('ui.label.expires'))}</span>
@@ -2629,7 +2631,7 @@ function notePlantingOptions(state, selectedId) {
           return `<option value="${esc(planting.id)}" ${planting.id === selectedId ? 'selected' : ''}>${esc(crop?.icon || '🌱')} ${esc(plantingLabel(state, planting))}</option>`;
         })
         .join('');
-      return options ? `<optgroup label="Temporada ${esc(season)}">${options}</optgroup>` : '';
+      return options ? `<optgroup label="${esc(t('ui.label.season'))} ${esc(season)}">${options}</optgroup>` : '';
     })
     .join('');
 }

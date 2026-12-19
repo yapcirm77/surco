@@ -622,6 +622,11 @@ export function harvestUnitLabel(unitId) {
   return harvestUnit(unitId) ? t(`harvests.unit.${unitId}`) : (unitId || '—');
 }
 
+export function harvestQualityLabel(quality) {
+  const key = { Excelente: 'excellent', Buena: 'good', Regular: 'fair', Baja: 'poor' }[quality];
+  return key ? t(`harvests.quality.${key}`) : quality;
+}
+
 export function harvestQuantityKg(harvest) {
   const unit = harvestUnit(harvest?.unit);
   if (!unit || unit.toKg == null) return null;
