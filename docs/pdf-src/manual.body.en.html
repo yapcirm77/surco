@@ -1,0 +1,940 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Surco — User Manual</title>
+  <!--STYLE-->
+</head>
+<body class="doc">
+
+  <section class="toc-section">
+    <p class="kicker">User Manual · v1.10.0</p>
+    <h1 class="toc-heading no-toc">Contents</h1>
+  <p class="toc-intro">This guide explains step by step how to use Surco: welcome and start wizard, sowing, map, real nursery, seed stock, itineraries, harvests, Huerto Mercadillo sales, costs, profitability, season report, rest and green manures, associations, sunlight, notebook with photos in IndexedDB, keyboard shortcuts, repeatable tasks, automatic copies and optional synchronization. Captures use the example orchard (2027 season).</p>
+    <p class="hint">Screenshots show the Spanish interface; the English interface uses the same layout and terminology.</p>
+    <div class="toc" id="toc"></div>
+    <div class="quick-facts">
+      <div><span>Tour</span><strong>16 practical chapters · 17 sections</strong></div>
+      <div><span>Interface</span><strong>Desktop and mobile</strong></div>
+      <div><span>Data</span><strong>Local · JSON copy · cloud optional</strong></div>
+      <div><span>Requirements</span><strong>Updated browser · Node 18+ to serve locally</strong></div>
+      <div><span>Status</span><strong>In continuous evolution</strong></div>
+      <div><span>License</span><strong>MIT · © 2026 Yapci Rodríguez Martín</strong></div>
+    </div>
+    <div class="callout">
+      <div class="callout-title">What's new in this update</div>
+      <ul>
+        <li><strong>Local connection with Huerto Mercadillo:</strong> Surco receives simplified invoices and normal invoices and products from the same device without exporting JSON, and updates or withdraws voided sales.</li>
+        <li><strong>Field map:</strong> button <strong>New plot</strong>, elimination of plots from their head and complete cleaning of beds and crops.</li>
+        <li><strong>Planting form on iPad:</strong> press <strong>Intro</strong> in Rows or in another numerical field it no longer closes the tab; you can continue editing.</li>
+        <li><strong>Drag on the map:</strong> moving crops with a finger or cursor on iPad is more reliable; If the browser loses pointer capture, the drag indicator is still cleared on release.</li>
+        <li><strong>Local climate:</strong> frost, seven-day forecast and cultivation windows with Open-Meteo or manual data.</li>
+        <li><strong>Optional shared cloud:</strong> WebDAV synchronization between multiple devices or people, with entity merging, deletion propagation, and automatic synchronization every five minutes.</li>
+        <li><strong>Most Polished Mobile PWA:</strong> bottom bar with <strong>More</strong>, bottom sheet forms, iPhone/iPad safe areas, larger touch controls and 16 px fields.</li>
+        <li>New section <strong>Sales</strong> to receive sales via local connection or import the JSON copy of Huerto Mercadillo, assign products to crops and varieties and consult imported invoices.</li>
+        <li>Sales are added to the income of the <strong>season report</strong>, with its own block per crop and product.</li>
+        <li>59 crops with their own illustrated icons and 21 varieties, including <strong>pink lollo</strong>, <strong>Endive</strong> and <strong>borage</strong>.</li>
+        <li>5 example crop associations with comment and collapsible list; the farmer can add, edit or delete his own.</li>
+        <li>Registration of beds by batch, copy of bed and folding list of beds by plot.</li>
+        <li>Button <strong>Update app</strong> and automatic migration of the catalog and icons.</li>
+      </ul>
+    </div>
+  </section>
+
+  <h1 id="s1" class="section-title" data-toc-num="1" data-toc-title="First steps"><span class="section-num">1</span> First steps</h1>
+  <p class="lead">Surco works in the browser and can be installed as an app. You don't need to create an account or register: everything you type is saved in your browser.</p>
+
+  <h2>What do you need</h2>
+  <ul>
+    <li>An updated browser: Chrome, Edge, Firefox or Safari. To install the app, Chrome or Edge on desktop, Chrome on Android or Safari on iPhone/iPad are recommended.</li>
+    <li>If you are going to serve Surco yourself, Node.js 18 or higher for the local server included. If you use it from HTTPS hosting, you don't need Node.</li>
+    <li>To install the PWA on another device, the site must be served over HTTPS. On the computer itself, <code>localhost</code> or <code>127.0.0.1</code> They are enough.</li>
+  </ul>
+
+  <h2>Start the application</h2>
+  <ol>
+    <li>Unzip the ZIP if you have not done so already and enter the folder <code>surco</code>.</li>
+    <li><strong>On Windows:</strong> double click <code>iniciar.cmd</code>. The script searches for Node, starts the server and opens the browser.</li>
+    <li><strong>On any system:</strong> open a terminal in the folder and run <code>node serve.mjs --open</code>. This command starts the server and opens the browser.</li>
+    <li>If you prefer to start it without opening the browser, use <code>node serve.mjs</code> and then open the URL displayed by the terminal. If you have npm or pnpm installed, you can also use <code>npm start</code> or <code>pnpm start</code>.</li>
+    <li>The default address is <code>http://127.0.0.1:4173/</code>. If the port is busy, the server tries the following and displays the URL it has chosen; with <code>--open</code> or <code>iniciar.cmd</code>, the browser will open to that URL.</li>
+    <li>Leave the server window open while using the application. To stop it, press Ctrl+C.</li>
+  </ol>
+
+  <div class="callout warn">
+    <div class="callout-title">Important</div>
+    <p>don't open <code>index.html</code> by double clicking directly. The application uses ES modules, routes and a service worker; It needs to be served over HTTP or HTTPS to function correctly and to be installed.</p>
+  </div>
+
+  <h2>The first time you open it</h2>
+  <p>The first time you open Surco, a welcome appears with two paths: <strong>try with example data</strong> or <strong>start your garden from scratch</strong>. The example includes two plots, four beds, sowing of the active season and the two previous ones, tasks, itineraries, tasks, costs, notes, harvests, rest periods, green manures, associations and sunlight so that you can explore all the sections without creating data first.</p>
+  <p>If you choose to start from scratch, the assistant guides you in three steps: name of the garden, first plot/bed and first planting. The crop catalog is still available and you can skip the first planting if you prefer to create it later.</p>
+  <figure>
+    <img src="captures/desktop-onboarding.png" alt="Surco welcome with the choice between example data and empty orchard">
+    <figcaption><strong>Welcome.</strong> Surco explicitly asks if you want to explore with the example garden or start with your own garden.</figcaption>
+  </figure>
+  <figure>
+    <img src="captures/desktop-onboarding-step.png" alt="Surco start assistant, plot passage and bed">
+    <figcaption><strong>Startup Wizard.</strong> Three steps to prepare the name of the garden, the minimum structure and a first planting.</figcaption>
+  </figure>
+  <p>The <strong>active season</strong> appears in the top bar. When you open the app for the first time it is the current year, or the next year if it is already autumn. You can change it with the arrows <strong>‹ ›</strong>; The summary, plan, tasks and rotations refer to the selected season.</p>
+  <p>Changes are automatically saved in this browser. If you want to go back, you can use <strong>Settings → Empty schedule</strong> or <strong>Restore sample data</strong>. If you're just going to try, don't be afraid: you can return to the example whenever you want.</p>
+
+  <h1 id="s2" class="section-title" data-toc-num="2" data-toc-title="The interface at a glance"><span class="section-num">2</span> The interface at a glance</h1>
+  <p class="lead">The app is organized around a navigation bar and a season bar. The summary screen brings together the essentials; the other sections are opened from the menu.</p>
+
+  <figure class="annotated-figure">
+    <div class="annotated">
+      <img src="captures/desktop-dashboard.png" alt="Surco summary screen with five numbered zones">
+      <span class="pin" style="left: 2.4%; top: 21.4%;">1</span>
+      <span class="pin" style="left: 88.4%; top: 5.0%;">2</span>
+      <span class="pin" style="left: 79.2%; top: 19.6%;">3</span>
+      <span class="pin" style="left: 59.0%; top: 25.5%;">4</span>
+      <span class="pin" style="left: 59.0%; top: 44.0%;">5</span>
+    </div>
+    <figcaption><strong>Season summary.</strong> The numbers indicate the main areas of the interface; The screenshot corresponds to the desktop view.</figcaption>
+  </figure>
+  <ol class="pin-legend">
+    <li><span class="legend-num">1</span><span><strong>Navigation.</strong> Sidebar on desktop; bottom bar with <strong>More</strong> and drop-down menu on mobile.</span></li>
+    <li><span class="legend-num">2</span><span><strong>Active season.</strong> Change the planning year with the arrows.</span></li>
+    <li><span class="legend-num">3</span><span><strong>Quick actions.</strong> New sowing, new task and record harvest from the summary.</span></li>
+    <li><span class="legend-num">4</span><span><strong>Summary.</strong> Plots, planned crops, surface area and pending tasks.</span></li>
+    <li><span class="legend-num">5</span><span><strong>Upcoming jobs.</strong> Tasks, crops, families and rotation notices.</span></li>
+  </ol>
+
+  <h2>The top bar</h2>
+  <p>The name of the farm appears on the left. On the right is the season selector. If the browser offers to install the application, you will also see a button <strong>Install</strong>; When the app is already installed, the button disappears.</p>
+
+  <h2>Navigation</h2>
+  <p>On desktop, the sidebar groups the seventeen sections: Summary, Crop plan, Calendar, Tasks, Itineraries, Plots and beds, Map, Rotations, Seeds and seedlings, Harvests, Sales, Labor and costs, Notebook, Catalog, Season report, Weather and Settings. On mobile, the bottom bar shows shortcuts to Home, Plan, Calendar, Tasks, and <strong>More</strong>; The More button opens the full menu with all seventeen sections. The menu in the upper left corner is still available.</p>
+
+  <div class="figure-row">
+    <figure class="figure-mobile">
+      <img src="captures/mobile-dashboard.png" alt="Surco summary on mobile screen">
+      <figcaption>Summary on mobile, with bottom bar.</figcaption>
+    </figure>
+    <figure class="figure-mobile">
+      <img src="captures/mobile-menu.png" alt="Surco side menu open on mobile">
+      <figcaption>Open side menu on mobile.</figcaption>
+    </figure>
+  </div>
+  <p>On small screens, forms open as a bottom sheet to take advantage of the available height. Buttons and fields respect iPhone/iPad safe areas, use larger touch controls, and text fields are 16px to prevent Safari from zooming when typing.</p>
+  <figure class="figure-mobile">
+    <img src="captures/mobile-modal.png" alt="New plot form on bottom sheet on mobile">
+    <figcaption>Form on bottom page on mobile.</figcaption>
+  </figure>
+
+  <h2>What changes when the season changes</h2>
+  <p>The season selector acts on the <strong>Summary</strong>, the <strong>Crop plan</strong>, the <strong>Field map</strong>, the <strong>Automatic tasks</strong>, the <strong>Rotations</strong>, the lists of <strong>Seeds and seedlings</strong>, the view <strong>Harvests</strong> when your filter is in active season, <strong>Sales</strong>, <strong>Labor and costs</strong>, the windows of <strong>Climate</strong> and the plantings that can be chosen when applying a <strong>Itinerary</strong>. The calendar has its own visible month: you can move through months with the calendar arrows without changing the active season. The notebook shows the notes of all the seasons. Manual tasks are displayed regardless of the season, because they are user reminders.</p>
+
+  <h2>Keyboard and accessibility</h2>
+  <p>Press <strong>?</strong> to open the shortcut help; you can also open it from <strong>Settings → View keyboard shortcuts</strong>. You can go to Summary, Plan, Calendar, Tasks, Report or Settings with <strong>Alt+1</strong> to <strong>Alt+6</strong>, create a planting with <strong>Alt+N</strong> or a task with <strong>Alt+T</strong>. Shortcuts do not activate while typing in a field.</p>
+  <p>The dialogues capture the focus, they close with <strong>Esc</strong> and return focus to the button that opened them. Fields and buttons display a visible focus outline; If the system has motion reduction enabled, Surco disables the animations.</p>
+  <figure>
+    <img src="captures/desktop-keyboard-help.png" alt="Surco Keyboard Shortcuts Help">
+    <figcaption><strong>Keyboard shortcuts.</strong> Help opens with <strong>?</strong> and can be closed with <strong>Esc</strong>.</figcaption>
+  </figure>
+
+  <h1 id="s3" class="section-title" data-toc-num="3" data-toc-title="Install the app"><span class="section-num">3</span> Install the app</h1>
+  <p class="lead">Surco is a PWA: it can be installed as a standalone application on the desktop or mobile home screen and continue using it offline after the first load.</p>
+
+  <h2>On computer (Chrome or Edge)</h2>
+  <ol>
+    <li>Open the URL displayed by the terminal in Chrome or Edge (by default <code>http://127.0.0.1:4173/</code>).</li>
+    <li>Wait a few seconds for the service worker to activate. If the browser offers installation, the button will appear <strong>Install</strong> in the top bar or sidebar.</li>
+    <li>You can also use the install icon in the address bar or menu <strong>⋮ → Install Surco</strong>.</li>
+    <li>Confirm the browser dialog. The app will open in a separate window, without a browser bar.</li>
+  </ol>
+
+  <h2>On Android and iPhone</h2>
+  <ul>
+    <li><strong>Android (Chrome):</strong> open the app, press the menu <strong>⋮</strong> and choose <strong>Install app</strong> or <strong>Add to home screen</strong>.</li>
+    <li><strong>iPhone/iPad (Safari):</strong> press <strong>Share</strong> and choose <strong>Add to home screen</strong>.</li>
+    <li>To install on mobile, the app must be served over HTTPS (for example, on static hosting), not from the unencrypted local IP.</li>
+  </ul>
+
+  <h2>What does “offline” mean?</h2>
+  <p>The first time you open Surco online, the service worker saves the application files to your device: HTML, styles, JavaScript modules, and icons. From there, the app can be opened even if you don't have a network. Your data has always been in the browser; the connection was only used to download the application files.</p>
+  <p>If you change files or update the app on the server, tap <strong>Update app</strong> at the bottom of the menu or in <strong>Settings → About</strong>. Check for a new version, download it and reload the app without deleting your data. The new version notice may appear as a temporary message.</p>
+
+  <figure class="figure-medium">
+    <img src="captures/desktop-settings.png" alt="Surco settings section with installation card and backup">
+    <figcaption><strong>Settings.</strong> Here you will find the installation button and the garden settings; automatic copies and WebDAV synchronization are below.</figcaption>
+  </figure>
+
+  <div class="callout info">
+    <div class="callout-title">Advice</div>
+    <p>If you have just installed Surco, open it once and check that it loads offline: activate airplane mode or disconnect the network and open the app again. Then you can plan the garden anywhere.</p>
+  </div>
+
+  <h1 id="s4" class="section-title" data-toc-num="4" data-toc-title="Plots, beds and map"><span class="section-num">4</span> Plots, beds and map</h1>
+  <p class="lead">Before adding crops, it is advisable to describe the terrain. A plot groups several beds; A bed is the physical unit where it is planted and has a length and a width. With those plots and beds, the Map section offers a visual view of the field.</p>
+
+  <h2>Create a plot</h2>
+  <ol>
+    <li>Open <strong>Plots and beds</strong> on the menu.</li>
+    <li>Press <strong>New plot</strong>.</li>
+    <li>Write a name (for example, "Home Garden"), choose a color to identify it, and add notes if you want.</li>
+    <li>Press <strong>Create plot</strong>.</li>
+  </ol>
+
+  <h2>Add a bed</h2>
+  <ol>
+    <li>On the plot card, tap <strong>Add bed</strong>.</li>
+    <li>Indicates the name of the bed, the length and width in meters and its <strong>sunlight</strong> (full sun, semi-shade or shade). The default length is 8 m and width 1.2 m; Change them if your bed is different.</li>
+    <li>If you need several identical beds, indicate in <strong>Number of equal beds</strong> how many do you want For example, 60 10m by 1m beds are created at once and automatically numbered based on name.</li>
+    <li>Save. The card will show its surface, its sunlight, the planned crops and the rest periods or green manures of the active season.</li>
+  </ol>
+
+  <h2>What is calculated with the measurements</h2>
+  <p>The <strong>long</strong> It is used to calculate how many plants fit in each row. The <strong>width</strong> It is used to suggest the number of rows according to the spacing between rows of the crop and to calculate the surface of the bed. The area multiplied by the crop yield gives the estimated crop yield.</p>
+
+  <h2>Edit and delete</h2>
+  <p>The copy icon creates a new bed with the same measurements, exposure and notes, with the name automatically numbered. The pencil and trash can icons allow you to edit or delete a plot or bed. If you eliminate a bed, the crops it contains and their rests or green manures are also eliminated; If you delete a plot, its beds, plantings and rest periods or green manures from those beds are eliminated. Surco asks for confirmation before doing so.</p>
+  <p>Each plot card has a dropdown <strong>Beds (N)</strong> to show or hide the list. If the plot has more than 10 beds, it starts closed so that the page is more comfortable; press <strong>Show</strong> to open it.</p>
+
+  <figure>
+    <img src="captures/desktop-parcels.png" alt="Section of plots and beds of Surco">
+    <figcaption><strong>Plots and beds.</strong> Each card shows the beds, their measurements and the crops of the season; the edit and delete buttons are on the right.</figcaption>
+  </figure>
+
+  <div class="callout">
+    <div class="callout-title">Practical advice</div>
+    <p>If you don't know the exact width of your beds, use an approximate measurement. You can always edit it later; Plantings already created are not lost and calculations are updated with the new width.</p>
+  </div>
+
+  <h2>The field map</h2>
+  <p>Open <strong>Map</strong> on the menu. The view shows the active season on a board: each plot is a card with its beds; Each bed shows its sunlight, the crops of that season and, if there are any, rest periods or green manures. The board retains the position of each plot.</p>
+  <ol>
+    <li><strong>Move a parcel.</strong> Drag the dotted handle from the top left corner of the card. The new position is saved when you release.</li>
+    <li><strong>Move a planting.</strong> Drag the crop chip from one bed to another, with your finger, a pencil or the cursor. The destination bed is highlighted; When you release, the planting changes beds and the drag indicator disappears.</li>
+    <li><strong>Edit or delete.</strong> Tap a chip without dragging it to open the planting edit. The pencils at the head of the plot and in each bed open their forms. The trash bin at the head of the plot eliminates it, along with its beds and crops, after asking for confirmation.</li>
+    <li><strong>Reorganize.</strong> The button <strong>Rearrange</strong> Place the plots on a two-column grid.</li>
+  </ol>
+  <p>The map is a schematic representation: it is used to organize and locate, not to measure distances. The beds are not dragged; The positions of the plots are saved. On narrow screens, slide the dashboard horizontally to view the entire dashboard.</p>
+  <figure>
+    <img src="captures/desktop-map.png" alt="Surco field map with two plots, beds and crops">
+    <figcaption><strong>Field map.</strong> The plots are placed with the handle and the crops are moved between beds by dragging them. The beds show their sunlight and, if there are any, rest periods or green manures.</figcaption>
+  </figure>
+  <p>The buttons <strong>New plot</strong> and <strong>New planting</strong> They allow you to add a plot or a sowing from the map itself; The beds of each plot can be expanded with <strong>Add bed</strong>.</p>
+  <div class="callout">
+    <div class="callout-title">Advice</div>
+    <p>Use the map after creating the plots and planning the plantings: you will see at a glance which bed is free and you can rearrange the crops by dragging them.</p>
+  </div>
+
+  <h2>Rest and green fertilisers</h2>
+  <p>In <strong>Plots and beds</strong>, the section <strong>ground</strong> allows you to plan rest periods or green manure sowing. Press <strong>Add rest or green manure</strong>, choose the season, the bed, the type and the dates; If it is a green manure, indicate the species (vetch, mustard, phallia, rye, oats, clover...).</p>
+  <p>Rest periods and green manures are shown as labels on the bed card and on the map. When creating or editing a sowing, Surco warns if its dates overlap with one of these periods.</p>
+  <p>The pencil and trash icons for each period allow you to edit or delete it. If you delete the bed or plot, its rest periods and green manures are deleted with them.</p>
+  <figure>
+    <img src="captures/desktop-soil.png" alt="Rest periods and green fertilisers per bed in Surco">
+    <figcaption><strong>Ground.</strong> Each break or green manure saves the bed, type, dates, species and notes.</figcaption>
+  </figure>
+
+  <h1 id="s5" class="section-title" data-toc-num="5" data-toc-title="Catalog of crops and varieties"><span class="section-num">5</span> Catalog of crops and varieties</h1>
+  <p class="lead">Surco includes 59 example crops and 21 varieties. The times and yields are indicative and are designed so that you can plan quickly; The important thing is that you adjust to your climate and your experience.</p>
+  <p>Each crop in the catalog has its own illustrated icon. Varieties of red lettuce, <strong>pink lollo</strong> and <strong>oak leaf</strong>, they use a red version of the lettuce icon.</p>
+
+  <h2>What each field means</h2>
+  <table class="table table-compact">
+    <thead>
+      <tr>
+        <th>Field</th>
+        <th>Meaning</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Nursery</strong></td><td>Days that the crop spends in the nursery before transplanting. If it is 0, it is considered direct planting.</td></tr>
+      <tr><td><strong>Until harvest</strong></td><td>Days from transplanting (or from direct sowing) to the beginning of harvest.</td></tr>
+      <tr><td><strong>Harvest duration</strong></td><td>Days that the collection usually lasts. It is used to calculate the end of the harvest.</td></tr>
+      <tr><td><strong>Between plants</strong></td><td>Separation between plants in the same row, in centimeters. Allows you to calculate plants per row.</td></tr>
+      <tr><td><strong>Between rows</strong></td><td>Separation between rows, in centimeters. Used to suggest rows based on the width of the bed.</td></tr>
+      <tr><td><strong>Performance</strong></td><td>Kilograms per square meter, estimated. Multiplied by the surface area gives the expected performance.</td></tr>
+      <tr><td><strong>Seeds per gram</strong></td><td>How many seeds are there in a gram of the crop. It is used to convert the seeds needed into grams to buy. If it is 0, no grams are calculated.</td></tr>
+      <tr><td><strong>Seeds per hole</strong></td><td>Seeds that are placed in each cell of the nursery or in each direct sowing stroke.</td></tr>
+      <tr><td><strong>Seed reserve</strong></td><td>Extra percentage added to the calculated amount to compensate for germination or management errors.</td></tr>
+      <tr><td><strong>Cells per tray</strong></td><td>Number of cells in the seedling tray used. It is used to calculate how many trays to prepare.</td></tr>
+      <tr><td><strong>Loss in nursery</strong></td><td>Estimated percentage of seedlings that do not make it to transplant. It is used to calculate how many plants to start.</td></tr>
+      <tr><td><strong>Family</strong></td><td>botanical family. It is the basis of rotation notices.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Edit or create a crop</h2>
+  <ol>
+    <li>In <strong>Catalog</strong>, use the search or filter by family to find a crop.</li>
+    <li>Press the pencil icon to edit it or <strong>New crop</strong> to add one.</li>
+    <li>Fill in name, family, icon (a backup emoji), color and, if you want, the days, frames, performance, seed data and notes. The crops in the catalog use their own illustrated icons; emoji is used in lists and as a backup.</li>
+    <li>Save. The changes apply to new plantings; The crops already created retain their own days and measurements.</li>
+  </ol>
+  <p>When you update Surco, new crops from the catalog are automatically added to your garden without overwriting the ones you have edited; Old icons are updated to compatible icons. In this version have been added <strong>Turmeric</strong> and <strong>Chicory</strong>. Surco does not allow creating two crops with the same name.</p>
+
+  <h2>Varieties</h2>
+  <p>Each crop can have several varieties. Press <strong>Manage</strong> on the crop card to add or remove varieties. Varieties are optional: a planting can be left as "No variety."</p>
+  <p>If you delete a variety that is being used, the affected plantings are left without a variety, but they are not deleted. If you delete a crop that has crops, Surco asks for confirmation and also deletes those crops, their varieties and the associations in which they appear.</p>
+
+  <figure>
+    <img src="captures/desktop-catalog.png" alt="Surco crop catalog">
+    <figcaption><strong>Catalog.</strong> Each card summarizes times, planting framework, yield, indicative price, seed data and varieties; The search engine and filter by family are at the top.</figcaption>
+  </figure>
+
+  <p>The parameters of <strong>Seeds and nursery</strong> They are edited in the same crop form. Their values ​​are indicative: they can vary greatly between varieties and growing conditions, so adjust them to your experience.</p>
+  <p>In the same form you can indicate a <strong>indicative sales price</strong> (€/kg). It is used to estimate income when a crop in kg or g does not have its own price; the actual price of each harvest is noted in Harvests.</p>
+  <p>You can also indicate the <strong>need for sun</strong> of the crop. Surco compares it with the sun exposure of the bed when planning a sowing and warns if it does not fit.</p>
+  <figure>
+    <img src="captures/desktop-crop-seeds.png" alt="Cultivation form with seed and nursery data">
+    <figcaption><strong>Seed data.</strong> Seeds per gram, seeds per hole, reserve, cells per tray and nursery loss feed the purchase and nursery lists.</figcaption>
+  </figure>
+
+  <div class="callout accent">
+    <div class="callout-title">Guideline values</div>
+    <p>The days of nursery, harvest and yield vary greatly depending on the variety, climate, soil and management. Adjust the catalog to your area and do not hesitate to create your own crops if the example ones do not adapt.</p>
+  </div>
+
+  <h2>Crop associations</h2>
+  <p>At the bottom of the catalog page is the section <strong>Crop associations</strong>. Press <strong>New association</strong>, choose two crops, mark whether the relationship is good or unfavorable and add a note. Associations can be edited or deleted.</p>
+  <p>The catalog includes <strong>5 example associations with comment</strong> so as not to overload the view; the farmer can add his own from <strong>New association</strong>. The review of the Farmer's Corner Excel rotations is in <code>docs/COMPARACION-ROTACION-EXCEL.md</code>.</p>
+  <p>The section is shown closed so as not to lengthen the page. Press <strong>Show associations</strong> to deploy it and <strong>Hide associations</strong> to fold it again.</p>
+  <p>When you plan a sowing, Surco reviews the crops that already share a bed and season and shows the registered association. This is a guideline notice: it does not block saving.</p>
+  <figure>
+    <img src="captures/desktop-associations.png" alt="Good and unfavorable crop associations in Surco">
+    <figcaption><strong>Associations.</strong> Each crop pair shows whether the relationship is good or unfavorable and, if so, the associated grade.</figcaption>
+  </figure>
+
+  <h1 id="s6" class="section-title" data-toc-num="6" data-toc-title="Create a planting"><span class="section-num">6</span> Create a planting</h1>
+  <p class="lead">Planting is the central unit of the plan: a combination of crop, variety, bed, type of start, date and size. From this data, Surco calculates transplant and harvest dates, estimated plants, surface area, yield, seed needs and associated tasks.</p>
+
+  <h2>Open the form</h2>
+  <p>From the <strong>Summary</strong>, the <strong>Crop plan</strong> or the button <strong>New planting</strong> the form opens. If you don't have beds yet, Surco will take you to <strong>Plots and beds</strong> to create them first.</p>
+
+  <h2>Form fields</h2>
+  <ul>
+    <li><strong>Cultivation:</strong> mandatory. By changing it, Surco proposes the days and frame of cultivation and updates the available varieties.</li>
+    <li><strong>Variety:</strong> optional.</li>
+    <li><strong>Bed:</strong> mandatory. The beds appear grouped by plot.</li>
+    <li><strong>Startup type:</strong> direct sowing, home-grown home-grown seedling or purchased seedling. In home-made seedlings, the nursery days are activated; In direct sowing and in the purchased seedling, no nursery is used.</li>
+    <li><strong>Sowing or planting date:</strong> departure date. If the active season coincides with the current year, it is proposed today; If you are planning another season, it is proposed for March 1 of that season.</li>
+    <li><strong>Length (m):</strong> section of the bed occupied by the planting. By default, the full length of the bed; When changing beds it is updated along its length.</li>
+    <li><strong>Rows:</strong> number of rows. It is suggested based on the width of the bed and the separation between rows of the crop.</li>
+    <li><strong>Days in nursery:</strong> only activated for home-made seedlings; there must be at least 1 day.</li>
+    <li><strong>Days until harvest:</strong> from transplanting, or from sowing or planting if there is no nursery.</li>
+    <li><strong>Harvest duration:</strong> days that the planned collection lasts.</li>
+    <li><strong>Notes:</strong> observations of that planting.</li>
+  </ul>
+
+  <h2>The preview</h2>
+  <p>While you fill out the form, the bottom part shows the calculated dates, the plants, the area, the estimated yield, the seeds or seedlings needed and the rotation, sun exposure, associations and rest notices. The type of start changes the date label and calculation: a home-grown seedling shows nursery and transplant; a purchased seedling shows the date of planting. The example in the screenshot creates a Cherry tomato in Bed 2: since that bed had peppers (Solanaceae) in the previous season, a notice appears.</p>
+  <p>On iPad, when editing a numeric field like <strong>Rows</strong> and press <strong>Intro</strong>, the form does not close: you can continue completing the form. To save, use the button <strong>Add planting</strong> or <strong>Save changes</strong>.</p>
+
+  <figure>
+    <img src="captures/desktop-planting-modal.png" alt="Surco new sowing form with start type, seeds, preview and rotation notice">
+    <figcaption><strong>New planting.</strong> Dates, plants, yield, seeds or seedlings are updated live. The rotation notice does not prevent saving; It only recommends reviewing the planning.</figcaption>
+  </figure>
+
+  <h2>Save, edit, duplicate and delete</h2>
+  <ul>
+    <li><strong>Save:</strong> creates the planting and updates all the views. If you edit an existing planting, it is recalculated with the new values.</li>
+    <li><strong>Edit:</strong> Open the form again with the sowing data.</li>
+    <li><strong>Duplicate:</strong> Open the form with the same data so you can adjust what you want. Saving creates a new planting; the original does not change.</li>
+    <li><strong>Delete:</strong> asks for confirmation and eliminates planting and its automatic tasks.</li>
+  </ul>
+
+  <div class="callout">
+    <div class="callout-title">Dates and season</div>
+    <p>The season is independent of the planting date. You can plan a fall planting into next year's season, for example. The form always shows the season in which the sowing will be saved.</p>
+  </div>
+
+  <h1 id="s7" class="section-title" data-toc-num="7" data-toc-title="Crop plan"><span class="section-num">7</span> Crop plan</h1>
+  <p class="lead">The plan brings together all the crops of the active season. It has two views: the annual schedule, designed to see the evolution of the crops, and the list, designed to consult and edit each sowing. From its tools you can edit several sowings at the same time, export the plan, print it or duplicate the entire season.</p>
+
+  <h2>Schedule</h2>
+  <p>Each row is a planting. The dashed line represents the seedling period; the clear bar, the growth; and the solid bar, the harvest window. The bars are trimmed each year of the season. Hover your mouse over a bar to see the exact dates in a pop-up text.</p>
+  <p>In the header you see the twelve months. If a sowing extends beyond December, the bar is cut at the edge of the year; the exact detail is still in the list view and in the form.</p>
+  <p>The beginning of each row is labeled according to the type of planting: <strong>Nursery</strong>, <strong>Direct sowing</strong> or <strong>Planting</strong>. Purchased seedlings do not have a transplant date; They are planted directly on the indicated date.</p>
+
+  <figure>
+    <img src="captures/desktop-plan-timeline.png" alt="Annual schedule of the Surco crop plan">
+    <figcaption><strong>Timeline view.</strong> The tomato, lettuce, carrot and bean bars are distributed throughout the season; The legend below explains the three sections.</figcaption>
+  </figure>
+
+  <h2>List</h2>
+  <p>The list view shows a table on desktop and cards on mobile. The table shows the crop and variety, the bed, the sowing and harvest dates, the plants and the surface area, and the rotation status. From the actions of each row you can edit, duplicate or delete.</p>
+
+  <figure>
+    <img src="captures/desktop-plan-list.png" alt="Surco Crop Plan List View">
+    <figcaption><strong>List view.</strong> The table allows you to review dates, plants and surface area at a glance, and detect rotation notices next to the crop.</figcaption>
+  </figure>
+
+  <h2>Search, filter and change views</h2>
+  <ul>
+    <li><strong>Search:</strong> The search field filters by crop, variety, family or bed.</li>
+    <li><strong>Filter by plot:</strong> The “All Plots” selector reduces the plan to a specific plot.</li>
+    <li><strong>Change view:</strong> The “Schedule” and “List” buttons toggle between the two displays. On mobile, the list view uses cards so you don't have to scroll horizontally.</li>
+    <li><strong>Counter:</strong> On the right are the number of sowings and the total filtered area.</li>
+  </ul>
+
+  <h2>on mobile</h2>
+  <p>On a small screen the plan opens by default the list view with cards. The schedule is available in the same selector, but scrolls horizontally. Edit, duplicate and delete buttons are on each card.</p>
+
+  <h2>Actions on a sowing</h2>
+  <p>The pencil, copy, and trash icons on each row or card correspond to edit, duplicate, and delete. The actions are the same as in the new planting form; delete always asks for confirmation.</p>
+
+  <h2>Batch editing</h2>
+  <p>Press <strong>Select</strong> to activate the sowing boxes. Check the ones you want and use the top bar to apply a common change:</p>
+  <ul>
+    <li><strong>Move to bed:</strong> changes the bed of all the selected ones.</li>
+    <li><strong>Change season:</strong> It moves the sowing to another season, adjusts the dates to the same day and month and also moves its related labor and costs.</li>
+    <li><strong>Move dates:</strong> advance or delay sowing and recalculate transplant and harvest.</li>
+    <li><strong>Delete:</strong> deletes the selected plantings after confirming. Their crops are eliminated; Your notes, tasks and costs are preserved as historical.</li>
+  </ul>
+  <p><strong>Select visible</strong> Marks all plantings that match the current search and filter. <strong>Cancel selection</strong> exits selection mode.</p>
+  <figure>
+    <img src="captures/desktop-plan-batch.png" alt="Surco crop plan batch editing">
+    <figcaption><strong>Batch editing.</strong> With a marked planting the action bar appears and the plan tools remain available.</figcaption>
+  </figure>
+
+  <h2>Export CSV and print/PDF</h2>
+  <p><strong>Export CSV</strong> Download a sheet with the crops you are viewing (the active season and the search and plot filters). The file uses a semicolon as a separator, UTF-8 and a decimal point, and opens directly in Excel or LibreOffice. <strong>Print / PDF</strong> opens the browser printout with a clean plan table; from the dialog you can save the result as PDF.</p>
+
+  <h2>Duplicate season</h2>
+  <p>The button <strong>Duplicate season</strong> copies all sowing from the active season to the destination season. The dates are set to the same day and month; The observations of each sowing and the applied itineraries are maintained. Notes from the notebook are not copied, nor are harvests, labor or costs, nor rest periods or green manures. When finished, Surco changes to the destination season so you can see the result.</p>
+  <figure>
+    <img src="captures/desktop-duplicate-season.png" alt="Dialogue to duplicate a season in Surco">
+    <figcaption><strong>Duplicate season.</strong> Indicates the destination season; Surco copies the plan and recalculates the dates.</figcaption>
+  </figure>
+
+  <h1 id="s8" class="section-title" data-toc-num="8" data-toc-title="Calendar"><span class="section-num">8</span> Calendar</h1>
+  <p class="lead">The calendar translates the plan into a monthly view. It serves to see at a glance what needs to be done each week and what crops are in harvest.</p>
+
+  <h2>Browse by month</h2>
+  <p>In the header the arrows appear to go to the previous or next month, the name of the month and the button <strong>Today</strong>, which returns to the current month. The calendar month is independent of the active season.</p>
+  <p>The selectors on the bar allow you to filter by plot and by type of event: sowing, transplanting, planting, harvesting or tasks. The legend below indicates the color of each type.</p>
+
+  <h2>Read the calendar</h2>
+  <ul>
+    <li><strong>Nursery:</strong> date of transfer to nursery.</li>
+    <li><strong>Sowing:</strong> direct planting (or nursery shown as event).</li>
+    <li><strong>Transplant:</strong> Transplant date of a sowing that went through the nursery.</li>
+    <li><strong>Planting:</strong> placing a purchased seedling in the bed.</li>
+    <li><strong>Start and end of harvest:</strong> the ends of the collection window.</li>
+    <li><strong>Task:</strong> manual task or task generated by an itinerary with that date.</li>
+    <li><strong>Color bands:</strong> At the bottom of each day thin bands are shown for the crops that are in harvest that day.</li>
+  </ul>
+  <p>On mobile, text labels are replaced with colored dots so that the days remain legible; When you touch one day you see the complete detail.</p>
+
+  <h2>See the details of a day</h2>
+  <p>Tap a day on the calendar. A window opens with all the events of that date, the crops that are in harvest and a button to edit each sowing. From that same detail you can add a task for that day with <strong>Add task</strong>.</p>
+
+  <figure>
+    <img src="captures/desktop-calendar.png" alt="Surco monthly calendar">
+    <figcaption><strong>Calendar.</strong> Manual tasks appear as gray events; The crops show nurseries, transplants, plantations and harvests with their colors. Days of another month are grayed out.</figcaption>
+  </figure>
+
+  <h1 id="s9" class="section-title" data-toc-num="9" data-toc-title="Tasks and itineraries"><span class="section-num">9</span> Tasks and itineraries</h1>
+  <p class="lead">Tasks turn the plan into concrete work. Surco automatically generates the milestones for each sowing, allows you to add repeatable manual tasks, postpone them and export them to the calendar, and offers itineraries to repeat care routines with dates related to each sowing.</p>
+
+  <h2>Automatic tasks</h2>
+  <p>For each sowing of the active season, Surco creates tasks on the calculated dates:</p>
+  <ul>
+    <li><strong>Sowing in nursery</strong> if the seedling is made at home; <strong>direct sowing</strong> whether the startup type is direct; <strong>plantation</strong> if the seedling is purchased.</li>
+    <li><strong>Transplant</strong> when there is a nursery.</li>
+    <li><strong>Start harvest</strong> at the beginning of the harvest window.</li>
+    <li><strong>Finish harvest</strong> at the end of the window, if the duration is greater than zero.</li>
+  </ul>
+  <p>If you edit the planting, the tasks are recalculated. If you delete the planting, its tasks stop showing. The status of completed tasks is saved separately.</p>
+  <p>In addition to these milestones, each itinerary applied to a sowing adds its own tasks with the date resulting from its milestone and its displacement. Itinerary tasks are displayed with the crop icon and the itinerary name on the detail line.</p>
+
+  <h2>Manual tasks</h2>
+  <p>Press <strong>New task</strong>, write a title, choose a date and add notes if you want. Manual tasks are crop and season independent: they appear in any active season and can be deleted from their queue.</p>
+
+  <h2>Repeat, snooze and export</h2>
+  <p>In a manual task you can choose <strong>repeat</strong>: do not repeat, every day, every week, every two weeks or every month, with an optional deadline. When you mark it as done, Surco automatically creates the next occurrence; If you undo the mark and the next one is still pending, it is removed. The actual completion date is displayed on the completed task.</p>
+  <p>The buttons <strong>+1d</strong> and <strong>+7d</strong> They postpone a day or a week. In automatic tasks, a postponed date is saved without modifying the sowing; In the manuals the date is changed directly. The button <strong>Export .ics</strong> Download the season's pending tasks to import them into your mobile or computer calendar.</p>
+
+  <h2>Itineraries: task templates</h2>
+  <p>An itinerary is a set of tasks that applies to one or several crops. Unlike manual tasks, their dates are not written by hand: each task is defined with respect to a planting milestone and a number of days before or after. Thus, the same routine works for sowing with different dates.</p>
+  <ul>
+    <li><strong>Milestone:</strong> sowing in the nursery, moving to the bed, beginning of harvest or end of harvest.</li>
+    <li><strong>Step to the bed:</strong> use the transplant if the sowing went through the nursery; If not, the date of direct sowing or planting.</li>
+    <li><strong>Displacement:</strong> 0 for the same day, a positive number for after the milestone and a negative number for before.</li>
+    <li><strong>Non-existent milestone:</strong> If a planting does not have that milestone, the task is skipped for it.</li>
+  </ul>
+
+  <figure>
+    <img src="captures/desktop-itineraries.png" alt="View of Surco itineraries with tasks related to planting">
+    <figcaption><strong>Itineraries.</strong> Each card brings together your tasks, with the offset and milestone on which the date is based. The example "Tomato care" includes one task before moving to the bed and several afterward.</figcaption>
+  </figure>
+
+  <h2>Create an itinerary and its tasks</h2>
+  <ol>
+    <li>Open <strong>Itineraries</strong> and press <strong>New itinerary</strong>.</li>
+    <li>Write a name and, if you want, a description. Press <strong>Create itinerary</strong>.</li>
+    <li>On the itinerary card, tap <strong>Add task</strong>.</li>
+    <li>Write the title, choose the milestone, relationship (before or after), days apart, and optionally notes.</li>
+    <li>Repeat the process to add more tasks. You can edit or delete each one from its row.</li>
+  </ol>
+  <p>The pencil, copy and trash buttons on the card header allow you to edit, duplicate or delete the entire itinerary. When you delete an itinerary, its tasks are removed from the plantings that had it applied.</p>
+
+  <figure>
+    <img src="captures/desktop-itinerary-task.png" alt="Form to add a task to a Surco itinerary">
+    <figcaption><strong>New itinerary task.</strong> The form combines a milestone, a before/after ratio, and a number of days; The result will be a specific date for each sowing.</figcaption>
+  </figure>
+
+  <h2>Apply an itinerary</h2>
+  <p>From the itinerary card, tap <strong>Apply</strong>. A list opens with the crops of the active season; mark those that should receive the itinerary and press <strong>Save application</strong>. If you uncheck a planting, its tasks in that itinerary are no longer displayed. You can also mark or unmark itineraries in the planting form, in the "Task Itineraries" section.</p>
+
+  <figure>
+    <img src="captures/desktop-itinerary-apply.png" alt="Modal to apply an itinerary to several crops in Surco">
+    <figcaption><strong>Apply an itinerary.</strong> The sowings of the active season appear with their crop, variety, bed and date; those that already have the itinerary are shown marked.</figcaption>
+  </figure>
+
+  <p>The generated tasks appear in <strong>Tasks</strong>, in the <strong>calendar</strong> and in the <strong>summary</strong>, just like the other automatic tasks. If you change a planting date or edit the itinerary, the tasks are recalculated; the made mark is preserved. On the Tasks page, the button <strong>Itineraries</strong> open this section.</p>
+
+  <h2>list view</h2>
+  <p>The tasks are grouped into <strong>Overdue</strong>, <strong>Today</strong>, <strong>Next 7 days</strong>, <strong>Later</strong> and <strong>Completed</strong>. The filter selector allows <strong>Earrings</strong>, <strong>Today</strong>, <strong>Overdue</strong>, <strong>Next 7 days</strong>, <strong>All</strong> and <strong>Facts</strong>. Check the box to complete a task; If you uncheck it, it goes back to pending.</p>
+  <p>In automatic tasks, the title is a link that opens the corresponding seed. In manuals, the title opens the editing form. Manual tasks have a trash icon; The automatic ones are not deleted by hand because they depend on the sowing or the itinerary. Each pending row shows the buttons <strong>+1d</strong> and <strong>+7d</strong>.</p>
+
+  <figure>
+    <img src="captures/desktop-tasks.png" alt="Surco task list grouped by date">
+    <figcaption><strong>Tasks in list.</strong> The defeated ones are highlighted in red; Manual tasks, planting tasks, and routing tasks share the same view. Manuals show their repetition, can be postponed with +1d/+7d and are edited from the title.</figcaption>
+  </figure>
+
+  <h2>weekly view</h2>
+  <p>The button <strong>Week</strong> shows seven columns, from Monday to Sunday, with the tasks for each day. The side arrows allow you to move between weeks and <strong>This week</strong> returns to the current one. On mobile, the board scrolls horizontally. Status filters still work.</p>
+
+  <figure>
+    <img src="captures/desktop-tasks-week.png" alt="Weekly view of Surco tasks">
+    <figcaption><strong>Weekly view.</strong> Each column corresponds to a day; Tasks are placed on their date and can be marked as done from the card itself.</figcaption>
+  </figure>
+
+  <h2>Complete, undo and review</h2>
+  <p>Completed tasks go to <strong>Completed</strong> if the filter is set to “All” or “Done”. You can uncheck them to recover them. In a repeated task, completing it creates the next occurrence; the completed one retains its completion date. When you change the active season, the automatic tasks you see are those of that season; The manuals are still visible.</p>
+
+  <h1 id="s10" class="section-title" data-toc-num="10" data-toc-title="Rotations"><span class="section-num">10</span> Rotations</h1>
+  <p class="lead">The rotations view shows the history of each bed and warns when a botanical family repeats itself too soon. It is a planning aid, not an automatic agronomic rule.</p>
+
+  <h2>What does the view show?</h2>
+  <p>For each bed, four columns are shown with the last four seasons (the active season and the previous three). Each year card shows the crops and varieties that occupied the bed. The header indicates whether the rotation is correct or if there are warnings.</p>
+  <p>A summary appears at the top with the number of alerts for the season. Each alert links to the planting involved so you can edit it.</p>
+
+  <h2>How notice is calculated</h2>
+  <p>Surco compares the botanical family of the current planting with the plantings of the same bed in previous seasons. If you find an identical family in a season whose difference is less than the <strong>years before repeating a family</strong> configured in Settings (3 by default), displays a warning.</p>
+  <p>For example, if in Bed 2 there was pepper in 2026 and tomatoes are planned in 2027, both are Solanaceae and the difference is one year: the notice will appear. A warning does not block saving; It simply invites you to review the planning.</p>
+
+  <h2>What to do if a notice appears</h2>
+  <ul>
+    <li>Change the planting to another bed or to another season.</li>
+    <li>Choose a crop from a different family.</li>
+    <li>Check if the repeated rotation is intentional (for example, a short cycle crop or a specific management decision).</li>
+    <li>Set the number of years in <strong>Settings</strong> if your agronomic practices require another deadline.</li>
+  </ul>
+
+  <figure>
+    <img src="captures/desktop-rotations.png" alt="View of rotations by Surco bed">
+    <figcaption><strong>Rotations.</strong> The history by bed allows you to see the succession of families; Bed 2 shows the warning for repeating Solanaceae.</figcaption>
+  </figure>
+
+  <div class="callout warn">
+    <div class="callout-title">Rotation is a guide</div>
+    <p>The notice is based only on the botanical family and the bed. It does not consider specific crops, associations, green manures, soil pests or local conditions. Use it as a reminder and contrast your decisions with your experience or agronomic advice.</p>
+  </div>
+
+  <h1 id="s11" class="section-title" data-toc-num="11" data-toc-title="Seeds and seedlings"><span class="section-num">11</span> Seeds and seedlings</h1>
+  <p class="lead">The seeds and seedlings view translates the plan into three lists: seeds to buy, seedlings to produce at home, and seedlings to buy. Also, save the seed stock and the actual nurseries to know what you have and what you have sown in the trays.</p>
+
+  <h2>Royal nurseries</h2>
+  <p>Press <strong>Register nursery</strong> to score a real sowing in trays. The form asks for crop, variety, date, number of trays, cells per tray, seeds sown, hatched and transplanted; You can also add the transplant date and notes. Surco shows the percentage of birth and the planned transplant according to the seedling days of the crop.</p>
+  <p>The nurseries are shown on cards with their status: <strong>sown</strong>, <strong>Born</strong> or <strong>Transplanted</strong>. If the scheduled date has already passed and there is still no transplant, the card warns with "Transplant pending." The saved transplant date and note help reconstruct what happened next.</p>
+  <h2>Seed stock</h2>
+  <p>Press <strong>Add seed</strong> to register a lot: crop, variety, lot or envelope, quantity in grams or seeds, supplier, expiration date and notes. Stock is discounted from purchase lists: columns <strong>In stock</strong> and <strong>To buy</strong> They show what you already have and what is missing. If the lot is in seeds, Surco converts it to grams using the seeds per gram of the crop.</p>
+  <p>The stock is independent of the season; The nurseries are shown with their season. You can edit or delete batches and nurseries from their own cards or rows.</p>
+  <figure class="figure-medium">
+    <img src="captures/desktop-seeds-stock.png" alt="Surco seed stock">
+    <figcaption><strong>Real nursery and stock.</strong> Each nursery card includes the sowing, the birth, the transplants and the planned transplant; seed lots discount what is available from the purchase list.</figcaption>
+  </figure>
+
+  <h2>What shows</h2>
+  <p>The header summarizes the total amounts for the season. Below are three lists:</p>
+  <ul>
+    <li><strong>Seeds to buy:</strong> brings together direct sowing and home-made seedlings. Shows the necessary seeds, the available stock and the remaining grams to buy.</li>
+    <li><strong>Seedlings to produce:</strong> Includes only home-made seedlings. It shows the plants needed, the plants to start, the trays, the seeds and what is left to buy.</li>
+    <li><strong>Seedlings to buy:</strong> includes only plantings whose starting type is purchased seedling.</li>
+  </ul>
+  <p>The lists are grouped by crop and variety. The source columns indicate which crops contribute each amount, and the status of each row warns if any data is missing from the catalog.</p>
+
+  <figure>
+    <img src="captures/desktop-seeds-lists.png" alt="Surco seed and seedling lists">
+    <figcaption><strong>Generated lists.</strong> The three lists generate themselves from the plan and discount the available stock; the search and print button are at the top.</figcaption>
+  </figure>
+
+  <h2>How to calculate</h2>
+  <ul>
+    <li><strong>Seeds to buy:</strong> plants × seeds per stroke, rounded up, and then the reserve configured in the crop is added.</li>
+    <li><strong>Seedlings to start:</strong> the necessary plants are divided by <code>1 − pérdida de semillero / 100</code> and is rounded up.</li>
+    <li><strong>Trays:</strong> The seedlings to be started are divided by the cells of the culture tray and rounded upwards.</li>
+    <li><strong>Grams:</strong> The seeds to buy are divided by the seeds per gram of the crop.</li>
+    <li><strong>To buy:</strong> The available stock of the crop or variety is subtracted from the necessary grams. If the stock covers everything, the row appears as “Covered with stock”.</li>
+  </ul>
+  <p>In direct sowing, the necessary plants are used. In home-grown seedlings, the seedlings to be started are used, which already include the loss. Purchased seedlings do not need seeds or trays: just seedlings.</p>
+
+  <h2>Search, review and print</h2>
+  <ul>
+    <li><strong>Search:</strong> Filter the lists, stock and nurseries by crop, variety or family.</li>
+    <li><strong>Review:</strong> If a crop does not have seeds per gram or tray cells, the view displays a warning and the row indicates “Missing data.” Edit those values ​​in the crop catalog.</li>
+    <li><strong>Print/PDF:</strong> opens the browser printout with clean lists, stock and nurseries, without menus or controls; from the dialog you can save the result as PDF.</li>
+  </ul>
+
+  <div class="callout">
+    <div class="callout-title">Advice</div>
+    <p>Check the catalog before buying: seeds per gram, seeds per punch, reserve, cells per tray and nursery loss change a lot between varieties and growing conditions. If you use purchased seedlings, it is enough to indicate that type of start when planting so that they appear in the list of seedlings.</p>
+  </div>
+
+  <h1 id="s12" class="section-title" data-toc-num="12" data-toc-title="Harvests, sales and costs"><span class="section-num">12</span> Harvests, sales and costs</h1>
+  <p class="lead">The harvest view shows what you have collected from each sowing, compares it with the estimated yield and allows you to write down the sale price. The Sales section imports actual sales from Huerto Mercadillo and assigns them to your crops. The Labor and costs section takes advantage of these work times and adds labor, expenses and an economic summary by crop. The seasonal report brings together profitability, graphs and the printable document.</p>
+
+  <h2>What shows</h2>
+  <p>The upper part summarizes the kilos harvested, the work time, the number of records and the crops harvested. Three blocks appear below:</p>
+  <ul>
+    <li><strong>Kilos per crop:</strong> Comparative bars with the total harvested in kg or g.</li>
+    <li><strong>Planting yield:</strong> estimated yield, harvested, percentage of progress and work time for each sowing.</li>
+    <li><strong>Recorded harvests:</strong> detail of each collection, with date, quantity, income, quality, time and notes.</li>
+  </ul>
+
+  <figure>
+    <img src="captures/desktop-harvests.png" alt="View of Surco harvests with the history of all seasons">
+    <figcaption><strong>Harvests.</strong> The capture shows the history of all seasons: summary, kilos per crop and yield per sowing.</figcaption>
+  </figure>
+
+  <h2>Record a harvest</h2>
+  <ol>
+    <li>Press <strong>New harvest</strong> in this view or <strong>Record harvest</strong> in the summary.</li>
+    <li>Choose the <strong>sowing</strong> to which the collection belongs.</li>
+    <li>Indicates the <strong>date</strong>, the <strong>quantity</strong> and the <strong>unit</strong> (kg, g, units, bundles or liters).</li>
+    <li>Optionally, indicate the <strong>sale price</strong>, choose the <strong>quality</strong>, notes the <strong>working time</strong> in minutes and write notes.</li>
+    <li>Press <strong>Record harvest</strong>. The view updates with the new totals and actual performance.</li>
+  </ol>
+  <p>The form shows the harvest window of the sowing, the estimated yield and what has already been harvested. If the date falls outside the expected window, a warning appears, but you can still save. In kg and grams the price is interpreted as €/kg; in units, bunches or liters, as €/unit. If you leave the price empty, the indicative price of the crop is used for crops in kg or g.</p>
+
+  <figure>
+    <img src="captures/desktop-harvest-modal.png" alt="Form to register a harvest in Surco">
+    <figcaption><strong>New harvest.</strong> The form relates the harvest to a sowing and shows the estimated yield and what has been harvested so far.</figcaption>
+  </figure>
+
+  <h2>Units and actual performance</h2>
+  <p>Kilograms and grams are converted to kilos and compared to the estimated crop yield. Units, bundles, and liters are saved and displayed, but are not converted to kilos or included in the progress percentage. The percentage is indicative if the campaign has not yet ended. Income is calculated with the price of the harvest: in kg or g, the kilos are multiplied by €/kg; in the rest of the units, the amount per €/unit.</p>
+
+  <h2>Filter, search and print</h2>
+  <ul>
+    <li><strong>Season:</strong> The filter allows you to see only the active season or all seasons. Example crops from the demonstration garden are in earlier seasons; If the active season has no records, press <strong>See all seasons</strong>.</li>
+    <li><strong>Search:</strong> Filter by crop, variety, bed, quality, notes or date.</li>
+    <li><strong>Export CSV:</strong> download the vintages you are viewing, including those from all seasons if that filter is active; The CSV includes price and revenue.</li>
+    <li><strong>Print/PDF:</strong> prints the summary and tables without menus or controls; from the browser dialog you can save the result as PDF.</li>
+  </ul>
+
+  <h2>Edit and delete</h2>
+  <p>The pencil and trash icons on each row or card allow you to edit or delete a crop. If you delete a crop, its recorded crops are also deleted after confirmation.</p>
+
+  <h2>Labor and costs</h2>
+  <p>The section <strong>Labor and costs</strong> It brings together two types of registration: work and expenses. The work time that you already record in the harvests is automatically valued with the general Adjustments rate, so there is no need to re-enter it as labor.</p>
+  <ol>
+    <li>Open <strong>Labor and costs</strong> on the menu.</li>
+    <li>Press <strong>New work</strong>, enter a description, the date, minutes, and hourly rate. You can link it to a sowing or leave it as a general task. The form displays the estimated cost before saving.</li>
+    <li>Press <strong>New cost</strong>, choose the category, write the description and the amount and, if you want, link the expense to a seed.</li>
+    <li>Check the <strong>Summary by crop</strong>: hours, labor, other costs, total, kilos harvested and cost per kilo when there are kilos registered.</li>
+  </ol>
+  <p>Non-planting expenses are grouped as <strong>General</strong>. The expenses and labor linked to a crop are assigned to the cultivation of that crop. Pencils and trash cans allow each record to be edited or deleted. The crop labor rate and the default new labor rate are changed in <strong>Settings</strong>.</p>
+  <p>The buttons <strong>Export CSV</strong> and <strong>Print / PDF</strong> They allow you to carry the detail or the printed view. The CSV includes labor, costs and harvest work grouped by crop; printing hides controls and actions.</p>
+  <figure>
+    <img src="captures/desktop-costs.png" alt="Surco Labor and Cost View">
+    <figcaption><strong>Labor and costs.</strong> The job card includes the calculated harvest time; the expense group groups categories; The lower summary compares costs and kilos per crop.</figcaption>
+  </figure>
+  <p>When you delete a crop, its crops are deleted, but its labor and costs are preserved as historical records and continue to count toward the season total. <strong>Empty schedule</strong> It also eliminates labor and costs.</p>
+
+  <h2>Market Garden Sales</h2>
+  <p>The section <strong>Sales</strong> allows you to incorporate Huerto Mercadillo's real sales into Surco without re-keying them. There are two ways: the <strong>local connection</strong> between both apps on the same device and the <strong>JSON backup</strong>.</p>
+
+  <h2>Local connection with Huerto Mercadillo</h2>
+  <p>If you use Huerto Mercadillo and Surco on this same device and browser, you can connect the two apps without exporting files.</p>
+  <ol>
+<li>Open <strong>Market Garden</strong> and enter <strong>Settings → Surco</strong>. The tab <strong>Surco</strong> appears second, also in billing mode.</li>
+    <li>Active <strong>Share sales with Surco</strong>. The card will show the latest post, invoices and products.</li>
+    <li>Open Surco, go to <strong>Sales</strong> and check that the card <strong>Market Garden in this device</strong> appears as <strong>Connected</strong>.</li>
+<li>Press <strong>Sync now</strong> if you want to force reading. Surco also synchronizes when you open the app and when Huerto Mercadillo publishes a change.</li>
+</ol>
+<p>In the Huerto Mercadillo demo the tab <strong>Surco</strong> is shown disabled, so as not to mix test data. In the real app it is activated from that same tab.</p>
+  <p>The connection is local: it works on the same device and browser, and does not travel between tablets. Share simplified invoices and normal invoices, their lines, the products and the name of the customer that appears on each invoice. It does not share full clients, cash or PIN. If an invoice is modified or canceled in Huerto Mercadillo, Surco updates or withdraws its lines.</p>
+  <p>The Sales card indicates the last publication and allows synchronization. JSON import is still available as a manual alternative and as an offline backup.</p>
+  <figure>
+    <img src="captures/desktop-hm-surco.png" alt="Huerto Mercadillo adjustments with the local connection with Surco">
+    <figcaption><strong>Market Garden → Surco.</strong> The local connection is activated in Settings → Surco and publishes simplified and normal invoices and products.</figcaption>
+  </figure>
+  <figure>
+    <img src="captures/desktop-sales-bridge.png" alt="Surco Sales Section with local connection to Huerto Mercadillo">
+    <figcaption><strong>Connected sales.</strong> Surco shows connection status, last post, and imported sales.</figcaption>
+  </figure>
+
+  <h2>Import the JSON copy</h2>
+  <p>The <strong>JSON backup</strong> Huerto Mercadillo includes each product line; Your sales CSV export only contains totals per invoice and does not allow you to assign products to crops.</p>
+  <ol>
+    <li>In Huerto Mercadillo, enter <strong>Settings → Data</strong> and press <strong>Export copy</strong>. Save the JSON file.</li>
+    <li>In Surco, open <strong>Sales</strong> and press <strong>Import JSON copy</strong>. Select the JSON file.</li>
+    <li>Surco imports each sales line, groups the products and automatically assigns them to crops when it recognizes the name (for example, “Oakleaf Lettuce” is assigned to Lettuce with the variety Oakleaf).</li>
+    <li>Check the table <strong>Assign products to crops</strong>. If a product has not been recognized, choose its cultivation and, if you want, its variety. The change applies to all lines of that product.</li>
+  </ol>
+  <p>In manual import, sales are imported only once: if you upload the same copy again, Surco skips the lines that already exist. The button <strong>Empty sales</strong> It eliminates imported sales, but does not affect crops, plantings, harvests, costs or product allocations.</p>
+  <div class="callout">
+    <div class="callout-title">Local connection and Empty sales</div>
+    <p>If you empty the sales while the local connection with Huerto Mercadillo is still active, Surco will read the invoices again at the next synchronization. Deactivate before <strong>Share sales with Surco</strong> in Huerto Mercadillo if you don't want them to appear again.</p>
+  </div>
+  <p>Sales appear in the section <strong>Sales</strong> with their invoices, dates, amounts, payment method, client and assigned crop, and are added to the income of the <strong>season report</strong>. In the report they are shown by crop and by product; They are not distributed by bed because they come from Huerto Mercadillo. The assigned uncultivated products are grouped as <strong>Unassigned</strong> and they still count in the total.</p>
+
+  <h2>Prices, profitability and season report</h2>
+  <p>Each crop has a <strong>indicative sales price</strong> in the catalog, which is used as a backup in kg or g harvests without their own price. The most precise way is to indicate the price for each harvest. With this data, Surco calculates income, costs, <strong>gross margin</strong> and profitability per crop and per field. The general costs (those without planting or cultivation) are shown separately and are not distributed between beds.</p>
+  <p>Open <strong>season report</strong> in the System menu. Choose the season in the selector above to see:</p>
+  <ul>
+    <li>income, costs, gross margin and kilos harvested;</li>
+    <li>profitability per crop and per bed;</li>
+    <li>performance graphs, cost per crop, monthly evolution of harvests and completed tasks;</li>
+    <li>crop plan, harvests, costs and season notes;</li>
+    <li>the button <strong>Print / PDF</strong>, which prints the entire report without menus or controls.</li>
+  </ul>
+<p>The button <strong>Import prices</strong> accepts a CSV with header <code>cultivo;precio</code> or <code>producto;precio</code> (also separated by commas) and updates the indicative price of the crops that match by name. It is the easy way to take average prices from Huerto Mercadillo to Surco. To enter actual sales, use the section <strong>Sales</strong>, with the local connection or with the import of the JSON copy.</p>
+  <figure>
+    <img src="captures/desktop-report.png" alt="Surco season report with revenue, costs and gross margin">
+    <figcaption><strong>Season report.</strong> Header with the name of the orchard, economic indicators and profitability per crop.</figcaption>
+  </figure>
+  <figure>
+    <img src="captures/desktop-report-charts.png" alt="Surco Season Report Charts">
+    <figcaption><strong>Report graphics.</strong> Yield and cost per crop, monthly evolution of harvests and completed tasks.</figcaption>
+  </figure>
+
+  <h1 id="s13" class="section-title" data-toc-num="13" data-toc-title="Notebook, photos and notes"><span class="section-num">13</span> Notebook, photos and notes</h1>
+  <p class="lead">The notebook collects dated notes and optional photos. It is used to write down what you observe in the garden, an incident, a treatment or the result of a work, and to keep the image next to the note.</p>
+
+  <h2>What does each note store?</h2>
+  <p>Each note has a date, a title, a text and, if you want, a photo. You can also link it to a specific planting or leave it as a general note. The notes are ordered from the most recent to the oldest and the counter in the header summarizes how many there are and how many have a photo.</p>
+  <p>The linked notes show the crop, variety and bed. The general ones appear with the label "General note." Example notes from the demonstration garden are in previous seasons.</p>
+
+  <figure>
+    <img src="captures/desktop-notebook.png" alt="Surco field notebook with dated notes and photo">
+    <figcaption><strong>Notebook.</strong> The featured note has a photo and is linked to a planting; The rest of the notes are ordered by date and can be general or linked.</figcaption>
+  </figure>
+
+  <h2>Create a note</h2>
+  <ol>
+    <li>In <strong>Notebook</strong>, press <strong>New note</strong>.</li>
+    <li>Indicate the date and, if you want, choose the related planting.</li>
+    <li>Write a title and the text of the observation.</li>
+    <li>If you want to attach a photo, click <strong>Select file</strong>, choose the image and wait for the preview to appear.</li>
+    <li>Press <strong>Save note</strong>.</li>
+  </ol>
+  <p>If you choose a planting, the note will show a link <strong>See sowing</strong> to open your file. If you leave the planting empty, the note is saved as a general note.</p>
+
+  <figure>
+    <img src="captures/desktop-notebook-modal.png" alt="Form to create a note with a photo in Surco">
+    <figcaption><strong>New note.</strong> The form allows you to link the note to a planting, write the text and prepare a photo before saving.</figcaption>
+  </figure>
+
+  <h2>Photos</h2>
+  <p>Surco compresses the image in the browser before saving it: it reduces the largest side to 900 px and converts it to JPEG. The preview appears on the form and you can remove it with <strong>Remove photo</strong> before saving. In the list, tap a thumbnail to open the enlarged photo; From the viewer you can edit the note again.</p>
+  <p>Photos are saved in <strong>IndexedDB</strong> and are loaded when you open the application; local storage only keeps your reference. The JSON copies include the notes and photos, and when imported they are saved back to IndexedDB. If you delete a note, the photo is no longer displayed, although its file can be preserved so as not to break previous copies and restorations. The original image and its EXIF ​​metadata are not preserved.</p>
+
+  <figure>
+    <img src="captures/desktop-notebook-photo.png" alt="Viewer of a photo of Surco's notebook">
+    <figcaption><strong>Enlarged photo.</strong> Clicking on the thumbnail opens the full image with the date, the linked planting, and the note text.</figcaption>
+  </figure>
+
+  <h2>Search, filter, edit and delete</h2>
+  <p>The search field filters by title, text, planting or date. The selector allows you to see all the notes, only those with a photo or only those without. The pencil and trash icons on each card allow you to edit or delete the note and its photo.</p>
+
+  <h2>Notes and plantings</h2>
+  <p>When deleting a sowing, its notes are not deleted: the crop and the bed are separated and preserved as a historical reference. If you delete a plot, a bed or a crop that contains crops, its notes are also preserved. <strong>Empty schedule</strong> Yes, it eliminates the entire notebook, along with sowing, harvesting, work, costs, tasks, rest periods and green manures.</p>
+
+  <h1 id="s14" class="section-title" data-toc-num="14" data-toc-title="Local climate"><span class="section-num">14</span> Local climate</h1>
+  <p class="lead">The Climate section adapts Surco to the frost, forecast and season in your area. Surco does not change your sowing on its own: it shows you indicative windows and notifies you when a date is left out.</p>
+
+  <h2>What data do you use</h2>
+  <p>You can set the weather in two ways: with <strong>Open-Meteo</strong>, which calculates frost with historical data and downloads a seven-day forecast, or by hand, typing in frost dates and season. The profile is saved in the garden and goes into JSON copies and sync.</p>
+
+  <h2>Search a municipality with Open-Meteo</h2>
+  <ol>
+    <li>Write the name of the municipality, for example <strong>The Orotava</strong>. If you add a province with a comma, Surco will use the name before the comma.</li>
+    <li>Press <strong>Search and calculate</strong>.</li>
+    <li>Surco searches for the location, calculates the frost dates for the last ten years and downloads the seven-day forecast.</li>
+  </ol>
+  <p>Dates are shown as last likely frost, last certain frost, first probable frost, and first certain frost. In areas without frost, like much of the Canary Islands, it appears <strong>No frost</strong> and the start and end dates of the season are used.</p>
+
+  <h2>Adjust the weather manually</h2>
+  <p>Fill in the name of the place, mark <strong>No frost</strong> If applicable, write the last and first frosts as <code>MM-DD</code> and adjust the start and end of the season. Press <strong>Save manual weather</strong>. Manual mode does not make requests to the Internet.</p>
+
+  <h2>What you see in Climate</h2>
+  <ul>
+    <li><strong>Last and first frost</strong>, safe dates and frost-free days.</li>
+    <li><strong>Seven day forecast</strong> with minimum, maximum, rain and wind.</li>
+    <li><strong>Notices</strong> frost, intense heat or heavy rain.</li>
+    <li><strong>Growing windows</strong> for active season crops, with nurseries, transplants, direct sowing and autumn.</li>
+  </ul>
+  <p>The button <strong>Update forecast</strong> download time again. If the location was set with Open-Meteo, it retains frost dates; If there is no connection, Surco continues using the saved data.</p>
+
+  <h2>How it affects your crops</h2>
+  <p>When creating or editing a sowing, Surco compares the date with the recommended window and shows a warning if it is left out. <strong>Does not block sowing</strong>: you can continue, but you will know that the date is moving away from the indicative window.</p>
+  <p>The <strong>Summary</strong> displays a warning if the forecast calls for frost, heat or heavy rain. The <strong>Calendar</strong> Add a strip with the frosts and mark the expected frost days with a flake. The windows are calculated with the active season and the duration of the crop; They may change if you update the weather or change the season.</p>
+
+  <h2>When Surco connects</h2>
+  <p>The Open-Meteo consultation is only done when searching for a municipality or by clicking <strong>Update forecast</strong>. The location is sent to Open-Meteo at that time; the rest of the app continues to work offline. The downloaded data is saved on the device and in the JSON copy.</p>
+
+  <h2>Limitations</h2>
+  <p>The dates are indicative: they do not replace the local forecast or knowledge of the soil and microclimate. Surco does not predict pests, does not schedule irrigation and does not automatically adjust the dates of your plantings. The forecast depends on Open-Meteo and whether the device is connected when you press update.</p>
+  <figure>
+    <img src="captures/desktop-climate.png" alt="Local climate section of Surco with frost, forecast and cultivation windows">
+    <figcaption><strong>Local climate.</strong> Frost summary, seven-day forecast and growing windows for the active season.</figcaption>
+  </figure>
+  <figure>
+    <img src="captures/desktop-planting-climate.png" alt="Weather notice on the new planting form">
+    <figcaption><strong>Notice on planting.</strong> Surco warns if the date falls outside the climatic window, but allows it to continue.</figcaption>
+  </figure>
+
+  <h1 id="s15" class="section-title" data-toc-num="15" data-toc-title="Settings, data and backups"><span class="section-num">15</span> Settings, data and backups</h1>
+  <p class="lead">The Settings section brings together the configuration of the garden, the installation of the app and the management of your data. Surco saves automatic local copies and allows you to export a JSON copy; You can optionally share an encrypted copy with your own WebDAV server.</p>
+
+  <h2>your garden</h2>
+  <p>You can change the <strong>farm name</strong>, which appears in the top bar and in the summary, the <strong>years before repeating a family</strong>, which control the rotation warnings, and the <strong>cost per hour of work</strong>, which is used to value crops and as a default rate for new work. Press <strong>Save settings</strong> to apply the changes.</p>
+
+  <h2>Install and use offline</h2>
+  <p>This shows the install button when the browser offers it, or the button <strong>How to install Surco</strong> with instructions for computer, Android and iPhone. The card also remembers that the app can work offline and that the data is saved in the browser.</p>
+
+  <h2>Backups</h2>
+  <ul>
+    <li><strong>Export copy:</strong> download a file <code>surco-copia-AAAAMM-DD.json</code> with the entire state: plots, beds, catalog, varieties, sowing, itineraries, harvests, tasks, costs, notes, tasks, seed stock, nurseries and adjustments.</li>
+    <li><strong>Import copy:</strong> select an exported JSON. Surco asks for confirmation before replacing the current data. The import completely replaces the state.</li>
+    <li><strong>Restore data example:</strong> Replaces everything with the example garden, including the catalogue, associations, itineraries, tasks, costs, notes, harvests, rest periods, green manures, stock and sample nurseries. Use it if you want to test again or if you have made testing changes.</li>
+    <li><strong>Empty schedule:</strong> eliminates plots, beds, sowing, harvests, tasks, costs, notebook notes, tasks, rest periods, green manures, seeds in stock and nurseries, but preserves the catalogue, associations, itineraries and settings. It is the option to start with your real garden after trying the example.</li>
+  </ul>
+
+  <h2>Automatic copies and storage</h2>
+  <p>In addition to manual export, Surco saves a local copy before changes to the browser's IndexedDB storage. The last eight are preserved; you can view and restore them from <strong>View automatic copies</strong>. Automatic copy protects against accidental change, but it is not a substitute for a copy outside the browser: if you delete the data in the browser, it is also lost.</p>
+  <p>The card shows the date of the last manual copy and the last automatic copy. If the manual copy is more than 30 days old, a warning appears. The button <strong>Protect storage</strong> asks the browser not to delete data due to lack of space and displays current usage.</p>
+
+  <h2>Optional and shared WebDAV sync</h2>
+  <p>If you use Nextcloud, ownCloud, or another WebDAV server, you can share an encrypted copy of Surco between multiple devices or people. Enter the full URL of the remote file, the user, password or token, a passphrase of at least eight characters, and, if desired, a username. Brand <strong>Automatic sync</strong> so that Surco synchronizes when opening and every five minutes while it is open.</p>
+  <p>The button <strong>Sync now</strong> downloads the remote copy, merges it with the local one and uploads the result. The merger is done by entity: plots, beds, crops, sowing, harvesting, work, costs, notes, tasks, seeds, nurseries, sales and assignments. If two people modify the same thing, the most recent modification wins; deletions also spread. If another device changes the file during the upload, Surco redownloads and merges before retrying.</p>
+  <p>The remote file is encrypted with AES-GCM and can only be opened with the phrase. The URL, username, password and phrase are saved only in this browser; they are not included in the JSON copies. Surco does not create accounts or permissions: all people who share the URL and phrase work on the same copy. The buttons <strong>Upload local copy</strong> and <strong>Download and replace</strong> They are manual emergency operations; the second replaces local data after commit, so export a copy first if you want to keep what you have.</p>
+  <div class="callout info">
+    <div class="callout-title">Before cloud sharing</div>
+    <p>Use a passphrase that you don't reuse on other sites, and share it only with people who need to edit the garden. Synchronization is not in real time: each device must press <strong>Sync now</strong> or wait for the next automatic sync to see others' changes.</p>
+  </div>
+  <figure>
+    <img src="captures/desktop-settings-sync.png" alt="Surco settings with automatic copies and WebDAV synchronization">
+    <figcaption><strong>Settings and synchronization.</strong> On the left, status of the last copy and access to automatic copies; on the right, shared WebDAV cloud configuration, with manual and automatic synchronization.</figcaption>
+  </figure>
+
+  <h2>Your data</h2>
+  <p>The state is saved in the browser's local storage under the key <code>surco.state.v1</code>; notebook photos and automatic copies live in IndexedDB, and sync settings in a separate local key. There are no accounts or own server. WebDAV sync is optional and is only enabled if you configure it. If you clear your browser data, use another device, or uninstall the app without exporting, you won't be able to recover your garden. Export a copy regularly and save it outside the browser.</p>
+
+  <div class="callout info">
+    <div class="callout-title">Copy before experimenting</div>
+    <p>If you are emptying the schedule or importing a copy, export the current state first. Import and dump cannot be undone, and Surco does not save previous versions on the server.</p>
+  </div>
+
+  <h2>License</h2>
+  <p>© 2026 Yapci Rodríguez Martín. Surco is distributed under license <strong>M.I.T.</strong>. The full text is in the file <code>LICENSE</code> of the package and in <code>SURCO APP/surco/LICENSE</code>; authorship and license summary are in <code>NOTICE</code>. It is a standalone application inspired by QROP and Brinjel; does not include code from those projects.</p>
+  <p>The card <strong>About</strong>, in Settings, shows the installed version of Surco, remembers the MIT license and offers the button <strong>View keyboard shortcuts</strong>.</p>
+
+  <h1 id="s16" class="section-title" data-toc-num="16" data-toc-title="Troubleshooting and good practices"><span class="section-num">16</span> Troubleshooting and good practices</h1>
+  <p class="lead">Most problems come from how the application is served or from misunderstandings about where data is stored. This section includes the most frequently asked questions and some recommendations for use.</p>
+
+  <h2>Good practices</h2>
+  <ul>
+    <li><strong>Start with the example and then empty.</strong> Testing the views with example data helps you understand the flow before loading your real garden.</li>
+    <li><strong>Adjust the catalog to your climate.</strong> The example days and frames are indicative; Edit them according to your experience and your area.</li>
+    <li><strong>Review the rotations each season.</strong> The notice is a guide; It does not replace your judgment.</li>
+    <li><strong>Plan the floor.</strong> Write down rest periods and green manures with realistic dates; The overlap notice will help you review the schedule.</li>
+    <li><strong>Use associations and sunlight as a guide.</strong> They are indicative recommendations; Contrast them with your experience and with the conditions of each bed.</li>
+    <li><strong>Review seed data.</strong> Before purchasing, check the seeds per gram, cells per tray, and nursery loss for each crop.</li>
+    <li><strong>Record harvests when they occur.</strong> Write down the quantity, unit and work time; so the actual performance will be more useful.</li>
+    <li><strong>Write down what you observe.</strong> A dated note with a photo is worth more than a souvenir; The notebook is used to compare seasons.</li>
+    <li><strong>Use itineraries for routines.</strong> If you repeat staking, watering or weeding, create an itinerary and apply it to the sowing; The dates recalculate themselves.</li>
+    <li><strong>Export a copy frequently.</strong> Do this before changing browsers, devices, or clearing data.</li>
+    <li><strong>Install the app if you are going to use it in the field.</strong> This way it works offline and opens as a standalone application.</li>
+    <li><strong>Change the season correctly.</strong> If you don't see a planting or task, check the active season in the top bar first.</li>
+  </ul>
+
+  <h2>Troubleshooting</h2>
+  <table class="table table-compact">
+    <thead>
+      <tr>
+        <th>Problem</th>
+        <th>What to check</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>The application does not open.</td><td>Check that the local server is up and that you are entering via the URL shown in the terminal (by default <code>http://127.0.0.1:4173/</code>), not opening <code>index.html</code> as file.</td></tr>
+      <tr><td>The port is busy.</td><td>The server tests the following ports and displays the URL in the terminal. You can also set it with the variable <code>PORT</code> before booting: on macOS or Linux, <code>PORT=4180 node serve.mjs</code>; in PowerShell, <code>$env:PORT=4180; node serve.mjs</code>.</td></tr>
+      <tr><td>The Install button does not appear.</td><td>Wait a few seconds for the service worker to activate, use Chrome or Edge and check the browser menu. On iPhone you have to use Safari and add it to the home screen.</td></tr>
+      <tr><td>On iPad or iPhone the keyboard does not appear.</td><td>Tap the field after opening the form. Surco prevents automatic focusing of fields on iPad and iPhone so that iOS shows the keyboard. In single-line fields, press Enter to close the keyboard; in text areas, Enter makes a line break. If it still doesn't exit, check that a physical keyboard is not connected and that the on-screen keyboard is activated.</td></tr>
+      <tr><td>Does not work offline.</td><td>Open it at least once online and reload so that the service worker saves the files. On another device, make sure you're on HTTPS.</td></tr>
+      <tr><td>I have lost the data.</td><td>Try first <strong>Settings → View automatic copies</strong> and restore the last one that interests you. If it does not exist, import the last exported JSON copy. Without a copy it cannot be recovered: the data never left the browser.</td></tr>
+      <tr><td>I don't want to start with the example.</td><td>Choose <strong>Start my garden from scratch</strong> in the welcome. If you are already in the example, use <strong>Settings → Empty schedule</strong> to preserve the catalog and the itineraries and delete the rest.</td></tr>
+      <tr><td>The tasks of a sowing do not appear.</td><td>Check the active season: automatic tasks are displayed for the planting season. The manuals are always shown.</td></tr>
+      <tr><td>The tasks of an itinerary do not appear.</td><td>Check that the itinerary is applied to the planting, that the active season is that of that planting, that the task has a milestone that exists in it and that the Tasks filter does not hide the pending tasks.</td></tr>
+      <tr><td>A rotation notice appears.</td><td>It is a recommendation, not a mistake. Change the bed, crop or season if necessary, or adjust the deadline in Settings.</td></tr>
+      <tr><td>No seeds or seedlings appear in the lists.</td><td>Check that the sowings are from the active season, that the crop has complete seed data and that the type of start is appropriate: direct sowing and the home-grown seedling generate seeds; The purchased seedling generates seedlings.</td></tr>
+      <tr><td>I don't see the example crops.</td><td>The Crops view shows the active season by default. Change the filter to <strong>all seasons</strong> or change the active season in the top bar.</td></tr>
+      <tr><td>Automatic copies do not appear.</td><td>They are created when you modify data for the first time. If the browser does not support IndexedDB, the card indicates this; use manual JSON copy.</td></tr>
+      <tr><td>I can't synchronize through WebDAV.</td><td>Check that the URL points to the file, that the server allows CORS and HTTPS, that the credentials are correct, and that the URL and passphrase are the same on all devices. Synchronization is not instant: press <strong>Sync now</strong> or wait for the next automatic sync.</td></tr>
+<tr><td>The local connection with Huerto Mercadillo does not appear.</td><td>Check that both apps are on the same device and browser, that the tab <strong>Surco</strong> is visible in Settings and that you have activated <strong>Settings → Surco → Share sales with Surco</strong>. If you still don't see it, use <strong>Import JSON copy</strong>.</td></tr>
+      <tr><td>Crop windows do not appear.</td><td>Set the weather first and make sure there are crops in the active season. The windows are indicative and may vary when the frost or forecast updates.</td></tr>
+      <tr><td>The forecast is not updated.</td><td>Check that there is a connection and that the location has been set with Open-Meteo. Manual mode does not download forecast. If the device is offline, Surco keeps the last saved data.</td></tr>
+      <tr><td>Sowing appears outside the climatic window.</td><td>It is a warning, not a block. You can continue if microclimate or protection allows, change the date or review the frost dates in the climate profile.</td></tr>
+      <tr><td>The report does not show income.</td><td>Indicates the sales price of the crops or the indicative price of the crop. In kg and g the price is €/kg; in the rest of the units it is €/unit.</td></tr>
+      <tr><td>CSV prices are not imported.</td><td>Check that the file has a header <code>cultivo;precio</code> or <code>producto;precio</code> and that the names match the catalog.</td></tr>
+      <tr><td>I don't see the photos in the notebook.</td><td>Photos are loaded from IndexedDB when you open the app. Reload the page, check that the browser isn't blocking local storage, and use a JSON copy if you've changed devices.</td></tr>
+      <tr><td>No sun or association notices appear.</td><td>Check the sun exposure of the bed, the need for sun and the associations in the catalogue. If the crop does not share a bed and season with another, there will be no association notice.</td></tr>
+      <tr><td>Keyboard shortcuts do not open.</td><td>Press <strong>?</strong> outside of a text field and with the dialog closed. Help is also in Settings.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>quick glossary</h2>
+  <table class="table table-compact">
+    <thead>
+      <tr>
+        <th>Term</th>
+        <th>Meaning in Surco</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Season</strong></td><td>Planning year that groups sowing and tasks.</td></tr>
+      <tr><td><strong>Bed</strong></td><td>Physical crop area within a plot.</td></tr>
+      <tr><td><strong>Sunlight</strong></td><td>Light that a bed receives: full sun, semi-shade or shade.</td></tr>
+      <tr><td><strong>sowing</strong></td><td>Concrete crop in a bed, with variety, type of start, date, length, rows and days.</td></tr>
+      <tr><td><strong>Nursery</strong></td><td>Period prior to transplanting home-made seedlings.</td></tr>
+      <tr><td><strong>royal nursery</strong></td><td>Registration of a specific sowing in trays, with birth and transplant.</td></tr>
+      <tr><td><strong>Rest</strong></td><td>Planned period without cultivation in a bed.</td></tr>
+      <tr><td><strong>green fertiliser</strong></td><td>Crop planted to incorporate it into the soil and improve its fertility.</td></tr>
+      <tr><td><strong>Seed stock</strong></td><td>Saved seed lots, with quantity, unit, supplier and expiration date; They are discounted from shopping lists.</td></tr>
+      <tr><td><strong>Startup type</strong></td><td>Direct sowing, home-grown seedling or purchased seedling.</td></tr>
+      <tr><td><strong>seedling</strong></td><td>Young plant before transplanting. It can be made at home or purchased.</td></tr>
+      <tr><td><strong>plant</strong></td><td>Young plant already grown, ready to put in the bed; in the lists, refers to purchased seedlings.</td></tr>
+      <tr><td><strong>Tray</strong></td><td>Set of cells for raising seedlings; The number of cells is set in the crop.</td></tr>
+      <tr><td><strong>Seeds per gram</strong></td><td>Amount of seeds contained in one gram of the crop; It is used to convert seeds into grams.</td></tr>
+      <tr><td><strong>Recorded harvest</strong></td><td>Collection noted with date, quantity, unit, quality and associated sowing.</td></tr>
+      <tr><td><strong>Actual performance</strong></td><td>Kilos harvested (in kg or g) compared to the estimated sowing yield.</td></tr>
+      <tr><td><strong>Itinerary</strong></td><td>Task template that is applied to one or several crops.</td></tr>
+      <tr><td><strong>Planting milestone</strong></td><td>Reference date of an itinerary: nursery, transition to the bed, start or end of harvest.</td></tr>
+      <tr><td><strong>notebook note</strong></td><td>Dated note with title, text and optional photo; It can be linked to a sowing or be general.</td></tr>
+      <tr><td><strong>IndexedDB</strong></td><td>Browser storage where Surco saves photos and automatic copies.</td></tr>
+      <tr><td><strong>Transplant</strong></td><td>Moving from nursery to final bed.</td></tr>
+      <tr><td><strong>botanical family</strong></td><td>Group such as Solanaceae, Asteraceae or Fabaceae; basis of rotation notices.</td></tr>
+      <tr><td><strong>Crop association</strong></td><td>Pair of crops that get along well or badly in the same bed.</td></tr>
+      <tr><td><strong>Automatic task</strong></td><td>Task derived from a sowing or an applied itinerary; It cannot be erased by hand.</td></tr>
+      <tr><td><strong>Manual task</strong></td><td>User-created reminder, independent of crops.</td></tr>
+      <tr><td><strong>PWA</strong></td><td>Installable web application that can work offline.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout">
+    <div class="callout-title">And now, to plan</div>
+  <p>If it's your first time, choose how you want to start: with the example garden or from scratch with the wizard. In a few minutes you will have the map, the plan with batch editing and exports, the calendar, the repeatable tasks, the itineraries, the real nursery, the seed stock, the purchase lists, the harvest record, the soil agronomy, the notebook with photos, the profitability and the season report working. The rest is learned by trying.</p>
+  </div>
+
+</body>
+</html>
