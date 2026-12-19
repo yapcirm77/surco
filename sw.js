@@ -1,6 +1,6 @@
 /* Service worker de Surco: precache para funcionar sin conexión.
    Icono actualizado: bici-azada sobre cielo azul. */
-const CACHE_NAME = 'surco-v1.10.0-i18n-pilot-11';
+const CACHE_NAME = 'surco-v1.10.0-i18n-pilot-12';
 
 const ASSET_PATHS = [
   './',
