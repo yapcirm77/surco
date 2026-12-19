@@ -2638,7 +2638,7 @@ function readFileAsDataUrl(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(String(reader.result || ''));
-    reader.onerror = () => reject(new Error('No se pudo leer la foto.'));
+    reader.onerror = () => reject(new Error(t('notes.form.readPhotoFailed')));
     reader.readAsDataURL(file);
   });
 }
@@ -2655,7 +2655,7 @@ async function compressNotePhoto(file) {
   const image = await new Promise((resolve, reject) => {
     const img = new Image();
     img.onload = () => resolve(img);
-    img.onerror = () => reject(new Error('No se pudo interpretar la imagen.'));
+    img.onerror = () => reject(new Error(t('notes.form.interpretPhotoFailed')));
     img.src = dataUrl;
   });
   const render = (limit, quality) => {
@@ -2694,9 +2694,9 @@ function openNoteModal(noteId = null) {
   const photo = existing?.photo || '';
   openModal(formModal({
     form: 'note',
-    eyebrow: 'Cuaderno',
-    title: isEdit ? 'Editar nota' : 'Nueva nota',
-    subtitle: 'Fecha, texto y, si quieres, una foto. Puedes vincular la nota a una siembra o dejarla como apunte general.',
+    eyebrow: t('notes.title'),
+    title: isEdit ? t('notes.edit') : t('notes.new'),
+    subtitle: t('notes.form.subtitle'),
     body: `
       <input type="hidden" name="id" value="${esc(isEdit ? existing.id : '')}">
       <div class="form-grid form-grid-2">
@@ -2707,30 +2707,30 @@ function openNoteModal(noteId = null) {
         <label class="field">
           <span>${esc(t('ui.label.relatedPlanting'))}</span>
           <select name="plantingId" id="note-planting">
-            <option value="">Nota general</option>
+            <option value="">${esc(t('notes.general'))}</option>
             ${notePlantingOptions(state, existing?.plantingId || '')}
           </select>
         </label>
       </div>
       <label class="field">
         <span>${esc(t('ui.label.title'))}</span>
-        <input name="title" type="text" maxlength="100" required autocomplete="off" value="${esc(existing?.title || '')}" placeholder="Ej. Primeros frutos cuajados">
+        <input name="title" type="text" maxlength="100" required autocomplete="off" value="${esc(existing?.title || '')}" placeholder="${esc(t('notes.form.titlePlaceholder'))}">
       </label>
       <label class="field">
         <span>${esc(t('ui.label.text'))}</span>
-        <textarea name="text" rows="3" maxlength="4000" placeholder="Observaciones, incidencias, tratamientos...">${esc(existing?.text || '')}</textarea>
+        <textarea name="text" rows="3" maxlength="4000" placeholder="${esc(t('notes.form.textPlaceholder'))}">${esc(existing?.text || '')}</textarea>
       </label>
       <div class="note-photo-field">
-        <span class="field-label">Foto (opcional)</span>
+        <span class="field-label">${esc(t('notes.form.photoOptional'))}</span>
         <input id="note-photo-file" type="file" accept="image/*">
-        <small class="hint">Se recomienda una imagen de menos de 10 MB. Surco la comprime a ${esc(NOTE_PHOTO_MAX_SIDE)} px y la guarda en este dispositivo.</small>
+        <small class="hint">${esc(t('notes.form.photoHint', { size: NOTE_PHOTO_MAX_SIDE }))}</small>
         <input type="hidden" name="photo" value="${esc(photo)}">
-        <div id="note-photo-preview" class="note-photo-preview">${photo ? `<img src="${esc(photo)}" alt="Foto de la nota">` : '<span class="hint">Sin foto</span>'}</div>
-        <button type="button" class="btn btn-sm btn-soft" id="note-photo-clear" ${photo ? '' : 'hidden'}>Quitar foto</button>
+        <div id="note-photo-preview" class="note-photo-preview">${photo ? `<img src="${esc(photo)}" alt="${esc(t('notes.form.photoAlt'))}">` : `<span class="hint">${esc(t('notes.form.noPhoto'))}</span>`}</div>
+        <button type="button" class="btn btn-sm btn-soft" id="note-photo-clear" ${photo ? '' : 'hidden'}>${esc(t('notes.form.removePhoto'))}</button>
         <p class="hint" id="note-photo-status"></p>
       </div>
     `,
-    submitLabel: isEdit ? 'Guardar cambios' : 'Guardar nota',
+    submitLabel: isEdit ? t('forms.saveChanges') : t('notes.form.save'),
   }));
   wireNoteForm();
 }
@@ -2749,10 +2749,10 @@ function wireNoteForm() {
 
   const renderPreview = (value) => {
     if (value) {
-      preview.innerHTML = `<img src="${esc(value)}" alt="Foto de la nota">`;
+      preview.innerHTML = `<img src="${esc(value)}" alt="${esc(t('notes.form.photoAlt'))}">`;
       clearButton.hidden = false;
     } else {
-      preview.innerHTML = '<span class="hint">Sin foto</span>';
+      preview.innerHTML = `<span class="hint">${esc(t('notes.form.noPhoto'))}</span>`;
       clearButton.hidden = true;
     }
   };
@@ -2771,14 +2771,14 @@ function wireNoteForm() {
     if (!file) return;
     const serial = ++photoSerial;
     const previous = hiddenPhoto.value;
-    status.textContent = 'Preparando foto...';
+    status.textContent = t('notes.form.photoPreparing');
     submit.disabled = true;
     try {
       const compressed = await compressNotePhoto(file);
       if (serial !== photoSerial || !form.isConnected) return;
       hiddenPhoto.value = compressed;
       renderPreview(compressed);
-      status.textContent = `Foto lista (${Math.round(compressed.length / 1024)} KB aprox.).`;
+      status.textContent = t('notes.form.photoReady', { kilobytes: Math.round(compressed.length / 1024) });
     } catch (error) {
       if (serial !== photoSerial || !form.isConnected) return;
       status.textContent = '';
@@ -2803,15 +2803,15 @@ function openNotePhotoModal(noteId) {
   const planting = note.plantingId ? state.plantings.find((item) => item.id === note.plantingId) : null;
   const label = planting ? plantingLabel(state, planting) : (note.plantingLabel || '');
   openModal(`
-    ${modalHead('Cuaderno', note.title, `${formatDate(note.date, { year: true })}${label ? ` · ${label}` : ''}`)}
+    ${modalHead(t('notes.title'), note.title, `${formatDate(note.date, { year: true })}${label ? ` · ${label}` : ''}`)}
     <div class="modal-body">
       <div class="note-photo-full">
-        <img src="${esc(note.photo)}" alt="Foto de la nota: ${esc(note.title)}">
+        <img src="${esc(note.photo)}" alt="${esc(t('notes.photoAlt', { title: note.title }))}">
       </div>
       ${note.text ? `<p class="note-photo-caption">${esc(note.text)}</p>` : ''}
     </div>
     <div class="modal-foot">
-      <button type="button" class="btn btn-soft" data-action="edit-note" data-id="${esc(note.id)}">${icon('edit', 16)} Editar nota</button>
+      <button type="button" class="btn btn-soft" data-action="edit-note" data-id="${esc(note.id)}">${icon('edit', 16)} ${esc(t('notes.edit'))}</button>
       <button type="button" class="btn btn-ghost" data-action="close-modal">${esc(t('forms.close'))}</button>
     </div>
   `);
@@ -2828,10 +2828,10 @@ function openDayModal(date) {
           <li class="day-event type-tarea">
             <span class="day-event-icon">${cropIconContent(getCrop(state, event.cropId), 16)}</span>
             <div class="day-event-body">
-              <div class="day-event-title">${esc(event.title)}${event.done ? ' · Hecha' : ''}</div>
-              <div class="day-event-meta">Itinerario · ${esc(event.itineraryName || 'Tarea personalizada')}${event.bedName ? ` · ${esc(event.bedName)}` : ''}</div>
+              <div class="day-event-title">${esc(event.title)}${event.done ? esc(t('day.doneSuffix')) : ''}</div>
+              <div class="day-event-meta">${esc(t('day.itinerary'))} · ${esc(event.itineraryName || t('day.personalTask'))}${event.bedName ? ` · ${esc(event.bedName)}` : ''}</div>
             </div>
-            <button type="button" class="btn btn-sm btn-soft" data-action="edit-planting" data-id="${esc(event.plantingId)}">Editar</button>
+            <button type="button" class="btn btn-sm btn-soft" data-action="edit-planting" data-id="${esc(event.plantingId)}">${esc(t('day.edit'))}</button>
           </li>
         `;
       }
@@ -2840,7 +2840,7 @@ function openDayModal(date) {
           <span class="day-event-icon">${icon('checkSquare', 16)}</span>
           <div class="day-event-body">
             <div class="day-event-title">${esc(event.title)}</div>
-            <div class="day-event-meta">Tarea manual${event.done ? ' · Hecha' : ''}</div>
+            <div class="day-event-meta">${esc(t('day.manualTask'))}${event.done ? esc(t('day.doneSuffix')) : ''}</div>
           </div>
         </li>
       `;
@@ -2849,10 +2849,10 @@ function openDayModal(date) {
       <li class="day-event type-${event.type}">
         <span class="day-event-icon">${cropIconContent(getCrop(state, event.cropId), 16)}</span>
         <div class="day-event-body">
-          <div class="day-event-title">${esc(event.label)} · ${esc(event.cropName || 'Cultivo')}${event.varietyName ? ` <span class="muted">(${esc(event.varietyName)})</span>` : ''}</div>
-          <div class="day-event-meta">${esc(event.bedName || 'Sin bancal')}</div>
+          <div class="day-event-title">${esc(event.label)} · ${esc(event.cropName || t('day.cropFallback'))}${event.varietyName ? ` <span class="muted">(${esc(event.varietyName)})</span>` : ''}</div>
+          <div class="day-event-meta">${esc(event.bedName || t('day.noBed'))}</div>
         </div>
-        <button type="button" class="btn btn-sm btn-soft" data-action="edit-planting" data-id="${esc(event.plantingId)}">Editar</button>
+        <button type="button" class="btn btn-sm btn-soft" data-action="edit-planting" data-id="${esc(event.plantingId)}">${esc(t('day.edit'))}</button>
       </li>
     `;
   }).join('');
@@ -2862,21 +2862,21 @@ function openDayModal(date) {
       <li class="day-harvest-item">
         <span class="crop-emoji" style="--crop-color:${esc(crop?.color || '#4f8a5b')}">${cropIconContent(crop, 28)}</span>
         <div>
-          <div>${esc(crop?.name || 'Cultivo')}</div>
-          <div class="muted small">${esc(getBed(state, planting.bedId)?.name || 'Sin bancal')}</div>
+          <div>${esc(crop?.name || t('day.cropFallback'))}</div>
+          <div class="muted small">${esc(getBed(state, planting.bedId)?.name || t('day.noBed'))}</div>
         </div>
       </li>
     `;
   }).join('');
   openModal(`
-    ${modalHead('Calendario', formatLongDate(date), `Temporada ${state.settings.season} · ${events.length} ${events.length === 1 ? 'evento' : 'eventos'}${harvests.length ? ` · ${harvests.length} en cosecha` : ''}`)}
+    ${modalHead(t('calendar.title'), formatLongDate(date), t('day.subtitle', { season: state.settings.season, events: `${events.length} ${tn('calendar.events', events.length)}`, harvests: harvests.length ? t('day.inHarvest', { count: harvests.length }) : '' }))}
     <div class="modal-body">
-      ${events.length === 0 && harvests.length === 0 ? '<p class="muted">No hay nada planificado para este día.</p>' : ''}
+      ${events.length === 0 && harvests.length === 0 ? `<p class="muted">${esc(t('day.empty'))}</p>` : ''}
       ${eventItems ? `<ul class="day-event-list">${eventItems}</ul>` : ''}
-      ${harvests.length ? `<h4 class="day-subtitle">En cosecha</h4><ul class="day-harvest-list">${harvestItems}</ul>` : ''}
+      ${harvests.length ? `<h4 class="day-subtitle">${esc(t('day.harvestSection'))}</h4><ul class="day-harvest-list">${harvestItems}</ul>` : ''}
     </div>
     <div class="modal-foot">
-      <button type="button" class="btn btn-soft" data-action="new-task-day" data-date="${esc(date)}">${icon('plus', 15)} Añadir tarea</button>
+      <button type="button" class="btn btn-soft" data-action="new-task-day" data-date="${esc(date)}">${icon('plus', 15)} ${esc(t('day.addTask'))}</button>
       <button type="button" class="btn btn-ghost" data-action="close-modal">${esc(t('forms.close'))}</button>
     </div>
   `);
@@ -2884,7 +2884,7 @@ function openDayModal(date) {
 
 function openKeyboardHelp() {
   openModal(`
-    ${modalHead('Accesibilidad', 'Atajos de teclado', 'Surco funciona con teclado y lectores de pantalla. Estos atajos no se activan mientras escribes en un campo.')}
+    ${modalHead(t('keyboardHelp.eyebrow'), t('keyboardHelp.title'), t('keyboardHelp.subtitle'))}
     <div class="modal-body">
       <ul class="shortcut-list">
         <li><kbd>?</kbd><span>${esc(t('ui.label.openHelp'))}</span></li>
@@ -2896,10 +2896,10 @@ function openKeyboardHelp() {
         <li><kbd>Alt</kbd> + <kbd>6</kbd><span>${esc(t('ui.label.settings'))}</span></li>
         <li><kbd>Alt</kbd> + <kbd>N</kbd><span>${esc(t('ui.label.newPlanting'))}</span></li>
         <li><kbd>Alt</kbd> + <kbd>T</kbd><span>${esc(t('ui.label.newTask'))}</span></li>
-        <li><kbd>Tab</kbd> / <kbd>Mayús</kbd> + <kbd>Tab</kbd><span>${esc(t('ui.label.moveDialog'))}</span></li>
+        <li><kbd>Tab</kbd> / <kbd>${esc(t('keyboardHelp.shift'))}</kbd> + <kbd>Tab</kbd><span>${esc(t('ui.label.moveDialog'))}</span></li>
         <li><kbd>Esc</kbd><span>${esc(t('ui.label.closeDialogMenu'))}</span></li>
       </ul>
-      <p class="hint">Los campos de formulario y los botones muestran un contorno de foco visible. Si el sistema tiene activada la reducción de movimiento, Surco desactiva las animaciones.</p>
+      <p class="hint">${esc(t('keyboardHelp.focusHint'))}</p>
     </div>
     <div class="modal-foot"><button type="button" class="btn btn-ghost" data-action="close-modal">${esc(t('forms.close'))}</button></div>
   `);
@@ -2908,25 +2908,25 @@ function openKeyboardHelp() {
 function openInstallHelp() {
   const canInstall = Boolean(installPrompt) && !ui.installed;
   openModal(`
-    ${modalHead('Aplicación', 'Instalar Surco', 'Conviértela en una app en tu escritorio o móvil.')}
+    ${modalHead(t('installHelp.eyebrow'), t('installHelp.title'), t('installHelp.subtitle'))}
     <div class="modal-body">
-      ${canInstall ? `<button type="button" class="btn btn-primary" data-action="install-app">${icon('install', 16)} Instalar ahora</button>` : ''}
+      ${canInstall ? `<button type="button" class="btn btn-primary" data-action="install-app">${icon('install', 16)} ${esc(t('installHelp.now'))}</button>` : ''}
       <div class="install-help-grid">
         <div>
-          <h4>Chrome o Edge en ordenador</h4>
-          <p>Abre Surco en el navegador y pulsa el icono de instalar de la barra de direcciones, o entra en el menú ⋮ y elige <strong>Instalar Surco</strong>.</p>
+          <h4>${esc(t('installHelp.desktopTitle'))}</h4>
+          <p>${esc(t('installHelp.desktopText'))}</p>
         </div>
         <div>
           <h4>Android</h4>
-          <p>En Chrome, abre el menú ⋮ y elige <strong>Instalar app</strong> o <strong>Añadir a pantalla de inicio</strong>.</p>
+          <p>${esc(t('installHelp.androidText'))}</p>
         </div>
         <div>
           <h4>iPhone o iPad</h4>
-          <p>En Safari, pulsa Compartir y elige <strong>Añadir a pantalla de inicio</strong>.</p>
+          <p>${esc(t('installHelp.iosText'))}</p>
         </div>
         <div>
-          <h4>Sin conexión</h4>
-          <p>Una vez instalada, Surco guarda la aplicación en tu dispositivo. Tus datos también se quedan en este navegador.</p>
+          <h4>${esc(t('installHelp.offlineTitle'))}</h4>
+          <p>${esc(t('installHelp.offlineText'))}</p>
         </div>
       </div>
     </div>
@@ -2940,8 +2940,8 @@ async function openBackupsModal() {
   const fallback = !backupStorageAvailable();
   if (fallback) {
     openModal(`
-      ${modalHead('Copias', 'Copias automáticas', 'Este navegador no permite el almacenamiento local de copias.')}
-      <div class="modal-body"><p class="muted">Puedes seguir usando la copia JSON manual desde Ajustes.</p></div>
+      ${modalHead(t('backups.eyebrow'), t('backups.title'), t('backups.unavailable'))}
+      <div class="modal-body"><p class="muted">${esc(t('backups.manualNote'))}</p></div>
       <div class="modal-foot"><button type="button" class="btn btn-ghost" data-action="close-modal">${esc(t('forms.close'))}</button></div>
     `);
     return;
@@ -2954,19 +2954,19 @@ async function openBackupsModal() {
     return;
   }
   openModal(`
-    ${modalHead('Copias', 'Copias automáticas', 'Surco guarda una copia de seguridad antes de los cambios. Se conservan las últimas 8.')}
+    ${modalHead(t('backups.eyebrow'), t('backups.title'), t('backups.hint'))}
     <div class="modal-body">
-      ${backups.length === 0 ? '<p class="muted">Todavía no hay copias automáticas. Se crearán cuando modifiques datos.</p>' : `
+      ${backups.length === 0 ? `<p class="muted">${esc(t('backups.empty'))}</p>` : `
         <ul class="backup-list">
           ${backups.map((backup) => `
             <li class="backup-item">
               <div>
                 <strong>${formatDateTime(backup.createdAt)}</strong>
-                <span class="table-sub">${formatBytes(backup.size)} · ${esc(backup.reason || 'automática')}</span>
+                <span class="table-sub">${formatBytes(backup.size)} · ${esc(backup.reason || t('backups.reasonAuto'))}</span>
               </div>
               <div class="row-actions">
-                <button type="button" class="btn btn-soft btn-sm" data-action="restore-backup" data-id="${esc(backup.id)}">Restaurar</button>
-                <button type="button" class="icon-btn danger" data-action="delete-backup" data-id="${esc(backup.id)}" title="Eliminar copia" aria-label="Eliminar copia del ${formatDateTime(backup.createdAt)}">${icon('trash', 15)}</button>
+                <button type="button" class="btn btn-soft btn-sm" data-action="restore-backup" data-id="${esc(backup.id)}">${esc(t('backups.restore'))}</button>
+                <button type="button" class="icon-btn danger" data-action="delete-backup" data-id="${esc(backup.id)}" title="${esc(t('backups.delete'))}" aria-label="${esc(t('backups.deleteAria', { date: formatDateTime(backup.createdAt) }))}">${icon('trash', 15)}</button>
               </div>
             </li>
           `).join('')}
@@ -2974,7 +2974,7 @@ async function openBackupsModal() {
       `}
     </div>
     <div class="modal-foot">
-      ${backups.length > 0 ? `<button type="button" class="btn btn-ghost danger" data-action="clear-backups">Borrar todas</button>` : ''}
+      ${backups.length > 0 ? `<button type="button" class="btn btn-ghost danger" data-action="clear-backups">${esc(t('backups.clearAll'))}</button>` : ''}
       <button type="button" class="btn btn-ghost" data-action="close-modal">${esc(t('forms.close'))}</button>
     </div>
   `);
@@ -3000,9 +3000,9 @@ async function restoreBackupFromId(id) {
     return;
   }
   askConfirm({
-    title: 'Restaurar copia automática',
-    message: `Se reemplazarán los datos actuales por la copia del ${formatDateTime(record.createdAt)}. Exporta una copia si quieres conservar lo que tienes ahora.`,
-    confirmLabel: 'Restaurar copia',
+    title: t('backups.restoreTitle'),
+    message: t('backups.restoreMessage', { date: formatDateTime(record.createdAt) }),
+    confirmLabel: t('backups.restoreConfirm'),
     onConfirm: async () => {
       resetFilters();
       actions.importState(imported);
@@ -3023,9 +3023,9 @@ async function deleteBackupFromId(id) {
   }
   if (!record) return;
   askConfirm({
-    title: 'Eliminar copia automática',
-    message: `Se eliminará la copia del ${formatDateTime(record.createdAt)}.`,
-    confirmLabel: 'Eliminar copia',
+    title: t('backups.deleteTitle'),
+    message: t('backups.deleteMessage', { date: formatDateTime(record.createdAt) }),
+    confirmLabel: t('backups.deleteConfirm'),
     onConfirm: async () => {
       try {
         await deleteBackup(record.id);
@@ -3040,9 +3040,9 @@ async function deleteBackupFromId(id) {
 
 async function clearBackupsNow() {
   askConfirm({
-    title: 'Borrar todas las copias automáticas',
-    message: 'Se eliminarán todas las copias automáticas guardadas en este navegador. La copia JSON manual no se toca.',
-    confirmLabel: 'Borrar todas',
+    title: t('backups.clearTitle'),
+    message: t('backups.clearMessage'),
+    confirmLabel: t('backups.clearConfirm'),
     onConfirm: async () => {
       try {
         await clearBackups();
@@ -3160,7 +3160,7 @@ async function syncMergeNow({ silent = false } = {}) {
     }
     throw new Error(t('form.backupBusy'));
   } catch (error) {
-    saveSyncConfig({ lastError: error.message || 'No se pudo sincronizar.' });
+    saveSyncConfig({ lastError: error.message || t('toast.cloudSyncFailed') });
     if (!silent) showToast(error.message || t('toast.cloudSyncFailed'), 'danger');
   } finally {
     syncInFlight = false;
@@ -3234,9 +3234,9 @@ function syncSalesBridgeNow({ silent = false } = {}) {
   try {
     const result = actions.syncHuertoMercadilloBridge(bridge.raw);
     const parts = [];
-    if (result.imported) parts.push(`${result.imported} ${result.imported === 1 ? 'línea nueva' : 'líneas nuevas'}`);
-    if (result.updated) parts.push(`${result.updated} ${result.updated === 1 ? 'línea actualizada' : 'líneas actualizadas'}`);
-    if (result.removed) parts.push(`${result.removed} ${result.removed === 1 ? 'línea retirada' : 'líneas retiradas'}`);
+    if (result.imported) parts.push(tn('toast.newLines', result.imported, { count: result.imported }));
+    if (result.updated) parts.push(tn('toast.updatedLines', result.updated, { count: result.updated }));
+    if (result.removed) parts.push(tn('toast.removedLines', result.removed, { count: result.removed }));
     if (!silent || parts.length) {
       showToast(parts.length ? t('toast.hmPrefix', { details: parts.join(', ') }) : t('toast.hmSalesUpToDate'));
     }
