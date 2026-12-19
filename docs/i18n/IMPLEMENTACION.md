@@ -1,0 +1,36 @@
+# Estado de la traducción al inglés
+
+**Fecha:** 19/12/2026  
+**Versión:** 1.10.0  
+**Estado:** fase 1 (piloto) implementada.
+
+## Hecho
+
+- `js/i18n.js`: carga de catálogos, traducción `t()`, plurales `tn()`/`tc()`, fallback al español y preferencia guardada en el dispositivo.
+- `js/locales/es.json` y `js/locales/en.json`: catálogos paralelos.
+- Selector **Español / English (pilot)** en Ajustes.
+- Navegación lateral, grupos, barra superior, barra inferior y títulos de página traducidos.
+- **Resumen**: tarjetas, tareas, cosechas, familias y rotaciones.
+- **Plan de cultivos**: cronograma, tabla, tarjetas, filtros, selección por lotes y estados vacíos.
+- **Tareas**: lista, semana, filtros, acciones, estados vacíos y nombres de tareas automáticas.
+- Fechas relativas, nombres de meses y días, números e importes usan el locales del idioma activo.
+- El service worker precachea los catálogos y usa la caché `surco-v1.10.0-i18n-pilot`.
+- Pruebas de catálogos, marcadores, plurales y llamadas `t()`/`tn()`/`tc()`.
+
+## Verificación
+
+- Suite de Surco: **126 pruebas, 126 correctas**.
+- Prueba en navegador: cambio de idioma, persistencia tras recargar, Resumen, Plan y Tareas en inglés, sin errores de consola.
+
+## Pendiente
+
+- Resto de vistas: Calendario, Itinerarios, Parcelas, Mapa, Rotaciones, Semillas, Cosechas, Ventas, Costes, Cuaderno, Catálogo, Informe, Clima y el resto de Ajustes.
+- Formularios y mensajes de `js/app.js` (altas, edición, borrado, validaciones y toasts).
+- Textos de `actions.js`, `constants.js`, `seed.js` y demás módulos auxiliares.
+- Catálogo de cultivos, variedades, familias y datos de ejemplo.
+- Manual, documentación técnica y README en inglés.
+- Unificación de claves y revisión editorial final.
+
+## Nota
+
+En el modo inglés de esta fase los datos de ejemplo y los nombres propios del huerto siguen apareciendo en español: nombres de cultivos, familias, parcelas, bancales y tareas escritas por el usuario. Eso es intencionado: los datos del usuario no se traducen; el catálogo sí se traducirá en una fase posterior.
