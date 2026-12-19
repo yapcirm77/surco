@@ -287,7 +287,7 @@ function renderSidebar(state) {
         ${ui.installed ? `<div class="installed-note">${icon('check', 14)} ${esc(t('nav.installed'))}</div>` : ''}
         <p class="sidebar-note">${icon('leaf', 14)} ${esc(t('nav.localOnly'))}</p>
         <span class="sidebar-version">${APP_NAME} ${APP_VERSION}</span>
-        <span class="sidebar-copyright">© 2026 Yapci Rodríguez Martín · Licencia MIT</span>
+        <span class="sidebar-copyright">${esc(t('nav.licenseLine'))}</span>
       </div>
     </aside>
   `;
@@ -3346,9 +3346,9 @@ function handleAction(action, element, event) {
       const cover = (state.bedCovers || []).find((item) => item.id === element.dataset.id);
       if (!cover) return;
       askConfirm({
-        title: 'Eliminar descanso o abono verde',
-        message: 'Se eliminará este periodo del bancal. Podrás volver a crearlo cuando quieras.',
-        confirmLabel: 'Eliminar',
+        title: t('confirm.bedCover.title'),
+        message: t('confirm.bedCover.message'),
+        confirmLabel: t('confirm.delete'),
         onConfirm: () => {
           actions.deleteBedCover(cover.id);
           showToast(t('toast.auto39'));
@@ -3370,9 +3370,9 @@ function handleAction(action, element, event) {
       const association = (state.associations || []).find((item) => item.id === element.dataset.id);
       if (!association) return;
       askConfirm({
-        title: 'Eliminar asociación',
-        message: 'Se eliminará esta recomendación del catálogo de asociaciones.',
-        confirmLabel: 'Eliminar',
+        title: t('confirm.association.title'),
+        message: t('confirm.association.message'),
+        confirmLabel: t('confirm.delete'),
         onConfirm: () => {
           actions.deleteAssociation(association.id);
           showToast(t('toast.auto40'));
@@ -3464,9 +3464,9 @@ function handleAction(action, element, event) {
         return;
       }
       askConfirm({
-        title: 'Eliminar siembras',
-        message: `Se eliminarán ${ids.length} ${ids.length === 1 ? 'siembra seleccionada' : 'siembras seleccionadas'}. Sus cosechas registradas se eliminarán; sus notas, labores y costes se conservarán como históricos.`,
-        confirmLabel: 'Eliminar siembras',
+        title: t('confirm.batchDelete.title'),
+        message: t('confirm.batchDelete.message', { selected: tn('batch.selectedPlantings', ids.length, { count: ids.length }) }),
+        confirmLabel: t('confirm.batchDelete.title'),
         onConfirm: () => {
           clearPlanSelection();
           try {
@@ -3517,9 +3517,9 @@ function handleAction(action, element, event) {
       if (!item) return;
       const crop = getCrop(state, item.cropId);
       askConfirm({
-        title: 'Eliminar semilla',
-        message: `Se eliminará el lote "${item.label || crop?.name || 'Semilla'}" del stock. Las listas de compra volverán a calcularse sin él.`,
-        confirmLabel: 'Eliminar semilla',
+        title: t('confirm.seedStock.title'),
+        message: t('confirm.seedStock.message', { name: item.label || crop?.name || t('seeds.stock.fallbackSeed') }),
+        confirmLabel: t('confirm.seedStock.title'),
         onConfirm: () => {
           actions.deleteSeedStock(item.id);
           showToast(t('toast.auto42'));
@@ -3538,9 +3538,9 @@ function handleAction(action, element, event) {
       if (!batch) return;
       const crop = getCrop(state, batch.cropId);
       askConfirm({
-        title: 'Eliminar semillero',
-        message: `Se eliminará el semillero de ${crop?.name || 'cultivo'} del ${formatDate(batch.sowDate, { year: true })}.`,
-        confirmLabel: 'Eliminar semillero',
+        title: t('confirm.nursery.title'),
+        message: t('confirm.nursery.message', { crop: crop?.name || t('confirm.cropFallback'), date: formatDate(batch.sowDate, { year: true }) }),
+        confirmLabel: t('confirm.nursery.title'),
         onConfirm: () => {
           actions.deleteNurseryBatch(batch.id);
           showToast(t('toast.auto43'));
@@ -3560,9 +3560,9 @@ function handleAction(action, element, event) {
       const planting = state.plantings.find((item) => item.id === harvest.plantingId);
       const crop = planting ? getCrop(state, planting.cropId) : null;
       askConfirm({
-        title: 'Eliminar cosecha',
-        message: `Se eliminará la cosecha de ${crop?.name || 'cultivo'} del ${formatDate(harvest.date, { year: true })} (${formatNumber(harvest.quantity, 2)} ${harvestUnitLabel(harvest.unit)}). Esta acción no se puede deshacer.`,
-        confirmLabel: 'Eliminar cosecha',
+        title: t('confirm.harvest.title'),
+        message: t('confirm.harvest.message', { crop: crop?.name || t('confirm.cropFallback'), date: formatDate(harvest.date, { year: true }), quantity: formatNumber(harvest.quantity, 2), unit: harvestUnitLabel(harvest.unit) }),
+        confirmLabel: t('confirm.harvest.title'),
         onConfirm: () => {
           actions.deleteHarvest(harvest.id);
           showToast(t('toast.auto44'));
@@ -3605,9 +3605,9 @@ function handleAction(action, element, event) {
       const labor = (state.labor || []).find((item) => item.id === element.dataset.id);
       if (!labor) return;
       askConfirm({
-        title: 'Eliminar labor',
-        message: `Se eliminará la labor "${labor.description}" del ${formatDate(labor.date, { year: true })} (${formatMinutes(labor.minutes)}). Esta acción no se puede deshacer.`,
-        confirmLabel: 'Eliminar labor',
+        title: t('confirm.labor.title'),
+        message: t('confirm.labor.message', { description: labor.description, date: formatDate(labor.date, { year: true }), minutes: formatMinutes(labor.minutes) }),
+        confirmLabel: t('confirm.labor.title'),
         onConfirm: () => {
           actions.deleteLabor(labor.id);
           showToast(t('toast.auto47'));
@@ -3625,9 +3625,9 @@ function handleAction(action, element, event) {
       const cost = (state.costs || []).find((item) => item.id === element.dataset.id);
       if (!cost) return;
       askConfirm({
-        title: 'Eliminar coste',
-        message: `Se eliminará el coste "${cost.description}" del ${formatDate(cost.date, { year: true })} (${formatMoney(cost.amount)}). Esta acción no se puede deshacer.`,
-        confirmLabel: 'Eliminar coste',
+        title: t('confirm.cost.title'),
+        message: t('confirm.cost.message', { description: cost.description, date: formatDate(cost.date, { year: true }), amount: formatMoney(cost.amount) }),
+        confirmLabel: t('confirm.cost.title'),
         onConfirm: () => {
           actions.deleteCost(cost.id);
           showToast(t('toast.auto48'));
@@ -3685,9 +3685,9 @@ function handleAction(action, element, event) {
       const costRecordCount = [...(state.labor || []), ...(state.costs || [])]
         .filter((entry) => entry.plantingId === planting.id).length;
       askConfirm({
-        title: 'Eliminar siembra',
-        message: `Se eliminará la siembra de ${crop?.name || 'cultivo'}${bed ? ` en ${bed.name}` : ''}. Las tareas generadas para ella dejarán de mostrarse.${harvestCount > 0 ? ` También se eliminarán ${harvestCount} ${harvestCount === 1 ? 'cosecha registrada' : 'cosechas registradas'}.` : ''}${noteCount > 0 ? ` Sus ${noteCount} ${noteCount === 1 ? 'nota' : 'notas'} del cuaderno se conservarán como ${noteCount === 1 ? 'nota histórica' : 'notas históricas'}.` : ''}${costRecordCount > 0 ? ` Sus ${costRecordCount} ${costRecordCount === 1 ? 'registro' : 'registros'} de labor y costes se conservarán como históricos.` : ''}`,
-        confirmLabel: 'Eliminar siembra',
+        title: t('confirm.planting.title'),
+        message: t('confirm.planting.message', { crop: crop?.name || t('confirm.cropFallback'), bed: bed ? t('confirm.inBed', { bed: bed.name }) : '' }),
+        confirmLabel: t('confirm.planting.title'),
         onConfirm: () => {
           actions.deletePlanting(planting.id);
           showToast(t('toast.auto50'));
@@ -3728,9 +3728,9 @@ function handleAction(action, element, event) {
       const task = state.manualTasks.find((item) => item.id === element.dataset.id);
       if (!task) return;
       askConfirm({
-        title: 'Eliminar tarea',
-        message: `Se eliminará la tarea "${task.title}".`,
-        confirmLabel: 'Eliminar tarea',
+        title: t('confirm.task.title'),
+        message: t('confirm.task.message', { title: task.title }),
+        confirmLabel: t('confirm.task.title'),
         onConfirm: () => {
           actions.deleteManualTask(task.id);
           showToast(t('toast.auto53'));
@@ -3748,9 +3748,9 @@ function handleAction(action, element, event) {
       const note = (state.notes || []).find((item) => item.id === element.dataset.id);
       if (!note) return;
       askConfirm({
-        title: 'Eliminar nota',
-        message: `Se eliminará la nota "${note.title}"${note.photo ? ' y su foto' : ''}.`,
-        confirmLabel: 'Eliminar nota',
+        title: t('confirm.note.title'),
+        message: t('confirm.note.message', { title: note.title, photo: note.photo ? t('confirm.note.photoSuffix') : '' }),
+        confirmLabel: t('confirm.note.title'),
         onConfirm: () => {
           actions.deleteNote(note.id);
           showToast(t('toast.auto54'));
@@ -3785,9 +3785,9 @@ function handleAction(action, element, event) {
       const taskCount = (itinerary.tasks || []).length;
       const usage = state.plantings.filter((planting) => (planting.itineraryIds || []).includes(itinerary.id)).length;
       askConfirm({
-        title: 'Eliminar itinerario',
-        message: `Se eliminará el itinerario "${itinerary.name}"${taskCount > 0 ? ` y sus ${taskCount} ${taskCount === 1 ? 'tarea' : 'tareas'}` : ''}${usage > 0 ? `. Dejará de aplicarse a ${usage} ${usage === 1 ? 'siembra' : 'siembras'} y sus tareas generadas desaparecerán` : ''}.`,
-        confirmLabel: 'Eliminar itinerario',
+        title: t('confirm.itinerary.title'),
+        message: t('confirm.itinerary.message', { name: itinerary.name }),
+        confirmLabel: t('confirm.itinerary.title'),
         onConfirm: () => {
           actions.deleteItinerary(itinerary.id);
           showToast(t('toast.auto56'));
@@ -3806,9 +3806,9 @@ function handleAction(action, element, event) {
       const task = itinerary?.tasks?.find((item) => item.id === element.dataset.taskId);
       if (!itinerary || !task) return;
       askConfirm({
-        title: 'Eliminar tarea del itinerario',
-        message: `Se eliminará la tarea "${task.title}" del itinerario "${itinerary.name}". Dejará de mostrarse en las siembras que lo tengan aplicado.`,
-        confirmLabel: 'Eliminar tarea',
+        title: t('confirm.itineraryTask.title'),
+        message: t('confirm.itineraryTask.message', { title: task.title, name: itinerary.name }),
+        confirmLabel: t('confirm.task.title'),
         onConfirm: () => {
           actions.deleteItineraryTask(itinerary.id, task.id);
           showToast(t('toast.auto57'));
@@ -3847,11 +3847,9 @@ function handleAction(action, element, event) {
       const costRecords = [...(state.labor || []), ...(state.costs || [])]
         .filter((entry) => plantingIds.has(entry.plantingId)).length;
       askConfirm({
-        title: 'Eliminar parcela',
-        message: count > 0
-          ? `Se eliminará la parcela "${parcel.name}", sus ${beds.length} ${beds.length === 1 ? 'bancal' : 'bancales'} y ${count} ${count === 1 ? 'siembra' : 'siembras'} asociadas${harvests > 0 ? `, junto con ${harvests} ${harvests === 1 ? 'cosecha registrada' : 'cosechas registradas'}` : ''}.${notes > 0 ? ' Las notas y fotos del cuaderno de esas siembras se conservarán como notas históricas.' : ''}${costRecords > 0 ? ' Los registros de labor y costes de esas siembras se conservarán como históricos.' : ''}`
-          : `Se eliminará la parcela "${parcel.name}"${beds.length ? ` y sus ${beds.length} ${beds.length === 1 ? 'bancal' : 'bancales'}` : ''}.`,
-        confirmLabel: 'Eliminar parcela',
+        title: t('confirm.parcel.title'),
+        message: t('confirm.parcel.message', { name: parcel.name }),
+        confirmLabel: t('confirm.parcel.title'),
         onConfirm: () => {
           actions.deleteParcel(parcel.id);
           showToast(t('toast.auto58'));
@@ -3895,11 +3893,9 @@ function handleAction(action, element, event) {
       const costRecords = [...(state.labor || []), ...(state.costs || [])]
         .filter((entry) => plantingIds.has(entry.plantingId)).length;
       askConfirm({
-        title: 'Eliminar bancal',
-        message: count > 0
-          ? `Se eliminará el bancal "${bed.name}" y ${count} ${count === 1 ? 'siembra' : 'siembras'} asociadas${harvests > 0 ? `, junto con ${harvests} ${harvests === 1 ? 'cosecha registrada' : 'cosechas registradas'}` : ''}.${notes > 0 ? ' Las notas y fotos del cuaderno de esas siembras se conservarán como notas históricas.' : ''}${costRecords > 0 ? ' Los registros de labor y costes de esas siembras se conservarán como históricos.' : ''}`
-          : `Se eliminará el bancal "${bed.name}".`,
-        confirmLabel: 'Eliminar bancal',
+        title: t('confirm.bed.title'),
+        message: t('confirm.bed.message', { name: bed.name }),
+        confirmLabel: t('confirm.bed.title'),
         onConfirm: () => {
           actions.deleteBed(bed.id);
           showToast(t('toast.auto60'));
@@ -3927,11 +3923,9 @@ function handleAction(action, element, event) {
       const stockLots = (state.seedStock || []).filter((item) => item.cropId === crop.id).length;
       const nursery = (state.nurseryBatches || []).filter((item) => item.cropId === crop.id).length;
       askConfirm({
-        title: 'Eliminar cultivo',
-        message: plantings > 0 || varieties > 0 || stockLots > 0 || nursery > 0
-          ? `Se eliminará "${crop.name}", ${varieties} ${varieties === 1 ? 'variedad' : 'variedades'} y ${plantings} ${plantings === 1 ? 'siembra' : 'siembras'}${harvests > 0 ? `, junto con ${harvests} ${harvests === 1 ? 'cosecha registrada' : 'cosechas registradas'}` : ''}.${stockLots > 0 ? ` También se eliminarán ${stockLots} ${stockLots === 1 ? 'lote de semillas' : 'lotes de semillas'} del stock.` : ''}${nursery > 0 ? ` Se eliminarán ${nursery} ${nursery === 1 ? 'semillero' : 'semilleros'}.` : ''}${notes > 0 ? ' Las notas y fotos del cuaderno de esas siembras se conservarán como notas históricas.' : ''}${costRecords > 0 ? ' Los registros de labor y costes de esas siembras se conservarán como históricos.' : ''} Esta acción no se puede deshacer.`
-          : `Se eliminará "${crop.name}" del catálogo.`,
-        confirmLabel: 'Eliminar cultivo',
+        title: t('confirm.crop.title'),
+        message: t('confirm.crop.message', { name: crop.name }),
+        confirmLabel: t('confirm.crop.title'),
         onConfirm: () => {
           actions.deleteCrop(crop.id);
           showToast(t('toast.auto61'));
@@ -3946,20 +3940,10 @@ function handleAction(action, element, event) {
       const variety = state.varieties.find((item) => item.id === element.dataset.id);
       if (!variety) return;
       const cropId = element.dataset.cropId || variety.cropId;
-      const used = state.plantings.filter((planting) => planting.varietyId === variety.id).length;
-      const stockUsed = (state.seedStock || []).filter((item) => item.varietyId === variety.id).length;
-      const nurseryUsed = (state.nurseryBatches || []).filter((item) => item.varietyId === variety.id).length;
-      const varietyUses = [
-        used ? `${used} ${used === 1 ? 'siembra' : 'siembras'}` : '',
-        stockUsed ? `${stockUsed} ${stockUsed === 1 ? 'lote de semillas' : 'lotes de semillas'}` : '',
-        nurseryUsed ? `${nurseryUsed} ${nurseryUsed === 1 ? 'semillero' : 'semilleros'}` : '',
-      ].filter(Boolean);
       askConfirm({
-        title: 'Eliminar variedad',
-        message: used > 0 || stockUsed > 0 || nurseryUsed > 0
-          ? `Se eliminará la variedad "${variety.name}". Quedarán sin variedad: ${varietyUses.join(', ')}.`
-          : `Se eliminará la variedad "${variety.name}".`,
-        confirmLabel: 'Eliminar variedad',
+        title: t('confirm.variety.title'),
+        message: t('confirm.variety.message', { name: variety.name }),
+        confirmLabel: t('confirm.variety.title'),
         onConfirm: () => {
           actions.deleteVariety(variety.id);
           if (getCrop(getState(), cropId)) openVarietiesModal(cropId);
@@ -3987,9 +3971,9 @@ function handleAction(action, element, event) {
       return;
     case 'clear-sales':
       askConfirm({
-        title: 'Vaciar ventas',
-        message: 'Se eliminarán todas las ventas importadas de Huerto Mercadillo. Tus cultivos, cosechas, costes y asignaciones de productos no se modifican.',
-        confirmLabel: 'Vaciar ventas',
+        title: t('confirm.clearSales.title'),
+        message: t('confirm.clearSales.message'),
+        confirmLabel: t('confirm.clearSales.title'),
         onConfirm: () => {
           const result = actions.clearSales();
           renderApp();
@@ -4017,9 +4001,9 @@ function handleAction(action, element, event) {
       return;
     case 'sync-download':
       askConfirm({
-        title: 'Descargar copia remota',
-        message: 'Se descargará la copia cifrada remota y se reemplazarán los datos actuales. Exporta una copia local antes si quieres conservar lo que tienes ahora.',
-        confirmLabel: 'Descargar y reemplazar',
+        title: t('confirm.downloadBackup.title'),
+        message: t('confirm.downloadBackup.message'),
+        confirmLabel: t('confirm.downloadBackup.label'),
         onConfirm: () => {
           syncDownloadNow();
         },
@@ -4027,9 +4011,9 @@ function handleAction(action, element, event) {
       return;
     case 'sync-clear':
       askConfirm({
-        title: 'Borrar credenciales de sincronización',
-        message: 'Se borrarán la URL, el usuario, la contraseña y la frase de cifrado de este navegador. La copia remota no se elimina.',
-        confirmLabel: 'Borrar credenciales',
+        title: t('confirm.clearSync.title'),
+        message: t('confirm.clearSync.message'),
+        confirmLabel: t('confirm.clearSync.label'),
         onConfirm: () => {
           clearSyncConfig();
           configureAutoSync();
@@ -4040,9 +4024,9 @@ function handleAction(action, element, event) {
       return;
     case 'restore-demo':
       askConfirm({
-        title: 'Restaurar datos de ejemplo',
-        message: 'Se reemplazarán todos los datos actuales por el huerto de ejemplo. Exporta una copia antes si quieres conservar lo tuyo.',
-        confirmLabel: 'Restaurar ejemplo',
+        title: t('confirm.restoreDemo.title'),
+        message: t('confirm.restoreDemo.message'),
+        confirmLabel: t('confirm.restoreDemo.label'),
         onConfirm: () => {
           resetFilters();
           actions.restoreDemo();
@@ -4052,9 +4036,9 @@ function handleAction(action, element, event) {
       return;
     case 'clear-plan':
       askConfirm({
-        title: 'Vaciar planificación',
-        message: 'Se eliminarán todas las parcelas, bancales, siembras, cosechas registradas, labores, costes, notas del cuaderno, tareas, semillas en stock y semilleros. El catálogo de cultivos, los itinerarios y los ajustes se conservarán.',
-        confirmLabel: 'Vaciar planificación',
+        title: t('confirm.clearPlan.title'),
+        message: t('confirm.clearPlan.message'),
+        confirmLabel: t('confirm.clearPlan.label'),
         onConfirm: () => {
           resetFilters();
           actions.clearPlan();
@@ -4652,9 +4636,9 @@ document.addEventListener('change', (event) => {
     file.text().then((text) => {
       const imported = actions.parseImport(text);
       askConfirm({
-        title: 'Importar copia',
-        message: `Se reemplazarán todos los datos actuales por la copia "${file.name}". Esta acción no se puede deshacer.`,
-        confirmLabel: 'Importar y reemplazar',
+        title: t('confirm.import.title'),
+        message: t('confirm.import.message', { name: file.name }),
+        confirmLabel: t('confirm.import.label'),
         onConfirm: async () => {
           resetFilters();
           actions.importState(imported);
