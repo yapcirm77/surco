@@ -619,7 +619,7 @@ export function harvestUnit(unitId) {
 }
 
 export function harvestUnitLabel(unitId) {
-  return harvestUnit(unitId)?.label || unitId || '—';
+  return harvestUnit(unitId) ? t(`harvests.unit.${unitId}`) : (unitId || '—');
 }
 
 export function harvestQuantityKg(harvest) {
