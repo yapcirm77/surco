@@ -15,6 +15,7 @@ import {
   SUN_EXPOSURE_LABELS,
 } from './constants.js';
 import { addDays, normalizeText, todayISO, sum } from './utils.js';
+import { t } from './i18n.js';
 import { salesReport } from './sales.js';
 
 export const TASK_TYPE_LABELS = {
@@ -1235,16 +1236,16 @@ export function allTasks(state, season) {
 
     const startType = getStartType(planting);
     if (startType === 'self') {
-      addAuto('sow', `Siembra en semillero · ${crop.name}`, planting.sowDate);
-      addAuto('transplant', `Trasplante · ${crop.name}`, planting.transplantDate);
+      addAuto('sow', `${t('tasks.auto.sowNursery')} · ${crop.name}`, planting.sowDate);
+      addAuto('transplant', `${t('tasks.auto.transplant')} · ${crop.name}`, planting.transplantDate);
     } else if (startType === 'bought') {
-      addAuto('planting', `Plantación · ${crop.name}`, planting.sowDate);
+      addAuto('planting', `${t('tasks.auto.planting')} · ${crop.name}`, planting.sowDate);
     } else {
-      addAuto('sow', `Siembra directa · ${crop.name}`, planting.sowDate);
+      addAuto('sow', `${t('tasks.auto.directSow')} · ${crop.name}`, planting.sowDate);
     }
-    addAuto('harvest', `Iniciar cosecha · ${crop.name}`, planting.harvestStart);
+    addAuto('harvest', `${t('tasks.auto.harvest')} · ${crop.name}`, planting.harvestStart);
     if (Number(planting.harvestDays) > 0) {
-      addAuto('harvest-end', `Finalizar cosecha · ${crop.name}`, planting.harvestEnd);
+      addAuto('harvest-end', `${t('tasks.auto.endHarvest')} · ${crop.name}`, planting.harvestEnd);
     }
 
     for (const itineraryId of planting.itineraryIds || []) {
@@ -1316,7 +1317,7 @@ export function eventsBetween(state, startISO, endISO) {
       cropColor: crop.color,
       family: crop.family,
       varietyName: getVariety(state, planting.varietyId)?.name || '',
-      bedName: bed?.name || 'Sin bancal',
+      bedName: bed?.name || t('common.noBed'),
     };
     const add = (date, type, label, kind) => {
       if (!date || date < startISO || date > endISO) return;
@@ -1331,14 +1332,14 @@ export function eventsBetween(state, startISO, endISO) {
     };
     const startType = getStartType(planting);
     if (planting.sowDate) {
-      if (startType === 'self') add(planting.sowDate, 'semillero', 'Semillero', 'sow');
-      else if (startType === 'bought') add(planting.sowDate, 'plantacion', 'Plantación', 'planting');
-      else add(planting.sowDate, 'siembra', 'Siembra', 'sow');
+      if (startType === 'self') add(planting.sowDate, 'semillero', t('tasks.event.nursery'), 'sow');
+      else if (startType === 'bought') add(planting.sowDate, 'plantacion', t('tasks.event.planting'), 'planting');
+      else add(planting.sowDate, 'siembra', t('tasks.event.sowing'), 'sow');
     }
-    if (startType === 'self' && planting.transplantDate) add(planting.transplantDate, 'trasplante', 'Trasplante', 'transplant');
-    if (planting.harvestStart) add(planting.harvestStart, 'cosecha', 'Inicio cosecha', 'harvest-start');
+    if (startType === 'self' && planting.transplantDate) add(planting.transplantDate, 'trasplante', t('tasks.event.transplant'), 'transplant');
+    if (planting.harvestStart) add(planting.harvestStart, 'cosecha', t('tasks.event.harvestStart'), 'harvest-start');
     if (planting.harvestEnd && Number(planting.harvestDays) > 0) {
-      add(planting.harvestEnd, 'cosecha', 'Fin cosecha', 'harvest-end');
+      add(planting.harvestEnd, 'cosecha', t('tasks.event.harvestEnd'), 'harvest-end');
     }
 
     for (const itineraryId of planting.itineraryIds || []) {
@@ -1354,7 +1355,7 @@ export function eventsBetween(state, startISO, endISO) {
           id,
           date,
           type: 'tarea',
-          label: 'Tarea',
+          label: t('tasks.event.task'),
           kind: 'itinerary',
           title: `${template.title} · ${crop.name}`,
           notes: template.notes || '',
@@ -1373,7 +1374,7 @@ export function eventsBetween(state, startISO, endISO) {
       id: `task:${task.id}`,
       date: task.dueDate,
       type: 'tarea',
-      label: 'Tarea',
+      label: t('tasks.event.task'),
       kind: 'task',
       title: task.title,
       notes: task.notes || '',

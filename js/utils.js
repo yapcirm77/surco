@@ -1,3 +1,5 @@
+import { getLocaleTag, t, tn } from './i18n.js';
+
 const ICONS = {
   home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/>',
   layers: '<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5"/><path d="m3 16 9 5 9-5"/>',
@@ -157,9 +159,9 @@ export function weekdayIndexMondayFirst(dateStr) {
 const formatterCache = new Map();
 
 function getFormatter(options) {
-  const key = JSON.stringify(options);
+  const key = JSON.stringify([getLocaleTag(), options]);
   if (!formatterCache.has(key)) {
-    formatterCache.set(key, new Intl.DateTimeFormat('es-ES', options));
+    formatterCache.set(key, new Intl.DateTimeFormat(getLocaleTag(), options));
   }
   return formatterCache.get(key);
 }
@@ -205,11 +207,11 @@ export function formatMonthYear(monthKey) {
 
 export function formatRelative(dateStr, today = todayISO()) {
   const days = diffDays(today, dateStr);
-  if (days === 0) return 'Hoy';
-  if (days === 1) return 'Mañana';
-  if (days === -1) return 'Ayer';
-  if (days > 1 && days <= 7) return `En ${days} días`;
-  if (days < -1 && days >= -7) return `Hace ${-days} días`;
+  if (days === 0) return t('date.today');
+  if (days === 1) return t('date.tomorrow');
+  if (days === -1) return t('date.yesterday');
+  if (days > 1 && days <= 7) return tn('date.inDays', days, { count: days });
+  if (days < -1 && days >= -7) return tn('date.daysAgo', -days, { count: -days });
   return formatDate(dateStr, { year: parseISO(dateStr)?.getFullYear() !== parseISO(today)?.getFullYear() });
 }
 
@@ -243,11 +245,11 @@ export function pluralize(count, singular, plural) {
 }
 
 export function formatNumber(value, digits = 1) {
-  return new Intl.NumberFormat('es-ES', { maximumFractionDigits: digits }).format(Number(value) || 0);
+  return new Intl.NumberFormat(getLocaleTag(), { maximumFractionDigits: digits }).format(Number(value) || 0);
 }
 
 export function formatMoney(value) {
-  return new Intl.NumberFormat('es-ES', {
+  return new Intl.NumberFormat(getLocaleTag(), {
     style: 'currency',
     currency: 'EUR',
     minimumFractionDigits: 2,

@@ -77,6 +77,7 @@ import {
   suggestRows,
 } from './model.js';
 import { getState, hadStoredState, hydratePhotos, subscribe } from './store.js';
+import { initI18n, setLocale, t } from './i18n.js';
 import {
   addDays,
   bedNameSequence,
@@ -133,29 +134,29 @@ function isAppleTouchDevice() {
 }
 
 const ROUTES = [
-  { id: 'resumen', label: 'Resumen', bottomLabel: 'Inicio', icon: 'home', title: 'Resumen', render: renderDashboard, bottom: true },
-  { id: 'plan', label: 'Plan de cultivos', bottomLabel: 'Plan', icon: 'sprout', title: 'Plan de cultivos', render: renderPlan, bottom: true },
-  { id: 'calendario', label: 'Calendario', bottomLabel: 'Calendario', icon: 'calendar', title: 'Calendario', render: renderCalendar, bottom: true },
-  { id: 'tareas', label: 'Tareas', bottomLabel: 'Tareas', icon: 'checkSquare', title: 'Tareas', render: renderTasks, bottom: true },
-  { id: 'itinerarios', label: 'Itinerarios', icon: 'timeline', title: 'Itinerarios', render: renderItineraries },
-  { id: 'parcelas', label: 'Parcelas y bancales', icon: 'layers', title: 'Parcelas y bancales', render: renderParcels },
-  { id: 'mapa', label: 'Mapa', icon: 'map', title: 'Mapa de campo', render: renderMap },
-  { id: 'rotaciones', label: 'Rotaciones', icon: 'refresh', title: 'Rotaciones', render: renderRotations },
-  { id: 'semillas', label: 'Semillas y plantones', icon: 'seed', title: 'Semillas y plantones', render: renderSeeds },
-  { id: 'cosechas', label: 'Cosechas', icon: 'basket', title: 'Cosechas', render: renderHarvests },
-  { id: 'ventas', label: 'Ventas', icon: 'receipt', title: 'Ventas', render: renderSales },
-  { id: 'costes', label: 'Mano de obra y costes', icon: 'wallet', title: 'Mano de obra y costes', render: renderCosts },
-  { id: 'cuaderno', label: 'Cuaderno', icon: 'notebook', title: 'Cuaderno', render: renderNotes },
-  { id: 'catalogo', label: 'Catálogo', icon: 'book', title: 'Catálogo de cultivos', render: renderCatalog },
-  { id: 'informe', label: 'Informe de temporada', icon: 'chart', title: 'Informe de temporada', render: renderReport },
-  { id: 'clima', label: 'Clima', icon: 'sun', title: 'Clima local', render: renderClimate },
-  { id: 'ajustes', label: 'Ajustes', icon: 'sliders', title: 'Ajustes', render: renderSettings },
+  { id: 'resumen', icon: 'home', render: renderDashboard, bottom: true },
+  { id: 'plan', icon: 'sprout', render: renderPlan, bottom: true },
+  { id: 'calendario', icon: 'calendar', render: renderCalendar, bottom: true },
+  { id: 'tareas', icon: 'checkSquare', render: renderTasks, bottom: true },
+  { id: 'itinerarios', icon: 'timeline', render: renderItineraries },
+  { id: 'parcelas', icon: 'layers', render: renderParcels },
+  { id: 'mapa', icon: 'map', render: renderMap },
+  { id: 'rotaciones', icon: 'refresh', render: renderRotations },
+  { id: 'semillas', icon: 'seed', render: renderSeeds },
+  { id: 'cosechas', icon: 'basket', render: renderHarvests },
+  { id: 'ventas', icon: 'receipt', render: renderSales },
+  { id: 'costes', icon: 'wallet', render: renderCosts },
+  { id: 'cuaderno', icon: 'notebook', render: renderNotes },
+  { id: 'catalogo', icon: 'book', render: renderCatalog },
+  { id: 'informe', icon: 'chart', render: renderReport },
+  { id: 'clima', icon: 'sun', render: renderClimate },
+  { id: 'ajustes', icon: 'sliders', render: renderSettings },
 ];
 
 const NAV_GROUPS = [
-  { title: 'Planificación', ids: ['resumen', 'plan', 'calendario', 'tareas', 'itinerarios'] },
-  { title: 'Huerto', ids: ['parcelas', 'mapa', 'rotaciones', 'semillas', 'cosechas', 'ventas', 'costes', 'cuaderno', 'catalogo'] },
-  { title: 'Sistema', ids: ['informe', 'clima', 'ajustes'] },
+  { titleKey: 'nav.group.planning', ids: ['resumen', 'plan', 'calendario', 'tareas', 'itinerarios'] },
+  { titleKey: 'nav.group.garden', ids: ['parcelas', 'mapa', 'rotaciones', 'semillas', 'cosechas', 'ventas', 'costes', 'cuaderno', 'catalogo'] },
+  { titleKey: 'nav.group.system', ids: ['informe', 'clima', 'ajustes'] },
 ];
 
 function routeFor(id) {
@@ -249,39 +250,40 @@ function iconLink(route, { bottom = false } = {}) {
     informe: 'Alt+5',
     ajustes: 'Alt+6',
   }[route.id];
+  const label = bottom ? t(`nav.bottom.${route.id}`) : t(`nav.items.${route.id}`);
   return `<a href="#/${route.id}" class="nav-link ${bottom ? 'bottom-link' : ''} ${active ? 'is-active' : ''}" ${active ? 'aria-current="page"' : ''}${shortcut ? ` aria-keyshortcuts="${shortcut}"` : ''}>
     ${icon(route.icon, bottom ? 20 : 18)}
-    <span>${esc(bottom ? route.bottomLabel || route.label : route.label)}</span>
+    <span>${esc(label)}</span>
   </a>`;
 }
 
 function renderSidebar(state) {
   return `
-    <aside class="sidebar" id="main-sidebar" aria-label="Menú principal">
+    <aside class="sidebar" id="main-sidebar" aria-label="${esc(t('nav.sidebar.menu'))}">
       <div class="brand">
         <img class="brand-logo" src="icons/logo.svg" alt="" width="40" height="40">
         <div>
           <div class="brand-name">${APP_NAME}</div>
-          <div class="brand-tagline">Planificador de cultivos</div>
+          <div class="brand-tagline">${esc(t('nav.brand.tagline'))}</div>
         </div>
       </div>
-      <div class="sidebar-farm" title="Finca">
+      <div class="sidebar-farm" title="${esc(t('nav.sidebar.farm'))}">
         ${icon('mapPin', 15)}
         <span>${esc(state.settings.farmName)}</span>
       </div>
-      <nav class="nav" aria-label="Secciones">
+      <nav class="nav" aria-label="${esc(t('nav.sidebar.sections'))}">
         ${NAV_GROUPS.map((group) => `
           <div class="nav-group">
-            <div class="nav-group-title">${group.title}</div>
+            <div class="nav-group-title">${esc(t(group.titleKey))}</div>
             ${group.ids.map((id) => iconLink(routeFor(id))).join('')}
           </div>
         `).join('')}
       </nav>
       <div class="sidebar-foot">
-        <button type="button" class="btn btn-sidebar" data-action="update-app">${icon('refresh', 16)} Actualizar app</button>
-        ${ui.canInstall ? `<button type="button" class="btn btn-sidebar" data-action="install-app">${icon('install', 16)} Instalar app</button>` : ''}
-        ${ui.installed ? `<div class="installed-note">${icon('check', 14)} App instalada</div>` : ''}
-        <p class="sidebar-note">${icon('leaf', 14)} Tus datos se guardan solo en este dispositivo.</p>
+        <button type="button" class="btn btn-sidebar" data-action="update-app">${icon('refresh', 16)} ${esc(t('nav.updateApp'))}</button>
+        ${ui.canInstall ? `<button type="button" class="btn btn-sidebar" data-action="install-app">${icon('install', 16)} ${esc(t('nav.installApp'))}</button>` : ''}
+        ${ui.installed ? `<div class="installed-note">${icon('check', 14)} ${esc(t('nav.installed'))}</div>` : ''}
+        <p class="sidebar-note">${icon('leaf', 14)} ${esc(t('nav.localOnly'))}</p>
         <span class="sidebar-version">${APP_NAME} ${APP_VERSION}</span>
         <span class="sidebar-copyright">© 2026 Yapci Rodríguez Martín · Licencia MIT</span>
       </div>
@@ -293,18 +295,18 @@ function renderTopbar(state) {
   const season = state.settings.season;
   return `
     <header class="topbar">
-      <button type="button" class="icon-btn menu-btn" data-action="toggle-mobile-nav" aria-label="Abrir menú" aria-expanded="${ui.mobileNav}" aria-controls="main-sidebar">${icon('menu', 21)}</button>
+      <button type="button" class="icon-btn menu-btn" data-action="toggle-mobile-nav" aria-label="${esc(t('nav.openMenu'))}" aria-expanded="${ui.mobileNav}" aria-controls="main-sidebar">${icon('menu', 21)}</button>
       <div class="topbar-brand">
         <img src="icons/logo.svg" alt="" width="28" height="28">
         <span>${APP_NAME}</span>
       </div>
       <span class="topbar-farm">${icon('mapPin', 15)}${esc(state.settings.farmName)}</span>
       <div class="topbar-spacer"></div>
-      ${ui.canInstall ? `<button type="button" class="btn btn-soft btn-top-install" data-action="install-app">${icon('install', 16)} <span>Instalar</span></button>` : ''}
-      <div class="season-switch" aria-label="Temporada de planificación">
-        <button type="button" class="icon-btn" data-action="season-prev" aria-label="Temporada anterior">${icon('chevronLeft', 18)}</button>
-        <span class="season-label"><span class="season-caption">Temporada</span><strong>${season}</strong></span>
-        <button type="button" class="icon-btn" data-action="season-next" aria-label="Temporada siguiente">${icon('chevronRight', 18)}</button>
+      ${ui.canInstall ? `<button type="button" class="btn btn-soft btn-top-install" data-action="install-app">${icon('install', 16)} <span>${esc(t('nav.install'))}</span></button>` : ''}
+      <div class="season-switch" aria-label="${esc(t('nav.season.planning'))}">
+        <button type="button" class="icon-btn" data-action="season-prev" aria-label="${esc(t('nav.season.prev'))}">${icon('chevronLeft', 18)}</button>
+        <span class="season-label"><span class="season-caption">${esc(t('nav.season.caption'))}</span><strong>${season}</strong></span>
+        <button type="button" class="icon-btn" data-action="season-next" aria-label="${esc(t('nav.season.next'))}">${icon('chevronRight', 18)}</button>
       </div>
     </header>
   `;
@@ -312,9 +314,9 @@ function renderTopbar(state) {
 
 function renderBottomNav() {
   return `
-    <nav class="bottom-nav" aria-label="Navegación principal">
+    <nav class="bottom-nav" aria-label="${esc(t('nav.bottomNav'))}">
       ${ROUTES.filter((route) => route.bottom).map((route) => iconLink(route, { bottom: true })).join('')}
-      <button type="button" class="bottom-link bottom-more ${ui.mobileNav ? 'is-active' : ''}" data-action="toggle-mobile-nav" aria-label="Abrir todas las secciones" aria-expanded="${ui.mobileNav}" aria-controls="main-sidebar">${icon('menu', 18)}<span>Más</span></button>
+      <button type="button" class="bottom-link bottom-more ${ui.mobileNav ? 'is-active' : ''}" data-action="toggle-mobile-nav" aria-label="${esc(t('nav.moreAria'))}" aria-expanded="${ui.mobileNav}" aria-controls="main-sidebar">${icon('menu', 18)}<span>${esc(t('nav.more'))}</span></button>
     </nav>
   `;
 }
@@ -330,7 +332,7 @@ function renderApp() {
   const mainHtml = route.render(state, ui);
   app.innerHTML = `
     <div class="app-shell ${ui.mobileNav ? 'nav-open' : ''}">
-      <button type="button" class="skip-link" data-action="skip-to-content">Saltar al contenido</button>
+      <button type="button" class="skip-link" data-action="skip-to-content">${esc(t('nav.skip'))}</button>
       ${renderSidebar(state)}
       <div class="nav-backdrop" data-action="close-mobile-nav"></div>
       <div class="main">
@@ -340,7 +342,7 @@ function renderApp() {
       </div>
     </div>
   `;
-  document.title = `${route.title} · ${APP_NAME}`;
+  document.title = `${t(`nav.titles.${route.id}`)} · ${APP_NAME}`;
   document.body.classList.toggle('modal-open', modalRoot.classList.contains('is-open'));
   document.body.classList.toggle('nav-open', ui.mobileNav);
   restoreFocus(focus);
@@ -4638,6 +4640,12 @@ document.addEventListener('input', (event) => {
 
 document.addEventListener('change', (event) => {
   const target = event.target;
+  if (target.id === 'language-select') {
+    setLocale(target.value);
+    renderApp();
+    showToast(t('toast.languageChanged'));
+    return;
+  }
   if (target.id === 'import-file') {
     const file = target.files?.[0];
     if (!file) return;
@@ -4897,6 +4905,7 @@ function registerServiceWorker() {
 
 async function init() {
   syncInstallState();
+  await initI18n();
   if (!location.hash) {
     history.replaceState(null, '', '#/resumen');
   }
