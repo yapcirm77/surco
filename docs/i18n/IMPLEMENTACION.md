@@ -27,8 +27,9 @@
 - **Cuaderno**: notas, fotos, filtros, vínculos con siembras y avisos.
 - **Informe de temporada**: resumen, rentabilidad, gráficos, plan, cosechas, ventas, costes y notas.
 - **Ajustes**: finca, instalación, copias de seguridad, WebDAV, almacenamiento, zona de peligro y créditos.
+- **Avisos y validaciones**: errores de `actions.js` y `app.js`, toasts de acciones, importaciones, copias, clima y Huerto Mercadillo.
 - Fechas relativas, nombres de meses y días, números e importes usan el locales del idioma activo.
-- El service worker precachea los catálogos y usa la caché `surco-v1.10.0-i18n-pilot-6`.
+- El service worker precachea los catálogos y usa la caché `surco-v1.10.0-i18n-pilot-7`.
 - Pruebas de catálogos, marcadores, plurales y llamadas `t()`/`tn()`/`tc()`.
 
 ## Verificación
@@ -38,7 +39,7 @@
 
 ## Pendiente
 
-- Formularios y avisos de la aplicación, catálogo de cultivos y documentación.
+- Etiquetas de formularios y modales, catálogo de cultivos y documentación.
 - Formularios y mensajes de `js/app.js` (altas, edición, borrado, validaciones y toasts).
 - Textos de `actions.js`, `constants.js`, `seed.js` y demás módulos auxiliares.
 - Catálogo de cultivos, variedades, familias y datos de ejemplo.
