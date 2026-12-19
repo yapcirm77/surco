@@ -1,4 +1,5 @@
 import { costCategoryLabel, costReport, plantingLabel } from '../model.js';
+import { t, tc } from '../i18n.js';
 import {
   esc,
   formatDate,
@@ -6,7 +7,6 @@ import {
   formatMoney,
   formatNumber,
   icon,
-  pluralize,
 } from '../utils.js';
 
 function effectivePlantingLabel(state, entry) {
@@ -14,7 +14,7 @@ function effectivePlantingLabel(state, entry) {
     const planting = state.plantings.find((item) => item.id === entry.plantingId);
     if (planting) return plantingLabel(state, planting);
   }
-  return entry.plantingLabel || (entry.cropName ? `${entry.cropName} · histórico` : 'General');
+  return entry.plantingLabel || (entry.cropName ? `${entry.cropName} · ${t('costs.historic')}` : t('costs.general'));
 }
 
 function laborRow(state, entry) {
@@ -29,8 +29,8 @@ function laborRow(state, entry) {
         <span>${formatMinutes(entry.minutes)} · ${formatMoney(entry.rate)}/h</span>
       </div>
       <div class="row-actions">
-        <button type="button" class="icon-btn" data-action="edit-labor" data-id="${esc(entry.id)}" title="Editar labor" aria-label="Editar labor ${esc(entry.description)}">${icon('edit', 16)}</button>
-        <button type="button" class="icon-btn danger" data-action="delete-labor" data-id="${esc(entry.id)}" title="Eliminar labor" aria-label="Eliminar labor ${esc(entry.description)}">${icon('trash', 16)}</button>
+        <button type="button" class="icon-btn" data-action="edit-labor" data-id="${esc(entry.id)}" title="${esc(t('costs.laborEdit'))}" aria-label="${esc(t('costs.laborEditAria', { description: entry.description }))}">${icon('edit', 16)}</button>
+        <button type="button" class="icon-btn danger" data-action="delete-labor" data-id="${esc(entry.id)}" title="${esc(t('costs.laborDelete'))}" aria-label="${esc(t('costs.laborDeleteAria', { description: entry.description }))}">${icon('trash', 16)}</button>
       </div>
     </div>
   `;
@@ -45,11 +45,11 @@ function costRow(state, entry) {
       </div>
       <div class="cost-row-value">
         <strong>${formatMoney(entry.amount)}</strong>
-        <span>Coste registrado</span>
+        <span>${esc(t('costs.costRecorded'))}</span>
       </div>
       <div class="row-actions">
-        <button type="button" class="icon-btn" data-action="edit-cost" data-id="${esc(entry.id)}" title="Editar coste" aria-label="Editar coste ${esc(entry.description)}">${icon('edit', 16)}</button>
-        <button type="button" class="icon-btn danger" data-action="delete-cost" data-id="${esc(entry.id)}" title="Eliminar coste" aria-label="Eliminar coste ${esc(entry.description)}">${icon('trash', 16)}</button>
+        <button type="button" class="icon-btn" data-action="edit-cost" data-id="${esc(entry.id)}" title="${esc(t('costs.costEdit'))}" aria-label="${esc(t('costs.costEditAria', { description: entry.description }))}">${icon('edit', 16)}</button>
+        <button type="button" class="icon-btn danger" data-action="delete-cost" data-id="${esc(entry.id)}" title="${esc(t('costs.costDelete'))}" aria-label="${esc(t('costs.costDeleteAria', { description: entry.description }))}">${icon('trash', 16)}</button>
       </div>
     </div>
   `;
@@ -85,28 +85,28 @@ export function renderCosts(state) {
   return `
     <section class="page-head">
       <div>
-        <p class="eyebrow">Gestión</p>
-        <h2>Mano de obra y costes</h2>
-        <p class="page-sub">Registra las horas y los gastos de la temporada ${esc(season)}. El trabajo de las cosechas se valora automáticamente con la tarifa de Ajustes; las labores pueden tener su propia tarifa.</p>
+        <p class="eyebrow">${esc(t('costs.eyebrow'))}</p>
+        <h2>${esc(t('costs.title'))}</h2>
+        <p class="page-sub">${esc(t('costs.subtitle', { season }))}</p>
       </div>
       <div class="page-actions">
-        <a class="btn btn-soft" href="#/informe">${icon('chart', 16)} Informe de temporada</a>
-        <button type="button" class="btn btn-soft" data-action="new-labor">${icon('clock', 16)} Nueva labor</button>
-        <button type="button" class="btn btn-primary" data-action="new-cost">${icon('plus', 16)} Nuevo coste</button>
+        <a class="btn btn-soft" href="#/informe">${icon('chart', 16)} ${esc(t('costs.report'))}</a>
+        <button type="button" class="btn btn-soft" data-action="new-labor">${icon('clock', 16)} ${esc(t('costs.newLabor'))}</button>
+        <button type="button" class="btn btn-primary" data-action="new-cost">${icon('plus', 16)} ${esc(t('costs.newCost'))}</button>
       </div>
     </section>
 
     <div class="page-tools">
-      <button type="button" class="btn btn-soft btn-sm" data-action="export-costs-csv">${icon('download', 15)} Exportar CSV</button>
-      <button type="button" class="btn btn-soft btn-sm" data-action="print-costs">${icon('print', 15)} Imprimir / PDF</button>
+      <button type="button" class="btn btn-soft btn-sm" data-action="export-costs-csv">${icon('download', 15)} ${esc(t('costs.export'))}</button>
+      <button type="button" class="btn btn-soft btn-sm" data-action="print-costs">${icon('print', 15)} ${esc(t('costs.print'))}</button>
     </div>
 
-    <section class="stat-grid" aria-label="Resumen de mano de obra y costes">
+    <section class="stat-grid" aria-label="${esc(t('costs.summaryAria'))}">
       ${[
-        ['Horas de trabajo', formatMinutes(report.totals.laborMinutes), 'blue', 'clock'],
-        ['Mano de obra', formatMoney(report.totals.laborCost), 'green', 'wallet'],
-        ['Otros costes', formatMoney(report.totals.inputCost), 'amber', 'receipt'],
-        ['Coste total', formatMoney(report.totals.totalCost), 'terra', 'coins'],
+        [t('costs.stats.hours'), formatMinutes(report.totals.laborMinutes), 'blue', 'clock'],
+        [t('costs.stats.labor'), formatMoney(report.totals.laborCost), 'green', 'wallet'],
+        [t('costs.stats.otherCosts'), formatMoney(report.totals.inputCost), 'amber', 'receipt'],
+        [t('costs.stats.total'), formatMoney(report.totals.totalCost), 'terra', 'coins'],
       ].map(([label, value, tone, iconName]) => `
         <article class="stat-card tone-${tone}">
           <div class="stat-icon">${icon(iconName, 20)}</div>
@@ -120,36 +120,40 @@ export function renderCosts(state) {
       <section class="card cost-card">
         <div class="card-head">
           <div>
-            <p class="eyebrow">Trabajo</p>
-            <h3>Mano de obra</h3>
+            <p class="eyebrow">${esc(t('costs.work.eyebrow'))}</p>
+            <h3>${esc(t('costs.work.title'))}</h3>
           </div>
-          <span class="badge badge-neutral">${laborCount} ${pluralize(laborCount, 'labor', 'labores')}</span>
+          <span class="badge badge-neutral">${esc(tc('costs.labor', laborCount))}</span>
         </div>
         <div class="cost-auto">
           <div class="cost-row-main">
-            <strong>Trabajo en cosechas</strong>
-            <span class="muted">${harvestWork.count} ${pluralize(harvestWork.count, 'cosecha', 'cosechas')} · ${formatMinutes(harvestWork.minutes)} · tarifa ${formatMoney(report.defaultRate)}/h</span>
+            <strong>${esc(t('costs.harvestWork'))}</strong>
+            <span class="muted">${esc(t('costs.harvestWorkMeta', {
+              harvests: tc('units.harvest', harvestWork.count),
+              time: formatMinutes(harvestWork.minutes),
+              rate: formatMoney(report.defaultRate),
+            }))}</span>
           </div>
           <div class="cost-row-value">
             <strong>${formatMoney(harvestWork.cost)}</strong>
-            <span>Calculado automáticamente</span>
+            <span>${esc(t('costs.autoCalculated'))}</span>
           </div>
         </div>
         <div class="cost-list">
           ${laborCount
             ? report.laborEntries.map((entry) => laborRow(state, entry)).join('')
-            : `<p class="hint">Aún no hay labores registradas en la temporada ${esc(season)}. Pulsa <strong>Nueva labor</strong> para anotar horas de preparación, riego, escarda o cualquier otra tarea.</p>`}
+            : `<p class="hint">${esc(t('costs.empty.labor', { season }))}</p>`}
         </div>
-        <p class="cost-foot-note">${icon('info', 14)} La tarifa del trabajo en cosechas y la tarifa por defecto de nuevas labores se configuran en <a href="#/ajustes">Ajustes</a>.</p>
+        <p class="cost-foot-note">${icon('info', 14)} ${esc(t('costs.labor.footNote'))} <a href="#/ajustes">${esc(t('costs.settingsLink'))}</a>.</p>
       </section>
 
       <section class="card cost-card">
         <div class="card-head">
           <div>
-            <p class="eyebrow">Gastos</p>
-            <h3>Otros costes</h3>
+            <p class="eyebrow">${esc(t('costs.expenses.eyebrow'))}</p>
+            <h3>${esc(t('costs.expenses.title'))}</h3>
           </div>
-          <span class="badge badge-neutral">${costCount} ${pluralize(costCount, 'coste', 'costes')}</span>
+          <span class="badge badge-neutral">${esc(tc('costs.cost', costCount))}</span>
         </div>
         ${report.categories.length ? `
           <div class="cost-category-list">
@@ -164,43 +168,43 @@ export function renderCosts(state) {
         <div class="cost-list">
           ${costCount
             ? report.costEntries.map((entry) => costRow(state, entry)).join('')
-            : `<p class="hint">Aún no hay gastos registrados en la temporada ${esc(season)}. Pulsa <strong>Nuevo coste</strong> para añadir semillas, plantones, mantillo, riego o cualquier otro gasto.</p>`}
+            : `<p class="hint">${esc(t('costs.empty.expenses', { season }))}</p>`}
         </div>
-        <p class="cost-foot-note">${icon('info', 14)} Los costes se agrupan por categoría y se asignan al cultivo de la siembra vinculada; si no hay vínculo, se muestran como gasto general.</p>
+        <p class="cost-foot-note">${icon('info', 14)} ${esc(t('costs.expenses.footNote'))}</p>
       </section>
     </div>
 
     <section class="card cost-summary-card">
       <div class="card-head">
         <div>
-          <p class="eyebrow">Balance</p>
-          <h3>Resumen por cultivo</h3>
+          <p class="eyebrow">${esc(t('costs.balance.eyebrow'))}</p>
+          <h3>${esc(t('costs.balance.title'))}</h3>
         </div>
         ${report.totals.harvestKg > 0
           ? `<span class="badge badge-ok">${formatMoney(report.totals.costPerKg)} / kg</span>`
-          : '<span class="badge badge-neutral">Sin kilos registrados</span>'}
+          : `<span class="badge badge-neutral">${esc(t('costs.noKilos'))}</span>`}
       </div>
       <div class="table-wrap">
         <table class="table cost-table">
           <thead>
             <tr>
-              <th>Cultivo</th>
-              <th class="num">Horas</th>
-              <th class="num">Mano de obra</th>
-              <th class="num">Otros costes</th>
-              <th class="num">Total</th>
-              <th class="num">Cosechado</th>
-              <th class="num">€/kg</th>
+              <th>${esc(t('costs.table.crop'))}</th>
+              <th class="num">${esc(t('costs.table.hours'))}</th>
+              <th class="num">${esc(t('costs.table.labor'))}</th>
+              <th class="num">${esc(t('costs.table.otherCosts'))}</th>
+              <th class="num">${esc(t('costs.table.total'))}</th>
+              <th class="num">${esc(t('costs.table.harvested'))}</th>
+              <th class="num">${esc(t('costs.table.perKg'))}</th>
             </tr>
           </thead>
           <tbody>
             ${report.groups.length
               ? report.groups.map((group) => summaryRow(group)).join('')
-              : `<tr><td colspan="7"><span class="muted">Todavía no hay datos de mano de obra, costes o cosechas en la temporada ${esc(season)}.</span></td></tr>`}
+              : `<tr><td colspan="7"><span class="muted">${esc(t('costs.emptySummary', { season }))}</span></td></tr>`}
           </tbody>
         </table>
       </div>
-      <p class="cost-foot-note">${icon('info', 14)} El coste por kilo se calcula solo cuando hay cosechas registradas en kilos o gramos. Las cantidades en unidades, manojos o litros no se convierten.</p>
+      <p class="cost-foot-note">${icon('info', 14)} ${esc(t('costs.footNote'))}</p>
     </section>
   `;
 }
