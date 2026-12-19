@@ -1,6 +1,8 @@
 # Surco — Planificador de cultivos
 
-**Surco** es una aplicación web instalable (PWA) en español para planificar un huerto o una pequeña finca de hortalizas: parcelas y bancales, mapa de campo, cultivos y variedades, siembras, semillas y plantones, semillero real, stock de semillas, cosechas reales, ventas de Huerto Mercadillo, clima local, mano de obra y costes, edición por lotes, exportaciones CSV/PDF, duplicado de temporada, tareas repetibles, copias automáticas, notas con fotos, rotaciones y tareas. Funciona sin conexión, guarda todos los datos en el propio dispositivo y puede leer las ventas de Huerto Mercadillo mediante una conexión local en el mismo navegador.
+**English:** [README.en.md](README.en.md)
+
+**Surco** es una aplicación web instalable (PWA) en español e inglés para planificar un huerto o una pequeña finca de hortalizas: parcelas y bancales, mapa de campo, cultivos y variedades, siembras, semillas y plantones, semillero real, stock de semillas, cosechas reales, ventas de Huerto Mercadillo, clima local, mano de obra y costes, edición por lotes, exportaciones CSV/PDF, duplicado de temporada, tareas repetibles, copias automáticas, notas con fotos, rotaciones y tareas. Funciona sin conexión, guarda todos los datos en el propio dispositivo y puede leer las ventas de Huerto Mercadillo mediante una conexión local en el mismo navegador.
 
 **Estado:** proyecto en evolución continua; se actualiza con mejoras y funciones nuevas.
 
@@ -150,6 +152,8 @@ Está inspirada en la filosofía de **QROP** y **Brinjel**, herramientas libres 
 
 - [**Documentación técnica**](docs/Surco-Documentacion.pdf): para qué sirve Surco, modelos en los que se inspira, funcionalidades, arquitectura, modelo de datos, calidad, limitaciones y referencias.
 - [**Manual de usuario**](docs/Surco-Manual-Usuario.pdf): guía práctica paso a paso, desde la bienvenida y el asistente de inicio hasta las siembras, semillas y plantones con semillero real y stock, tareas repetibles, itinerarios, cosechas, mano de obra y costes, rentabilidad, informe de temporada, clima local, agronomía del suelo, edición por lotes, exportaciones, duplicado de temporada, copias automáticas, sincronización WebDAV, cuaderno con fotos en IndexedDB y atajos de teclado.
+- [**User Manual (English)**](docs/Surco-User-Manual-EN.pdf): English translation of the practical step-by-step guide.
+- [**Technical Documentation (English)**](docs/Surco-Technical-Documentation-EN.pdf): English translation of the technical documentation.
 - [**Inventario y plan de traducción al inglés**](docs/i18n/PLAN-TRADUCCION-EN.md): recuento de los textos de la interfaz, el catálogo y la documentación, y fases propuestas para añadir inglés.
 - [**Comparación con el Excel de rotaciones**](docs/COMPARACION-ROTACION-EXCEL.md): contraste de las fichas, marcos, familias, semilleros, abonos verdes y asociaciones del libro del Rincón con el catálogo de Surco.
 

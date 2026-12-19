@@ -1,0 +1,387 @@
+# Surco — Crop planner
+
+**Read this guide in English. [Leer en español](README.md).**
+
+
+**Surco** is an installable web application (PWA) in Spanish and English to plan a garden or a small vegetable farm: plots and beds, field map, crops and varieties, sowing, seeds and seedlings, recorded nursery, seed stock, actual harvests, Huerto Mercadillo sales, local weather, labour and costs, batch editing, CSV/PDF exports, seasonal duplication, repeatable tasks, automatic copies, notes with photos, rotations and tasks. It works offline, saves all data on the device itself and can read Huerto Mercadillo sales through a local connection in the same browser.
+
+**Status:** project in continuous evolution; It is updated with improvements and new features.
+
+**Latest update:** reduction of associations to 5 representative examples with comment and collapsible list, with migration for existing states; The farmer can add, edit or delete his own associations. The Excel review of rotations is maintained in the documentation. Dragging crops on the **Field Map** with finger or cursor on iPad no longer gets stuck or leaves the drag indicator visible; planting form on iPad no longer closes when pressing **Enter** on Rows or another numeric field; deletion of plots directly from the map header, with confirmation and removal of their beds and plantings, and **New plot** button on the map itself; local connection with Huerto Mercadillo to receive your simplified and normal invoices and products in the same browser, with updating and withdrawal of canceled sales; new **Weather** section with manual or Open-Meteo profile, historical frosts, seven-day forecast, warnings and cultivation windows; WebDAV synchronization shared between multiple devices or people, with entity merging, deletions and automatic synchronization; and mobile PWA with five-access bottom bar, **More** menu, forms on the bottom sheet, safe areas and 16 px fields. The import of the JSON copy of Huerto Mercadillo and the addition of income to the season report are maintained.
+
+It is inspired by the philosophy of **QROP** and **Brinjel**, free tools created by and for horticulturists, but it is an independent and original development.
+
+![Season summary](docs/dashboard.png)
+
+## What's included
+
+- **Season summary**: planned surface area, crops, pending tasks, upcoming harvests, distribution by family and rotation alerts.
+- **Guided start**: first welcome with explicit choice between example data or empty orchard; three-step assistant with name of the garden, first plot/bed and first planting.
+- **Plots and beds**: plots with color and notes; beds with length, width and calculated area, batch creation of equal beds, quick copy of a bed and collapsible list of beds per plot.
+- **Field map**: visual board with plots placed by position; Drag plots from the handle, move plantings between beds, edit or delete a plot from its header and create plots or plantings from the map itself. Includes automatic grid reorganization.
+- **Editable catalog**: 59 example crops with their own illustrated icons, botanical family, nursery days, days until harvest, harvest duration, planting frame, estimated yield, indicative sale price and seed data (seeds per gram, seeds per hole, reserve, cells per tray and nursery loss); 21 varieties. When you update the app, it automatically incorporates new crops and varieties without overwriting the edited ones. It includes 5 example associations with comments and the farmer can add his own.
+- **Crop plan**:
+  - annual schedule with nursery, growth and harvest bars;
+  - list view in table (desktop) and cards (mobile);
+  - automatically calculated dates;
+  - type of start by sowing: direct sowing, home-grown seedling or purchased seedling;
+  - the length of the sowing is adjusted to the length of the bed chosen when creating or duplicating a sowing;
+  - estimated plants, area and yield;
+  - duplicate, edit and delete plantings;
+  - batch selection and editing: move to bed, change season, move dates and delete;
+  - export CSV of the plan, print or save to PDF and duplicate the entire season;
+  - search and filter by plot.
+- **Seeds and seedlings**: lists generated from the season's sowing:
+  - seeds to buy, with grams and number of seeds;
+  - seedlings to be produced in a nursery, with plants to be started and the necessary trays;
+  - seedlings to buy, for planting purchased seedlings;
+  - stock of seeds per lot, with grams or seeds, supplier and expiration date; stock is discounted from purchase;
+  - real nurseries with trays, cells, seeds sown, born, transplanted and planned transplant;
+  - search by crop, variety or family and **Print / PDF** button.
+- **Harvests**: record of what was collected by sowing:
+  - date, quantity, unit, sale price, quality, working time and notes;
+  - summary of kilos, total time and harvests by crop;
+  - comparison of the actual yield with the estimated yield of each sowing;
+  - filter by active season or full history, search, edit, delete, **Export CSV** and **Print / PDF**.
+- **Huerto Mercadillo Sales**: local connection with Huerto Mercadillo on the same device (simplified and normal invoices, products, update and withdrawal of canceled ones) and import of the JSON copy; assignment of products to crops and varieties, summary by invoice, product, crop, month and payment method, and sum of income in the season report.
+- **Notebook**:
+  - dated notes with title, text, optional link to a planting and optional photo;
+  - automatic photo compression and expanded viewer;
+  - search by title, text, planting or date and filter by notes with or without photo;
+  - editing and deletion; Notes from a deleted planting are preserved as historical notes;
+   - photos are saved in IndexedDB and JSON copies include the notes and photos.
+- **Labour and costs**:
+  - tasks with date, description, optional link to a sowing, minutes and own hourly rate;
+  - expenses with category, description, amount and optional link to a planting;
+  - automatic valuation of the time recorded in harvests with the general Adjustment rate;
+  - summary of hours, labour, other costs, total cost and cost per kilo when kilos are registered;
+  - grouping by crop and by category; expenses without planting are shown as general;
+  - CSV export of the detail and harvest work, and **Print / PDF**;
+  - income, gross margin and profitability by crop and field;
+  - the labour and costs of an eliminated sowing are kept as historical.
+- **Season report**: performance graphs, cost per crop, monthly evolution of harvests and completed tasks; plan tables, harvests, costs, notes and profitability; single print or PDF with all the season data.
+- **Monthly calendar** with nurseries, sowings, transplants, plantings, harvests and tasks; filters by plot and type; detail by pressing a day.
+- **Local climate**:
+  - profile with Open-Meteo or with dates entered by hand;
+  - historical calculation of the last and first frost, with probable and certain dates;
+  - seven-day forecast with minimum, maximum, rain and wind;
+  - warnings of frost, intense heat and heavy rain;
+  - indicative windows for nurseries, transplants, direct sowing and autumn for seasonal crops;
+  - notice in the sowing form and in the calendar, without automatically blocking or changing dates.
+- **Rotations**: history of the last four seasons per field and warnings when a family is repeated before the configured deadline.
+- **Soil and agronomy**: rest or green manure per bed, 5 example associations with comment and folding list to avoid lengthening the page, sun exposure of the bed and crop needs; Surco warns when planning a sowing and the farmer can add his own associations.
+- **Tasks**:
+  - automatically generated from each sowing: nursery or direct sowing, transplant, planting (if the seedling is purchased), start and end of harvest;
+  - itinerary tasks generated with dates related to the milestones of each sowing;
+  - independent manual tasks;
+  - grouped list view (overdue, today, next 7 days, later, completed) and weekly view;
+  - daily, weekly, biweekly or monthly repetition, with optional deadline;
+  - postpone a day or a week, visible completion dates and filters for today, behind and next 7 days;
+  - export of pending tasks to `.ics` for the mobile calendar;
+  - editing and deleting manual tasks.
+- **Custom itineraries and tasks**:
+  - task templates with a planting milestone and a shift of days before or after;
+  - available milestones: sowing in the nursery, moving to the bed, start and end of harvest;
+  - application to one or more crops of the active season;
+  - dates are automatically recalculated if the sowing or itinerary changes;
+  - creation, editing, duplication and deletion of itineraries and tasks;
+  - generated tasks appear in Tasks, on the calendar and in the summary.
+- **Settings**: farm name, minimum years before repeating family, app installation, JSON copy export/import, automatic local copies with restoration, persistent storage request, optional encrypted and shared WebDAV synchronization, example data restoration and schedule clearing.
+- **PWA**: manifest, icons, service worker, installation from the browser, offline use, **Update app** button and shortcuts to Plan, Tasks, Sales, Harvests and Weather.
+- **Responsive**: desktop with sidebar; mobile with drop-down menu, five-access bottom bar, **More** button, forms on the bottom sheet, safe areas and larger touch controls.
+- **Accessibility and keyboard**: visible focus, stuck focus dialogue, motion reduction, help with `?` and shortcuts `Alt+1`–`Alt+6`, `Alt+N` and `Alt+T`.
+- **All local by default**: no backend or accounts; WebDAV synchronization is optional and is configured with your own server. Multiple people can share the same URL and phrase; the merging is per entity and the deletions are propagated. The weather only uses Open-Meteo when the user searches for a municipality or updates the forecast. The connection with Huerto Mercadillo is local and does not leave the browser.
+- **License**: MIT. The full text is at [`LICENSE`](LICENSE).
+
+| Crop plan (desktop) | Crop plan (mobile) |
+| --- | --- |
+| ![Plan Schedule](docs/plan.png) | ![Mobile plan](docs/plan-movil.png) |
+
+| Batch editing | Duplicate season |
+| --- | --- |
+| ![Batch Edit](docs/plan-lote.png) | ![Duplicate season](docs/duplicar-temporada.png) |
+
+| Welcome | Startup Wizard |
+| --- | --- |
+| ![Surco Welcome](docs/onboarding.png) | ![Surco Startup Wizard](docs/onboarding-paso.png) |
+
+| Season report | Report graphics |
+| --- | --- |
+| ![Season Report](docs/informe.png) | ![Report Charts](docs/informe-graficos.png) |
+
+| Rest and green fertilisers | Crop associations |
+| --- | --- |
+| ![Rest and green fertilisers](docs/soil.png) | ![Crop associations](docs/associations.png) |
+
+| Sunshine on the map | Keyboard Help |
+| --- | --- |
+| ![Sunshine on the map](docs/map.png) | ![Keyboard Help](docs/ayuda-teclado.png) |
+
+| Seeds and seedlings (desktop) | Seeds and seedlings (mobile) |
+| --- | --- |
+| ![Seeds and seedlings](docs/semillas.png) | ![Seeds and seedlings on mobile](docs/semillas-movil.png) |
+
+| Royal nursery and stock | Seeds to buy |
+| --- | --- |
+| ![Recorded nursery and stock](docs/semillas-stock.png) | ![Seeds to buy](docs/semillas-listas.png) |
+
+| Tasks (desktop) | Tasks (mobile) |
+| --- | --- |
+| ![Tasks](docs/tareas.png) | ![Mobile Tasks](docs/tareas-movil.png) |
+
+| Copies and synchronization | Settings (mobile) |
+| --- | --- |
+| ![Copy and sync](docs/ajustes-sincronizacion.png) | ![Mobile settings](docs/ajustes-movil.png) |
+
+| Itineraries (desktop) | Itineraries (mobile) |
+| --- | --- |
+| ![Itineraries](docs/itinerarios.png) | ![Mobile Itineraries](docs/itinerarios-movil.png) |
+
+| Notebook (desktop) | Notebook (mobile) |
+| --- | --- |
+| ![Notebook](docs/cuaderno.png) | ![Notebook on mobile](docs/cuaderno-movil.png) |
+
+| Field Map (Desktop) | Field Map (Mobile) |
+| --- | --- |
+| ![Field Map](docs/map.png) | ![Field map on mobile](docs/map-movil.png) |
+
+| Labour and costs (desktop) | Labour and costs (mobile) |
+| --- | --- |
+| ![Labour and costs](docs/costes.png) | ![Labour and mobile costs](docs/costes-movil.png) |
+
+## PDF Documentation
+
+- [**Technical documentation (English)**](docs/Surco-Technical-Documentation-EN.pdf): what Surco is for, models from which it is inspired, functionalities, architecture, data model, quality, limitations and references.
+- [**User Manual (English)**](docs/Surco-User-Manual-EN.pdf): practical step-by-step guide, from the welcome and start wizard to sowing, seeds and seedlings with recorded nursery and stock, repeatable tasks, itineraries, harvests, labour and costs, profitability, season report, local climate, soil agronomy, batch editing, exports, season duplication, automatic copies, WebDAV synchronization, notebook with photos in IndexedDB and keyboard shortcuts.
+- [**Inventory and translation plan into English**](docs/i18n/PLAN-TRADUCCION-EN.md): count of the interface, catalog and documentation texts, and proposed phases to add English.
+- [**Comparison with Excel rotations**](docs/COMPARACION-ROTACION-EXCEL.md): contrast of the files, frames, families, nurseries, green fertilisers and associations of the Rincón book with the Surco catalog.
+
+PDFs include cover, index with page numbers, bookmarks and numbering, and are updated to version 1.10.0. The HTML/CSS sources used to generate them are in `docs/pdf-src/`.
+
+## Start the application
+
+### Windows
+
+Double-click **`iniciar.cmd`** (in the `surco` folder). The script:
+
+1. Look for Node.js on your computer (it also recognizes the Node included in the workbench).
+2. Start the local server.
+3. Open the browser to the URL displayed by the terminal (by default `http://127.0.0.1:4173/`).
+
+### Manually
+
+You need **Node.js 18 or higher**:
+
+```bash
+node serve.mjs --open
+```
+
+or, if you prefer to start without opening the browser:
+
+```bash
+node serve.mjs
+# o, si tienes npm o pnpm:
+npm start
+pnpm start
+```
+
+The default address is `http://127.0.0.1:4173/`. If the port is busy, the server tries the following and displays the resulting URL. It can be changed with the environment variable `PORT` and the host with `HOST`.
+
+> **Important:** do not open `index.html` by double-clicking. The application uses ES modules, routes and a service worker, so it must be served over HTTP/HTTPS. The included local server is for `localhost` or `127.0.0.1`; To use it from another device with a PWA installation you will need to serve it over HTTPS (or a tunnel).
+
+## Install as application
+
+Surco can be installed as a desktop or mobile app:
+
+- **Chrome / Edge on computer**: open the URL displayed by the terminal (by default `http://127.0.0.1:4173/`). If the browser offers installation, the **Install** button will appear in the top bar or sidebar. You can also use the install icon in the address bar or the **⋮ → Install Surco** menu.
+- **Android**: in Chrome, menu **⋮ → Install app** or **Add to home screen**.
+- **iPhone / iPad**: in Safari, **Share → Add to home screen**.
+
+In **Settings → Install and use offline** there is a button with instructions. When the app is installed, the install button disappears.
+
+Installation and offline mode require `localhost`, `127.0.0.1` or HTTPS. In `localhost` or `127.0.0.1` you can test the service worker as is.
+
+## Quick use
+
+When you open Surco for the first time, choose between **try with example data** or **start your garden from scratch**. The second option opens a three-step wizard: name of the garden, first plot/bed and first planting.
+
+1. **Season**: Use the `‹ ›` arrows in the top bar to change the year you are planning. When you open the app for the first time, the active season is the current year or the next year if it is already autumn.
+2. **Plots**: create a plot and its beds. The measurements are used to calculate surface area, number of plants and yield; You can indicate its sun exposure and plan rest periods or green fertilisers.
+3. **Map**: open **Map**, drag the plots from the handle to place them and move the crops between beds by dragging their chips. **Rearrange** returns the plots to a two-column grid.
+4. **Catalog**: review the default crops, edit them or create your own. Each crop can have several varieties, its seed and nursery data, an indicative sale price and its need for sun. In the associations section you can indicate which crops get along well or poorly.
+5. **Crop plan**: press **New sowing** and choose crop, variety (optional), bed, start type, date and days. Surco calculates:
+   - type of start: direct sowing, home-grown home-grown seedling or purchased seedling;
+   - transplant = sowing + days in the nursery (if they are 0, it is direct sowing or planting a purchased seedling);
+   - start of harvest = transplant (or sowing/direct planting) + days until harvest;
+   - end of harvest = start + duration of harvest;
+   - plants = `suelo(largo en cm / distancia entre plantas)` × rows;
+   - surface = length × width of the bed;
+   - estimated yield = area × crop yield.
+   With **Select** you can edit several plantings at the same time; **Export CSV** downloads the filtered view, **Print / PDF** generates a printable table and **Duplicate Season** copies the plan to another year.
+6. **Calendar**: check the month, filter by plot or type and click on a day to see the details.
+7. **Tasks**: the tasks for each planting appear alone. Mark them as done or add manual tasks. You can switch between list and week.
+8. **Itineraries**: Create task templates with a planting milestone and a before or after offset. Apply the itinerary to one or more crops in the active season; Tasks will appear in Tasks and on the calendar.
+9. **Rotations**: check the history by field. If you repeat a botanical family in the same bed before the configured years, you will see a notice in both the plan and the rotation sheet.
+10. **Seeds and seedlings**: check the seasonal lists. Surco calculates:
+   - seeds = plants × seeds per hole × (1 + reserve);
+   - seedlings to start = plants / (1 − loss of nursery);
+   - trays = roof(seedlings to start / cells per tray);
+   - grams = seeds / seeds per gram.
+   The seed and nursery data are edited in the crop catalog. Quantities affected by incomplete data are marked as “Missing Data”.
+11. **Harvests**: Record what you collect from **Harvests** or with the **Record Harvest** button in the summary. Indicates sowing, date, quantity, unit, optional sale price, quality and work time. Quantities in kg or g are compared to the estimated yield; Units, bundles and liters are saved as separate figures. The view allows you to filter between the active season and the entire history.
+12. **Sales**: import the JSON copy of Huerto Mercadillo, review the assignment of products to crops and varieties and consult the imported invoices. Sales are added to season report income.
+13. **Labour and costs**: records labour with minutes and rate and expenses with category and amount. Harvest time is valued with the general Adjustments rate. Review the summary by crop, the cost per kilo and access the profitability report.
+14. **Notebook**: Create dated notes, link them to a planting or leave them as general notes and attach a photo. Photos are saved in IndexedDB and loaded when you open the app; You can search, filter by notes with or without photo, edit, delete and open enlarged photos.
+15. **Season Report**: Choose the season, review revenue, costs, gross margin, profitability by crop and bed, graphs, plan, harvests and notes, and print or save a single PDF. You can also import average sale prices from a CSV.
+16. **Settings**: Change orchard name, rotation years and hourly rate, export or import copies, and manage sample data.
+
+### Example data
+
+If you choose **Test with example data**, Surco loads a garden with two plots, four beds, plantings from the current season and the previous two, tasks, itineraries, tasks, costs, notes, harvests, rest periods and example green manures. The catalog includes associations and sun needs. If you choose **start from scratch**, the wizard creates your garden and you can add the rest of the plantings whenever you want. Both paths can be changed later from **Settings**.
+
+## Data, privacy and copies
+
+- The state is saved in `localStorage` of the browser with the key `surco.state.v1`; notebook photos are saved in IndexedDB (`surco-photos`) and the state only retains its reference.
+- Local automatic copies are saved in IndexedDB (`surco-backups`) and the last eight are kept.
+- Nothing is sent to the Internet by default; the local server only serves the static files. WebDAV synchronization is optional, configured by the user and travels encrypted with AES-GCM. If shared, merging is done per entity with timestamps and erasure tombstones; uploads use `If-Match` when the server returns ETag.
+- **Export copy** downloads a JSON with all the status and photos (`surco-copia-AAAAMM-DD.json`).
+- **Import copy** reads that JSON and asks for confirmation before replacing the current data.
+- **View automatic copies** allows you to list, restore and delete local copies.
+- WebDAV credentials and passphrase are saved only in this browser; they are not included in the JSON copies.
+- If you clear your browser data, use another device, or uninstall the app without exporting, local automatic copies are not recovered either.
+- The app is ready to work offline once loaded or installed: the service worker pre-caches all files.
+
+## License
+
+© 2026 Yapci Rodríguez Martín. Surco is distributed under **MIT** license. The full text is in [`LICENSE`](LICENSE) and in [`NOTICE`](NOTICE). It is a standalone application inspired by QROP and Brinjel; does not include code from those projects.
+
+## Project structure
+
+```text
+surco/
+├─ index.html               # Cascarón de la PWA
+├─ LICENSE                  # Licencia MIT
+├─ NOTICE                   # Autoría, copyright y licencia
+├─ manifest.webmanifest     # Manifest de instalación
+├─ sw.js                    # Service worker (precache y sin conexión)
+├─ css/
+│  └─ styles.css            # Estilos responsive
+├─ js/
+│  ├─ app.js                # Arranque, router, modales, eventos
+│  ├─ actions.js            # Operaciones que modifican el estado
+│  ├─ store.js              # Estado + persistencia en localStorage
+│  ├─ backups.js            # Copias automáticas locales en IndexedDB
+│  ├─ sync.js               # Cifrado AES-GCM, WebDAV opcional y fusión de estados
+│  ├─ climate.js            # Clima local, Open-Meteo, heladas, alertas y ventanas de cultivo
+│  ├─ sales.js              # Importación y análisis de ventas de Huerto Mercadillo
+│  ├─ photos.js             # Fotos del cuaderno en IndexedDB
+│  ├─ seed.js               # Catálogo base, variedades y datos de ejemplo
+│  ├─ model.js              # Fechas, métricas, semillas, cosechas, costes, itinerarios, notas, rotaciones, tareas
+│  ├─ utils.js              # Fechas, formato, iconos y utilidades
+│  ├─ constants.js          # Familias, meses y versión
+│  └─ views/                # Vistas HTML de cada sección
+├─ icons/                   # SVG y PNG de la app (incluye make_icons.py)
+├─ tests/                   # Pruebas unitarias con node:test
+├─ docs/                    # Capturas para la documentación
+├─ serve.mjs                # Servidor local estático (Node, sin dependencias)
+├─ iniciar.cmd              # Lanzador para Windows
+├─ package.json
+└─ README.md
+```
+
+There are no runtime dependencies: the app uses native JavaScript, HTML and CSS. The browser tests are outside this folder, in `../surco-test-tools` (Playwright + jsdom), and are not required to use Surco.
+
+## Tests
+
+### Unit tests
+
+With Node.js 22 or higher:
+
+```bash
+npm test
+```
+
+or directly:
+
+```bash
+node --test --test-isolation=none tests/*.test.mjs
+```
+
+The tests cover:
+
+- date and formatting utilities;
+- calculation of dates, plants, surface and yield;
+- calculation of seeds, seedlings, trays and shopping lists;
+- seed stock, stock discount and real nurseries;
+- registration, conversion and comparison of harvests;
+- generation of automatic tasks, itineraries and mixing with manual tasks;
+- repeated tasks, postpone, completion and export dates `.ics`;
+- milestones, movements and application of itineraries to plantings;
+- dated notes, compressed photos, links to plantings and historical conservation;
+- positions of plots on the map, reorganization and movement of crops between beds;
+- batch editing, season duplication and CSV of the plan, crops and costs;
+- labour, costs, hourly rates, summary by crop, cost per kilo and historical conservation;
+- sale prices, income, gross margin and profitability by crop and field;
+- import of average prices from CSV;
+- import of Huerto Mercadillo sales, assignment of products to crops and sum of income in the report;
+- local bridge with Huerto Mercadillo, sales update and withdrawal of canceled invoices;
+- rotation notices;
+- rest periods, green manures, crop associations and sunlight;
+- photos in IndexedDB and persistent state without embedded images;
+- cascade registration, editing and deletion of plots, beds, crops, varieties, sowing and harvesting;
+- export and import of copies;
+- AES-GCM encryption, state merging, erase tombstones and change tracking;
+- climate profile, frost dates from daily temperatures, alerts and cultivation windows;
+- example status, status normalization and migration of the extended catalog;
+- validity of the manifest, icons and resources pre-cached by the service worker.
+
+Result of the verification carried out: **120 tests, 120 correct**.
+
+### Browser testing
+
+In `surco-test-tools` there are verification scripts with **Playwright** and **jsdom** that check:
+
+- loading of all sections and console without errors;
+- welcome and three-step wizard to start from scratch;
+- creation of plot, bed, sowing, task and variety from the interface;
+- plan search/filtering;
+- lists of seeds and seedlings, stock, recorded nursery, search and print button;
+- repeated tasks, snooze, filters, completion date and export `.ics`;
+- harvest log, historical filter, real yield and print button;
+- creation of itineraries and tasks, application to sowing and generated tasks;
+- creation of notes, linking to plantings, compressed photo, filter and viewer;
+- persistence of the photo in IndexedDB after reloading the application;
+- agronomy: rest, green manure, associations and keyboard shortcuts;
+- map: loading of plots, beds and plantings, reorganization, dragging of plantings and plots, deletion of a plot with confirmation and touch dragging on mobile;
+- labour and costs: registration, editing and deletion of labour and expenses, hourly rate and summary;
+- season report: profitability, graphics and printing;
+- plan: batch selection and editing, CSV export, seasonal printing and duplication;
+- crops: CSV export; costs: CSV export and printing;
+- calendar day modal;
+- manual weather, configuration with Open-Meteo, seven-day forecast and warning in the sowing form;
+- settings saving and rotation notice;
+- copy export;
+- automatic local copy and restore;
+- WebDAV synchronization between two devices with merging of changes and propagation of a delete;
+- local connection with Huerto Mercadillo in the same browser: import, update and withdrawal of canceled sales;
+- mobile layout without horizontal overflow, bottom bar with **More** and forms on bottom sheet;
+- service worker active and **offline reload**;
+- PWA installability: manifest without errors, service worker controlling the page and `beforeinstallprompt` captured in a persistent profile (Chrome headless reports `in-incognito` in temporary contexts, so the final check was done with persistent profile).
+
+## References and inspiration
+
+- **QROP** — free desktop crop planning software, original design by André Hoarau with L'Atelier Paysan. GPLv3 license. Development stopped in 2023.  
+  Web: <https://qrop.frama.io/> · Code: <https://framagit.org/ah/qrop>
+- **Brinjel** — QROP web evolution, with subscription payment service and self-hosting option. AGPLv3 license.  
+  Web: <https://brinjel.com/> · Code: <https://framagit.org/brinjel/brinjel>
+
+The downloadable version of QROP used as a reference is at `../referencias/Qrop-0.4.6-x64.exe` (35 MB). Public documentation and screenshots from QROP and Brinjel were also consulted. Surco does not include code from those projects or share data with them: it is an independent implementation inspired by their ideas.
+
+## Troubleshooting
+
+- **App does not open**: Check that the server is running and use `http://` (not `file://`).
+- **Port Busy**: The server displays the URL with the alternative port. You can also define `PORT=4180` (PowerShell: `$env:PORT=4180; node serve.mjs`).
+- **The install button does not appear**: open the website in Chrome or Edge, wait a few seconds for the service worker to activate and check the browser menu. On iPhone you have to do it from Safari.
+- **Does not work offline**: recharge once online after installing or opening the app; the service worker needs to download the files. Make sure you are on `localhost`, `127.0.0.1` or HTTPS.
+- **I have lost data**: try **Settings → View automatic backups** first and restore the most recent one. If it does not exist, import the last exported JSON copy. Without a copy they cannot be recovered from a server, because the data never leaves the browser except in the optional WebDAV synchronization.
+- **I want to start from scratch**: In Settings, use **Clear planning** to keep the catalog, itineraries and settings and delete the rest (including notes, tasks and costs), or **Restore sample data** to return to the sample garden.
