@@ -15,7 +15,7 @@ import {
   SUN_EXPOSURE_LABELS,
 } from './constants.js';
 import { addDays, normalizeText, todayISO, sum } from './utils.js';
-import { t, tn } from './i18n.js';
+import { hasTranslation, t, tn } from './i18n.js';
 import { salesReport } from './sales.js';
 
 export const TASK_TYPE_LABELS = {
@@ -28,12 +28,28 @@ export const TASK_TYPE_LABELS = {
 };
 
 export function getCrop(state, id) {
-  return state.crops.find((crop) => crop.id === id) || null;
+  const crop = state.crops.find((item) => item.id === id) || null;
+  if (!crop) return null;
+  const key = `catalogue.crop.${crop.id}`;
+  return {
+    ...crop,
+    name: hasTranslation(`${key}.name`) ? t(`${key}.name`) : crop.name,
+    family: familyLabel(crop.family),
+    notes: hasTranslation(`${key}.notes`) ? t(`${key}.notes`) : crop.notes,
+  };
 }
 
 export function getVariety(state, id) {
   if (!id) return null;
-  return state.varieties.find((variety) => variety.id === id) || null;
+  const variety = state.varieties.find((item) => item.id === id) || null;
+  if (!variety) return null;
+  const key = `catalogue.variety.${variety.id}.name`;
+  return hasTranslation(key) ? { ...variety, name: t(key) } : variety;
+}
+
+export function familyLabel(family) {
+  const key = `catalogue.family.${family}`;
+  return hasTranslation(key) ? t(key) : family;
 }
 
 export function getBed(state, id) {
