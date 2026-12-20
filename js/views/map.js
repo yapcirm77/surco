@@ -5,15 +5,18 @@ import {
   MAP_CARD_WIDTH,
   MAP_ROW_HEIGHT,
 } from '../constants.js';
-import { t, tc } from '../i18n.js';
+import { t, tc, tn } from '../i18n.js';
 import {
+  allTasks,
   bedCoverKindLabel,
   bedCoversForSeason,
   getCrop,
   getParcel,
   getVariety,
+  rotationConflict,
   seasonPlantings,
   sunExposureLabel,
+  taskStatus,
 } from '../model.js';
 import {
   addDays,
@@ -58,6 +61,7 @@ const MAP_FILTER_DEFAULTS = {
   showPlantings: true,
   showCovers: true,
   showEmpty: true,
+  attentionOnly: false,
   family: '',
   crop: '',
   status: 'all',
@@ -74,6 +78,7 @@ function readMapFilters() {
       showPlantings: raw.showPlantings !== false,
       showCovers: raw.showCovers !== false,
       showEmpty: raw.showEmpty !== false,
+      attentionOnly: raw.attentionOnly === true,
       family: typeof raw.family === 'string' ? raw.family : '',
       crop: typeof raw.crop === 'string' ? raw.crop : '',
       status: ['all', 'empty', 'planted', 'soon'].includes(raw.status) ? raw.status : 'all',
@@ -88,9 +93,115 @@ function mapFiltersActive(filters) {
   return Object.keys(MAP_FILTER_DEFAULTS).some((key) => filters[key] !== MAP_FILTER_DEFAULTS[key]);
 }
 
+function mapAgronomyForBed(state, bed, bedPlantings, tasks, harvests, today, attentionHarvestLimit) {
+  const pending = tasks.filter((task) => task.bedId === bed.id && !task.done);
+  const overdue = pending.filter((task) => taskStatus(task, today) === 'overdue').length;
+  const attentionTasks = pending.filter((task) => ['overdue', 'today', 'week'].includes(taskStatus(task, today))).length;
+  const conflicts = [];
+  const seen = new Set();
+  bedPlantings.forEach((planting) => {
+    const conflict = rotationConflict(state, planting);
+    if (!conflict) return;
+    const key = `${conflict.family}|${conflict.prior.id}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    conflicts.push({ ...conflict, plantingId: planting.id });
+  });
+  const nextHarvest = bedPlantings
+    .map((planting) => planting.harvestStart)
+    .filter((date) => date && date >= today)
+    .sort()[0] || null;
+  const activeHarvest = bedPlantings.find((planting) => (
+    planting.harvestStart
+    && planting.harvestStart <= today
+    && (planting.harvestEnd ? planting.harvestEnd >= today : planting.harvestStart === today)
+  )) || null;
+  const bedPlantingIds = new Set(bedPlantings.map((planting) => planting.id));
+  const harvestCount = (harvests || []).filter((harvest) => bedPlantingIds.has(harvest.plantingId)).length;
+  const attentionHarvest = Boolean(activeHarvest || (nextHarvest && nextHarvest <= attentionHarvestLimit));
+  return {
+    conflicts,
+    pendingTasks: pending.length,
+    overdueTasks: overdue,
+    attentionTasks,
+    nextTask: pending[0] || null,
+    nextHarvest,
+    activeHarvest,
+    harvestCount,
+    attentionHarvest,
+    attention: Boolean(conflicts.length || attentionTasks || attentionHarvest),
+  };
+}
+
+function mapAgronomyBadgesHtml(agronomy) {
+  if (!agronomy) return '';
+  const badges = [];
+  if (agronomy.conflicts.length) {
+    const conflict = agronomy.conflicts[0];
+    const priorName = conflict.priorCrop?.name || '';
+    const title = t('map.agro.rotationTitle', {
+      family: conflict.family || '',
+      crop: priorName,
+      years: tc('units.year', conflict.gapYears),
+    });
+    badges.push(`<span class="map-agro-badge is-warning" title="${esc(title)}">${icon('refresh', 11)} ${esc(t('map.agro.rotation', { family: conflict.family || '' }))}</span>`);
+  }
+  if (agronomy.pendingTasks) {
+    const pendingWord = tn('units.pending', agronomy.pendingTasks);
+    const overdueWord = tn('units.overdue', agronomy.overdueTasks);
+    const text = agronomy.overdueTasks
+      ? t('map.agro.tasksOverdue', { count: agronomy.pendingTasks, pending: pendingWord, overdue: agronomy.overdueTasks, overdueWord })
+      : t('map.agro.tasks', { count: agronomy.pendingTasks, pending: pendingWord });
+    const title = agronomy.nextTask
+      ? t('map.agro.tasksTitle', {
+        title: agronomy.nextTask.title,
+        date: formatDate(agronomy.nextTask.dueDate, { year: true }),
+      })
+      : '';
+    badges.push(`<span class="map-agro-badge ${agronomy.overdueTasks ? 'is-danger' : agronomy.attentionTasks ? 'is-warning' : ''}" title="${esc(title)}">${icon('checkSquare', 11)} ${esc(text)}</span>`);
+  }
+  if (agronomy.activeHarvest) {
+    badges.push(`<span class="map-agro-badge is-warning">${icon('clock', 11)} ${esc(t('map.agro.harvestNow', { date: formatDate(agronomy.activeHarvest.harvestStart) }))}</span>`);
+  } else if (agronomy.nextHarvest) {
+    badges.push(`<span class="map-agro-badge ${agronomy.attentionHarvest ? 'is-warning' : ''}">${icon('calendar', 11)} ${esc(t('map.inspector.harvest', { date: formatDate(agronomy.nextHarvest) }))}</span>`);
+  }
+  if (agronomy.harvestCount) {
+    badges.push(`<span class="map-agro-badge is-ok">${icon('basket', 11)} ${esc(t('map.agro.harvests', { count: agronomy.harvestCount }))}</span>`);
+  }
+  return badges.length ? `<div class="map-bed-agro">${badges.join('')}</div>` : '';
+}
+
+function mapAgronomySummaryHtml(agronomy) {
+  if (!agronomy) return '';
+  const rotation = agronomy.conflicts.length
+    ? agronomy.conflicts.map((conflict) => t('map.agro.rotationConflict', {
+      family: conflict.family || '',
+      crop: conflict.priorCrop?.name || '',
+      years: tc('units.year', conflict.gapYears),
+    })).join(' · ')
+    : t('map.agro.noRotation');
+  const tasks = agronomy.pendingTasks
+    ? `${agronomy.pendingTasks} ${tn('units.pending', agronomy.pendingTasks)}${agronomy.overdueTasks ? ` · ${agronomy.overdueTasks} ${tn('units.overdue', agronomy.overdueTasks)}` : ''}`
+    : t('map.agro.noPending');
+  const harvest = agronomy.activeHarvest
+    ? t('map.agro.harvestNow', { date: formatDate(agronomy.activeHarvest.harvestStart, { year: true }) })
+    : agronomy.nextHarvest ? formatDate(agronomy.nextHarvest, { year: true }) : '—';
+  return `
+    <div class="map-inspector-agro">
+      <div class="map-inspector-agro-row ${agronomy.conflicts.length ? 'is-warning' : ''}"><span>${esc(t('map.agro.rotationLabel'))}</span><strong>${esc(rotation)}</strong></div>
+      <div class="map-inspector-agro-row ${agronomy.overdueTasks ? 'is-warning' : ''}"><span>${esc(t('map.agro.tasksLabel'))}</span><strong>${esc(tasks)}</strong></div>
+      <div class="map-inspector-agro-row"><span>${esc(t('map.agro.nextHarvestLabel'))}</span><strong>${esc(harvest)}</strong></div>
+      <div class="map-inspector-agro-row"><span>${esc(t('map.agro.harvestsLabel'))}</span><strong>${agronomy.harvestCount}</strong></div>
+    </div>
+  `;
+}
+
 function buildMapViewData(state, seasonPlantingsList, season, filters) {
   const today = todayISO();
   const soonLimit = addDays(today, 30);
+  const attentionHarvestLimit = addDays(today, 7);
+  const tasks = allTasks(state, season);
+  const harvests = state.harvests || [];
   const covers = bedCoversForSeason(state, season);
   const mapParcels = [];
 
@@ -99,6 +210,7 @@ function buildMapViewData(state, seasonPlantingsList, season, filters) {
     const parcelBeds = state.beds.filter((bed) => bed.parcelId === parcel.id);
     if (!parcelBeds.length) {
       if (filters.showEmpty && filters.showPlantings && !filters.family && !filters.crop
+        && !filters.attentionOnly
         && (filters.status === 'all' || filters.status === 'empty')) {
         mapParcels.push({ parcel, beds: [] });
       }
@@ -123,10 +235,13 @@ function buildMapViewData(state, seasonPlantingsList, season, filters) {
         planting.harvestStart && planting.harvestStart >= today && planting.harvestStart <= soonLimit
       ))) return;
       if (!filters.showEmpty && !bedPlantings.length) return;
+      const agronomy = mapAgronomyForBed(state, bed, bedPlantings, tasks, harvests, today, attentionHarvestLimit);
+      if (filters.attentionOnly && !agronomy.attention) return;
       beds.push({
         bed,
         bedPlantings,
         bedCovers: filters.showCovers ? covers.filter((cover) => cover.bedId === bed.id) : [],
+        agronomy,
       });
     });
     if (beds.length) mapParcels.push({ parcel, beds });
@@ -135,7 +250,7 @@ function buildMapViewData(state, seasonPlantingsList, season, filters) {
   return { parcels: mapParcels, today, soonLimit };
 }
 
-function planBedHtml(state, bed, bedPlantings, bedCovers, bedName, maxBedLength, selectedPlantingId = '', bedSelected = false) {
+function planBedHtml(state, bed, bedPlantings, bedCovers, bedName, maxBedLength, selectedPlantingId = '', bedSelected = false, agronomy = null) {
   const occupancy = mapBedOccupancy(bed, bedPlantings);
   const { length: bedLength, used, free, overflow } = occupancy;
   const mixed = Boolean(bed.mapMixed);
@@ -188,6 +303,7 @@ function planBedHtml(state, bed, bedPlantings, bedCovers, bedName, maxBedLength,
         </div>
         <button type="button" class="icon-btn" data-action="edit-bed" data-id="${esc(bed.id)}" title="${esc(t('map.editBed'))}" aria-label="${esc(t('map.editBedAria', { name: bedName }))}">${icon('edit', 14)}</button>
       </div>
+      ${mapAgronomyBadgesHtml(agronomy)}
       <div class="plan-bed-stage">
         <div class="plan-bed-track" title="${esc(t('map.plan.used', { used: usedText, total: totalText }))}" aria-label="${esc(t('map.plan.used', { used: usedText, total: totalText }))}">
           ${segments}
@@ -209,10 +325,10 @@ function parcelCard(state, parcel, preparedBeds, season, mode = 'cards', maxBedL
 
   const bedHtml = preparedBeds.length === 0
     ? `<p class="hint">${esc(t('map.noBeds'))}</p>`
-    : preparedBeds.map(({ bed, bedPlantings, bedCovers }) => {
+    : preparedBeds.map(({ bed, bedPlantings, bedCovers, agronomy }) => {
       const bedName = bed.name || t('map.bedFallback');
       const bedSelected = selection?.bedId === bed.id;
-      if (mode === 'plan') return planBedHtml(state, bed, bedPlantings, bedCovers, bedName, maxBedLength, selection?.plantingId || '', bedSelected);
+      if (mode === 'plan') return planBedHtml(state, bed, bedPlantings, bedCovers, bedName, maxBedLength, selection?.plantingId || '', bedSelected, agronomy);
       return `
         <div class="map-bed ${bedSelected ? 'is-selected' : ''}" data-bed-id="${esc(bed.id)}" data-bed-name="${esc(bedName)}">
           <div class="map-bed-head">
@@ -224,6 +340,7 @@ function parcelCard(state, parcel, preparedBeds, season, mode = 'cards', maxBedL
             </div>
             <button type="button" class="icon-btn" data-action="edit-bed" data-id="${esc(bed.id)}" title="${esc(t('map.editBed'))}" aria-label="${esc(t('map.editBedAria', { name: bedName }))}">${icon('edit', 14)}</button>
           </div>
+          ${mapAgronomyBadgesHtml(agronomy)}
           <div class="map-bed-crops">
             ${bedPlantings.length
               ? bedPlantings.map((planting) => plantingChip(state, planting, selection?.plantingId || '')).join('')
@@ -313,7 +430,7 @@ function mapInspectorClose() {
   return `<button type="button" class="icon-btn" data-action="map-close-inspector" aria-label="${esc(t('map.inspector.close'))}" title="${esc(t('map.inspector.close'))}">${icon('x', 16)}</button>`;
 }
 
-function mapBedInspector(state, bed, parcel, bedPlantings, season) {
+function mapBedInspector(state, bed, parcel, bedPlantings, season, agronomy = null) {
   const occupancy = mapBedOccupancy(bed, bedPlantings);
   const bedName = bed.name || t('map.bedFallback');
   const parcelName = parcel?.name || t('map.parcelFallback');
@@ -346,6 +463,7 @@ function mapBedInspector(state, bed, parcel, bedPlantings, season) {
       <p class="map-inspector-sub">${esc(parcelName)} · ${formatNumber(bed.lengthM, 1)} × ${formatNumber(bed.widthM, 1)} m · ${esc(sunExposureLabel(bed.sunExposure))}</p>
       ${bed.mapMixed ? `<p class="map-mixed-note">${esc(t('map.inspector.mixedNote'))}</p>` : ''}
       ${mapInspectorMetrics(bed, occupancy)}
+      ${mapAgronomySummaryHtml(agronomy)}
       <div class="map-inspector-list">
         ${rows || `<p class="map-inspector-empty">${esc(t('map.inspector.noCrops', { season }))}</p>`}
       </div>
@@ -421,6 +539,7 @@ function mapLayersPanel(state, filters, activeCount) {
             ${check('showPlantings', t('map.layers.plantings'))}
             ${check('showCovers', t('map.layers.covers'))}
             ${check('showEmpty', t('map.layers.empty'))}
+            ${check('attentionOnly', t('map.layers.attention'))}
           </div>
         </fieldset>
         <fieldset class="map-layers-group">
@@ -535,7 +654,7 @@ export function renderMap(state, ui = {}) {
   const inspectorHtml = selectedEntry
     ? (selectedPlanting
       ? mapPlantingInspector(state, selectedPlanting, selectedEntry.bed, selectedEntry.parcel, season)
-      : mapBedInspector(state, selectedEntry.bed, selectedEntry.parcel, selectedEntry.bedPlantings, season))
+      : mapBedInspector(state, selectedEntry.bed, selectedEntry.parcel, selectedEntry.bedPlantings, season, selectedEntry.agronomy))
     : '';
   const hasParcels = allParcels.length > 0;
   const mapHeight = Math.max(
