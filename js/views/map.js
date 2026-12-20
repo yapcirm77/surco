@@ -35,7 +35,83 @@ function plantingChip(state, planting) {
   `;
 }
 
-function parcelCard(state, parcel, seasonPlantingsList, season) {
+function readMapMode() {
+  try {
+    const stored = JSON.parse(localStorage.getItem('surco.map.prefs.v1') || 'null');
+    return stored?.mode === 'plan' ? 'plan' : 'cards';
+  } catch {
+    return 'cards';
+  }
+}
+
+function planBedHtml(state, bed, bedPlantings, bedCovers, bedName, maxBedLength) {
+  const bedLength = Math.max(0.1, Number(bed.lengthM) || 0);
+  const used = bedPlantings.reduce((total, planting) => total + Math.max(0, Number(planting.lengthM) || 0), 0);
+  const basis = Math.max(bedLength, used, 0.1);
+  const free = Math.max(0, bedLength - used);
+  const overflow = Math.max(0, used - bedLength);
+  const orientation = bed.mapOrientation === 'vertical' ? 'vertical' : 'horizontal';
+  const ratio = Math.max(0.001, bedLength / Math.max(1, maxBedLength));
+  const usedText = `${formatNumber(used, 1)} m`;
+  const totalText = `${formatNumber(bedLength, 1)} m`;
+  let segments = '';
+
+  bedPlantings.forEach((planting) => {
+    const crop = getCrop(state, planting.cropId);
+    if (!crop) return;
+    const variety = getVariety(state, planting.varietyId);
+    const meters = Math.max(0, Number(planting.lengthM) || 0);
+    const share = meters / basis * 100;
+    if (share <= 0) return;
+    segments += `
+      <button type="button"
+        class="plan-seg"
+        data-action="edit-planting"
+        data-id="${esc(planting.id)}"
+        data-map-drag-planting
+        title="${esc(t('map.chipTitle'))}"
+        style="flex:0 0 ${share.toFixed(2)}%;--crop-color:${esc(crop.color || '#4f8a5b')}">
+        <span class="plan-seg-name">${esc(crop.name)}${variety ? ` · ${esc(variety.name)}` : ''}</span>
+        <span class="plan-seg-meta">${esc(formatNumber(meters, 1))} m</span>
+      </button>
+    `;
+  });
+
+  if (!bedPlantings.length) {
+    segments = `<span class="plan-seg plan-seg-empty" style="flex:0 0 100%"><span class="plan-seg-name">${esc(t('map.plan.emptyBed'))}</span></span>`;
+  } else if (free > 0.0001) {
+    segments += `<span class="plan-seg plan-seg-empty" style="flex:0 0 ${(free / basis * 100).toFixed(2)}%"><span class="plan-seg-name">${esc(t('map.plan.free', { amount: `${formatNumber(free, 1)} m` }))}</span></span>`;
+  }
+
+  return `
+    <div class="map-bed map-bed-plan ${orientation === 'vertical' ? 'is-vertical' : ''}"
+      data-bed-id="${esc(bed.id)}"
+      data-bed-name="${esc(bedName)}"
+      data-map-orientation="${orientation}"
+      data-bed-length="${bedLength}"
+      style="--bed-ratio:${ratio.toFixed(4)}">
+      <div class="map-bed-head">
+        <div>
+          <strong>${esc(bedName)}</strong>
+          <span class="muted">${formatNumber(bedLength, 1)} × ${formatNumber(bed.widthM, 1)} m · ${icon('sun', 11)} ${esc(sunExposureLabel(bed.sunExposure))}</span>
+          ${bedCovers.length ? `<span class="map-bed-cover">${esc(bedCovers.map((cover) => `${bedCoverKindLabel(cover.kind)}${cover.species ? `: ${cover.species}` : ''}`).join(' · '))}</span>` : ''}
+        </div>
+        <button type="button" class="icon-btn" data-action="edit-bed" data-id="${esc(bed.id)}" title="${esc(t('map.editBed'))}" aria-label="${esc(t('map.editBedAria', { name: bedName }))}">${icon('edit', 14)}</button>
+      </div>
+      <div class="plan-bed-stage">
+        <div class="plan-bed-track" title="${esc(t('map.plan.used', { used: usedText, total: totalText }))}" aria-label="${esc(t('map.plan.used', { used: usedText, total: totalText }))}">
+          ${segments}
+        </div>
+      </div>
+      <div class="plan-bed-foot ${overflow > 0 ? 'is-overflow' : ''}">
+        <span>${esc(t('map.plan.used', { used: usedText, total: totalText }))}</span>
+        <strong>${overflow > 0.0001 ? esc(t('map.plan.overflow', { amount: `${formatNumber(overflow, 1)} m` })) : esc(t('map.plan.free', { amount: `${formatNumber(free, 1)} m` }))}</strong>
+      </div>
+    </div>
+  `;
+}
+
+function parcelCard(state, parcel, seasonPlantingsList, season, mode = 'cards', maxBedLength = 1) {
   const beds = state.beds.filter((bed) => bed.parcelId === parcel.id);
   const mapX = Math.max(0, Math.min(MAP_BOARD_WIDTH - MAP_CARD_WIDTH, Number(parcel.mapX) || 0));
   const mapY = Math.max(0, Number(parcel.mapY) || 0);
@@ -51,6 +127,7 @@ function parcelCard(state, parcel, seasonPlantingsList, season) {
       const bedPlantings = seasonPlantingsList.filter((planting) => planting.bedId === bed.id);
       const bedCovers = bedCoversForSeason(state, season).filter((cover) => cover.bedId === bed.id);
       const bedName = bed.name || t('map.bedFallback');
+      if (mode === 'plan') return planBedHtml(state, bed, bedPlantings, bedCovers, bedName, maxBedLength);
       return `
         <div class="map-bed" data-bed-id="${esc(bed.id)}" data-bed-name="${esc(bedName)}">
           <div class="map-bed-head">
@@ -104,19 +181,21 @@ function parcelCard(state, parcel, seasonPlantingsList, season) {
   `;
 }
 
-function estimatedParcelHeight(state, parcel) {
+function estimatedParcelHeight(state, parcel, mode = 'cards') {
   const beds = state.beds.filter((bed) => bed.parcelId === parcel.id).length;
-  return 140 + beds * 86;
+  return mode === 'plan' ? 150 + beds * 170 : 140 + beds * 86;
 }
 
 export function renderMap(state) {
+  const mode = readMapMode();
   const season = state.settings.season;
   const seasonPlantingsList = seasonPlantings(state, season);
   const parcels = state.parcels;
+  const maxBedLength = Math.max(1, ...state.beds.map((bed) => Number(bed.lengthM) || 0));
   const hasParcels = parcels.length > 0;
   const mapHeight = Math.max(
     MAP_BOARD_MIN_HEIGHT,
-    ...parcels.map((parcel) => (Number(parcel.mapY) || 0) + Math.max(MAP_ROW_HEIGHT, estimatedParcelHeight(state, parcel) + 20)),
+    ...parcels.map((parcel) => (Number(parcel.mapY) || 0) + Math.max(MAP_ROW_HEIGHT, estimatedParcelHeight(state, parcel, mode) + 20)),
   );
 
   const pageActions = hasParcels
@@ -145,6 +224,10 @@ export function renderMap(state) {
 
     ${hasParcels ? `
       <div class="map-toolbar">
+        <div class="map-mode-switch" role="group" aria-label="${esc(t('map.mode.aria'))}">
+          <button type="button" class="map-mode-btn ${mode === 'plan' ? 'is-active' : ''}" data-action="set-map-mode" data-mode="plan" aria-pressed="${mode === 'plan'}">${esc(t('map.mode.plan'))}</button>
+          <button type="button" class="map-mode-btn ${mode === 'cards' ? 'is-active' : ''}" data-action="set-map-mode" data-mode="cards" aria-pressed="${mode === 'cards'}">${esc(t('map.mode.cards'))}</button>
+        </div>
         <div class="map-legend">
           <span>${icon('grip', 14)} ${esc(t('map.legend.dragParcel'))}</span>
           <span>${icon('sprout', 14)} ${esc(t('map.legend.dragPlanting'))}</span>
@@ -162,7 +245,7 @@ export function renderMap(state) {
       </div>
       <div class="map-viewport" tabindex="0" aria-label="${esc(t('map.viewportAria'))}" title="${esc(t('map.zoom.help'))}">
         <div class="map-board" style="width:${MAP_BOARD_WIDTH}px;height:${mapHeight}px">
-          ${parcels.map((parcel) => parcelCard(state, parcel, seasonPlantingsList, season)).join('')}
+          ${parcels.map((parcel) => parcelCard(state, parcel, seasonPlantingsList, season, mode, maxBedLength)).join('')}
         </div>
       </div>
     ` : `
