@@ -222,6 +222,7 @@ const MAP_FILTER_DEFAULTS = {
   showCovers: true,
   showEmpty: true,
   attentionOnly: false,
+  date: '',
   family: '',
   crop: '',
   status: 'all',
@@ -499,6 +500,7 @@ function readMapFilters() {
       showCovers: raw.showCovers !== false,
       showEmpty: raw.showEmpty !== false,
       attentionOnly: raw.attentionOnly === true,
+      date: typeof raw.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.date) ? raw.date : '',
       family: typeof raw.family === 'string' ? raw.family : '',
       crop: typeof raw.crop === 'string' ? raw.crop : '',
       status: ['all', 'empty', 'planted', 'soon'].includes(raw.status) ? raw.status : 'all',
@@ -528,6 +530,7 @@ function setMapFilter(name, value) {
   } else if (name === 'status') {
     filters.status = ['all', 'empty', 'planted', 'soon'].includes(value) ? value : 'all';
   } else {
+    if (name === 'date' && value && !/^\d{4}-\d{2}-\d{2}$/.test(String(value))) return;
     filters[name] = String(value || '');
     if (name === 'family') {
       const state = getState();
@@ -1490,6 +1493,11 @@ function openBedModal(bedId = null, parcelId = null) {
           <option value="vertical" ${bed?.mapOrientation === 'vertical' ? 'selected' : ''}>${esc(t('forms.bed.orientationVertical'))}</option>
         </select>
         <small class="hint">${esc(t('forms.bed.orientationHint'))}</small>
+      </label>
+      <label class="field">
+        <span>${esc(t('forms.bed.mapLines'))}</span>
+        <input name="mapLines" type="number" min="1" max="200" step="1" value="${esc(bed?.mapLines ?? '')}" placeholder="${esc(t('forms.bed.mapLinesPlaceholder'))}">
+        <small class="hint">${esc(t('forms.bed.mapLinesHint'))}</small>
       </label>
       <label class="check-item">
         <input type="checkbox" name="mapMixed" ${bed?.mapMixed ? 'checked' : ''}>
@@ -4986,7 +4994,7 @@ document.addEventListener('submit', (event) => {
       if (!String(data.name || '').trim()) throw new Error(t('form.bedName'));
       if (toNum(data.lengthM) <= 0 || toNum(data.widthM) <= 0) throw new Error(t('form.dimensionsPositive'));
       if (data.id) {
-        actions.updateBed(data.id, { parcelId: data.parcelId, name: data.name, lengthM: toNum(data.lengthM), widthM: toNum(data.widthM), notes: data.notes, sunExposure: data.sunExposure, mapOrientation: data.mapOrientation, mapMixed: Boolean(data.mapMixed) });
+        actions.updateBed(data.id, { parcelId: data.parcelId, name: data.name, lengthM: toNum(data.lengthM), widthM: toNum(data.widthM), notes: data.notes, sunExposure: data.sunExposure, mapOrientation: data.mapOrientation, mapMixed: Boolean(data.mapMixed), mapLines: toNum(data.mapLines) });
         showToast(t('toast.auto76'));
       } else {
         const quantity = Math.max(1, Math.min(200, Math.round(toNum(data.quantity) || 1)));
@@ -5004,10 +5012,11 @@ document.addEventListener('submit', (event) => {
             sunExposure: data.sunExposure,
             mapOrientation: data.mapOrientation,
             mapMixed: Boolean(data.mapMixed),
+            mapLines: toNum(data.mapLines),
           });
           showToast(tn('toast.bedsCreated', names.length, { count: names.length }));
         } else {
-          actions.addBed({ parcelId: data.parcelId, name: data.name, lengthM: toNum(data.lengthM), widthM: toNum(data.widthM), notes: data.notes, sunExposure: data.sunExposure, mapOrientation: data.mapOrientation, mapMixed: Boolean(data.mapMixed) });
+          actions.addBed({ parcelId: data.parcelId, name: data.name, lengthM: toNum(data.lengthM), widthM: toNum(data.widthM), notes: data.notes, sunExposure: data.sunExposure, mapOrientation: data.mapOrientation, mapMixed: Boolean(data.mapMixed), mapLines: toNum(data.mapLines) });
           showToast(t('toast.auto77'));
         }
       }

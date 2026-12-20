@@ -1128,6 +1128,9 @@ export function normalizeState(input) {
           : 'full',
         mapOrientation: bed?.mapOrientation === 'vertical' ? 'vertical' : 'horizontal',
         mapMixed: Boolean(bed?.mapMixed),
+        mapLines: Number.isFinite(Number(bed?.mapLines)) && Number(bed.mapLines) > 0
+          ? Math.min(200, Math.round(Number(bed.mapLines)))
+          : null,
       }))
       : [],
     crops,

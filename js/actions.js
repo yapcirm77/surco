@@ -201,7 +201,12 @@ export function deleteParcel(id) {
   });
 }
 
-export function addBed({ parcelId, name, lengthM, widthM, notes, sunExposure, mapOrientation, mapMixed }) {
+function normalizeMapLines(value) {
+  const count = Math.round(Number(value) || 0);
+  return Number.isFinite(count) && count > 0 ? Math.min(count, 200) : null;
+}
+
+export function addBed({ parcelId, name, lengthM, widthM, notes, sunExposure, mapOrientation, mapMixed, mapLines }) {
   return update((state) => {
     const bed = {
       id: uid('bed'),
@@ -213,13 +218,14 @@ export function addBed({ parcelId, name, lengthM, widthM, notes, sunExposure, ma
       sunExposure: SUN_EXPOSURES.some((item) => item.id === sunExposure) ? sunExposure : 'full',
       mapOrientation: mapOrientation === 'vertical' ? 'vertical' : 'horizontal',
       mapMixed: Boolean(mapMixed),
+      mapLines: normalizeMapLines(mapLines),
     };
     state.beds.push(bed);
     return bed;
   });
 }
 
-export function addBeds({ parcelId, names, lengthM, widthM, notes, sunExposure, mapOrientation, mapMixed }) {
+export function addBeds({ parcelId, names, lengthM, widthM, notes, sunExposure, mapOrientation, mapMixed, mapLines }) {
   return update((state) => {
     const created = (Array.isArray(names) ? names : [])
       .map((name) => String(name || '').trim())
@@ -234,6 +240,7 @@ export function addBeds({ parcelId, names, lengthM, widthM, notes, sunExposure, 
         sunExposure: SUN_EXPOSURES.some((item) => item.id === sunExposure) ? sunExposure : 'full',
         mapOrientation: mapOrientation === 'vertical' ? 'vertical' : 'horizontal',
         mapMixed: Boolean(mapMixed),
+        mapLines: normalizeMapLines(mapLines),
       }));
     state.beds.push(...created);
     return created;
@@ -259,6 +266,7 @@ export function updateBed(id, data) {
           ? 'horizontal'
           : (bed.mapOrientation || 'horizontal'),
       mapMixed: data.mapMixed === undefined ? Boolean(bed.mapMixed) : Boolean(data.mapMixed),
+      mapLines: data.mapLines === undefined ? (bed.mapLines || null) : normalizeMapLines(data.mapLines),
     });
     return bed;
   });
