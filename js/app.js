@@ -200,7 +200,7 @@ const ui = {
   calendar: { month: initialToday.slice(0, 7), parcelId: 'all', type: 'all' },
   tasks: { view: 'list', filter: 'pending', weekStart: startOfWeekISO(initialToday) },
   report: { season: null },
-  map: { selection: null, layersOpen: false, polygonEdit: null },
+  map: { selection: null, layersOpen: false, polygonEdit: null, bgAdjust: false },
 };
 
 let lastFocusedElement = null;
@@ -348,7 +348,10 @@ function renderApp() {
     ui.plan.selectionMode = false;
     ui.plan.selected = [];
   }
-  if (route.id !== 'mapa' && ui.map.polygonEdit) ui.map.polygonEdit = null;
+  if (route.id !== 'mapa' && (ui.map.polygonEdit || ui.map.bgAdjust)) {
+    ui.map.polygonEdit = null;
+    ui.map.bgAdjust = false;
+  }
   const focus = captureFocus();
   const mainHtml = route.render(state, ui);
   app.innerHTML = `
@@ -407,7 +410,7 @@ function selectMapTargetFromElement(target) {
 }
 
 function handleMapSurfaceClick(event) {
-  if (ui.map.polygonEdit) return;
+  if (ui.map.polygonEdit || ui.map.bgAdjust) return;
   if (performance.now() < mapClickSuppressionUntil) return;
   const target = event.target instanceof Element ? event.target : null;
   if (!target) return;
@@ -447,6 +450,64 @@ function wireMapInteractions() {
       const y = Math.max(0, Math.min(board.clientHeight, (event.clientY - rect.top) / zoom));
       ui.map.polygonEdit.points.push([Math.round(x), Math.round(y)]);
       renderApp();
+    });
+  }
+  const bgLayer = document.querySelector('.map-bg-drag-layer');
+  if (bgLayer) {
+    let drag = null;
+    const bgImage = document.querySelector('.map-real-background');
+    const onBgDown = (event) => {
+      if (event.pointerType === 'mouse' && event.button !== 0) return;
+      if (!ui.map?.bgAdjust) return;
+      event.preventDefault();
+      event.stopPropagation();
+      const plan = getState().settings.mapPlan || {};
+      drag = {
+        id: event.pointerId,
+        startX: event.clientX,
+        startY: event.clientY,
+        bgX: Number(plan.bgX) || 0,
+        bgY: Number(plan.bgY) || 0,
+        scale: Number(plan.bgScale) || 1,
+        rotate: Number(plan.bgRotate) || 0,
+      };
+      try { bgLayer.setPointerCapture(event.pointerId); } catch { /* Opcional en navegadores antiguos. */ }
+      bgLayer.classList.add('is-dragging');
+    };
+    const onBgMove = (event) => {
+      if (!drag || event.pointerId !== drag.id) return;
+      event.preventDefault();
+      event.stopPropagation();
+      const zoom = Number(board.dataset.mapZoom) || 1;
+      drag.x = drag.bgX + (event.clientX - drag.startX) / zoom;
+      drag.y = drag.bgY + (event.clientY - drag.startY) / zoom;
+      if (bgImage) bgImage.style.transform = `translate(${drag.x}px, ${drag.y}px) rotate(${drag.rotate}deg) scale(${drag.scale})`;
+    };
+    const onBgUp = (event) => {
+      if (!drag || event.pointerId !== drag.id) return;
+      event.preventDefault();
+      event.stopPropagation();
+      const done = drag;
+      drag = null;
+      bgLayer.classList.remove('is-dragging');
+      try { bgLayer.releasePointerCapture(done.id); } catch { /* Ya liberado. */ }
+      const plan = getState().settings.mapPlan || {};
+      actions.updateSettings({
+        mapPlan: {
+          ...plan,
+          bgX: Math.round(done.x ?? done.bgX),
+          bgY: Math.round(done.y ?? done.bgY),
+        },
+      });
+      renderApp();
+    };
+    bgLayer.addEventListener('pointerdown', onBgDown);
+    bgLayer.addEventListener('pointermove', onBgMove);
+    bgLayer.addEventListener('pointerup', onBgUp);
+    bgLayer.addEventListener('pointercancel', onBgUp);
+    bgLayer.addEventListener('click', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
     });
   }
   const layersPanel = document.getElementById('map-layers-panel');
@@ -498,7 +559,7 @@ function saveMapMode(mode) {
     if (typeof current !== 'object' || Array.isArray(current)) current = {};
     localStorage.setItem(MAP_VIEW_PREFS_KEY, JSON.stringify({
       ...current,
-      mode: mode === 'plan' ? 'plan' : 'cards',
+      mode: mode === 'plan' ? 'plan' : mode === 'real' ? 'real' : 'cards',
     }));
   } catch {
     // Sin almacenamiento, el modo sigue funcionando en memoria.
@@ -689,7 +750,7 @@ function wireMapViewport(viewport, board) {
     };
   };
   const onPointerDown = (event) => {
-    if (ui.map?.polygonEdit) return;
+    if (ui.map?.polygonEdit || ui.map?.bgAdjust) return;
     if (event.pointerType === 'mouse' && event.button !== 0) return;
     if (event.target?.closest?.('button, a, input, select, textarea, [data-map-drag-parcel], [data-map-drag-planting]')) return;
     event.preventDefault();
@@ -1631,6 +1692,30 @@ function openMapPlantingTasks(plantingId) {
   `);
 }
 
+function openMapOutlinesModal() {
+  const state = getState();
+  const rows = state.parcels.map((parcel) => {
+    const points = Array.isArray(parcel.mapPolygon) ? parcel.mapPolygon.length : 0;
+    const drawn = points >= 3;
+    return `
+      <div class="map-outline-row">
+        <span class="map-outline-dot" style="background:${esc(parcel.color || '#4f8a5b')}"></span>
+        <div class="map-outline-copy">
+          <strong>${esc(parcel.name || t('map.parcelFallback'))}</strong>
+          <small>${esc(drawn ? t('map.polygon.pointsSaved', { count: points }) : t('map.polygon.notDrawn'))}</small>
+        </div>
+        <button type="button" class="btn btn-sm ${drawn ? 'btn-soft' : 'btn-primary'}" data-action="draw-parcel-outline" data-id="${esc(parcel.id)}">${esc(t(drawn ? 'map.polygon.redraw' : 'map.polygon.drawShort'))}</button>
+        ${drawn ? `<button type="button" class="btn btn-sm btn-ghost" data-action="clear-parcel-outline" data-id="${esc(parcel.id)}">${esc(t('map.polygon.clear'))}</button>` : ''}
+      </div>
+    `;
+  }).join('');
+  openModal(`
+    ${modalHead(t('map.eyebrow'), t('map.polygon.modalTitle'), t('map.polygon.modalSubtitle'))}
+    <div class="modal-body"><div class="map-outline-list">${rows}</div></div>
+    <div class="modal-foot"><button type="button" class="btn" data-action="close-modal">${esc(t('forms.close'))}</button></div>
+  `);
+}
+
 function openMapPlanModal() {
   const state = getState();
   const plan = state.settings.mapPlan || {};
@@ -1659,6 +1744,17 @@ function openMapPlanModal() {
           <small class="hint">${esc(t('map.plan.northHint'))}</small>
         </label>
       </div>
+      <div class="form-grid form-grid-2">
+        <label class="field">
+          <span>${esc(t('map.plan.bgScale'))}</span>
+          <input type="number" name="bgScale" min="0.25" max="4" step="0.05" value="${esc(plan.bgScale ?? 1)}">
+        </label>
+        <label class="field">
+          <span>${esc(t('map.plan.bgRotate'))}</span>
+          <input type="number" name="bgRotate" min="-180" max="180" step="1" value="${esc(plan.bgRotate ?? 0)}">
+        </label>
+      </div>
+      <p class="hint">${esc(t('map.plan.bgAlignHint'))}</p>
       <label class="field">
         <span>${esc(t('map.plan.opacity'))}</span>
         <input type="range" name="mapOpacity" min="0.1" max="0.9" step="0.05" value="${esc(plan.opacity ?? 0.45)}">
@@ -1702,8 +1798,12 @@ async function saveMapPlanForm(form) {
   const northAngle = ((angleRaw % 360) + 360) % 360;
   const opacityRaw = Number(form.querySelector('[name="mapOpacity"]')?.value);
   const opacity = Number.isFinite(opacityRaw) ? Math.min(0.9, Math.max(0.1, opacityRaw)) : 0.45;
+  const scaleRaw = Number(form.querySelector('[name="bgScale"]')?.value);
+  const bgScale = Number.isFinite(scaleRaw) ? Math.min(4, Math.max(0.25, scaleRaw)) : previous.bgScale || 1;
+  const rotateRaw = toNum(form.querySelector('[name="bgRotate"]')?.value);
+  const bgRotate = ((((rotateRaw + 180) % 360) + 360) % 360) - 180;
   const show = Boolean(form.querySelector('[name="mapPlanShow"]')?.checked);
-  actions.updateSettings({ mapPlan: { ...previous, photo, name, widthM: width, northAngle, opacity, show } });
+  actions.updateSettings({ mapPlan: { ...previous, photo, name, widthM: width, northAngle, opacity, show, bgScale, bgRotate } });
   closeModal();
   showToast(t('toast.mapPlanSaved'));
   renderApp();
@@ -4453,7 +4553,38 @@ function handleAction(action, element, event) {
     case 'open-map-plan':
       openMapPlanModal();
       return;
+    case 'open-map-outlines':
+      openMapOutlinesModal();
+      return;
+    case 'toggle-bg-adjust':
+      ui.map.bgAdjust = !ui.map.bgAdjust;
+      if (ui.map.bgAdjust) ui.map.polygonEdit = null;
+      renderApp();
+      return;
+    case 'map-bg-scale': {
+      const plan = getState().settings.mapPlan || {};
+      const scale = Math.min(4, Math.max(0.25, (Number(plan.bgScale) || 1) + (Number(element.dataset.delta) || 0)));
+      actions.updateSettings({ mapPlan: { ...plan, bgScale: scale } });
+      renderApp();
+      return;
+    }
+    case 'map-bg-rotate': {
+      const plan = getState().settings.mapPlan || {};
+      const delta = Number(element.dataset.delta) || 0;
+      const rotate = ((((Number(plan.bgRotate) || 0) + delta + 180) % 360) + 360) % 360 - 180;
+      actions.updateSettings({ mapPlan: { ...plan, bgRotate: rotate } });
+      renderApp();
+      return;
+    }
+    case 'map-bg-reset': {
+      const plan = getState().settings.mapPlan || {};
+      actions.updateSettings({ mapPlan: { ...plan, bgScale: 1, bgX: 0, bgY: 0, bgRotate: 0 } });
+      renderApp();
+      return;
+    }
     case 'draw-parcel-outline':
+      closeModal();
+      ui.map.bgAdjust = false;
       ui.map.polygonEdit = { parcelId: element.dataset.id, points: [] };
       ui.map.selection = null;
       renderApp();
@@ -4478,6 +4609,7 @@ function handleAction(action, element, event) {
       renderApp();
       return;
     case 'clear-parcel-outline':
+      closeModal();
       actions.saveParcelPolygon(element.dataset.id, []);
       showToast(t('toast.mapPolygonCleared'));
       renderApp();
@@ -5653,6 +5785,9 @@ document.addEventListener('keydown', (event) => {
       closeModal();
     } else if (ui.route === 'mapa' && ui.map.polygonEdit) {
       ui.map.polygonEdit = null;
+      renderApp();
+    } else if (ui.route === 'mapa' && ui.map.bgAdjust) {
+      ui.map.bgAdjust = false;
       renderApp();
     } else if (ui.route === 'mapa' && ui.map.selection) {
       ui.map.selection = null;

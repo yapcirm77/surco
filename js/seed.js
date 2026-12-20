@@ -876,7 +876,10 @@ export function createInitialState({ demo = true } = {}) {
       rotationYears: 3,
       laborRate: DEFAULT_LABOR_RATE,
       season: year,
-      mapPlan: { photo: '', name: '', widthM: 0, northAngle: 0, opacity: 0.45, show: true },
+      mapPlan: {
+        photo: '', name: '', widthM: 0, northAngle: 0, opacity: 0.45, show: true,
+        bgScale: 1, bgX: 0, bgY: 0, bgRotate: 0,
+      },
     },
     climate: normalizeClimate(),
     parcels: [],
@@ -1194,6 +1197,10 @@ export function normalizeState(input) {
   mapPlan.northAngle = Number.isFinite(Number(mapPlan.northAngle)) ? ((Number(mapPlan.northAngle) % 360) + 360) % 360 : 0;
   mapPlan.opacity = Number.isFinite(Number(mapPlan.opacity)) ? Math.min(1, Math.max(0.05, Number(mapPlan.opacity))) : 0.45;
   mapPlan.show = mapPlan.show !== false;
+  mapPlan.bgScale = Number.isFinite(Number(mapPlan.bgScale)) ? Math.min(4, Math.max(0.25, Number(mapPlan.bgScale))) : 1;
+  mapPlan.bgX = Number.isFinite(Number(mapPlan.bgX)) ? Math.min(6000, Math.max(-6000, Number(mapPlan.bgX))) : 0;
+  mapPlan.bgY = Number.isFinite(Number(mapPlan.bgY)) ? Math.min(6000, Math.max(-6000, Number(mapPlan.bgY))) : 0;
+  mapPlan.bgRotate = Number.isFinite(Number(mapPlan.bgRotate)) ? ((((Number(mapPlan.bgRotate) + 180) % 360) + 360) % 360) - 180 : 0;
   state.settings.mapPlan = mapPlan;
   state.seedStock = Array.isArray(input.seedStock)
     ? input.seedStock.map((entry) => normalizeSeedStockEntry(entry, state))
