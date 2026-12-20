@@ -1507,6 +1507,38 @@ img {
   font-size: 12px;
 }
 
+.map-mode-switch {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.map-mode-btn {
+  min-height: 34px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.map-mode-btn:hover {
+  color: var(--ink);
+  background: var(--surface-2);
+}
+
+.map-mode-btn.is-active {
+  color: #fff;
+  background: var(--green-700);
+}
+
 .map-legend span {
   display: inline-flex;
   align-items: center;
@@ -1768,6 +1800,131 @@ img {
   align-items: center;
   gap: 5px;
   min-height: 28px;
+}
+
+.map-bed-plan {
+  padding: 10px;
+}
+
+.plan-bed-stage {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  min-height: 48px;
+  margin-top: 2px;
+}
+
+.plan-bed-track {
+  display: flex;
+  width: calc(var(--bed-ratio, 1) * 100%);
+  min-width: 64px;
+  max-width: 100%;
+  min-height: 48px;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: #eee7d8;
+}
+
+.map-bed-plan.is-vertical .plan-bed-stage {
+  justify-content: center;
+}
+
+.map-bed-plan.is-vertical .plan-bed-track {
+  flex-direction: column;
+  width: 72px;
+  min-width: 72px;
+  max-width: 72px;
+  min-height: 56px;
+  height: clamp(56px, calc(var(--bed-ratio, 1) * 170px), 170px);
+}
+
+.plan-seg {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 4px 7px;
+  overflow: hidden;
+  border: 0;
+  border-right: 1px solid rgba(255, 255, 255, 0.36);
+  border-radius: 0;
+  background: var(--crop-color, #4f8a5b);
+  color: #fff;
+  font: inherit;
+  text-align: left;
+  cursor: grab;
+  touch-action: none;
+}
+
+.plan-seg:hover {
+  filter: brightness(1.06);
+}
+
+.plan-seg:last-child {
+  border-right: 0;
+}
+
+.plan-seg-name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.plan-seg-meta {
+  font-size: 9px;
+  line-height: 1.1;
+  opacity: 0.84;
+}
+
+.plan-seg-empty {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: var(--muted);
+  background: repeating-linear-gradient(135deg, #e9e0ce 0 6px, #f4eee2 6px 12px);
+  cursor: default;
+}
+
+.plan-seg-empty .plan-seg-name {
+  font-size: 9.5px;
+  font-weight: 600;
+  white-space: normal;
+}
+
+.map-bed-plan.is-vertical .plan-seg {
+  border-right: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.36);
+}
+
+.map-bed-plan.is-vertical .plan-seg:last-child {
+  border-bottom: 0;
+}
+
+.plan-bed-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.plan-bed-foot strong {
+  color: var(--green-700);
+  font-weight: 700;
+}
+
+.plan-bed-foot.is-overflow strong {
+  color: var(--amber);
 }
 
 .map-planting {
