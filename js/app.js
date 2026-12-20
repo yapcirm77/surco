@@ -211,6 +211,11 @@ let autoSyncTimer = null;
 let syncInFlight = false;
 let bridgeSyncTimer = null;
 let mapClickSuppressionUntil = 0;
+let mapViewCleanup = null;
+const MAP_VIEW_PREFS_KEY = 'surco.map.prefs.v1';
+const MAP_ZOOM_MIN = 0.3;
+const MAP_ZOOM_MAX = 2;
+const MAP_ZOOM_STEP = 0.1;
 const SURCO_CONTROL_CHANNEL = 'surco.control.v1';
 let onboardingActive = false;
 let onboardingDraft = null;
@@ -357,6 +362,10 @@ function renderApp() {
 }
 
 function wireMapInteractions() {
+  if (mapViewCleanup) {
+    mapViewCleanup();
+    mapViewCleanup = null;
+  }
   const board = document.querySelector('.map-board');
   if (!board) return;
   board.querySelectorAll('[data-map-drag-parcel]').forEach((handle) => {
@@ -365,6 +374,273 @@ function wireMapInteractions() {
   board.querySelectorAll('[data-map-drag-planting]').forEach((chip) => {
     chip.addEventListener('pointerdown', (event) => startMapPlantingDrag(event, chip));
   });
+  const viewport = document.querySelector('.map-viewport');
+  if (viewport) mapViewCleanup = wireMapViewport(viewport, board);
+}
+
+function readMapViewPrefs() {
+  try {
+    const stored = JSON.parse(localStorage.getItem(MAP_VIEW_PREFS_KEY) || 'null');
+    if (!stored || typeof stored !== 'object') return null;
+    const zoom = Number(stored.zoom);
+    const panX = Number(stored.panX);
+    const panY = Number(stored.panY);
+    if (!Number.isFinite(zoom) || zoom < MAP_ZOOM_MIN || zoom > MAP_ZOOM_MAX) return null;
+    if (!Number.isFinite(panX) || !Number.isFinite(panY)) return null;
+    return { zoom, panX, panY };
+  } catch {
+    return null;
+  }
+}
+
+function saveMapViewPrefs(view) {
+  try {
+    let current = {};
+    try { current = JSON.parse(localStorage.getItem(MAP_VIEW_PREFS_KEY) || '{}') || {}; } catch { current = {}; }
+    if (typeof current !== 'object' || Array.isArray(current)) current = {};
+    localStorage.setItem(MAP_VIEW_PREFS_KEY, JSON.stringify({
+      ...current,
+      zoom: view.zoom,
+      panX: view.panX,
+      panY: view.panY,
+    }));
+  } catch {
+    // Sin almacenamiento, el mapa sigue funcionando con la vista en memoria.
+  }
+}
+
+function wireMapViewport(viewport, board) {
+  const zoomLabel = document.querySelector('[data-map-zoom-value]');
+  const zoomInButton = document.querySelector('[data-map-zoom-in]');
+  const zoomOutButton = document.querySelector('[data-map-zoom-out]');
+  const zoomFitButton = document.querySelector('[data-map-zoom-fit]');
+  const view = readMapViewPrefs() || { zoom: 1, panX: 0, panY: 0 };
+  let saveTimer = null;
+
+  const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+  const schedulePersist = () => {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => saveMapViewPrefs(view), 80);
+  };
+  const viewportRect = () => viewport.getBoundingClientRect();
+  const constrain = () => {
+    const width = viewport.clientWidth;
+    const height = viewport.clientHeight;
+    if (!width || !height) return;
+    const scaledWidth = board.offsetWidth * view.zoom;
+    const scaledHeight = board.offsetHeight * view.zoom;
+    const pad = 24;
+    view.panX = scaledWidth <= width - pad * 2
+      ? (width - scaledWidth) / 2
+      : clamp(view.panX, width - scaledWidth - pad, pad);
+    view.panY = scaledHeight <= height - pad * 2
+      ? (height - scaledHeight) / 2
+      : clamp(view.panY, height - scaledHeight - pad, pad);
+  };
+  const apply = () => {
+    board.style.transform = `translate(${view.panX}px, ${view.panY}px) scale(${view.zoom})`;
+    board.dataset.mapZoom = String(view.zoom);
+    if (zoomLabel) zoomLabel.textContent = `${Math.round(view.zoom * 100)}%`;
+    if (zoomOutButton) zoomOutButton.disabled = view.zoom <= MAP_ZOOM_MIN + 0.0001;
+    if (zoomInButton) zoomInButton.disabled = view.zoom >= MAP_ZOOM_MAX - 0.0001;
+  };
+  const zoomAtPoint = (clientX, clientY, nextZoom) => {
+    const rect = viewportRect();
+    const x = clamp(clientX - rect.left, 0, rect.width);
+    const y = clamp(clientY - rect.top, 0, rect.height);
+    const target = clamp(nextZoom, MAP_ZOOM_MIN, MAP_ZOOM_MAX);
+    const worldX = (x - view.panX) / view.zoom;
+    const worldY = (y - view.panY) / view.zoom;
+    view.zoom = target;
+    view.panX = x - worldX * target;
+    view.panY = y - worldY * target;
+    constrain();
+    apply();
+    schedulePersist();
+  };
+  const zoomByStep = (delta) => {
+    const rect = viewportRect();
+    zoomAtPoint(rect.left + rect.width / 2, rect.top + rect.height / 2, view.zoom + delta);
+  };
+  const panBy = (dx, dy) => {
+    view.panX += dx;
+    view.panY += dy;
+    constrain();
+    apply();
+    schedulePersist();
+  };
+  const fit = () => {
+    const width = viewport.clientWidth;
+    const height = viewport.clientHeight;
+    if (!width || !height) return;
+    const pad = clamp(Math.min(width, height) * 0.03, 16, 28);
+    view.zoom = clamp(Math.min(
+      (width - pad * 2) / board.offsetWidth,
+      (height - pad * 2) / board.offsetHeight,
+    ), MAP_ZOOM_MIN, MAP_ZOOM_MAX);
+    view.panX = (width - board.offsetWidth * view.zoom) / 2;
+    view.panY = (height - board.offsetHeight * view.zoom) / 2;
+    constrain();
+    apply();
+    schedulePersist();
+  };
+
+  if (readMapViewPrefs()) {
+    constrain();
+    apply();
+  } else {
+    fit();
+  }
+
+  const onZoomIn = () => zoomByStep(MAP_ZOOM_STEP);
+  const onZoomOut = () => zoomByStep(-MAP_ZOOM_STEP);
+  const onZoomFit = () => fit();
+  if (zoomInButton) zoomInButton.addEventListener('click', onZoomIn);
+  if (zoomOutButton) zoomOutButton.addEventListener('click', onZoomOut);
+  if (zoomFitButton) zoomFitButton.addEventListener('click', onZoomFit);
+
+  const onWheel = (event) => {
+    if (!event.ctrlKey && !event.metaKey) return;
+    event.preventDefault();
+    zoomAtPoint(event.clientX, event.clientY, view.zoom * Math.exp(-event.deltaY * 0.0015));
+  };
+  viewport.addEventListener('wheel', onWheel, { passive: false });
+
+  const onKeyDown = (event) => {
+    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.target?.closest?.('button, a, input, select, textarea')) return;
+    let handled = true;
+    if (event.key === '+' || event.key === '=') zoomByStep(MAP_ZOOM_STEP);
+    else if (event.key === '-' || event.key === '_') zoomByStep(-MAP_ZOOM_STEP);
+    else if (event.key === '0') fit();
+    else if (event.key === 'ArrowLeft') panBy(60, 0);
+    else if (event.key === 'ArrowRight') panBy(-60, 0);
+    else if (event.key === 'ArrowUp') panBy(0, 60);
+    else if (event.key === 'ArrowDown') panBy(0, -60);
+    else handled = false;
+    if (handled) event.preventDefault();
+  };
+  viewport.addEventListener('keydown', onKeyDown);
+
+  const pointers = new Map();
+  let panStart = null;
+  let pinch = null;
+  let moved = false;
+  const beginPinch = () => {
+    const [a, b] = [...pointers.values()];
+    if (!a || !b) return;
+    pinch = {
+      distance: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)),
+      midX: (a.x + b.x) / 2,
+      midY: (a.y + b.y) / 2,
+      zoom: view.zoom,
+      panX: view.panX,
+      panY: view.panY,
+    };
+  };
+  const onPointerDown = (event) => {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    if (event.target?.closest?.('button, a, input, select, textarea, [data-map-drag-parcel], [data-map-drag-planting]')) return;
+    event.preventDefault();
+    viewport.focus({ preventScroll: true });
+    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    try { viewport.setPointerCapture(event.pointerId); } catch { /* Algunos navegadores no lo permiten. */ }
+    viewport.classList.add('is-panning');
+    moved = false;
+    if (pointers.size === 1) {
+      panStart = { x: event.clientX, y: event.clientY, panX: view.panX, panY: view.panY };
+      pinch = null;
+    } else if (pointers.size === 2) {
+      panStart = null;
+      beginPinch();
+    }
+  };
+  const onPointerMove = (event) => {
+    const point = pointers.get(event.pointerId);
+    if (!point) return;
+    point.x = event.clientX;
+    point.y = event.clientY;
+    if (pointers.size >= 2 && pinch) {
+      const [a, b] = [...pointers.values()];
+      const rect = viewportRect();
+      const distance = Math.max(1, Math.hypot(a.x - b.x, a.y - b.y));
+      const midX = (a.x + b.x) / 2;
+      const midY = (a.y + b.y) / 2;
+      const nextZoom = clamp(pinch.zoom * distance / pinch.distance, MAP_ZOOM_MIN, MAP_ZOOM_MAX);
+      const worldX = (pinch.midX - rect.left - pinch.panX) / pinch.zoom;
+      const worldY = (pinch.midY - rect.top - pinch.panY) / pinch.zoom;
+      view.zoom = nextZoom;
+      view.panX = midX - rect.left - worldX * nextZoom;
+      view.panY = midY - rect.top - worldY * nextZoom;
+      constrain();
+      apply();
+      moved = true;
+      event.preventDefault();
+    } else if (pointers.size === 1 && panStart) {
+      const dx = event.clientX - panStart.x;
+      const dy = event.clientY - panStart.y;
+      if (Math.abs(dx) > 2 || Math.abs(dy) > 2) moved = true;
+      view.panX = panStart.panX + dx;
+      view.panY = panStart.panY + dy;
+      constrain();
+      apply();
+      event.preventDefault();
+    }
+  };
+  const finishPointer = (event) => {
+    if (!pointers.has(event.pointerId)) return;
+    pointers.delete(event.pointerId);
+    try { viewport.releasePointerCapture(event.pointerId); } catch { /* Ya no está capturado. */ }
+    if (pointers.size === 1) {
+      const remaining = [...pointers.values()][0];
+      panStart = { x: remaining.x, y: remaining.y, panX: view.panX, panY: view.panY };
+      pinch = null;
+    } else if (pointers.size === 0) {
+      viewport.classList.remove('is-panning');
+      panStart = null;
+      pinch = null;
+      if (moved) {
+        mapClickSuppressionUntil = performance.now() + 300;
+        schedulePersist();
+      }
+    }
+  };
+  viewport.addEventListener('pointerdown', onPointerDown);
+  viewport.addEventListener('pointermove', onPointerMove, { passive: false });
+  viewport.addEventListener('pointerup', finishPointer);
+  viewport.addEventListener('pointercancel', finishPointer);
+  viewport.addEventListener('lostpointercapture', finishPointer);
+
+  const onResize = () => {
+    constrain();
+    apply();
+  };
+  let resizeObserver = null;
+  if (typeof ResizeObserver !== 'undefined') {
+    resizeObserver = new ResizeObserver(onResize);
+    resizeObserver.observe(viewport);
+  } else {
+    window.addEventListener('resize', onResize);
+  }
+
+  return () => {
+    if (saveTimer) {
+      clearTimeout(saveTimer);
+      saveMapViewPrefs(view);
+    }
+    if (resizeObserver) resizeObserver.disconnect();
+    else window.removeEventListener('resize', onResize);
+    if (zoomInButton) zoomInButton.removeEventListener('click', onZoomIn);
+    if (zoomOutButton) zoomOutButton.removeEventListener('click', onZoomOut);
+    if (zoomFitButton) zoomFitButton.removeEventListener('click', onZoomFit);
+    viewport.removeEventListener('wheel', onWheel);
+    viewport.removeEventListener('keydown', onKeyDown);
+    viewport.removeEventListener('pointerdown', onPointerDown);
+    viewport.removeEventListener('pointermove', onPointerMove);
+    viewport.removeEventListener('pointerup', finishPointer);
+    viewport.removeEventListener('pointercancel', finishPointer);
+    viewport.removeEventListener('lostpointercapture', finishPointer);
+  };
 }
 
 function startMapParcelDrag(event, handle, board) {
@@ -379,6 +655,7 @@ function startMapParcelDrag(event, handle, board) {
   const boardHeight = board.clientHeight;
   const cardWidth = card.offsetWidth;
   const cardHeight = card.offsetHeight;
+  const boardZoom = Number(board.dataset.mapZoom) || 1;
   const pointerId = event.pointerId;
   let currentX = baseX;
   let currentY = baseY;
@@ -409,8 +686,8 @@ function startMapParcelDrag(event, handle, board) {
   };
 
   const onMove = (moveEvent) => {
-    const dx = moveEvent.clientX - startX;
-    const dy = moveEvent.clientY - startY;
+    const dx = (moveEvent.clientX - startX) / boardZoom;
+    const dy = (moveEvent.clientY - startY) / boardZoom;
     if (Math.abs(dx) > 2 || Math.abs(dy) > 2) moved = true;
     currentX = Math.max(0, Math.min(boardWidth - cardWidth, baseX + dx));
     currentY = Math.max(0, Math.min(boardHeight - cardHeight, baseY + dy));
