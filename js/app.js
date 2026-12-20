@@ -200,7 +200,7 @@ const ui = {
   calendar: { month: initialToday.slice(0, 7), parcelId: 'all', type: 'all' },
   tasks: { view: 'list', filter: 'pending', weekStart: startOfWeekISO(initialToday) },
   report: { season: null },
-  map: { selection: null },
+  map: { selection: null, layersOpen: false },
 };
 
 let lastFocusedElement = null;
@@ -217,6 +217,15 @@ const MAP_VIEW_PREFS_KEY = 'surco.map.prefs.v1';
 const MAP_ZOOM_MIN = 0.3;
 const MAP_ZOOM_MAX = 2;
 const MAP_ZOOM_STEP = 0.1;
+const MAP_FILTER_DEFAULTS = {
+  showPlantings: true,
+  showCovers: true,
+  showEmpty: true,
+  family: '',
+  crop: '',
+  status: 'all',
+  parcelId: 'all',
+};
 const SURCO_CONTROL_CHANNEL = 'surco.control.v1';
 let onboardingActive = false;
 let onboardingDraft = null;
@@ -422,6 +431,15 @@ function wireMapInteractions() {
     viewport.addEventListener('click', handleMapSurfaceClick);
     mapViewCleanup = wireMapViewport(viewport, board);
   }
+  const layersPanel = document.getElementById('map-layers-panel');
+  if (layersPanel) {
+    layersPanel.addEventListener('change', (event) => {
+      const input = event.target.closest?.('[data-map-filter]');
+      if (!input) return;
+      setMapFilter(input.dataset.mapFilter, input.type === 'checkbox' ? input.checked : input.value);
+      renderApp();
+    });
+  }
 }
 
 function readMapViewPrefs() {
@@ -467,6 +485,55 @@ function saveMapMode(mode) {
   } catch {
     // Sin almacenamiento, el modo sigue funcionando en memoria.
   }
+}
+
+function readMapFilters() {
+  const defaults = { ...MAP_FILTER_DEFAULTS };
+  try {
+    const stored = JSON.parse(localStorage.getItem(MAP_VIEW_PREFS_KEY) || 'null');
+    const raw = stored?.filters;
+    if (!raw || typeof raw !== 'object') return defaults;
+    return {
+      showPlantings: raw.showPlantings !== false,
+      showCovers: raw.showCovers !== false,
+      showEmpty: raw.showEmpty !== false,
+      family: typeof raw.family === 'string' ? raw.family : '',
+      crop: typeof raw.crop === 'string' ? raw.crop : '',
+      status: ['all', 'empty', 'planted', 'soon'].includes(raw.status) ? raw.status : 'all',
+      parcelId: typeof raw.parcelId === 'string' ? raw.parcelId : 'all',
+    };
+  } catch {
+    return defaults;
+  }
+}
+
+function saveMapFilters(filters) {
+  try {
+    let current = {};
+    try { current = JSON.parse(localStorage.getItem(MAP_VIEW_PREFS_KEY) || '{}') || {}; } catch { current = {}; }
+    if (typeof current !== 'object' || Array.isArray(current)) current = {};
+    localStorage.setItem(MAP_VIEW_PREFS_KEY, JSON.stringify({ ...current, filters }));
+  } catch {
+    // Sin almacenamiento, los filtros siguen funcionando durante la sesión.
+  }
+}
+
+function setMapFilter(name, value) {
+  if (!Object.prototype.hasOwnProperty.call(MAP_FILTER_DEFAULTS, name)) return;
+  const filters = readMapFilters();
+  if (typeof MAP_FILTER_DEFAULTS[name] === 'boolean') {
+    filters[name] = Boolean(value);
+  } else if (name === 'status') {
+    filters.status = ['all', 'empty', 'planted', 'soon'].includes(value) ? value : 'all';
+  } else {
+    filters[name] = String(value || '');
+    if (name === 'family') {
+      const state = getState();
+      const crop = state.crops.find((item) => item.id === filters.crop);
+      if (crop && filters.family && crop.family !== filters.family) filters.crop = '';
+    }
+  }
+  saveMapFilters(filters);
 }
 
 function wireMapViewport(viewport, board) {
@@ -4266,6 +4333,17 @@ function handleAction(action, element, event) {
     case 'set-map-mode':
       saveMapMode(element.dataset.mode);
       renderApp();
+      return;
+    case 'toggle-map-layers':
+      ui.map.layersOpen = !ui.map.layersOpen;
+      renderApp();
+      return;
+    case 'clear-map-filters':
+      saveMapFilters({ ...MAP_FILTER_DEFAULTS });
+      renderApp();
+      return;
+    case 'print-map':
+      window.print();
       return;
     case 'map-close-inspector':
       ui.map.selection = null;
