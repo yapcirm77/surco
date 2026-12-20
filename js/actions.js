@@ -201,7 +201,7 @@ export function deleteParcel(id) {
   });
 }
 
-export function addBed({ parcelId, name, lengthM, widthM, notes, sunExposure }) {
+export function addBed({ parcelId, name, lengthM, widthM, notes, sunExposure, mapOrientation }) {
   return update((state) => {
     const bed = {
       id: uid('bed'),
@@ -211,13 +211,14 @@ export function addBed({ parcelId, name, lengthM, widthM, notes, sunExposure }) 
       widthM: Number(widthM) || 1.2,
       notes: notes || '',
       sunExposure: SUN_EXPOSURES.some((item) => item.id === sunExposure) ? sunExposure : 'full',
+      mapOrientation: mapOrientation === 'vertical' ? 'vertical' : 'horizontal',
     };
     state.beds.push(bed);
     return bed;
   });
 }
 
-export function addBeds({ parcelId, names, lengthM, widthM, notes, sunExposure }) {
+export function addBeds({ parcelId, names, lengthM, widthM, notes, sunExposure, mapOrientation }) {
   return update((state) => {
     const created = (Array.isArray(names) ? names : [])
       .map((name) => String(name || '').trim())
@@ -230,6 +231,7 @@ export function addBeds({ parcelId, names, lengthM, widthM, notes, sunExposure }
         widthM: Number(widthM) || 1.2,
         notes: notes || '',
         sunExposure: SUN_EXPOSURES.some((item) => item.id === sunExposure) ? sunExposure : 'full',
+        mapOrientation: mapOrientation === 'vertical' ? 'vertical' : 'horizontal',
       }));
     state.beds.push(...created);
     return created;
@@ -249,6 +251,11 @@ export function updateBed(id, data) {
       sunExposure: SUN_EXPOSURES.some((item) => item.id === data.sunExposure)
         ? data.sunExposure
         : (bed.sunExposure || 'full'),
+      mapOrientation: data.mapOrientation === 'vertical'
+        ? 'vertical'
+        : data.mapOrientation === 'horizontal'
+          ? 'horizontal'
+          : (bed.mapOrientation || 'horizontal'),
     });
     return bed;
   });

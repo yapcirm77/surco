@@ -1126,6 +1126,7 @@ export function normalizeState(input) {
         sunExposure: SUN_EXPOSURES.some((item) => item.id === bed?.sunExposure)
           ? bed.sunExposure
           : 'full',
+        mapOrientation: bed?.mapOrientation === 'vertical' ? 'vertical' : 'horizontal',
       }))
       : [],
     crops,
