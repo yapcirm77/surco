@@ -200,7 +200,7 @@ const ui = {
   calendar: { month: initialToday.slice(0, 7), parcelId: 'all', type: 'all' },
   tasks: { view: 'list', filter: 'pending', weekStart: startOfWeekISO(initialToday) },
   report: { season: null },
-  map: { selection: null, layersOpen: false },
+  map: { selection: null, layersOpen: false, polygonEdit: null },
 };
 
 let lastFocusedElement = null;
@@ -348,6 +348,7 @@ function renderApp() {
     ui.plan.selectionMode = false;
     ui.plan.selected = [];
   }
+  if (route.id !== 'mapa' && ui.map.polygonEdit) ui.map.polygonEdit = null;
   const focus = captureFocus();
   const mainHtml = route.render(state, ui);
   app.innerHTML = `
@@ -406,6 +407,7 @@ function selectMapTargetFromElement(target) {
 }
 
 function handleMapSurfaceClick(event) {
+  if (ui.map.polygonEdit) return;
   if (performance.now() < mapClickSuppressionUntil) return;
   const target = event.target instanceof Element ? event.target : null;
   if (!target) return;
@@ -432,6 +434,20 @@ function wireMapInteractions() {
   if (viewport) {
     viewport.addEventListener('click', handleMapSurfaceClick);
     mapViewCleanup = wireMapViewport(viewport, board);
+  }
+  const polygonLayer = document.querySelector('.map-polygon-draw-layer');
+  if (polygonLayer) {
+    polygonLayer.addEventListener('click', (event) => {
+      if (!ui.map?.polygonEdit) return;
+      event.preventDefault();
+      event.stopPropagation();
+      const rect = board.getBoundingClientRect();
+      const zoom = Number(board.dataset.mapZoom) || 1;
+      const x = Math.max(0, Math.min(board.clientWidth, (event.clientX - rect.left) / zoom));
+      const y = Math.max(0, Math.min(board.clientHeight, (event.clientY - rect.top) / zoom));
+      ui.map.polygonEdit.points.push([Math.round(x), Math.round(y)]);
+      renderApp();
+    });
   }
   const layersPanel = document.getElementById('map-layers-panel');
   if (layersPanel) {
@@ -673,6 +689,7 @@ function wireMapViewport(viewport, board) {
     };
   };
   const onPointerDown = (event) => {
+    if (ui.map?.polygonEdit) return;
     if (event.pointerType === 'mouse' && event.button !== 0) return;
     if (event.target?.closest?.('button, a, input, select, textarea, [data-map-drag-parcel], [data-map-drag-planting]')) return;
     event.preventDefault();
@@ -1612,6 +1629,84 @@ function openMapPlantingTasks(plantingId) {
       <button type="button" class="btn" data-action="close-modal">${esc(t('forms.close'))}</button>
     </div>
   `);
+}
+
+function openMapPlanModal() {
+  const state = getState();
+  const plan = state.settings.mapPlan || {};
+  const photo = plan.photo || '';
+  openModal(formModal({
+    form: 'map-plan',
+    eyebrow: t('map.eyebrow'),
+    title: t('map.plan.title'),
+    subtitle: t('map.plan.subtitle'),
+    body: `
+      ${photo ? `<img class="map-plan-preview" src="${esc(photo)}" alt="${esc(t('map.plan.previewAria'))}">` : ''}
+      <label class="field">
+        <span>${esc(t('map.plan.photo'))}</span>
+        <input type="file" name="mapPhoto" accept="image/*">
+        <small class="hint">${esc(t('map.plan.photoHint'))}</small>
+      </label>
+      <div class="form-grid form-grid-2">
+        <label class="field">
+          <span>${esc(t('map.plan.widthM'))}</span>
+          <input type="number" name="mapWidthM" min="0" step="0.1" value="${esc(plan.widthM || '')}" placeholder="30">
+          <small class="hint">${esc(t('map.plan.widthHint'))}</small>
+        </label>
+        <label class="field">
+          <span>${esc(t('map.plan.north'))}</span>
+          <input type="number" name="mapNorth" min="0" max="359" step="1" value="${esc(plan.northAngle || 0)}">
+          <small class="hint">${esc(t('map.plan.northHint'))}</small>
+        </label>
+      </div>
+      <label class="field">
+        <span>${esc(t('map.plan.opacity'))}</span>
+        <input type="range" name="mapOpacity" min="0.1" max="0.9" step="0.05" value="${esc(plan.opacity ?? 0.45)}">
+      </label>
+      <label class="check-item">
+        <input type="checkbox" name="mapPlanShow" ${plan.show !== false ? 'checked' : ''}>
+        <span class="check-item-body"><strong>${esc(t('map.plan.show'))}</strong></span>
+      </label>
+      ${photo ? `
+      <label class="check-item">
+        <input type="checkbox" name="removeMapPhoto">
+        <span class="check-item-body"><strong>${esc(t('map.plan.removePhoto'))}</strong></span>
+      </label>` : ''}
+    `,
+    submitLabel: t('map.plan.save'),
+  }));
+}
+
+async function saveMapPlanForm(form) {
+  const state = getState();
+  const previous = state.settings.mapPlan || {};
+  const remove = Boolean(form.querySelector('[name="removeMapPhoto"]')?.checked);
+  const file = form.querySelector('[name="mapPhoto"]')?.files?.[0];
+  let photo = previous.photo || '';
+  let name = previous.name || '';
+  if (remove) {
+    photo = '';
+    name = '';
+  } else if (file) {
+    const submit = form.querySelector('button[type="submit"]');
+    if (submit) submit.disabled = true;
+    try {
+      photo = await compressNotePhoto(file);
+      name = file.name;
+    } finally {
+      if (submit) submit.disabled = false;
+    }
+  }
+  const width = Math.max(0, toNum(form.querySelector('[name="mapWidthM"]')?.value));
+  const angleRaw = toNum(form.querySelector('[name="mapNorth"]')?.value);
+  const northAngle = ((angleRaw % 360) + 360) % 360;
+  const opacityRaw = Number(form.querySelector('[name="mapOpacity"]')?.value);
+  const opacity = Number.isFinite(opacityRaw) ? Math.min(0.9, Math.max(0.1, opacityRaw)) : 0.45;
+  const show = Boolean(form.querySelector('[name="mapPlanShow"]')?.checked);
+  actions.updateSettings({ mapPlan: { ...previous, photo, name, widthM: width, northAngle, opacity, show } });
+  closeModal();
+  showToast(t('toast.mapPlanSaved'));
+  renderApp();
 }
 
 function openBedCoverModal(coverId = null, bedId = null) {
@@ -4355,6 +4450,38 @@ function handleAction(action, element, event) {
     case 'print-map':
       window.print();
       return;
+    case 'open-map-plan':
+      openMapPlanModal();
+      return;
+    case 'draw-parcel-outline':
+      ui.map.polygonEdit = { parcelId: element.dataset.id, points: [] };
+      ui.map.selection = null;
+      renderApp();
+      return;
+    case 'undo-map-polygon-point':
+      if (ui.map.polygonEdit?.points?.length) {
+        ui.map.polygonEdit.points.pop();
+        renderApp();
+      }
+      return;
+    case 'finish-map-polygon': {
+      const editing = ui.map.polygonEdit;
+      if (!editing || editing.points.length < 3) return;
+      actions.saveParcelPolygon(editing.parcelId, editing.points.map(([x, y]) => ({ x, y })));
+      ui.map.polygonEdit = null;
+      showToast(t('toast.mapPolygonSaved'));
+      renderApp();
+      return;
+    }
+    case 'cancel-map-polygon':
+      ui.map.polygonEdit = null;
+      renderApp();
+      return;
+    case 'clear-parcel-outline':
+      actions.saveParcelPolygon(element.dataset.id, []);
+      showToast(t('toast.mapPolygonCleared'));
+      renderApp();
+      return;
     case 'map-close-inspector':
       ui.map.selection = null;
       renderApp();
@@ -4815,6 +4942,10 @@ document.addEventListener('submit', (event) => {
   if (type === 'planting') data.itineraryIds = formData.getAll('itineraryIds').map(String);
   if (type === 'itinerary-apply') data.plantingIds = formData.getAll('plantingIds').map(String);
   try {
+    if (type === 'map-plan') {
+      saveMapPlanForm(form).catch((error) => formError(form, error.message));
+      return;
+    }
     if (type === 'map-move-bed') {
       const current = getState();
       const bed = current.beds.find((item) => item.id === data.id);
@@ -5520,6 +5651,9 @@ document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape') {
     if (modalRoot.classList.contains('is-open')) {
       closeModal();
+    } else if (ui.route === 'mapa' && ui.map.polygonEdit) {
+      ui.map.polygonEdit = null;
+      renderApp();
     } else if (ui.route === 'mapa' && ui.map.selection) {
       ui.map.selection = null;
       renderApp();

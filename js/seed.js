@@ -876,6 +876,7 @@ export function createInitialState({ demo = true } = {}) {
       rotationYears: 3,
       laborRate: DEFAULT_LABOR_RATE,
       season: year,
+      mapPlan: { photo: '', name: '', widthM: 0, northAngle: 0, opacity: 0.45, show: true },
     },
     climate: normalizeClimate(),
     parcels: [],
@@ -1117,6 +1118,15 @@ export function normalizeState(input) {
             ? Math.max(0, Math.min(MAP_BOARD_WIDTH - MAP_CARD_WIDTH, Math.round(mapX)))
             : fallback.x,
           mapY: Number.isFinite(mapY) ? Math.max(0, Math.round(mapY)) : fallback.y,
+          mapPolygon: Array.isArray(parcel?.mapPolygon)
+            ? parcel.mapPolygon
+              .filter((point) => point && Number.isFinite(Number(point.x)) && Number.isFinite(Number(point.y)))
+              .map((point) => ({
+                x: Math.max(0, Math.min(MAP_BOARD_WIDTH, Math.round(Number(point.x)))),
+                y: Math.max(0, Math.round(Number(point.y))),
+              }))
+              .slice(0, 200)
+            : [],
         };
       })
       : [],
@@ -1173,6 +1183,18 @@ export function normalizeState(input) {
     syncMeta: input.syncMeta && typeof input.syncMeta === 'object' ? input.syncMeta : {},
     syncTombstones: input.syncTombstones && typeof input.syncTombstones === 'object' ? input.syncTombstones : {},
   };
+  const rawMapPlan = input.settings?.mapPlan && typeof input.settings.mapPlan === 'object' ? input.settings.mapPlan : {};
+  const baseMapPlan = base.settings.mapPlan || {};
+  const mapPlan = { ...baseMapPlan, ...rawMapPlan };
+  mapPlan.photo = typeof mapPlan.photo === 'string' && /^data:image\//i.test(mapPlan.photo) ? mapPlan.photo : '';
+  mapPlan.name = String(mapPlan.name || '');
+  mapPlan.widthM = Number.isFinite(Number(mapPlan.widthM)) && Number(mapPlan.widthM) > 0
+    ? Math.min(100000, Number(mapPlan.widthM))
+    : 0;
+  mapPlan.northAngle = Number.isFinite(Number(mapPlan.northAngle)) ? ((Number(mapPlan.northAngle) % 360) + 360) % 360 : 0;
+  mapPlan.opacity = Number.isFinite(Number(mapPlan.opacity)) ? Math.min(1, Math.max(0.05, Number(mapPlan.opacity))) : 0.45;
+  mapPlan.show = mapPlan.show !== false;
+  state.settings.mapPlan = mapPlan;
   state.seedStock = Array.isArray(input.seedStock)
     ? input.seedStock.map((entry) => normalizeSeedStockEntry(entry, state))
     : [];

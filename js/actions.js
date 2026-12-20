@@ -185,6 +185,21 @@ export function updateParcel(id, data) {
   });
 }
 
+export function saveParcelPolygon(id, points) {
+  return update((state) => {
+    const parcel = state.parcels.find((item) => item.id === id);
+    if (!parcel) return null;
+    parcel.mapPolygon = (Array.isArray(points) ? points : [])
+      .filter((point) => point && Number.isFinite(Number(point.x)) && Number.isFinite(Number(point.y)))
+      .map((point) => ({
+        x: Math.max(0, Math.min(MAP_BOARD_WIDTH, Math.round(Number(point.x)))),
+        y: Math.max(0, Math.round(Number(point.y))),
+      }))
+      .slice(0, 200);
+    return parcel;
+  });
+}
+
 export function deleteParcel(id) {
   return update((state) => {
     const bedIds = new Set(state.beds.filter((bed) => bed.parcelId === id).map((bed) => bed.id));
