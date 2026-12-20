@@ -172,6 +172,7 @@ export function renderSales(state, ui) {
       </div>
       <div class="page-actions">
         ${report.lines > 0 ? `<button class="btn btn-soft danger" data-action="clear-sales">${icon('trash', 16)} ${esc(t('sales.clear'))}</button>` : ''}
+        <button type="button" class="btn btn-soft" data-action="sales-bridge-paste">${icon('copy', 16)} ${esc(t('sales.local.paste'))}</button>
         <label class="btn btn-primary" for="sales-import-file">${icon('upload', 16)} ${esc(t('sales.import'))}</label>
         <input id="sales-import-file" type="file" accept="application/json,.json" hidden>
       </div>
@@ -199,6 +200,7 @@ export function renderSales(state, ui) {
         </div>
       ` : `
         <p class="hint">${esc(t('sales.local.manualNote'))}</p>
+        <p class="hint">${esc(t('sales.local.pasteNote'))}</p>
       `}
     </section>
   `;
