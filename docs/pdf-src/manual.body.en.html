@@ -663,6 +663,11 @@
 <p>In the Huerto Mercadillo demo the tab <strong>Surco</strong> is shown disabled, so as not to mix test data. In the real app it is activated from that same tab.</p>
   <p>The connection is local: it works on the same device and browser, and does not travel between tablets. Share simplified invoices and normal invoices, their lines, the products and the name of the customer that appears on each invoice. It does not share full clients, cash or PIN. If an invoice is modified or canceled in Huerto Mercadillo, Surco updates or withdraws its lines.</p>
   <p>The Sales card indicates the last publication and allows synchronization. JSON import is still available as a manual alternative and as an offline backup.</p>
+  <div class="callout info">
+    <div class="callout-title">iPad: installed apps and tabs</div>
+    <p>On iPadOS, an app installed on the home screen and Safari tabs have separate storage. If Surco is installed as a standalone app, Huerto Mercadillo cannot read it automatically as if both were in the same tab.</p>
+    <p>In that case, in <strong>Huerto Mercadillo → Settings → Surco</strong> press <strong>Copy sales for Surco</strong>. Open Surco from its icon, go to <strong>Sales</strong>, press <strong>Paste sales</strong> and paste the text into the field (touch and hold → <strong>Paste</strong>, or use <strong>⌘V</strong>). The import starts as soon as you paste. If both apps are open in tabs of the same browser, <strong>Open Surco and sync</strong> reuses the Surco tab. <strong>Import JSON copy</strong> remains available as an alternative.</p>
+  </div>
   <figure>
     <img src="captures/desktop-hm-surco.png" alt="Huerto Mercadillo adjustments with the local connection with Surco">
     <figcaption><strong>Market Garden → Surco.</strong> The local connection is activated in Settings → Surco and publishes simplified and normal invoices and products.</figcaption>
