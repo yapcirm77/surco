@@ -211,6 +211,7 @@ let autoSyncTimer = null;
 let syncInFlight = false;
 let bridgeSyncTimer = null;
 let mapClickSuppressionUntil = 0;
+const SURCO_CONTROL_CHANNEL = 'surco.control.v1';
 let onboardingActive = false;
 let onboardingDraft = null;
 const ONBOARDING_KEY = 'surco.onboarding.v1';
@@ -1728,9 +1729,10 @@ function wirePlantingForm() {
     const target = event.target;
     if (!(target instanceof HTMLInputElement)) return;
     if (['submit', 'button', 'checkbox', 'radio'].includes(target.type)) return;
-    /* En iPad, el botón Intro del teclado envía el formulario. Evita que se cierre
-       la ficha mientras se editan filas, medidas o fechas. */
+    /* En iPad, Intro envía el formulario y cerraría la ficha mientras se editan
+       filas, medidas o fechas. Evitamos el envío, pero cerramos el teclado. */
     event.preventDefault();
+    target.blur();
   });
   syncStartTypeState();
   updatePreview();
@@ -3225,14 +3227,9 @@ async function refreshClimateNow() {
   }
 }
 
-function syncSalesBridgeNow({ silent = false } = {}) {
-  const bridge = readHuertoMercadilloBridge();
-  if (!bridge) {
-    if (!silent) showToast(t('toast.auto37'), 'danger');
-    return null;
-  }
+function applySalesBridgeRaw(raw, { silent = false } = {}) {
   try {
-    const result = actions.syncHuertoMercadilloBridge(bridge.raw);
+    const result = actions.syncHuertoMercadilloBridge(raw);
     const parts = [];
     if (result.imported) parts.push(tn('toast.newLines', result.imported, { count: result.imported }));
     if (result.updated) parts.push(tn('toast.updatedLines', result.updated, { count: result.updated }));
@@ -3245,6 +3242,61 @@ function syncSalesBridgeNow({ silent = false } = {}) {
   } catch (error) {
     if (!silent) showToast(error.message || t('toast.hmSyncSalesFailed'), 'danger');
     return null;
+  }
+}
+
+function syncSalesBridgeNow({ silent = false } = {}) {
+  const bridge = readHuertoMercadilloBridge();
+  if (!bridge) {
+    if (!silent) showToast(t('toast.auto37'), 'danger');
+    return null;
+  }
+  return applySalesBridgeRaw(bridge.raw, { silent });
+}
+
+async function pasteSalesBridgeFromClipboard() {
+  if (!navigator.clipboard?.readText) {
+    showToast(t('toast.clipboardUnsupported'), 'danger');
+    return null;
+  }
+  try {
+    const raw = (await navigator.clipboard.readText()).trim();
+    if (!raw) {
+      showToast(t('toast.clipboardEmpty'), 'danger');
+      return null;
+    }
+    return applySalesBridgeRaw(raw);
+  } catch {
+    showToast(t('toast.clipboardPasteFailed'), 'danger');
+    return null;
+  }
+}
+
+function listenForHuertoMercadilloOpen() {
+  if (typeof BroadcastChannel === 'undefined') return;
+  try {
+    const channel = new BroadcastChannel(SURCO_CONTROL_CHANNEL);
+    channel.addEventListener('message', (event) => {
+      const data = event.data || {};
+      if (data.type !== 'surco:focus-sales' || data.source !== 'huerto-mercadillo') return;
+      const marker = onboardingMarker();
+      const hasGarden = hadStoredState() || ['existing', 'empty', 'demo'].includes(marker);
+      if (!hasGarden) return;
+      channel.postMessage({ type: 'surco:pong', nonce: data.nonce });
+      if (ui.route !== 'ventas') {
+        ui.route = 'ventas';
+        try { history.replaceState(null, '', '#/ventas'); } catch { location.hash = '#/ventas'; }
+        renderApp();
+      }
+      try { window.focus(); } catch { /* Safari puede ignorar el foco de una pestaña en segundo plano. */ }
+      setTimeout(() => {
+        if (!document.querySelector('.modal') && readHuertoMercadilloBridge()) {
+          syncSalesBridgeNow({ silent: true });
+        }
+      }, 250);
+    });
+  } catch {
+    // BroadcastChannel es opcional; sin él, Huerto Mercadillo abre Surco en la misma pestaña.
   }
 }
 
@@ -3983,6 +4035,9 @@ function handleAction(action, element, event) {
       return;
     case 'sales-bridge-sync':
       syncSalesBridgeNow();
+      return;
+    case 'sales-bridge-paste':
+      pasteSalesBridgeFromClipboard();
       return;
     case 'clear-backups':
       clearBackupsNow();
@@ -4930,6 +4985,7 @@ async function init() {
   await hydratePhotos();
   subscribe(renderApp);
   renderApp();
+  listenForHuertoMercadilloOpen();
   maybeShowOnboarding();
   configureAutoSync();
   setTimeout(() => {
