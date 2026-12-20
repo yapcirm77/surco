@@ -2205,6 +2205,51 @@ img {
   border-bottom: 0;
 }
 
+.map-bed-plan.is-mixed .plan-bed-track {
+  flex-direction: column;
+  width: calc(var(--bed-ratio, 1) * 100%);
+  min-width: 64px;
+  max-width: 100%;
+  height: auto;
+}
+
+.map-bed-plan.is-mixed .plan-seg {
+  flex: 0 0 auto;
+  width: 100%;
+  min-height: 34px;
+  border-right: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.36);
+}
+
+.map-bed-plan.is-mixed .plan-seg:last-child {
+  border-bottom: 0;
+}
+
+.map-mixed-badge {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 2px 7px;
+  border: 1px solid color-mix(in srgb, var(--green-600) 25%, white);
+  border-radius: 999px;
+  background: var(--green-50);
+  color: var(--green-700);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  line-height: 1.4;
+}
+
+.map-mixed-note {
+  margin: -4px 0 12px;
+  padding: 8px 10px;
+  border: 1px solid color-mix(in srgb, var(--green-600) 22%, white);
+  border-radius: 9px;
+  background: var(--green-50);
+  color: var(--green-700);
+  font-size: 10.5px;
+  line-height: 1.4;
+}
+
 .plan-bed-foot {
   display: flex;
   align-items: center;
