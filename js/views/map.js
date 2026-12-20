@@ -412,6 +412,8 @@ function parcelCard(state, parcel, preparedBeds, season, mode = 'cards', maxBedL
           </div>
         </div>
         <button type="button" class="icon-btn" data-action="edit-parcel" data-id="${esc(parcel.id)}" title="${esc(t('map.editParcel'))}" aria-label="${esc(t('map.editParcelAria', { name: parcelName }))}">${icon('edit', 16)}</button>
+        <button type="button" class="icon-btn" data-action="draw-parcel-outline" data-id="${esc(parcel.id)}" title="${esc(t('map.polygon.draw'))}" aria-label="${esc(t('map.polygon.drawAria', { name: parcelName }))}">${icon('ruler', 16)}</button>
+        ${Array.isArray(parcel.mapPolygon) && parcel.mapPolygon.length >= 3 ? `<button type="button" class="icon-btn danger" data-action="clear-parcel-outline" data-id="${esc(parcel.id)}" title="${esc(t('map.polygon.clear'))}" aria-label="${esc(t('map.polygon.clearAria', { name: parcelName }))}">${icon('x', 16)}</button>` : ''}
         <button type="button" class="icon-btn danger" data-action="delete-parcel" data-id="${esc(parcel.id)}" title="${esc(t('map.deleteParcel'))}" aria-label="${esc(t('map.deleteParcelAria', { name: parcelName }))}">${icon('trash', 16)}</button>
       </header>
       <div class="map-parcel-beds">${bedHtml}</div>
@@ -682,6 +684,54 @@ function mapPrintHtml(state, mapParcels, season, mode, maxBedLength) {
   `;
 }
 
+function readMapPlan(state) {
+  const plan = state.settings?.mapPlan || {};
+  return {
+    photo: typeof plan.photo === 'string' && /^data:image\//i.test(plan.photo) ? plan.photo : '',
+    widthM: Number.isFinite(Number(plan.widthM)) && Number(plan.widthM) > 0 ? Number(plan.widthM) : 0,
+    northAngle: Number.isFinite(Number(plan.northAngle)) ? ((Number(plan.northAngle) % 360) + 360) % 360 : 0,
+    opacity: Number.isFinite(Number(plan.opacity)) ? Math.min(1, Math.max(0.05, Number(plan.opacity))) : 0.45,
+    show: plan.show !== false,
+  };
+}
+
+function mapScaleBarHtml(widthM) {
+  if (!widthM) return '';
+  const pxPerM = MAP_BOARD_WIDTH / widthM;
+  const target = 150;
+  const raw = target / pxPerM;
+  const power = Math.pow(10, Math.floor(Math.log10(Math.max(raw, 0.0001))));
+  const base = raw / power;
+  const meters = (base >= 5 ? 5 : base >= 2 ? 2 : 1) * power;
+  const width = Math.max(24, Math.round(meters * pxPerM));
+  const label = `${formatNumber(meters, meters < 1 ? 2 : 0)} m`;
+  return `<div class="map-scale-bar" style="--scale-width:${width}px" title="${esc(t('map.plan.scaleTitle', { meters: formatNumber(widthM, 1) }))}"><span class="map-scale-line"></span><span class="map-scale-label">${esc(label)}</span></div>`;
+}
+
+function mapNorthHtml(plan) {
+  if (!plan.photo && !plan.widthM) return '';
+  const title = t('map.plan.northTitle', { degrees: formatNumber(plan.northAngle, 0) });
+  return `<div class="map-north-arrow" title="${esc(title)}" aria-label="${esc(title)}"><span class="map-north-needle" style="transform:rotate(${plan.northAngle}deg)">▲</span><span class="map-north-label">N</span></div>`;
+}
+
+function mapPolygonsHtml(state, ui, mapHeight) {
+  const drawing = ui.map?.polygonEdit || null;
+  const outlined = state.parcels.filter((parcel) => Array.isArray(parcel.mapPolygon) && parcel.mapPolygon.length >= 3);
+  if (!outlined.length && !drawing?.points?.length) return '';
+  const shapes = outlined.map((parcel) => {
+    const color = esc(parcel.color || '#4f8a5b');
+    const points = parcel.mapPolygon.map((point) => `${Math.round(Number(point.x))},${Math.round(Number(point.y))}`).join(' ');
+    return `<polygon points="${points}" fill="${color}" fill-opacity="0.14" stroke="${color}" stroke-width="2.5" stroke-linejoin="round"/>`;
+  }).join('');
+  let draft = '';
+  if (drawing?.points?.length) {
+    const color = esc(state.parcels.find((parcel) => parcel.id === drawing.parcelId)?.color || '#4f8a5b');
+    const points = drawing.points.map(([x, y]) => `${Math.round(x)},${Math.round(y)}`).join(' ');
+    draft = `<polyline points="${points}" fill="none" stroke="${color}" stroke-width="3" stroke-dasharray="7 5"/>${drawing.points.map(([x, y]) => `<circle cx="${Math.round(x)}" cy="${Math.round(y)}" r="5" fill="#fff" stroke="${color}" stroke-width="2"/>`).join('')}`;
+  }
+  return `<svg class="map-polygons" viewBox="0 0 ${MAP_BOARD_WIDTH} ${mapHeight}" preserveAspectRatio="none" aria-hidden="true">${shapes}${draft}</svg>`;
+}
+
 export function renderMap(state, ui = {}) {
   const mode = readMapMode();
   const season = state.settings.season;
@@ -699,6 +749,9 @@ export function renderMap(state, ui = {}) {
   const layersOpen = Boolean(ui.map?.layersOpen);
   const mapData = buildMapViewData(state, seasonPlantingsList, season, filters);
   const referenceDate = mapData.referenceDate;
+  const mapPlan = readMapPlan(state);
+  const polygonEdit = ui.map?.polygonEdit || null;
+  const polygonParcel = polygonEdit ? state.parcels.find((parcel) => parcel.id === polygonEdit.parcelId) : null;
   const rawSelection = ui.map?.selection;
   let selectedEntry = null;
   let selectedPlanting = null;
@@ -729,6 +782,7 @@ export function renderMap(state, ui = {}) {
       <div class="page-actions">
         <button type="button" class="btn btn-soft" data-action="auto-layout-map">${icon('refresh', 16)} ${esc(t('map.reorganize'))}</button>
         <button type="button" class="btn btn-soft" data-action="print-map">${icon('print', 16)} ${esc(t('map.print.action'))}</button>
+        <button type="button" class="btn btn-soft" data-action="open-map-plan">${icon('image', 16)} ${esc(t('map.plan.button'))}</button>
         <button type="button" class="btn btn-soft" data-action="new-planting">${icon('plus', 16)} ${esc(t('map.newPlanting'))}</button>
         <button type="button" class="btn btn-primary" data-action="new-parcel">${icon('plus', 16)} ${esc(t('map.newParcel'))}</button>
       </div>
@@ -773,11 +827,26 @@ export function renderMap(state, ui = {}) {
         </div>
       </div>
       ${layersOpen ? mapLayersPanel(state, filters, activeFilterCount, referenceDate) : ''}
+      ${polygonEdit ? `
+        <div class="map-polygon-bar">
+          <span>${icon('ruler', 15)} ${esc(t('map.polygon.drawing', { name: polygonParcel?.name || t('map.parcelFallback'), count: polygonEdit.points.length }))}</span>
+          <div class="map-polygon-bar-actions">
+            <button type="button" class="btn btn-sm btn-ghost" data-action="undo-map-polygon-point" ${polygonEdit.points.length ? '' : 'disabled'}>${esc(t('map.polygon.undoPoint'))}</button>
+            <button type="button" class="btn btn-sm btn-primary" data-action="finish-map-polygon" ${polygonEdit.points.length >= 3 ? '' : 'disabled'}>${esc(t('map.polygon.finish'))}</button>
+            <button type="button" class="btn btn-sm" data-action="cancel-map-polygon">${esc(t('map.polygon.cancel'))}</button>
+          </div>
+        </div>
+      ` : ''}
       ${mapData.parcels.length ? `
         <div class="map-workspace ${inspectorHtml ? 'has-inspector' : ''}">
           <div class="map-viewport" tabindex="0" aria-label="${esc(t('map.viewportAria'))}" title="${esc(t('map.zoom.help'))}">
             <div class="map-board" style="width:${MAP_BOARD_WIDTH}px;height:${mapHeight}px">
+              ${mapPlan.photo && mapPlan.show ? `<img class="map-plan-background" src="${esc(mapPlan.photo)}" alt="" draggable="false" style="opacity:${mapPlan.opacity}">` : ''}
+              ${mapPolygonsHtml(state, ui, mapHeight)}
               ${mapData.parcels.map(({ parcel, beds }) => parcelCard(state, parcel, beds, season, mode, maxBedLength, selection)).join('')}
+              ${mapScaleBarHtml(mapPlan.widthM)}
+              ${mapNorthHtml(mapPlan)}
+              ${polygonEdit ? `<div class="map-polygon-draw-layer" aria-hidden="true"></div>` : ''}
             </div>
           </div>
           ${inspectorHtml}
