@@ -200,6 +200,7 @@ const ui = {
   calendar: { month: initialToday.slice(0, 7), parcelId: 'all', type: 'all' },
   tasks: { view: 'list', filter: 'pending', weekStart: startOfWeekISO(initialToday) },
   report: { season: null },
+  map: { selection: null },
 };
 
 let lastFocusedElement = null;
@@ -361,6 +362,48 @@ function renderApp() {
   }
 }
 
+function selectMapTargetFromElement(target) {
+  if (!target || typeof target.closest !== 'function') return false;
+  const chip = target.closest('[data-map-drag-planting]');
+  if (chip) {
+    const id = chip.dataset.id;
+    if (!id || !getState().plantings.some((planting) => planting.id === id)) return false;
+    if (ui.map.selection?.type !== 'planting' || ui.map.selection?.id !== id) {
+      ui.map.selection = { type: 'planting', id };
+      renderApp();
+    }
+    return true;
+  }
+  if (target.closest('button, a, input, select, textarea')) return false;
+  const bed = target.closest('.map-bed');
+  if (bed) {
+    const id = bed.dataset.bedId;
+    if (!id || !getState().beds.some((item) => item.id === id)) return false;
+    if (ui.map.selection?.type !== 'bed' || ui.map.selection?.id !== id) {
+      ui.map.selection = { type: 'bed', id };
+      renderApp();
+    }
+    return true;
+  }
+  if (target.closest('.map-parcel')) return false;
+  if (target.closest('.map-viewport') && ui.map.selection) {
+    ui.map.selection = null;
+    renderApp();
+    return true;
+  }
+  return false;
+}
+
+function handleMapSurfaceClick(event) {
+  if (performance.now() < mapClickSuppressionUntil) return;
+  const target = event.target instanceof Element ? event.target : null;
+  if (!target) return;
+  if (selectMapTargetFromElement(target)) {
+    event.preventDefault();
+    event.stopPropagation();
+  }
+}
+
 function wireMapInteractions() {
   if (mapViewCleanup) {
     mapViewCleanup();
@@ -375,7 +418,10 @@ function wireMapInteractions() {
     chip.addEventListener('pointerdown', (event) => startMapPlantingDrag(event, chip));
   });
   const viewport = document.querySelector('.map-viewport');
-  if (viewport) mapViewCleanup = wireMapViewport(viewport, board);
+  if (viewport) {
+    viewport.addEventListener('click', handleMapSurfaceClick);
+    mapViewCleanup = wireMapViewport(viewport, board);
+  }
 }
 
 function readMapViewPrefs() {
@@ -540,6 +586,8 @@ function wireMapViewport(viewport, board) {
   let panStart = null;
   let pinch = null;
   let moved = false;
+  let tapTarget = null;
+  let maxPointers = 0;
   const beginPinch = () => {
     const [a, b] = [...pointers.values()];
     if (!a || !b) return;
@@ -556,18 +604,23 @@ function wireMapViewport(viewport, board) {
     if (event.pointerType === 'mouse' && event.button !== 0) return;
     if (event.target?.closest?.('button, a, input, select, textarea, [data-map-drag-parcel], [data-map-drag-planting]')) return;
     event.preventDefault();
+    if (pointers.size === 0) {
+      tapTarget = event.target instanceof Element ? event.target : null;
+      maxPointers = 0;
+    }
     viewport.focus({ preventScroll: true });
     pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
     try { viewport.setPointerCapture(event.pointerId); } catch { /* Algunos navegadores no lo permiten. */ }
     viewport.classList.add('is-panning');
-    moved = false;
     if (pointers.size === 1) {
+      moved = false;
       panStart = { x: event.clientX, y: event.clientY, panX: view.panX, panY: view.panY };
       pinch = null;
     } else if (pointers.size === 2) {
       panStart = null;
       beginPinch();
     }
+    maxPointers = Math.max(maxPointers, pointers.size);
   };
   const onPointerMove = (event) => {
     const point = pointers.get(event.pointerId);
@@ -616,7 +669,12 @@ function wireMapViewport(viewport, board) {
       if (moved) {
         mapClickSuppressionUntil = performance.now() + 300;
         schedulePersist();
+      } else if (maxPointers === 1 && tapTarget) {
+        event.preventDefault();
+        selectMapTargetFromElement(tapTarget);
       }
+      tapTarget = null;
+      maxPointers = 0;
     }
   };
   viewport.addEventListener('pointerdown', onPointerDown);
@@ -810,12 +868,7 @@ function startMapPlantingDrag(event, chip) {
     if (!wasDragging) return;
     mapClickSuppressionUntil = performance.now() + 450;
     if (!dropBed || dropBed.dataset.bedId === originBed.dataset.bedId) return;
-    try {
-      actions.movePlanting(plantingId, dropBed.dataset.bedId);
-      showToast(t('toast.plantingMovedTo', { bed: dropBed.dataset.bedName || t('toast.otherBed') }));
-    } catch (error) {
-      showToast(error.message || t('toast.movePlantingFailed'), 'danger');
-    }
+    movePlantingWithUndo(plantingId, dropBed.dataset.bedId, dropBed.dataset.bedName || t('toast.otherBed'));
   };
 
   const onCancel = () => {
@@ -833,15 +886,66 @@ function startMapPlantingDrag(event, chip) {
   window.addEventListener('blur', onCancel);
 }
 
-function showToast(message, tone = 'success') {
+function movePlantingWithUndo(plantingId, bedId, bedName) {
+  const state = getState();
+  const planting = state.plantings.find((item) => item.id === plantingId);
+  if (!planting || planting.bedId === bedId) return;
+  const previousBedId = planting.bedId;
+  try {
+    actions.movePlanting(plantingId, bedId);
+    showToast(t('toast.plantingMovedTo', { bed: bedName || t('toast.otherBed') }), 'success', {
+      label: t('map.undo'),
+      onClick: () => {
+        try {
+          actions.movePlanting(plantingId, previousBedId);
+          showToast(t('map.undoDone'));
+        } catch (error) {
+          showToast(error.message || t('toast.movePlantingFailed'), 'danger');
+        }
+      },
+    });
+  } catch (error) {
+    showToast(error.message || t('toast.movePlantingFailed'), 'danger');
+  }
+}
+
+function moveBedWithUndo(bedId, parcelId) {
+  const state = getState();
+  const bed = state.beds.find((item) => item.id === bedId);
+  const parcel = state.parcels.find((item) => item.id === parcelId);
+  if (!bed || !parcel || bed.parcelId === parcelId) return;
+  const previousParcelId = bed.parcelId;
+  try {
+    actions.updateBed(bedId, { ...bed, parcelId });
+    showToast(t('map.move.bedDone', { parcel: parcel.name }), 'success', {
+      label: t('map.undo'),
+      onClick: () => {
+        const current = getState().beds.find((item) => item.id === bedId);
+        if (!current) return;
+        actions.updateBed(bedId, { ...current, parcelId: previousParcelId });
+        showToast(t('map.undoDone'));
+      },
+    });
+  } catch (error) {
+    showToast(error.message || t('map.move.bedDone', { parcel: parcel.name }), 'danger');
+  }
+}
+
+function showToast(message, tone = 'success', action = null) {
   const toast = document.createElement('div');
   toast.className = `toast toast-${tone}`;
-  toast.innerHTML = `${icon(tone === 'danger' ? 'alert' : tone === 'info' ? 'info' : 'check', 16)}<span>${esc(message)}</span>`;
+  toast.innerHTML = `${icon(tone === 'danger' ? 'alert' : tone === 'info' ? 'info' : 'check', 16)}<span>${esc(message)}</span>${action ? `<button type="button" class="toast-action">${esc(action.label)}</button>` : ''}`;
+  if (action?.onClick) {
+    toast.querySelector('.toast-action')?.addEventListener('click', () => {
+      toast.remove();
+      action.onClick();
+    });
+  }
   toastRoot.appendChild(toast);
   setTimeout(() => {
     toast.classList.add('is-leaving');
     setTimeout(() => toast.remove(), 250);
-  }, 3400);
+  }, action ? 6500 : 3400);
 }
 
 function formError(form, message) {
@@ -1337,6 +1441,95 @@ function openBedModal(bedId = null, parcelId = null) {
   }
 }
 
+function openMapMoveBedModal(bedId) {
+  const state = getState();
+  const bed = state.beds.find((item) => item.id === bedId);
+  if (!bed) return;
+  const destinations = state.parcels.filter((parcel) => parcel.id !== bed.parcelId);
+  if (!destinations.length) {
+    showToast(t('map.move.noParcels'), 'info');
+    return;
+  }
+  openModal(formModal({
+    form: 'map-move-bed',
+    eyebrow: t('map.inspector.bedKicker'),
+    title: t('map.move.bedTitle'),
+    subtitle: t('map.move.bedSubtitle', { name: bed.name || t('map.bedFallback') }),
+    body: `
+      <input type="hidden" name="id" value="${esc(bed.id)}">
+      <label class="field">
+        <span>${esc(t('map.move.destination'))}</span>
+        <select name="parcelId" required>
+          ${destinations.map((parcel) => `<option value="${esc(parcel.id)}">${esc(parcel.name)}</option>`).join('')}
+        </select>
+      </label>
+    `,
+    submitLabel: t('map.move.confirm'),
+  }));
+}
+
+function openMapMovePlantingModal(plantingId) {
+  const state = getState();
+  const planting = state.plantings.find((item) => item.id === plantingId);
+  if (!planting) return;
+  const destinations = state.beds.filter((bed) => bed.id !== planting.bedId);
+  if (!destinations.length) {
+    showToast(t('map.move.noBeds'), 'info');
+    return;
+  }
+  openModal(formModal({
+    form: 'map-move-planting',
+    eyebrow: t('map.inspector.plantingKicker'),
+    title: t('map.move.plantingTitle'),
+    subtitle: t('map.move.plantingSubtitle', { name: plantingLabel(state, planting) }),
+    body: `
+      <input type="hidden" name="id" value="${esc(planting.id)}">
+      <label class="field">
+        <span>${esc(t('map.move.destination'))}</span>
+        <select name="bedId" required>
+          ${destinations.map((bed) => {
+            const parcel = state.parcels.find((item) => item.id === bed.parcelId);
+            return `<option value="${esc(bed.id)}">${esc(parcel?.name || '')} · ${esc(bed.name || t('map.bedFallback'))}</option>`;
+          }).join('')}
+        </select>
+      </label>
+    `,
+    submitLabel: t('map.move.confirm'),
+  }));
+}
+
+function openMapPlantingTasks(plantingId) {
+  const state = getState();
+  const planting = state.plantings.find((item) => item.id === plantingId);
+  if (!planting) return;
+  const crop = getCrop(state, planting.cropId);
+  const tasks = allTasks(state, state.settings.season)
+    .filter((task) => task.plantingId === plantingId)
+    .sort((a, b) => Number(a.done) - Number(b.done) || String(a.dueDate || '').localeCompare(String(b.dueDate || '')));
+  const rows = tasks.length
+    ? tasks.map((task) => `
+        <div class="map-task-row ${task.done ? 'is-done' : ''}">
+          <span class="map-task-state" aria-hidden="true">${task.done ? '✓' : '○'}</span>
+          <span class="map-task-copy">
+            <strong>${esc(task.title)}</strong>
+            <small>${esc(task.dueDate ? formatDate(task.dueDate, { year: true }) : '—')}</small>
+          </span>
+        </div>
+      `).join('')
+    : `<p class="map-inspector-empty">${esc(t('map.inspector.tasksEmpty'))}</p>`;
+  openModal(`
+    ${modalHead(
+      t('map.inspector.plantingKicker'),
+      t('map.inspector.tasksTitle', { crop: crop?.name || t('map.title') }),
+      plantingLabel(state, planting),
+    )}
+    <div class="modal-body"><div class="map-task-list">${rows}</div></div>
+    <div class="modal-foot">
+      <button type="button" class="btn" data-action="close-modal">${esc(t('forms.close'))}</button>
+    </div>
+  `);
+}
+
 function openBedCoverModal(coverId = null, bedId = null) {
   const state = getState();
   const cover = coverId ? (state.bedCovers || []).find((item) => item.id === coverId) : null;
@@ -1634,7 +1827,7 @@ function startTypeOptions(selected) {
   return START_TYPES.map((type) => `<option value="${type}" ${type === selected ? 'selected' : ''}>${esc(t(`start.${type}`))}</option>`).join('');
 }
 
-function openPlantingModal(plantingId = null, { duplicate = false } = {}) {
+function openPlantingModal(plantingId = null, { duplicate = false, bedId: preferredBedId = null } = {}) {
   const state = getState();
   const existing = plantingId ? state.plantings.find((planting) => planting.id === plantingId) : null;
   if (plantingId && !existing) {
@@ -1653,7 +1846,8 @@ function openPlantingModal(plantingId = null, { duplicate = false } = {}) {
   const isEdit = Boolean(existing) && !duplicate;
   const cropId = existing?.cropId || state.crops.slice().sort((a, b) => String(a.name).localeCompare(String(b.name), 'es'))[0]?.id;
   const crop = getCrop(state, cropId);
-  const bedId = existing?.bedId || state.beds[0]?.id;
+  const preferredBed = preferredBedId && state.beds.some((item) => item.id === preferredBedId) ? preferredBedId : null;
+  const bedId = existing?.bedId || preferredBed || state.beds[0]?.id;
   const bed = getBed(state, bedId);
   const season = existing?.season ?? state.settings.season;
   const varietyId = existing?.varietyId || '';
@@ -4066,6 +4260,34 @@ function handleAction(action, element, event) {
       saveMapMode(element.dataset.mode);
       renderApp();
       return;
+    case 'map-close-inspector':
+      ui.map.selection = null;
+      renderApp();
+      return;
+    case 'map-select-bed':
+      if (state.beds.some((bed) => bed.id === element.dataset.id)) {
+        ui.map.selection = { type: 'bed', id: element.dataset.id };
+        renderApp();
+      }
+      return;
+    case 'map-select-planting':
+      if (state.plantings.some((planting) => planting.id === element.dataset.id)) {
+        ui.map.selection = { type: 'planting', id: element.dataset.id };
+        renderApp();
+      }
+      return;
+    case 'map-add-planting':
+      openPlantingModal(null, { bedId: element.dataset.bedId });
+      return;
+    case 'map-move-bed':
+      openMapMoveBedModal(element.dataset.id);
+      return;
+    case 'map-move-planting':
+      openMapMovePlantingModal(element.dataset.id);
+      return;
+    case 'map-planting-tasks':
+      openMapPlantingTasks(element.dataset.id);
+      return;
     case 'edit-planting':
       openPlantingModal(element.dataset.id);
       return;
@@ -4498,6 +4720,26 @@ document.addEventListener('submit', (event) => {
   if (type === 'planting') data.itineraryIds = formData.getAll('itineraryIds').map(String);
   if (type === 'itinerary-apply') data.plantingIds = formData.getAll('plantingIds').map(String);
   try {
+    if (type === 'map-move-bed') {
+      const current = getState();
+      const bed = current.beds.find((item) => item.id === data.id);
+      const parcel = current.parcels.find((item) => item.id === data.parcelId);
+      if (!bed) throw new Error(t('map.inspector.bedKicker'));
+      if (!parcel) throw new Error(t('map.move.noParcels'));
+      closeModal();
+      moveBedWithUndo(bed.id, parcel.id);
+      return;
+    }
+    if (type === 'map-move-planting') {
+      const current = getState();
+      const planting = current.plantings.find((item) => item.id === data.id);
+      const bed = current.beds.find((item) => item.id === data.bedId);
+      if (!planting) throw new Error(t('map.inspector.plantingKicker'));
+      if (!bed) throw new Error(t('map.move.noBeds'));
+      closeModal();
+      movePlantingWithUndo(planting.id, bed.id, bed.name || t('map.bedFallback'));
+      return;
+    }
     if (type === 'settings') {
       actions.updateSettings({
         farmName: data.farmName,
@@ -5181,6 +5423,9 @@ document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape') {
     if (modalRoot.classList.contains('is-open')) {
       closeModal();
+    } else if (ui.route === 'mapa' && ui.map.selection) {
+      ui.map.selection = null;
+      renderApp();
     } else if (ui.mobileNav) {
       ui.mobileNav = false;
       renderApp();
