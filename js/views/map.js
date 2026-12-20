@@ -51,7 +51,9 @@ function plantingChip(state, planting, selectedPlantingId = '') {
 function readMapMode() {
   try {
     const stored = JSON.parse(localStorage.getItem('surco.map.prefs.v1') || 'null');
-    return stored?.mode === 'plan' ? 'plan' : 'cards';
+    if (stored?.mode === 'plan') return 'plan';
+    if (stored?.mode === 'real') return 'real';
+    return 'cards';
   } catch {
     return 'cards';
   }
@@ -692,12 +694,16 @@ function readMapPlan(state) {
     northAngle: Number.isFinite(Number(plan.northAngle)) ? ((Number(plan.northAngle) % 360) + 360) % 360 : 0,
     opacity: Number.isFinite(Number(plan.opacity)) ? Math.min(1, Math.max(0.05, Number(plan.opacity))) : 0.45,
     show: plan.show !== false,
+    bgScale: Number.isFinite(Number(plan.bgScale)) ? Math.min(4, Math.max(0.25, Number(plan.bgScale))) : 1,
+    bgX: Number.isFinite(Number(plan.bgX)) ? Math.min(6000, Math.max(-6000, Number(plan.bgX))) : 0,
+    bgY: Number.isFinite(Number(plan.bgY)) ? Math.min(6000, Math.max(-6000, Number(plan.bgY))) : 0,
+    bgRotate: Number.isFinite(Number(plan.bgRotate)) ? ((((Number(plan.bgRotate) + 180) % 360) + 360) % 360) - 180 : 0,
   };
 }
 
-function mapScaleBarHtml(widthM) {
+function mapScaleBarHtml(widthM, bgScale = 1) {
   if (!widthM) return '';
-  const pxPerM = MAP_BOARD_WIDTH / widthM;
+  const pxPerM = MAP_BOARD_WIDTH * bgScale / widthM;
   const target = 150;
   const raw = target / pxPerM;
   const power = Math.pow(10, Math.floor(Math.log10(Math.max(raw, 0.0001))));
@@ -710,8 +716,9 @@ function mapScaleBarHtml(widthM) {
 
 function mapNorthHtml(plan) {
   if (!plan.photo && !plan.widthM) return '';
-  const title = t('map.plan.northTitle', { degrees: formatNumber(plan.northAngle, 0) });
-  return `<div class="map-north-arrow" title="${esc(title)}" aria-label="${esc(title)}"><span class="map-north-needle" style="transform:rotate(${plan.northAngle}deg)">▲</span><span class="map-north-label">N</span></div>`;
+  const angle = (((plan.northAngle + plan.bgRotate) % 360) + 360) % 360;
+  const title = t('map.plan.northTitle', { degrees: formatNumber(angle, 0) });
+  return `<div class="map-north-arrow" title="${esc(title)}" aria-label="${esc(title)}"><span class="map-north-needle" style="transform:rotate(${angle}deg)">▲</span><span class="map-north-label">N</span></div>`;
 }
 
 function mapPolygonsHtml(state, ui, mapHeight) {
@@ -732,6 +739,27 @@ function mapPolygonsHtml(state, ui, mapHeight) {
   return `<svg class="map-polygons" viewBox="0 0 ${MAP_BOARD_WIDTH} ${mapHeight}" preserveAspectRatio="none" aria-hidden="true">${shapes}${draft}</svg>`;
 }
 
+function mapRealLabelsHtml(state, mapParcels, mapPlan) {
+  const labels = [];
+  let missing = 0;
+  mapParcels.forEach(({ parcel, beds }) => {
+    if (!Array.isArray(parcel.mapPolygon) || parcel.mapPolygon.length < 3) {
+      missing += 1;
+      return;
+    }
+    const xs = parcel.mapPolygon.map((point) => Number(point.x) || 0);
+    const ys = parcel.mapPolygon.map((point) => Number(point.y) || 0);
+    const cx = Math.round(xs.reduce((total, value) => total + value, 0) / xs.length);
+    const cy = Math.round(ys.reduce((total, value) => total + value, 0) / ys.length);
+    labels.push(`<div class="map-real-label" style="left:${cx}px;top:${cy}px;--parcel-color:${esc(parcel.color || '#4f8a5b')}"><span>${esc(parcel.name || t('map.parcelFallback'))}</span><small>${tc('units.bed', beds.length)}</small></div>`);
+  });
+  const hints = [];
+  if (!mapPlan.photo) hints.push(`<div class="map-real-hint"><strong>${esc(t('map.real.noPhotoTitle'))}</strong><span>${esc(t('map.real.noPhotoText'))}</span></div>`);
+  if (missing) hints.push(`<div class="map-real-hint map-real-hint-small">${esc(t('map.real.missing', { parcels: tc('units.parcel', missing) }))}</div>`);
+  if (!labels.length && !hints.some((hint) => hint.includes('map-real-hint-small'))) hints.push(`<div class="map-real-hint map-real-hint-small">${esc(t('map.real.noPolygons'))}</div>`);
+  return `${labels.join('')}${hints.join('')}`;
+}
+
 export function renderMap(state, ui = {}) {
   const mode = readMapMode();
   const season = state.settings.season;
@@ -750,6 +778,8 @@ export function renderMap(state, ui = {}) {
   const mapData = buildMapViewData(state, seasonPlantingsList, season, filters);
   const referenceDate = mapData.referenceDate;
   const mapPlan = readMapPlan(state);
+  const realMode = mode === 'real';
+  const bgAdjust = Boolean(ui.map?.bgAdjust) && realMode;
   const polygonEdit = ui.map?.polygonEdit || null;
   const polygonParcel = polygonEdit ? state.parcels.find((parcel) => parcel.id === polygonEdit.parcelId) : null;
   const rawSelection = ui.map?.selection;
@@ -776,6 +806,9 @@ export function renderMap(state, ui = {}) {
     MAP_BOARD_MIN_HEIGHT,
     ...mapData.parcels.map(({ parcel, beds }) => (Number(parcel.mapY) || 0) + Math.max(MAP_ROW_HEIGHT, estimatedParcelHeight(state, parcel, mode, beds.length) + 20)),
   );
+  const mapContentHtml = realMode
+    ? mapRealLabelsHtml(state, mapData.parcels, mapPlan)
+    : mapData.parcels.map(({ parcel, beds }) => parcelCard(state, parcel, beds, season, mode, maxBedLength, selection)).join('');
 
   const pageActions = hasParcels
     ? `
@@ -783,6 +816,7 @@ export function renderMap(state, ui = {}) {
         <button type="button" class="btn btn-soft" data-action="auto-layout-map">${icon('refresh', 16)} ${esc(t('map.reorganize'))}</button>
         <button type="button" class="btn btn-soft" data-action="print-map">${icon('print', 16)} ${esc(t('map.print.action'))}</button>
         <button type="button" class="btn btn-soft" data-action="open-map-plan">${icon('image', 16)} ${esc(t('map.plan.button'))}</button>
+        ${realMode ? `<button type="button" class="btn btn-soft" data-action="open-map-outlines">${icon('ruler', 16)} ${esc(t('map.real.outlines'))}</button>` : ''}
         <button type="button" class="btn btn-soft" data-action="new-planting">${icon('plus', 16)} ${esc(t('map.newPlanting'))}</button>
         <button type="button" class="btn btn-primary" data-action="new-parcel">${icon('plus', 16)} ${esc(t('map.newParcel'))}</button>
       </div>
@@ -808,6 +842,7 @@ export function renderMap(state, ui = {}) {
         <div class="map-mode-switch" role="group" aria-label="${esc(t('map.mode.aria'))}">
           <button type="button" class="map-mode-btn ${mode === 'plan' ? 'is-active' : ''}" data-action="set-map-mode" data-mode="plan" aria-pressed="${mode === 'plan'}">${esc(t('map.mode.plan'))}</button>
           <button type="button" class="map-mode-btn ${mode === 'cards' ? 'is-active' : ''}" data-action="set-map-mode" data-mode="cards" aria-pressed="${mode === 'cards'}">${esc(t('map.mode.cards'))}</button>
+          <button type="button" class="map-mode-btn ${mode === 'real' ? 'is-active' : ''}" data-action="set-map-mode" data-mode="real" aria-pressed="${mode === 'real'}">${esc(t('map.mode.real'))}</button>
         </div>
         <div class="map-legend">
           <span>${icon('grip', 14)} ${esc(t('map.legend.dragParcel'))}</span>
@@ -827,6 +862,21 @@ export function renderMap(state, ui = {}) {
         </div>
       </div>
       ${layersOpen ? mapLayersPanel(state, filters, activeFilterCount, referenceDate) : ''}
+      ${realMode && mapPlan.photo ? `
+        <div class="map-real-tools">
+          <span class="map-real-tools-label">${icon('image', 15)} ${esc(t('map.real.toolsLabel'))} · ${formatNumber(mapPlan.bgScale * 100, 0)} % · ${formatNumber(mapPlan.bgRotate, 0)}°</span>
+          <div class="map-real-tool-buttons">
+            <button type="button" class="btn btn-sm ${bgAdjust ? 'btn-primary' : 'btn-soft'}" data-action="toggle-bg-adjust">${esc(t(bgAdjust ? 'map.real.done' : 'map.real.adjust'))}</button>
+            ${bgAdjust ? `
+              <button type="button" class="btn btn-sm btn-soft" data-action="map-bg-scale" data-delta="-0.05" title="${esc(t('map.real.smaller'))}" aria-label="${esc(t('map.real.smaller'))}">−</button>
+              <button type="button" class="btn btn-sm btn-soft" data-action="map-bg-scale" data-delta="0.05" title="${esc(t('map.real.bigger'))}" aria-label="${esc(t('map.real.bigger'))}">+</button>
+              <button type="button" class="btn btn-sm btn-soft" data-action="map-bg-rotate" data-delta="-5" title="${esc(t('map.real.rotateLeft'))}" aria-label="${esc(t('map.real.rotateLeft'))}">⟲</button>
+              <button type="button" class="btn btn-sm btn-soft" data-action="map-bg-rotate" data-delta="5" title="${esc(t('map.real.rotateRight'))}" aria-label="${esc(t('map.real.rotateRight'))}">⟳</button>
+              <button type="button" class="btn btn-sm btn-ghost" data-action="map-bg-reset">${esc(t('map.real.resetBg'))}</button>
+            ` : ''}
+          </div>
+        </div>
+      ` : ''}
       ${polygonEdit ? `
         <div class="map-polygon-bar">
           <span>${icon('ruler', 15)} ${esc(t('map.polygon.drawing', { name: polygonParcel?.name || t('map.parcelFallback'), count: polygonEdit.points.length }))}</span>
@@ -840,13 +890,13 @@ export function renderMap(state, ui = {}) {
       ${mapData.parcels.length ? `
         <div class="map-workspace ${inspectorHtml ? 'has-inspector' : ''}">
           <div class="map-viewport" tabindex="0" aria-label="${esc(t('map.viewportAria'))}" title="${esc(t('map.zoom.help'))}">
-            <div class="map-board" style="width:${MAP_BOARD_WIDTH}px;height:${mapHeight}px">
-              ${mapPlan.photo && mapPlan.show ? `<img class="map-plan-background" src="${esc(mapPlan.photo)}" alt="" draggable="false" style="opacity:${mapPlan.opacity}">` : ''}
+            <div class="map-board ${realMode ? 'is-real' : ''}" style="width:${MAP_BOARD_WIDTH}px;height:${mapHeight}px">
+              ${realMode && mapPlan.photo && mapPlan.show ? `<img class="map-plan-background map-real-background" src="${esc(mapPlan.photo)}" alt="" draggable="false" style="opacity:${mapPlan.opacity};transform:translate(${mapPlan.bgX}px, ${mapPlan.bgY}px) rotate(${mapPlan.bgRotate}deg) scale(${mapPlan.bgScale})">` : ''}
               ${mapPolygonsHtml(state, ui, mapHeight)}
-              ${mapData.parcels.map(({ parcel, beds }) => parcelCard(state, parcel, beds, season, mode, maxBedLength, selection)).join('')}
-              ${mapScaleBarHtml(mapPlan.widthM)}
-              ${mapNorthHtml(mapPlan)}
+              ${mapContentHtml}
+              ${realMode ? `${mapScaleBarHtml(mapPlan.widthM, mapPlan.bgScale)}${mapNorthHtml(mapPlan)}` : ''}
               ${polygonEdit ? `<div class="map-polygon-draw-layer" aria-hidden="true"></div>` : ''}
+              ${bgAdjust && !polygonEdit ? `<div class="map-bg-drag-layer" aria-hidden="true"></div>` : ''}
             </div>
           </div>
           ${inspectorHtml}
