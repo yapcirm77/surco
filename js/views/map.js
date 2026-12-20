@@ -62,6 +62,7 @@ const MAP_FILTER_DEFAULTS = {
   showCovers: true,
   showEmpty: true,
   attentionOnly: false,
+  date: '',
   family: '',
   crop: '',
   status: 'all',
@@ -79,6 +80,7 @@ function readMapFilters() {
       showCovers: raw.showCovers !== false,
       showEmpty: raw.showEmpty !== false,
       attentionOnly: raw.attentionOnly === true,
+      date: typeof raw.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.date) ? raw.date : '',
       family: typeof raw.family === 'string' ? raw.family : '',
       crop: typeof raw.crop === 'string' ? raw.crop : '',
       status: ['all', 'empty', 'planted', 'soon'].includes(raw.status) ? raw.status : 'all',
@@ -196,10 +198,38 @@ function mapAgronomySummaryHtml(agronomy) {
   `;
 }
 
+function mapPlantingStart(planting) {
+  return planting.startType === 'self' && planting.transplantDate ? planting.transplantDate : planting.sowDate;
+}
+
+function mapPlantingEnd(planting) {
+  return planting.harvestEnd || planting.harvestStart || mapPlantingStart(planting);
+}
+
+function mapPlantingActiveOn(planting, date) {
+  const start = mapPlantingStart(planting);
+  if (!start) return false;
+  return start <= date && date <= mapPlantingEnd(planting);
+}
+
+function mapDefaultReferenceDate(seasonPlantingsList, today) {
+  const inHarvest = seasonPlantingsList.some((planting) => (
+    planting.harvestStart
+    && planting.harvestStart <= today
+    && (planting.harvestEnd || planting.harvestStart) >= today
+  ));
+  if (inHarvest) return today;
+  return seasonPlantingsList
+    .map((planting) => planting.harvestStart)
+    .filter((date) => date && date >= today)
+    .sort()[0] || today;
+}
+
 function buildMapViewData(state, seasonPlantingsList, season, filters) {
   const today = todayISO();
   const soonLimit = addDays(today, 30);
   const attentionHarvestLimit = addDays(today, 7);
+  const referenceDate = filters.date || mapDefaultReferenceDate(seasonPlantingsList, today);
   const tasks = allTasks(state, season);
   const harvests = state.harvests || [];
   const covers = bedCoversForSeason(state, season);
@@ -219,9 +249,9 @@ function buildMapViewData(state, seasonPlantingsList, season, filters) {
 
     const beds = [];
     parcelBeds.forEach((bed) => {
-      const allBedPlantings = seasonPlantingsList.filter((planting) => planting.bedId === bed.id);
-      const bedPlantings = filters.showPlantings
-        ? allBedPlantings.filter((planting) => {
+      const visibleSeasonPlantings = filters.showPlantings
+        ? seasonPlantingsList.filter((planting) => {
+          if (planting.bedId !== bed.id) return false;
           const crop = getCrop(state, planting.cropId);
           if (!crop) return false;
           if (filters.family && crop.family !== filters.family) return false;
@@ -229,13 +259,14 @@ function buildMapViewData(state, seasonPlantingsList, season, filters) {
           return true;
         })
         : [];
+      const bedPlantings = visibleSeasonPlantings.filter((planting) => mapPlantingActiveOn(planting, referenceDate));
       if (filters.status === 'empty' && bedPlantings.length) return;
       if (filters.status === 'planted' && !bedPlantings.length) return;
-      if (filters.status === 'soon' && !bedPlantings.some((planting) => (
+      if (filters.status === 'soon' && !visibleSeasonPlantings.some((planting) => (
         planting.harvestStart && planting.harvestStart >= today && planting.harvestStart <= soonLimit
       ))) return;
       if (!filters.showEmpty && !bedPlantings.length) return;
-      const agronomy = mapAgronomyForBed(state, bed, bedPlantings, tasks, harvests, today, attentionHarvestLimit);
+      const agronomy = mapAgronomyForBed(state, bed, visibleSeasonPlantings, tasks, harvests, today, attentionHarvestLimit);
       if (filters.attentionOnly && !agronomy.attention) return;
       beds.push({
         bed,
@@ -247,18 +278,24 @@ function buildMapViewData(state, seasonPlantingsList, season, filters) {
     if (beds.length) mapParcels.push({ parcel, beds });
   });
 
-  return { parcels: mapParcels, today, soonLimit };
+  return { parcels: mapParcels, today, soonLimit, referenceDate, dateAuto: !filters.date };
 }
 
 function planBedHtml(state, bed, bedPlantings, bedCovers, bedName, maxBedLength, selectedPlantingId = '', bedSelected = false, agronomy = null) {
   const occupancy = mapBedOccupancy(bed, bedPlantings);
-  const { length: bedLength, used, free, overflow } = occupancy;
+  const { length: bedLength, capacity, used, free, overflow, lineMode, lineCount } = occupancy;
   const mixed = Boolean(bed.mapMixed);
-  const basis = Math.max(bedLength, used, 0.1);
+  const basis = Math.max(capacity, used, 0.1);
   const orientation = bed.mapOrientation === 'vertical' ? 'vertical' : 'horizontal';
   const ratio = Math.max(0.001, bedLength / Math.max(1, maxBedLength));
-  const usedText = `${formatNumber(used, 1)} m`;
-  const totalText = `${formatNumber(bedLength, 1)} m`;
+  const unit = lineMode ? ` ${t('map.plan.lineUnit')}` : ' m';
+  const usedText = `${formatNumber(used, 1)}${unit}`;
+  const totalText = `${formatNumber(capacity, 1)}${unit}`;
+  const freeText = `${formatNumber(free, 1)}${unit}`;
+  const overflowText = `${formatNumber(overflow, 1)}${unit}`;
+  const usedLabel = lineMode
+    ? t('map.plan.usedLines', { used: formatNumber(used, 1), total: formatNumber(capacity, 1) })
+    : t('map.plan.used', { used: usedText, total: totalText });
   let segments = '';
 
   bedPlantings.forEach((planting) => {
@@ -266,7 +303,8 @@ function planBedHtml(state, bed, bedPlantings, bedCovers, bedName, maxBedLength,
     if (!crop) return;
     const variety = getVariety(state, planting.varietyId);
     const meters = Math.max(0, Number(planting.lengthM) || 0);
-    const share = meters / basis * 100;
+    const rowFactor = lineMode ? Math.max(1, Math.round(Number(planting.rows) || 1)) : 1;
+    const share = meters * rowFactor / basis * 100;
     if (share <= 0) return;
     segments += `
       <button type="button"
@@ -276,7 +314,7 @@ function planBedHtml(state, bed, bedPlantings, bedCovers, bedName, maxBedLength,
         title="${esc(t('map.chipTitle'))}"
         style="${mixed ? '' : `flex:0 0 ${share.toFixed(2)}%;`}--crop-color:${esc(crop.color || '#4f8a5b')}">
         <span class="plan-seg-name">${esc(crop.name)}${variety ? ` · ${esc(variety.name)}` : ''}</span>
-        <span class="plan-seg-meta">${esc(formatNumber(meters, 1))} m</span>
+        <span class="plan-seg-meta">${esc(formatNumber(meters, 1))} m${lineMode ? ` × ${rowFactor}` : ''}</span>
       </button>
     `;
   });
@@ -284,7 +322,7 @@ function planBedHtml(state, bed, bedPlantings, bedCovers, bedName, maxBedLength,
   if (!bedPlantings.length) {
     segments = `<span class="plan-seg plan-seg-empty"${mixed ? '' : ' style="flex:0 0 100%"'}><span class="plan-seg-name">${esc(t('map.plan.emptyBed'))}</span></span>`;
   } else if (free > 0.0001) {
-    segments += `<span class="plan-seg plan-seg-empty"${mixed ? '' : ` style="flex:0 0 ${(free / basis * 100).toFixed(2)}%"`}><span class="plan-seg-name">${esc(t('map.plan.free', { amount: `${formatNumber(free, 1)} m` }))}</span></span>`;
+    segments += `<span class="plan-seg plan-seg-empty"${mixed ? '' : ` style="flex:0 0 ${(free / basis * 100).toFixed(2)}%"`}><span class="plan-seg-name">${esc(t('map.plan.free', { amount: freeText }))}</span></span>`;
   }
 
   return `
@@ -297,7 +335,7 @@ function planBedHtml(state, bed, bedPlantings, bedCovers, bedName, maxBedLength,
       <div class="map-bed-head">
         <div>
           <strong>${esc(bedName)}</strong>
-          <span class="muted">${formatNumber(bedLength, 1)} × ${formatNumber(bed.widthM, 1)} m · ${icon('sun', 11)} ${esc(sunExposureLabel(bed.sunExposure))}</span>
+          <span class="muted">${formatNumber(bedLength, 1)} × ${formatNumber(bed.widthM, 1)} m · ${icon('sun', 11)} ${esc(sunExposureLabel(bed.sunExposure))}${lineMode ? ` · ${esc(t('map.plan.lineBadge', { count: lineCount }))}` : ''}</span>
           ${mixed ? `<span class="map-mixed-badge">${esc(t('map.plan.mixed'))}</span>` : ''}
           ${bedCovers.length ? `<span class="map-bed-cover">${esc(bedCovers.map((cover) => `${bedCoverKindLabel(cover.kind)}${cover.species ? `: ${cover.species}` : ''}`).join(' · '))}</span>` : ''}
         </div>
@@ -305,13 +343,13 @@ function planBedHtml(state, bed, bedPlantings, bedCovers, bedName, maxBedLength,
       </div>
       ${mapAgronomyBadgesHtml(agronomy)}
       <div class="plan-bed-stage">
-        <div class="plan-bed-track" title="${esc(t('map.plan.used', { used: usedText, total: totalText }))}" aria-label="${esc(t('map.plan.used', { used: usedText, total: totalText }))}">
+        <div class="plan-bed-track" title="${esc(usedLabel)}" aria-label="${esc(usedLabel)}">
           ${segments}
         </div>
       </div>
       <div class="plan-bed-foot ${overflow > 0 ? 'is-overflow' : ''}">
-        <span>${esc(t('map.plan.used', { used: usedText, total: totalText }))}</span>
-        <strong>${overflow > 0.0001 ? esc(t('map.plan.overflow', { amount: `${formatNumber(overflow, 1)} m` })) : mixed ? esc(t('map.plan.mixed')) : esc(t('map.plan.free', { amount: `${formatNumber(free, 1)} m` }))}</strong>
+        <span>${esc(usedLabel)}</span>
+        <strong>${overflow > 0.0001 ? esc(t('map.plan.overflow', { amount: overflowText })) : mixed ? esc(t('map.plan.mixed')) : esc(t('map.plan.free', { amount: freeText }))}</strong>
       </div>
     </div>
   `;
@@ -334,7 +372,7 @@ function parcelCard(state, parcel, preparedBeds, season, mode = 'cards', maxBedL
           <div class="map-bed-head">
             <div>
               <strong>${esc(bedName)}</strong>
-              <span class="muted">${formatNumber(bed.lengthM, 1)} × ${formatNumber(bed.widthM, 1)} m · ${icon('sun', 11)} ${esc(sunExposureLabel(bed.sunExposure))}</span>
+              <span class="muted">${formatNumber(bed.lengthM, 1)} × ${formatNumber(bed.widthM, 1)} m · ${icon('sun', 11)} ${esc(sunExposureLabel(bed.sunExposure))}${Number(bed.mapLines) > 0 && !bed.mapMixed ? ` · ${esc(t('map.plan.lineBadge', { count: Number(bed.mapLines) }))}` : ''}</span>
               ${bed.mapMixed ? `<span class="map-mixed-badge">${esc(t('map.plan.mixed'))}</span>` : ''}
               ${bedCovers.length ? `<span class="map-bed-cover">${esc(bedCovers.map((cover) => `${bedCoverKindLabel(cover.kind)}${cover.species ? `: ${cover.species}` : ''}`).join(' · '))}</span>` : ''}
             </div>
@@ -392,26 +430,44 @@ function estimatedParcelHeight(state, parcel, mode = 'cards', bedCount = null) {
 function mapBedOccupancy(bed, bedPlantings) {
   const length = Math.max(0.1, Number(bed.lengthM) || 0);
   const lengths = bedPlantings.map((planting) => Math.max(0, Number(planting.lengthM) || 0));
-  const used = bed.mapMixed ? Math.max(0, ...lengths) : lengths.reduce((total, value) => total + value, 0);
+  const mixed = Boolean(bed.mapMixed);
+  const lineCount = Math.round(Number(bed.mapLines) || 0);
+  const lineMode = !mixed && lineCount > 0;
+  let used = 0;
+  let capacity = length;
+  if (mixed) {
+    used = Math.max(0, ...lengths);
+  } else if (lineMode) {
+    used = bedPlantings.reduce((total, planting) => (
+      total + Math.max(0, Number(planting.lengthM) || 0) * Math.max(1, Math.round(Number(planting.rows) || 1))
+    ), 0);
+    capacity = length * lineCount;
+  } else {
+    used = lengths.reduce((total, value) => total + value, 0);
+  }
   return {
     length,
+    capacity,
     used,
-    free: Math.max(0, length - used),
-    overflow: Math.max(0, used - length),
-    percent: Math.min(100, Math.round(used / length * 100)),
+    free: Math.max(0, capacity - used),
+    overflow: Math.max(0, used - capacity),
+    percent: Math.min(100, Math.round(used / capacity * 100)),
+    lineMode,
+    lineCount,
   };
 }
 
 function mapInspectorMetrics(bed, occupancy) {
+  const unit = occupancy.lineMode ? ` ${t('map.plan.lineUnit')}` : ' m';
   return `
     <div class="map-inspector-metrics">
       <div class="map-inspector-metric">
         <span>${esc(t('map.inspector.used'))}</span>
-        <strong>${formatNumber(occupancy.used, 1)} / ${formatNumber(occupancy.length, 1)} m</strong>
+        <strong>${formatNumber(occupancy.used, 1)} / ${formatNumber(occupancy.capacity, 1)}${esc(unit)}</strong>
       </div>
       <div class="map-inspector-metric">
         <span>${occupancy.overflow > 0.0001 ? esc(t('map.inspector.overflow')) : esc(t('map.inspector.free'))}</span>
-        <strong>${formatNumber(occupancy.overflow > 0.0001 ? occupancy.overflow : occupancy.free, 1)} m</strong>
+        <strong>${formatNumber(occupancy.overflow > 0.0001 ? occupancy.overflow : occupancy.free, 1)}${esc(unit)}</strong>
       </div>
     </div>
     <div class="map-inspector-usage">
@@ -423,6 +479,7 @@ function mapInspectorMetrics(bed, occupancy) {
         <span style="width:${occupancy.percent}%"></span>
       </div>
     </div>
+    ${occupancy.lineMode ? `<p class="map-line-note">${esc(t('map.inspector.lineModeNote', { count: occupancy.lineCount }))}</p>` : ''}
   `;
 }
 
@@ -520,7 +577,7 @@ function mapPlantingInspector(state, planting, bed, parcel, season) {
   `;
 }
 
-function mapLayersPanel(state, filters, activeCount) {
+function mapLayersPanel(state, filters, activeCount, referenceDate) {
   const families = [...new Set(state.crops.map((crop) => crop.family).filter(Boolean))]
     .sort((a, b) => String(a).localeCompare(String(b), 'es'));
   const crops = state.crops
@@ -574,6 +631,10 @@ function mapLayersPanel(state, filters, activeCount) {
                 ${option('all', t('map.layers.all'), filters.parcelId)}
                 ${state.parcels.slice().sort((a, b) => String(a.name).localeCompare(String(b.name), 'es')).map((parcel) => option(parcel.id, parcel.name, filters.parcelId)).join('')}
               </select>
+            </label>
+            <label class="map-layer-field">
+              <span>${esc(t('map.layers.date'))}</span>
+              <input type="date" data-map-filter="date" value="${esc(referenceDate)}" title="${esc(t('map.layers.dateHint'))}">
             </label>
           </div>
         </fieldset>
@@ -637,6 +698,7 @@ export function renderMap(state, ui = {}) {
   const activeFilterCount = Object.keys(MAP_FILTER_DEFAULTS).filter((key) => filters[key] !== MAP_FILTER_DEFAULTS[key]).length;
   const layersOpen = Boolean(ui.map?.layersOpen);
   const mapData = buildMapViewData(state, seasonPlantingsList, season, filters);
+  const referenceDate = mapData.referenceDate;
   const rawSelection = ui.map?.selection;
   let selectedEntry = null;
   let selectedPlanting = null;
@@ -697,6 +759,7 @@ export function renderMap(state, ui = {}) {
           <span>${icon('grip', 14)} ${esc(t('map.legend.dragParcel'))}</span>
           <span>${icon('sprout', 14)} ${esc(t('map.legend.dragPlanting'))}</span>
           <span>${icon('calendar', 14)} ${esc(t('map.legend.season', { season }))}</span>
+          <span class="map-date-chip">${icon('clock', 14)} ${esc(t('map.date.viewing', { date: formatDate(referenceDate, { year: true }) }))}</span>
         </div>
         <div class="map-view-controls">
           <button type="button" class="map-layers-toggle ${layersOpen ? 'is-open' : ''} ${activeFilterCount ? 'is-active' : ''}" data-action="toggle-map-layers" aria-expanded="${layersOpen}" aria-controls="map-layers-panel">${icon('layers', 15)} ${esc(t('map.layers.toggle'))}${activeFilterCount ? `<span class="map-layers-count">${activeFilterCount}</span>` : ''}</button>
@@ -709,7 +772,7 @@ export function renderMap(state, ui = {}) {
           </div>
         </div>
       </div>
-      ${layersOpen ? mapLayersPanel(state, filters, activeFilterCount) : ''}
+      ${layersOpen ? mapLayersPanel(state, filters, activeFilterCount, referenceDate) : ''}
       ${mapData.parcels.length ? `
         <div class="map-workspace ${inspectorHtml ? 'has-inspector' : ''}">
           <div class="map-viewport" tabindex="0" aria-label="${esc(t('map.viewportAria'))}" title="${esc(t('map.zoom.help'))}">
