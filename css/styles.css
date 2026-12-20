@@ -2199,6 +2199,158 @@ img {
   background: #f5f0e3;
 }
 
+.map-board.is-real {
+  overflow: hidden;
+  background-color: #d9d2c1;
+}
+
+.map-board.is-real .map-plan-background {
+  object-fit: contain;
+  transform-origin: center center;
+  will-change: transform;
+}
+
+.map-real-label {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 5px 9px;
+  border: 1px solid var(--parcel-color, var(--green-600));
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.88);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.map-real-label small {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.map-real-hint {
+  position: absolute;
+  z-index: 4;
+  top: 24px;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: min(460px, calc(100% - 160px));
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 1.4;
+  text-align: center;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.map-real-hint small {
+  color: var(--muted);
+}
+
+.map-real-hint-small {
+  top: auto;
+  bottom: 20px;
+  width: min(430px, calc(100% - 190px));
+  padding: 8px 12px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.map-bg-drag-layer {
+  position: absolute;
+  z-index: 7;
+  inset: 0;
+  cursor: grab;
+  touch-action: none;
+}
+
+.map-bg-drag-layer.is-dragging {
+  cursor: grabbing;
+}
+
+.map-real-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin: 0 0 12px;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.map-real-tools-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink);
+}
+
+.map-real-tool-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.map-outline-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.map-outline-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.map-outline-dot {
+  flex: 0 0 auto;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.map-outline-copy {
+  display: flex;
+  flex: 1 1 120px;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.map-outline-copy strong {
+  color: var(--ink);
+  font-size: 12px;
+}
+
+.map-outline-copy small {
+  color: var(--muted);
+  font-size: 10px;
+}
+
 .map-board.is-arranging {
   cursor: grabbing;
 }
