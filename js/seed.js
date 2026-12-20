@@ -1127,6 +1127,7 @@ export function normalizeState(input) {
           ? bed.sunExposure
           : 'full',
         mapOrientation: bed?.mapOrientation === 'vertical' ? 'vertical' : 'horizontal',
+        mapMixed: Boolean(bed?.mapMixed),
       }))
       : [],
     crops,

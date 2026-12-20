@@ -1422,6 +1422,13 @@ function openBedModal(bedId = null, parcelId = null) {
         </select>
         <small class="hint">${esc(t('forms.bed.orientationHint'))}</small>
       </label>
+      <label class="check-item">
+        <input type="checkbox" name="mapMixed" ${bed?.mapMixed ? 'checked' : ''}>
+        <span class="check-item-body">
+          <strong>${esc(t('forms.bed.mapMixed'))}</strong>
+          <small>${esc(t('forms.bed.mapMixedHint'))}</small>
+        </span>
+      </label>
       <label class="field">
         <span>${esc(t('ui.label.notes'))}</span>
         <textarea name="notes" rows="2" placeholder="${esc(t('forms.bed.notesPlaceholder'))}">${esc(bed?.notes || '')}</textarea>
@@ -4899,7 +4906,7 @@ document.addEventListener('submit', (event) => {
       if (!String(data.name || '').trim()) throw new Error(t('form.bedName'));
       if (toNum(data.lengthM) <= 0 || toNum(data.widthM) <= 0) throw new Error(t('form.dimensionsPositive'));
       if (data.id) {
-        actions.updateBed(data.id, { parcelId: data.parcelId, name: data.name, lengthM: toNum(data.lengthM), widthM: toNum(data.widthM), notes: data.notes, sunExposure: data.sunExposure, mapOrientation: data.mapOrientation });
+        actions.updateBed(data.id, { parcelId: data.parcelId, name: data.name, lengthM: toNum(data.lengthM), widthM: toNum(data.widthM), notes: data.notes, sunExposure: data.sunExposure, mapOrientation: data.mapOrientation, mapMixed: Boolean(data.mapMixed) });
         showToast(t('toast.auto76'));
       } else {
         const quantity = Math.max(1, Math.min(200, Math.round(toNum(data.quantity) || 1)));
@@ -4916,10 +4923,11 @@ document.addEventListener('submit', (event) => {
             notes: data.notes,
             sunExposure: data.sunExposure,
             mapOrientation: data.mapOrientation,
+            mapMixed: Boolean(data.mapMixed),
           });
           showToast(tn('toast.bedsCreated', names.length, { count: names.length }));
         } else {
-          actions.addBed({ parcelId: data.parcelId, name: data.name, lengthM: toNum(data.lengthM), widthM: toNum(data.widthM), notes: data.notes, sunExposure: data.sunExposure, mapOrientation: data.mapOrientation });
+          actions.addBed({ parcelId: data.parcelId, name: data.name, lengthM: toNum(data.lengthM), widthM: toNum(data.widthM), notes: data.notes, sunExposure: data.sunExposure, mapOrientation: data.mapOrientation, mapMixed: Boolean(data.mapMixed) });
           showToast(t('toast.auto77'));
         }
       }
