@@ -45,11 +45,10 @@ function readMapMode() {
 }
 
 function planBedHtml(state, bed, bedPlantings, bedCovers, bedName, maxBedLength, selectedPlantingId = '', bedSelected = false) {
-  const bedLength = Math.max(0.1, Number(bed.lengthM) || 0);
-  const used = bedPlantings.reduce((total, planting) => total + Math.max(0, Number(planting.lengthM) || 0), 0);
+  const occupancy = mapBedOccupancy(bed, bedPlantings);
+  const { length: bedLength, used, free, overflow } = occupancy;
+  const mixed = Boolean(bed.mapMixed);
   const basis = Math.max(bedLength, used, 0.1);
-  const free = Math.max(0, bedLength - used);
-  const overflow = Math.max(0, used - bedLength);
   const orientation = bed.mapOrientation === 'vertical' ? 'vertical' : 'horizontal';
   const ratio = Math.max(0.001, bedLength / Math.max(1, maxBedLength));
   const usedText = `${formatNumber(used, 1)} m`;
@@ -69,7 +68,7 @@ function planBedHtml(state, bed, bedPlantings, bedCovers, bedName, maxBedLength,
         data-id="${esc(planting.id)}"
         data-map-drag-planting
         title="${esc(t('map.chipTitle'))}"
-        style="flex:0 0 ${share.toFixed(2)}%;--crop-color:${esc(crop.color || '#4f8a5b')}">
+        style="${mixed ? '' : `flex:0 0 ${share.toFixed(2)}%;`}--crop-color:${esc(crop.color || '#4f8a5b')}">
         <span class="plan-seg-name">${esc(crop.name)}${variety ? ` · ${esc(variety.name)}` : ''}</span>
         <span class="plan-seg-meta">${esc(formatNumber(meters, 1))} m</span>
       </button>
@@ -77,13 +76,13 @@ function planBedHtml(state, bed, bedPlantings, bedCovers, bedName, maxBedLength,
   });
 
   if (!bedPlantings.length) {
-    segments = `<span class="plan-seg plan-seg-empty" style="flex:0 0 100%"><span class="plan-seg-name">${esc(t('map.plan.emptyBed'))}</span></span>`;
+    segments = `<span class="plan-seg plan-seg-empty"${mixed ? '' : ' style="flex:0 0 100%"'}><span class="plan-seg-name">${esc(t('map.plan.emptyBed'))}</span></span>`;
   } else if (free > 0.0001) {
-    segments += `<span class="plan-seg plan-seg-empty" style="flex:0 0 ${(free / basis * 100).toFixed(2)}%"><span class="plan-seg-name">${esc(t('map.plan.free', { amount: `${formatNumber(free, 1)} m` }))}</span></span>`;
+    segments += `<span class="plan-seg plan-seg-empty"${mixed ? '' : ` style="flex:0 0 ${(free / basis * 100).toFixed(2)}%"`}><span class="plan-seg-name">${esc(t('map.plan.free', { amount: `${formatNumber(free, 1)} m` }))}</span></span>`;
   }
 
   return `
-    <div class="map-bed map-bed-plan ${orientation === 'vertical' ? 'is-vertical' : ''} ${bedSelected ? 'is-selected' : ''}"
+    <div class="map-bed map-bed-plan ${orientation === 'vertical' ? 'is-vertical' : ''} ${mixed ? 'is-mixed' : ''} ${bedSelected ? 'is-selected' : ''}"
       data-bed-id="${esc(bed.id)}"
       data-bed-name="${esc(bedName)}"
       data-map-orientation="${orientation}"
@@ -93,6 +92,7 @@ function planBedHtml(state, bed, bedPlantings, bedCovers, bedName, maxBedLength,
         <div>
           <strong>${esc(bedName)}</strong>
           <span class="muted">${formatNumber(bedLength, 1)} × ${formatNumber(bed.widthM, 1)} m · ${icon('sun', 11)} ${esc(sunExposureLabel(bed.sunExposure))}</span>
+          ${mixed ? `<span class="map-mixed-badge">${esc(t('map.plan.mixed'))}</span>` : ''}
           ${bedCovers.length ? `<span class="map-bed-cover">${esc(bedCovers.map((cover) => `${bedCoverKindLabel(cover.kind)}${cover.species ? `: ${cover.species}` : ''}`).join(' · '))}</span>` : ''}
         </div>
         <button type="button" class="icon-btn" data-action="edit-bed" data-id="${esc(bed.id)}" title="${esc(t('map.editBed'))}" aria-label="${esc(t('map.editBedAria', { name: bedName }))}">${icon('edit', 14)}</button>
@@ -104,7 +104,7 @@ function planBedHtml(state, bed, bedPlantings, bedCovers, bedName, maxBedLength,
       </div>
       <div class="plan-bed-foot ${overflow > 0 ? 'is-overflow' : ''}">
         <span>${esc(t('map.plan.used', { used: usedText, total: totalText }))}</span>
-        <strong>${overflow > 0.0001 ? esc(t('map.plan.overflow', { amount: `${formatNumber(overflow, 1)} m` })) : esc(t('map.plan.free', { amount: `${formatNumber(free, 1)} m` }))}</strong>
+        <strong>${overflow > 0.0001 ? esc(t('map.plan.overflow', { amount: `${formatNumber(overflow, 1)} m` })) : mixed ? esc(t('map.plan.mixed')) : esc(t('map.plan.free', { amount: `${formatNumber(free, 1)} m` }))}</strong>
       </div>
     </div>
   `;
@@ -134,6 +134,7 @@ function parcelCard(state, parcel, seasonPlantingsList, season, mode = 'cards', 
             <div>
               <strong>${esc(bedName)}</strong>
               <span class="muted">${formatNumber(bed.lengthM, 1)} × ${formatNumber(bed.widthM, 1)} m · ${icon('sun', 11)} ${esc(sunExposureLabel(bed.sunExposure))}</span>
+              ${bed.mapMixed ? `<span class="map-mixed-badge">${esc(t('map.plan.mixed'))}</span>` : ''}
               ${bedCovers.length ? `<span class="map-bed-cover">${esc(bedCovers.map((cover) => `${bedCoverKindLabel(cover.kind)}${cover.species ? `: ${cover.species}` : ''}`).join(' · '))}</span>` : ''}
             </div>
             <button type="button" class="icon-btn" data-action="edit-bed" data-id="${esc(bed.id)}" title="${esc(t('map.editBed'))}" aria-label="${esc(t('map.editBedAria', { name: bedName }))}">${icon('edit', 14)}</button>
@@ -188,7 +189,8 @@ function estimatedParcelHeight(state, parcel, mode = 'cards') {
 
 function mapBedOccupancy(bed, bedPlantings) {
   const length = Math.max(0.1, Number(bed.lengthM) || 0);
-  const used = bedPlantings.reduce((total, planting) => total + Math.max(0, Number(planting.lengthM) || 0), 0);
+  const lengths = bedPlantings.map((planting) => Math.max(0, Number(planting.lengthM) || 0));
+  const used = bed.mapMixed ? Math.max(0, ...lengths) : lengths.reduce((total, value) => total + value, 0);
   return {
     length,
     used,
@@ -257,6 +259,7 @@ function mapBedInspector(state, bed, parcel, bedPlantings, season) {
         ${mapInspectorClose()}
       </div>
       <p class="map-inspector-sub">${esc(parcelName)} · ${formatNumber(bed.lengthM, 1)} × ${formatNumber(bed.widthM, 1)} m · ${esc(sunExposureLabel(bed.sunExposure))}</p>
+      ${bed.mapMixed ? `<p class="map-mixed-note">${esc(t('map.inspector.mixedNote'))}</p>` : ''}
       ${mapInspectorMetrics(bed, occupancy)}
       <div class="map-inspector-list">
         ${rows || `<p class="map-inspector-empty">${esc(t('map.inspector.noCrops', { season }))}</p>`}
