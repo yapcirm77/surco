@@ -18,7 +18,7 @@ It is inspired by the philosophy of **QROP** and **Brinjel**, free tools created
 - **Season summary**: planned surface area, crops, pending tasks, upcoming harvests, distribution by family and rotation alerts.
 - **Guided start**: first welcome with explicit choice between example data or empty orchard; three-step assistant with name of the garden, first plot/bed and first planting.
 - **Plots and beds**: plots with color and notes; beds with length, width and calculated area, batch creation of equal beds, quick copy of a bed and collapsible list of beds per plot.
-- **Field map**: visual board with plots placed by position; Drag plots from the handle, move plantings between beds, edit or delete a plot from its header and create plots or plantings from the map itself. Includes automatic grid reorganization.
+- **Field map**: visual board with plots placed by position; drag plots from the handle, move plantings between beds, edit or delete a plot from its header and create plots or plantings from the map itself. Includes automatic grid reorganization, zoom, pan, fit to screen, Ctrl + wheel, touch pinch, keyboard shortcuts and a view remembered on the device.
 - **Editable catalog**: 59 example crops with their own illustrated icons, botanical family, nursery days, days until harvest, harvest duration, planting frame, estimated yield, indicative sale price and seed data (seeds per gram, seeds per hole, reserve, cells per tray and nursery loss); 21 varieties. When you update the app, it automatically incorporates new crops and varieties without overwriting the edited ones. It includes 5 example associations with comments and the farmer can add his own.
 - **Crop plan**:
   - annual schedule with nursery, growth and harvest bars;
