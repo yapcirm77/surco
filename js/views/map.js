@@ -414,8 +414,6 @@ function parcelCard(state, parcel, preparedBeds, season, mode = 'cards', maxBedL
           </div>
         </div>
         <button type="button" class="icon-btn" data-action="edit-parcel" data-id="${esc(parcel.id)}" title="${esc(t('map.editParcel'))}" aria-label="${esc(t('map.editParcelAria', { name: parcelName }))}">${icon('edit', 16)}</button>
-        <button type="button" class="icon-btn" data-action="draw-parcel-outline" data-id="${esc(parcel.id)}" title="${esc(t('map.polygon.draw'))}" aria-label="${esc(t('map.polygon.drawAria', { name: parcelName }))}">${icon('ruler', 16)}</button>
-        ${Array.isArray(parcel.mapPolygon) && parcel.mapPolygon.length >= 3 ? `<button type="button" class="icon-btn danger" data-action="clear-parcel-outline" data-id="${esc(parcel.id)}" title="${esc(t('map.polygon.clear'))}" aria-label="${esc(t('map.polygon.clearAria', { name: parcelName }))}">${icon('x', 16)}</button>` : ''}
         <button type="button" class="icon-btn danger" data-action="delete-parcel" data-id="${esc(parcel.id)}" title="${esc(t('map.deleteParcel'))}" aria-label="${esc(t('map.deleteParcelAria', { name: parcelName }))}">${icon('trash', 16)}</button>
       </header>
       <div class="map-parcel-beds">${bedHtml}</div>
@@ -721,9 +719,9 @@ function mapNorthHtml(plan) {
   return `<div class="map-north-arrow" title="${esc(title)}" aria-label="${esc(title)}"><span class="map-north-needle" style="transform:rotate(${angle}deg)">▲</span><span class="map-north-label">N</span></div>`;
 }
 
-function mapPolygonsHtml(state, ui, mapHeight) {
+function mapPolygonsHtml(state, ui, mapHeight, showSaved = true) {
   const drawing = ui.map?.polygonEdit || null;
-  const outlined = state.parcels.filter((parcel) => Array.isArray(parcel.mapPolygon) && parcel.mapPolygon.length >= 3);
+  const outlined = showSaved ? state.parcels.filter((parcel) => Array.isArray(parcel.mapPolygon) && parcel.mapPolygon.length >= 3) : [];
   if (!outlined.length && !drawing?.points?.length) return '';
   const shapes = outlined.map((parcel) => {
     const color = esc(parcel.color || '#4f8a5b');
@@ -892,7 +890,7 @@ export function renderMap(state, ui = {}) {
           <div class="map-viewport" tabindex="0" aria-label="${esc(t('map.viewportAria'))}" title="${esc(t('map.zoom.help'))}">
             <div class="map-board ${realMode ? 'is-real' : ''}" style="width:${MAP_BOARD_WIDTH}px;height:${mapHeight}px">
               ${realMode && mapPlan.photo && mapPlan.show ? `<img class="map-plan-background map-real-background" src="${esc(mapPlan.photo)}" alt="" draggable="false" style="opacity:${mapPlan.opacity};transform:translate(${mapPlan.bgX}px, ${mapPlan.bgY}px) rotate(${mapPlan.bgRotate}deg) scale(${mapPlan.bgScale})">` : ''}
-              ${mapPolygonsHtml(state, ui, mapHeight)}
+              ${mapPolygonsHtml(state, ui, mapHeight, realMode)}
               ${mapContentHtml}
               ${realMode ? `${mapScaleBarHtml(mapPlan.widthM, mapPlan.bgScale)}${mapNorthHtml(mapPlan)}` : ''}
               ${polygonEdit ? `<div class="map-polygon-draw-layer" aria-hidden="true"></div>` : ''}
