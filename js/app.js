@@ -409,6 +409,20 @@ function saveMapViewPrefs(view) {
   }
 }
 
+function saveMapMode(mode) {
+  try {
+    let current = {};
+    try { current = JSON.parse(localStorage.getItem(MAP_VIEW_PREFS_KEY) || '{}') || {}; } catch { current = {}; }
+    if (typeof current !== 'object' || Array.isArray(current)) current = {};
+    localStorage.setItem(MAP_VIEW_PREFS_KEY, JSON.stringify({
+      ...current,
+      mode: mode === 'plan' ? 'plan' : 'cards',
+    }));
+  } catch {
+    // Sin almacenamiento, el modo sigue funcionando en memoria.
+  }
+}
+
 function wireMapViewport(viewport, board) {
   const zoomLabel = document.querySelector('[data-map-zoom-value]');
   const zoomInButton = document.querySelector('[data-map-zoom-in]');
@@ -1295,6 +1309,14 @@ function openBedModal(bedId = null, parcelId = null) {
           ${SUN_EXPOSURES.map((item) => `<option value="${esc(item.id)}" ${item.id === (bed?.sunExposure || 'full') ? 'selected' : ''}>${esc(sunExposureLabel(item.id))}</option>`).join('')}
         </select>
         <small class="hint">${esc(t('forms.bed.sunHint'))}</small>
+      </label>
+      <label class="field">
+        <span>${esc(t('forms.bed.orientation'))}</span>
+        <select name="mapOrientation">
+          <option value="horizontal" ${(bed?.mapOrientation || 'horizontal') === 'horizontal' ? 'selected' : ''}>${esc(t('forms.bed.orientationHorizontal'))}</option>
+          <option value="vertical" ${bed?.mapOrientation === 'vertical' ? 'selected' : ''}>${esc(t('forms.bed.orientationVertical'))}</option>
+        </select>
+        <small class="hint">${esc(t('forms.bed.orientationHint'))}</small>
       </label>
       <label class="field">
         <span>${esc(t('ui.label.notes'))}</span>
@@ -4040,6 +4062,10 @@ function handleAction(action, element, event) {
       actions.autoLayoutMap();
       showToast(t('toast.auto49'));
       return;
+    case 'set-map-mode':
+      saveMapMode(element.dataset.mode);
+      renderApp();
+      return;
     case 'edit-planting':
       openPlantingModal(element.dataset.id);
       return;
@@ -4631,7 +4657,7 @@ document.addEventListener('submit', (event) => {
       if (!String(data.name || '').trim()) throw new Error(t('form.bedName'));
       if (toNum(data.lengthM) <= 0 || toNum(data.widthM) <= 0) throw new Error(t('form.dimensionsPositive'));
       if (data.id) {
-        actions.updateBed(data.id, { parcelId: data.parcelId, name: data.name, lengthM: toNum(data.lengthM), widthM: toNum(data.widthM), notes: data.notes, sunExposure: data.sunExposure });
+        actions.updateBed(data.id, { parcelId: data.parcelId, name: data.name, lengthM: toNum(data.lengthM), widthM: toNum(data.widthM), notes: data.notes, sunExposure: data.sunExposure, mapOrientation: data.mapOrientation });
         showToast(t('toast.auto76'));
       } else {
         const quantity = Math.max(1, Math.min(200, Math.round(toNum(data.quantity) || 1)));
@@ -4647,10 +4673,11 @@ document.addEventListener('submit', (event) => {
             widthM: toNum(data.widthM),
             notes: data.notes,
             sunExposure: data.sunExposure,
+            mapOrientation: data.mapOrientation,
           });
           showToast(tn('toast.bedsCreated', names.length, { count: names.length }));
         } else {
-          actions.addBed({ parcelId: data.parcelId, name: data.name, lengthM: toNum(data.lengthM), widthM: toNum(data.widthM), notes: data.notes, sunExposure: data.sunExposure });
+          actions.addBed({ parcelId: data.parcelId, name: data.name, lengthM: toNum(data.lengthM), widthM: toNum(data.widthM), notes: data.notes, sunExposure: data.sunExposure, mapOrientation: data.mapOrientation });
           showToast(t('toast.auto77'));
         }
       }
