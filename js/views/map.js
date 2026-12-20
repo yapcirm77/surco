@@ -150,9 +150,17 @@ export function renderMap(state) {
           <span>${icon('sprout', 14)} ${esc(t('map.legend.dragPlanting'))}</span>
           <span>${icon('calendar', 14)} ${esc(t('map.legend.season', { season }))}</span>
         </div>
-        <span class="map-legend-note">${esc(t('map.legend.save'))}</span>
+        <div class="map-view-controls">
+          <span class="map-legend-note">${esc(t('map.legend.save'))}</span>
+          <div class="map-zoom" role="group" aria-label="${esc(t('map.zoom.aria'))}">
+            <button type="button" class="map-zoom-btn" data-map-zoom-out aria-label="${esc(t('map.zoom.out'))}" title="${esc(t('map.zoom.out'))}">${icon('minus', 16)}</button>
+            <span class="map-zoom-value" data-map-zoom-value aria-live="polite">100%</span>
+            <button type="button" class="map-zoom-btn" data-map-zoom-in aria-label="${esc(t('map.zoom.in'))}" title="${esc(t('map.zoom.in'))}">${icon('plus', 16)}</button>
+            <button type="button" class="map-zoom-fit" data-map-zoom-fit title="${esc(t('map.zoom.help'))}">${icon('fit', 15)} ${esc(t('map.zoom.fit'))}</button>
+          </div>
+        </div>
       </div>
-      <div class="map-viewport" tabindex="0" aria-label="${esc(t('map.viewportAria'))}">
+      <div class="map-viewport" tabindex="0" aria-label="${esc(t('map.viewportAria'))}" title="${esc(t('map.zoom.help'))}">
         <div class="map-board" style="width:${MAP_BOARD_WIDTH}px;height:${mapHeight}px">
           ${parcels.map((parcel) => parcelCard(state, parcel, seasonPlantingsList, season)).join('')}
         </div>
