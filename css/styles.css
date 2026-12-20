@@ -1736,7 +1736,8 @@ img {
   font-weight: 600;
 }
 
-.map-layer-field select {
+.map-layer-field select,
+.map-layer-field input {
   width: 100%;
   min-height: 34px;
   padding: 5px 8px;
@@ -2388,6 +2389,22 @@ img {
   color: var(--green-700);
   font-size: 10.5px;
   line-height: 1.4;
+}
+
+.map-line-note {
+  margin: -4px 0 12px;
+  padding: 8px 10px;
+  border: 1px solid color-mix(in srgb, var(--green-600) 22%, white);
+  border-radius: 9px;
+  background: var(--green-50);
+  color: var(--green-700);
+  font-size: 10.5px;
+  line-height: 1.4;
+}
+
+.map-date-chip {
+  color: var(--green-700);
+  font-weight: 600;
 }
 
 .map-bed-agro {
