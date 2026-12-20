@@ -1,4 +1,5 @@
 import {
+  APP_VERSION,
   MAP_BOARD_MIN_HEIGHT,
   MAP_BOARD_WIDTH,
   MAP_CARD_WIDTH,
@@ -14,7 +15,16 @@ import {
   seasonPlantings,
   sunExposureLabel,
 } from '../model.js';
-import { cropIconContent, esc, formatDate, formatNumber, icon } from '../utils.js';
+import {
+  addDays,
+  cropIconContent,
+  esc,
+  formatDate,
+  formatLongDate,
+  formatNumber,
+  icon,
+  todayISO,
+} from '../utils.js';
 
 function plantingChip(state, planting, selectedPlantingId = '') {
   const crop = getCrop(state, planting.cropId);
@@ -42,6 +52,87 @@ function readMapMode() {
   } catch {
     return 'cards';
   }
+}
+
+const MAP_FILTER_DEFAULTS = {
+  showPlantings: true,
+  showCovers: true,
+  showEmpty: true,
+  family: '',
+  crop: '',
+  status: 'all',
+  parcelId: 'all',
+};
+
+function readMapFilters() {
+  const defaults = { ...MAP_FILTER_DEFAULTS };
+  try {
+    const stored = JSON.parse(localStorage.getItem('surco.map.prefs.v1') || 'null');
+    const raw = stored?.filters;
+    if (!raw || typeof raw !== 'object') return defaults;
+    return {
+      showPlantings: raw.showPlantings !== false,
+      showCovers: raw.showCovers !== false,
+      showEmpty: raw.showEmpty !== false,
+      family: typeof raw.family === 'string' ? raw.family : '',
+      crop: typeof raw.crop === 'string' ? raw.crop : '',
+      status: ['all', 'empty', 'planted', 'soon'].includes(raw.status) ? raw.status : 'all',
+      parcelId: typeof raw.parcelId === 'string' ? raw.parcelId : 'all',
+    };
+  } catch {
+    return defaults;
+  }
+}
+
+function mapFiltersActive(filters) {
+  return Object.keys(MAP_FILTER_DEFAULTS).some((key) => filters[key] !== MAP_FILTER_DEFAULTS[key]);
+}
+
+function buildMapViewData(state, seasonPlantingsList, season, filters) {
+  const today = todayISO();
+  const soonLimit = addDays(today, 30);
+  const covers = bedCoversForSeason(state, season);
+  const mapParcels = [];
+
+  state.parcels.forEach((parcel) => {
+    if (filters.parcelId !== 'all' && parcel.id !== filters.parcelId) return;
+    const parcelBeds = state.beds.filter((bed) => bed.parcelId === parcel.id);
+    if (!parcelBeds.length) {
+      if (filters.showEmpty && filters.showPlantings && !filters.family && !filters.crop
+        && (filters.status === 'all' || filters.status === 'empty')) {
+        mapParcels.push({ parcel, beds: [] });
+      }
+      return;
+    }
+
+    const beds = [];
+    parcelBeds.forEach((bed) => {
+      const allBedPlantings = seasonPlantingsList.filter((planting) => planting.bedId === bed.id);
+      const bedPlantings = filters.showPlantings
+        ? allBedPlantings.filter((planting) => {
+          const crop = getCrop(state, planting.cropId);
+          if (!crop) return false;
+          if (filters.family && crop.family !== filters.family) return false;
+          if (filters.crop && planting.cropId !== filters.crop) return false;
+          return true;
+        })
+        : [];
+      if (filters.status === 'empty' && bedPlantings.length) return;
+      if (filters.status === 'planted' && !bedPlantings.length) return;
+      if (filters.status === 'soon' && !bedPlantings.some((planting) => (
+        planting.harvestStart && planting.harvestStart >= today && planting.harvestStart <= soonLimit
+      ))) return;
+      if (!filters.showEmpty && !bedPlantings.length) return;
+      beds.push({
+        bed,
+        bedPlantings,
+        bedCovers: filters.showCovers ? covers.filter((cover) => cover.bedId === bed.id) : [],
+      });
+    });
+    if (beds.length) mapParcels.push({ parcel, beds });
+  });
+
+  return { parcels: mapParcels, today, soonLimit };
 }
 
 function planBedHtml(state, bed, bedPlantings, bedCovers, bedName, maxBedLength, selectedPlantingId = '', bedSelected = false) {
@@ -110,21 +201,15 @@ function planBedHtml(state, bed, bedPlantings, bedCovers, bedName, maxBedLength,
   `;
 }
 
-function parcelCard(state, parcel, seasonPlantingsList, season, mode = 'cards', maxBedLength = 1, selection = null) {
-  const beds = state.beds.filter((bed) => bed.parcelId === parcel.id);
+function parcelCard(state, parcel, preparedBeds, season, mode = 'cards', maxBedLength = 1, selection = null) {
   const mapX = Math.max(0, Math.min(MAP_BOARD_WIDTH - MAP_CARD_WIDTH, Number(parcel.mapX) || 0));
   const mapY = Math.max(0, Number(parcel.mapY) || 0);
-  const plantingCount = beds.reduce(
-    (total, bed) => total + seasonPlantingsList.filter((planting) => planting.bedId === bed.id).length,
-    0,
-  );
+  const plantingCount = preparedBeds.reduce((total, item) => total + item.bedPlantings.length, 0);
   const parcelName = parcel.name || t('map.parcelFallback');
 
-  const bedHtml = beds.length === 0
+  const bedHtml = preparedBeds.length === 0
     ? `<p class="hint">${esc(t('map.noBeds'))}</p>`
-    : beds.map((bed) => {
-      const bedPlantings = seasonPlantingsList.filter((planting) => planting.bedId === bed.id);
-      const bedCovers = bedCoversForSeason(state, season).filter((cover) => cover.bedId === bed.id);
+    : preparedBeds.map(({ bed, bedPlantings, bedCovers }) => {
       const bedName = bed.name || t('map.bedFallback');
       const bedSelected = selection?.bedId === bed.id;
       if (mode === 'plan') return planBedHtml(state, bed, bedPlantings, bedCovers, bedName, maxBedLength, selection?.plantingId || '', bedSelected);
@@ -165,7 +250,7 @@ function parcelCard(state, parcel, seasonPlantingsList, season, mode = 'cards', 
           <div>
             <h3>${esc(parcelName)}</h3>
             <p class="muted">${esc(t('map.parcelMeta', {
-              beds: tc('units.bed', beds.length),
+              beds: tc('units.bed', preparedBeds.length),
               plantings: tc('units.planting', plantingCount),
               season,
             }))}</p>
@@ -182,8 +267,8 @@ function parcelCard(state, parcel, seasonPlantingsList, season, mode = 'cards', 
   `;
 }
 
-function estimatedParcelHeight(state, parcel, mode = 'cards') {
-  const beds = state.beds.filter((bed) => bed.parcelId === parcel.id).length;
+function estimatedParcelHeight(state, parcel, mode = 'cards', bedCount = null) {
+  const beds = bedCount ?? state.beds.filter((bed) => bed.parcelId === parcel.id).length;
   return mode === 'plan' ? 150 + beds * 170 : 140 + beds * 86;
 }
 
@@ -317,39 +402,152 @@ function mapPlantingInspector(state, planting, bed, parcel, season) {
   `;
 }
 
+function mapLayersPanel(state, filters, activeCount) {
+  const families = [...new Set(state.crops.map((crop) => crop.family).filter(Boolean))]
+    .sort((a, b) => String(a).localeCompare(String(b), 'es'));
+  const crops = state.crops
+    .filter((crop) => !filters.family || crop.family === filters.family)
+    .slice()
+    .sort((a, b) => String(a.name).localeCompare(String(b.name), 'es'));
+  const option = (value, label, current) => `<option value="${esc(value)}" ${String(value) === String(current) ? 'selected' : ''}>${esc(label)}</option>`;
+  const check = (name, label) => `<label class="map-layer-check"><input type="checkbox" data-map-filter="${name}" ${filters[name] ? 'checked' : ''}><span>${esc(label)}</span></label>`;
+
+  return `
+    <section class="map-layers-panel" id="map-layers-panel" aria-label="${esc(t('map.layers.panelAria'))}">
+      <div class="map-layers-groups">
+        <fieldset class="map-layers-group">
+          <legend>${esc(t('map.layers.show'))}</legend>
+          <div class="map-layers-check-grid">
+            ${check('showPlantings', t('map.layers.plantings'))}
+            ${check('showCovers', t('map.layers.covers'))}
+            ${check('showEmpty', t('map.layers.empty'))}
+          </div>
+        </fieldset>
+        <fieldset class="map-layers-group">
+          <legend>${esc(t('map.layers.filter'))}</legend>
+          <div class="map-layers-filter-grid">
+            <label class="map-layer-field">
+              <span>${esc(t('map.layers.family'))}</span>
+              <select data-map-filter="family">
+                ${option('', t('map.layers.all'), filters.family)}
+                ${families.map((family) => option(family, family, filters.family)).join('')}
+              </select>
+            </label>
+            <label class="map-layer-field">
+              <span>${esc(t('map.layers.crop'))}</span>
+              <select data-map-filter="crop">
+                ${option('', t('map.layers.all'), filters.crop)}
+                ${crops.map((crop) => option(crop.id, crop.name, filters.crop)).join('')}
+              </select>
+            </label>
+            <label class="map-layer-field">
+              <span>${esc(t('map.layers.status'))}</span>
+              <select data-map-filter="status">
+                ${option('all', t('map.layers.statusAll'), filters.status)}
+                ${option('empty', t('map.layers.statusEmpty'), filters.status)}
+                ${option('planted', t('map.layers.statusPlanted'), filters.status)}
+                ${option('soon', t('map.layers.statusSoon'), filters.status)}
+              </select>
+            </label>
+            <label class="map-layer-field">
+              <span>${esc(t('map.layers.parcel'))}</span>
+              <select data-map-filter="parcelId">
+                ${option('all', t('map.layers.all'), filters.parcelId)}
+                ${state.parcels.slice().sort((a, b) => String(a.name).localeCompare(String(b.name), 'es')).map((parcel) => option(parcel.id, parcel.name, filters.parcelId)).join('')}
+              </select>
+            </label>
+          </div>
+        </fieldset>
+      </div>
+      <div class="map-layers-foot">
+        <p class="map-layers-note">${esc(t('map.layers.note'))}</p>
+        <button type="button" class="btn btn-sm btn-soft" data-action="clear-map-filters" ${activeCount ? '' : 'disabled'}>${icon('refresh', 14)} ${esc(t('map.layers.clear'))}</button>
+      </div>
+    </section>
+  `;
+}
+
+function mapPrintLegend(state, mapParcels) {
+  const seen = new Map();
+  mapParcels.forEach(({ beds }) => beds.forEach(({ bedPlantings }) => bedPlantings.forEach((planting) => {
+    const crop = getCrop(state, planting.cropId);
+    if (crop && !seen.has(crop.id)) seen.set(crop.id, crop);
+  })));
+  const keys = [...seen.values()].map((crop) => `<span class="map-print-key"><i style="background:${esc(crop.color || '#4f8a5b')}"></i>${esc(crop.name)}</span>`);
+  keys.push(`<span class="map-print-key"><i class="map-print-key-free"></i>${esc(t('map.inspector.free'))}</span>`);
+  return `<div class="map-print-legend"><strong>${esc(t('map.print.legend'))}</strong>${keys.join('')}</div>`;
+}
+
+function mapPrintHtml(state, mapParcels, season, mode, maxBedLength) {
+  const farmName = state.settings.farmName || 'Surco';
+  const pageUrl = typeof location !== 'undefined' ? `${location.origin}${location.pathname}` : '';
+  return `
+    <section class="map-print" aria-hidden="true">
+      <header class="map-print-head">
+        <div>
+          <p class="map-print-farm">${esc(farmName)}</p>
+          <h1>${esc(t('map.title'))}</h1>
+        </div>
+        <p class="map-print-meta">${esc(t('map.legend.season', { season }))} · ${esc(formatLongDate(todayISO()))}</p>
+      </header>
+      ${mapPrintLegend(state, mapParcels)}
+      <div class="map-print-board">
+        ${mapParcels.map(({ parcel, beds }) => parcelCard(state, parcel, beds, season, mode, maxBedLength, null)).join('')}
+      </div>
+      <footer class="map-print-foot">
+        <span>Surco · v${esc(APP_VERSION)}</span>
+        <span>${esc(pageUrl)}</span>
+      </footer>
+    </section>
+  `;
+}
+
 export function renderMap(state, ui = {}) {
   const mode = readMapMode();
   const season = state.settings.season;
   const seasonPlantingsList = seasonPlantings(state, season);
-  const parcels = state.parcels;
+  const allParcels = state.parcels;
   const maxBedLength = Math.max(1, ...state.beds.map((bed) => Number(bed.lengthM) || 0));
+  const filters = readMapFilters();
+  if (filters.family && !state.crops.some((crop) => crop.family === filters.family)) filters.family = '';
+  if (filters.crop) {
+    const crop = state.crops.find((item) => item.id === filters.crop);
+    if (!crop || (filters.family && crop.family !== filters.family)) filters.crop = '';
+  }
+  if (filters.parcelId !== 'all' && !state.parcels.some((parcel) => parcel.id === filters.parcelId)) filters.parcelId = 'all';
+  const activeFilterCount = Object.keys(MAP_FILTER_DEFAULTS).filter((key) => filters[key] !== MAP_FILTER_DEFAULTS[key]).length;
+  const layersOpen = Boolean(ui.map?.layersOpen);
+  const mapData = buildMapViewData(state, seasonPlantingsList, season, filters);
   const rawSelection = ui.map?.selection;
-  let selectedBed = null;
+  let selectedEntry = null;
   let selectedPlanting = null;
   if (rawSelection?.type === 'planting') {
-    selectedPlanting = state.plantings.find((planting) => planting.id === rawSelection.id) || null;
-    selectedBed = selectedPlanting ? state.beds.find((bed) => bed.id === selectedPlanting.bedId) || null : null;
+    selectedEntry = mapData.parcels.flatMap(({ parcel, beds }) => beds.map((entry) => ({ ...entry, parcel })))
+      .find((entry) => entry.bedPlantings.some((planting) => planting.id === rawSelection.id)) || null;
+    selectedPlanting = selectedEntry ? selectedEntry.bedPlantings.find((planting) => planting.id === rawSelection.id) || null : null;
   } else if (rawSelection?.type === 'bed') {
-    selectedBed = state.beds.find((bed) => bed.id === rawSelection.id) || null;
+    selectedEntry = mapData.parcels.flatMap(({ parcel, beds }) => beds.map((entry) => ({ ...entry, parcel })))
+      .find((entry) => entry.bed.id === rawSelection.id) || null;
   }
-  if (rawSelection && !selectedBed && ui.map) ui.map.selection = null;
+  if (rawSelection && !selectedEntry && ui.map) ui.map.selection = null;
+  const selectedBed = selectedEntry?.bed || null;
   const selection = selectedBed ? { bedId: selectedBed.id, plantingId: selectedPlanting?.id || '' } : null;
-  const selectedParcel = selectedBed ? getParcel(state, selectedBed.parcelId) : null;
-  const inspectorHtml = selectedBed
+  const inspectorHtml = selectedEntry
     ? (selectedPlanting
-      ? mapPlantingInspector(state, selectedPlanting, selectedBed, selectedParcel, season)
-      : mapBedInspector(state, selectedBed, selectedParcel, seasonPlantingsList.filter((planting) => planting.bedId === selectedBed.id), season))
+      ? mapPlantingInspector(state, selectedPlanting, selectedEntry.bed, selectedEntry.parcel, season)
+      : mapBedInspector(state, selectedEntry.bed, selectedEntry.parcel, selectedEntry.bedPlantings, season))
     : '';
-  const hasParcels = parcels.length > 0;
+  const hasParcels = allParcels.length > 0;
   const mapHeight = Math.max(
     MAP_BOARD_MIN_HEIGHT,
-    ...parcels.map((parcel) => (Number(parcel.mapY) || 0) + Math.max(MAP_ROW_HEIGHT, estimatedParcelHeight(state, parcel, mode) + 20)),
+    ...mapData.parcels.map(({ parcel, beds }) => (Number(parcel.mapY) || 0) + Math.max(MAP_ROW_HEIGHT, estimatedParcelHeight(state, parcel, mode, beds.length) + 20)),
   );
 
   const pageActions = hasParcels
     ? `
       <div class="page-actions">
         <button type="button" class="btn btn-soft" data-action="auto-layout-map">${icon('refresh', 16)} ${esc(t('map.reorganize'))}</button>
+        <button type="button" class="btn btn-soft" data-action="print-map">${icon('print', 16)} ${esc(t('map.print.action'))}</button>
         <button type="button" class="btn btn-soft" data-action="new-planting">${icon('plus', 16)} ${esc(t('map.newPlanting'))}</button>
         <button type="button" class="btn btn-primary" data-action="new-parcel">${icon('plus', 16)} ${esc(t('map.newParcel'))}</button>
       </div>
@@ -361,7 +559,7 @@ export function renderMap(state, ui = {}) {
     `;
 
   return `
-    <section class="page-head">
+    <section class="page-head map-page-head">
       <div>
         <p class="eyebrow">${esc(t('map.eyebrow'))}</p>
         <h2>${esc(t('map.title'))}</h2>
@@ -382,6 +580,7 @@ export function renderMap(state, ui = {}) {
           <span>${icon('calendar', 14)} ${esc(t('map.legend.season', { season }))}</span>
         </div>
         <div class="map-view-controls">
+          <button type="button" class="map-layers-toggle ${layersOpen ? 'is-open' : ''} ${activeFilterCount ? 'is-active' : ''}" data-action="toggle-map-layers" aria-expanded="${layersOpen}" aria-controls="map-layers-panel">${icon('layers', 15)} ${esc(t('map.layers.toggle'))}${activeFilterCount ? `<span class="map-layers-count">${activeFilterCount}</span>` : ''}</button>
           <span class="map-legend-note">${esc(t('map.legend.save'))}</span>
           <div class="map-zoom" role="group" aria-label="${esc(t('map.zoom.aria'))}">
             <button type="button" class="map-zoom-btn" data-map-zoom-out aria-label="${esc(t('map.zoom.out'))}" title="${esc(t('map.zoom.out'))}">${icon('minus', 16)}</button>
@@ -391,15 +590,28 @@ export function renderMap(state, ui = {}) {
           </div>
         </div>
       </div>
-      <div class="map-workspace ${inspectorHtml ? 'has-inspector' : ''}">
-        <div class="map-viewport" tabindex="0" aria-label="${esc(t('map.viewportAria'))}" title="${esc(t('map.zoom.help'))}">
-          <div class="map-board" style="width:${MAP_BOARD_WIDTH}px;height:${mapHeight}px">
-            ${parcels.map((parcel) => parcelCard(state, parcel, seasonPlantingsList, season, mode, maxBedLength, selection)).join('')}
+      ${layersOpen ? mapLayersPanel(state, filters, activeFilterCount) : ''}
+      ${mapData.parcels.length ? `
+        <div class="map-workspace ${inspectorHtml ? 'has-inspector' : ''}">
+          <div class="map-viewport" tabindex="0" aria-label="${esc(t('map.viewportAria'))}" title="${esc(t('map.zoom.help'))}">
+            <div class="map-board" style="width:${MAP_BOARD_WIDTH}px;height:${mapHeight}px">
+              ${mapData.parcels.map(({ parcel, beds }) => parcelCard(state, parcel, beds, season, mode, maxBedLength, selection)).join('')}
+            </div>
           </div>
+          ${inspectorHtml}
         </div>
-        ${inspectorHtml}
-      </div>
-      ${inspectorHtml ? `<button type="button" class="map-inspector-backdrop" data-action="map-close-inspector" aria-label="${esc(t('map.inspector.close'))}" tabindex="-1"></button>` : ''}
+        ${inspectorHtml ? `<button type="button" class="map-inspector-backdrop" data-action="map-close-inspector" aria-label="${esc(t('map.inspector.close'))}" tabindex="-1"></button>` : ''}
+      ` : `
+        <section class="empty-state card map-filter-empty">
+          <div class="empty-icon">${icon('filter', 34)}</div>
+          <h3>${esc(t('map.layers.noResultsTitle'))}</h3>
+          <p>${esc(t('map.layers.noResultsText'))}</p>
+          <div class="empty-actions">
+            <button type="button" class="btn btn-primary" data-action="clear-map-filters">${icon('refresh', 16)} ${esc(t('map.layers.clear'))}</button>
+          </div>
+        </section>
+      `}
+      ${mapPrintHtml(state, mapData.parcels, season, mode, maxBedLength)}
     ` : `
       <section class="empty-state card">
         <div class="empty-icon">${icon('map', 34)}</div>
