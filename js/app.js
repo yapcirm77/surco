@@ -3254,20 +3254,62 @@ function syncSalesBridgeNow({ silent = false } = {}) {
   return applySalesBridgeRaw(bridge.raw, { silent });
 }
 
+function importSalesBridgeText(raw) {
+  const text = String(raw || '').trim();
+  if (!text) {
+    showToast(t('toast.clipboardEmpty'), 'danger');
+    return null;
+  }
+  const result = applySalesBridgeRaw(text);
+  if (result && modalRoot.classList.contains('is-open')) closeModal();
+  return result;
+}
+
+function openSalesBridgePasteModal() {
+  openModal(`
+    ${modalHead(t('sales.local.eyebrow'), t('sales.local.pasteTitle'), t('sales.local.pasteHelp'))}
+    <div class="modal-body">
+      <label class="field">
+        <span>${esc(t('sales.local.pasteLabel'))}</span>
+        <textarea id="sales-bridge-paste-text" rows="6" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${esc(t('sales.local.pastePlaceholder'))}"></textarea>
+      </label>
+      <p class="hint">${esc(t('sales.local.pastePrivacy'))}</p>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-ghost" data-action="close-modal">${esc(t('forms.cancel'))}</button>
+      <button type="button" class="btn btn-primary" data-action="sales-bridge-import-text">${esc(t('sales.local.pasteImport'))}</button>
+    </div>
+  `);
+  const area = modalRoot.querySelector('#sales-bridge-paste-text');
+  if (!area) return;
+  area.addEventListener('paste', (event) => {
+    const pasted = event.clipboardData?.getData('text/plain') || event.clipboardData?.getData('text') || '';
+    if (pasted.trim()) {
+      event.preventDefault();
+      area.value = pasted;
+      importSalesBridgeText(pasted);
+    } else {
+      setTimeout(() => {
+        if (area.value.trim()) importSalesBridgeText(area.value);
+      }, 0);
+    }
+  });
+}
+
 async function pasteSalesBridgeFromClipboard() {
   if (!navigator.clipboard?.readText) {
-    showToast(t('toast.clipboardUnsupported'), 'danger');
+    openSalesBridgePasteModal();
     return null;
   }
   try {
     const raw = (await navigator.clipboard.readText()).trim();
     if (!raw) {
-      showToast(t('toast.clipboardEmpty'), 'danger');
+      openSalesBridgePasteModal();
       return null;
     }
     return applySalesBridgeRaw(raw);
   } catch {
-    showToast(t('toast.clipboardPasteFailed'), 'danger');
+    openSalesBridgePasteModal();
     return null;
   }
 }
@@ -4039,6 +4081,11 @@ function handleAction(action, element, event) {
     case 'sales-bridge-paste':
       pasteSalesBridgeFromClipboard();
       return;
+    case 'sales-bridge-import-text': {
+      const area = document.getElementById('sales-bridge-paste-text');
+      importSalesBridgeText(area?.value || '');
+      return;
+    }
     case 'clear-backups':
       clearBackupsNow();
       return;
