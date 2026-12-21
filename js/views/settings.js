@@ -24,6 +24,7 @@ export function renderSettings(state, ui) {
     </section>
 
     <div class="settings-grid">
+      <div class="settings-column settings-column-main">
       <section class="card">
         <div class="card-head">
           <div>
@@ -41,7 +42,6 @@ export function renderSettings(state, ui) {
         </label>
         <p class="hint">${esc(t('settings.language.pilot'))}</p>
       </section>
-
       <section class="card">
         <div class="card-head">
           <div>
@@ -71,7 +71,6 @@ export function renderSettings(state, ui) {
           </div>
         </form>
       </section>
-
       <section class="card">
         <div class="card-head">
           <div>
@@ -95,7 +94,28 @@ export function renderSettings(state, ui) {
           <li>${icon('check', 15)} ${esc(t('settings.app.featureStorage'))}</li>
         </ul>
       </section>
-
+      <section class="card about-card">
+        <div class="card-head">
+          <div>
+            <p class="eyebrow">${esc(t('settings.about.eyebrow'))}</p>
+            <h3>${esc(APP_NAME)} ${esc(APP_VERSION)}</h3>
+          </div>
+        </div>
+        <div class="about-live">
+          <span class="badge badge-ok">${esc(t('settings.about.status'))}</span>
+        </div>
+        <p class="settings-text">${esc(t('settings.about.text1'))}</p>
+        <p class="settings-text">${esc(t('settings.about.text2Before'))} <a href="${currentLocale() === 'en' ? 'docs/Surco-User-Manual-EN.pdf' : 'docs/Surco-Manual-Usuario.pdf'}" target="_blank" rel="noopener">${esc(t('settings.about.manual'))}</a>${esc(t('settings.about.text2After'))}</p>
+        <p class="settings-text">${esc(t('settings.about.text3'))}</p>
+        <p class="settings-text">${esc(t('settings.about.license'))}</p>
+        <div class="install-actions">
+          <button type="button" class="btn btn-soft" data-action="update-app">${icon('refresh', 16)} ${esc(t('settings.about.update'))}</button>
+          <button type="button" class="btn btn-soft" data-action="keyboard-help">${icon('checkSquare', 16)} ${esc(t('settings.about.shortcuts'))}</button>
+        </div>
+        <p class="about-note">${esc(t('settings.about.note'))}</p>
+      </section>
+      </div>
+      <div class="settings-column settings-column-data">
       <section class="card">
         <div class="card-head">
           <div>
@@ -145,7 +165,6 @@ export function renderSettings(state, ui) {
           <p class="hint">${esc(t('settings.danger.hint'))}</p>
         </div>
       </section>
-
       <section class="card sync-card">
         <div class="card-head">
           <div>
@@ -216,27 +235,7 @@ export function renderSettings(state, ui) {
           <p>${esc(t('settings.sync.note'))}</p>
         </div>
       </section>
-
-      <section class="card about-card">
-        <div class="card-head">
-          <div>
-            <p class="eyebrow">${esc(t('settings.about.eyebrow'))}</p>
-            <h3>${esc(APP_NAME)} ${esc(APP_VERSION)}</h3>
-          </div>
-        </div>
-        <div class="about-live">
-          <span class="badge badge-ok">${esc(t('settings.about.status'))}</span>
-        </div>
-        <p class="settings-text">${esc(t('settings.about.text1'))}</p>
-        <p class="settings-text">${esc(t('settings.about.text2Before'))} <a href="${currentLocale() === 'en' ? 'docs/Surco-User-Manual-EN.pdf' : 'docs/Surco-Manual-Usuario.pdf'}" target="_blank" rel="noopener">${esc(t('settings.about.manual'))}</a>${esc(t('settings.about.text2After'))}</p>
-        <p class="settings-text">${esc(t('settings.about.text3'))}</p>
-        <p class="settings-text">${esc(t('settings.about.license'))}</p>
-        <div class="install-actions">
-          <button type="button" class="btn btn-soft" data-action="update-app">${icon('refresh', 16)} ${esc(t('settings.about.update'))}</button>
-          <button type="button" class="btn btn-soft" data-action="keyboard-help">${icon('checkSquare', 16)} ${esc(t('settings.about.shortcuts'))}</button>
-        </div>
-        <p class="about-note">${esc(t('settings.about.note'))}</p>
-      </section>
+      </div>
     </div>
   `;
 }
