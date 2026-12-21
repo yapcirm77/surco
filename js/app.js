@@ -2139,6 +2139,31 @@ function startTypeOptions(selected) {
   return START_TYPES.map((type) => `<option value="${type}" ${type === selected ? 'selected' : ''}>${esc(t(`start.${type}`))}</option>`).join('');
 }
 
+function parsePlantingLineNumbers(value, max = 200) {
+  const numbers = new Set();
+  String(value || '').split(/[\s,;]+/).filter(Boolean).forEach((token) => {
+    const range = token.match(/^(\d+)(?:-(\d+))?$/);
+    if (!range) return;
+    const from = Number(range[1]);
+    const to = Number(range[2] || range[1]);
+    const start = Math.min(from, to);
+    const end = Math.max(from, to);
+    for (let line = Math.max(1, start); line <= Math.min(max, end); line += 1) numbers.add(line);
+  });
+  return [...numbers].sort((a, b) => a - b);
+}
+
+function formatPlantingLineNumbers(numbers) {
+  const sorted = [...new Set(numbers)].sort((a, b) => a - b);
+  const runs = [];
+  sorted.forEach((line) => {
+    const last = runs[runs.length - 1];
+    if (last && line === last.end + 1) last.end = line;
+    else runs.push({ start: line, end: line });
+  });
+  return runs.map((run) => run.start === run.end ? String(run.start) : `${run.start}-${run.end}`).join(',');
+}
+
 function openPlantingModal(plantingId = null, { duplicate = false, bedId: preferredBedId = null } = {}) {
   const state = getState();
   const existing = plantingId ? state.plantings.find((planting) => planting.id === plantingId) : null;
@@ -2168,7 +2193,10 @@ function openPlantingModal(plantingId = null, { duplicate = false, bedId: prefer
   const sowDate = existing?.sowDate || defaultSowDate;
   const lengthM = existing?.lengthM ?? bed?.lengthM ?? 1;
   const rows = existing?.rows ?? suggestRows(bed, crop);
-  const lineStart = existing?.lineStart ?? 1;
+  const existingLines = Array.isArray(existing?.lineNumbers) && existing.lineNumbers.length
+    ? existing.lineNumbers
+    : Array.from({ length: Math.max(1, Math.round(Number(existing?.rows ?? rows) || 1)) }, (_, index) => Math.max(1, Math.round(Number(existing?.lineStart) || 1)) + index);
+  const lineNumbersValue = formatPlantingLineNumbers(existingLines);
   const startType = existing ? getStartType(existing) : (Number(crop?.daysNursery) > 0 ? 'self' : 'direct');
   const rawNursery = existing?.daysNursery ?? crop?.daysNursery ?? 0;
   const daysNursery = startType === 'self'
@@ -2235,9 +2263,9 @@ function openPlantingModal(plantingId = null, { duplicate = false, bedId: prefer
         </label>
       </div>
       <label class="field">
-        <span>${esc(t('ui.label.lineStart'))}</span>
-        <input id="pf-line-start" type="number" name="lineStart" value="${esc(lineStart)}" min="1" step="1">
-        <small class="hint">${esc(t('planting.lineStartHint'))}</small>
+        <span>${esc(t('ui.label.occupiedLines'))}</span>
+        <input id="pf-lines" type="text" name="lineNumbers" value="${esc(lineNumbersValue)}" placeholder="${esc(t('planting.occupiedLinesPlaceholder'))}" inputmode="numeric" autocomplete="off">
+        <small class="hint">${esc(t('planting.occupiedLinesHint'))}</small>
       </label>
       <div class="form-grid form-grid-3">
         <label class="field">
@@ -2298,7 +2326,7 @@ function wirePlantingForm() {
   const sowLabel = field('pf-sow-label');
   const lengthInput = field('pf-length');
   const rowsInput = field('pf-rows');
-  const lineStartInput = field('pf-line-start');
+  const lineNumbersInput = field('pf-lines');
   const nurseryInput = field('pf-nursery');
   const harvestInput = field('pf-harvest');
   const durationInput = field('pf-duration');
@@ -2324,6 +2352,7 @@ function wirePlantingForm() {
     durationInput.value = crop.harvestDays ?? 0;
     const bed = getBed(state, bedSelect.value);
     rowsInput.value = suggestRows(bed, crop);
+    lineNumbersInput.value = formatPlantingLineNumbers(Array.from({ length: Math.max(1, Math.round(Number(rowsInput.value) || 1)) }, (_, index) => index + 1));
     const currentType = startSelect.value;
     const nextType = currentType === 'bought' ? 'bought' : (Number(crop.daysNursery) > 0 ? 'self' : 'direct');
     startSelect.value = nextType;
@@ -2362,8 +2391,9 @@ function wirePlantingForm() {
     const bed = getBed(state, bedSelect.value);
     const sowDate = sowInput.value;
     const lengthM = toNum(lengthInput.value, 0);
-    const rows = Math.max(1, Math.round(toNum(rowsInput.value, 1)));
-    const lineStart = Math.max(1, Math.round(toNum(lineStartInput.value, 1)));
+    const lineNumbers = parsePlantingLineNumbers(lineNumbersInput.value);
+    const rows = lineNumbers.length || Math.max(1, Math.round(toNum(rowsInput.value, 1)));
+    const lineStart = lineNumbers[0] || 1;
     const startType = startSelect.value;
     const daysNursery = startType === 'self' ? Math.max(0, toNum(nurseryInput.value, 0)) : 0;
     const daysToHarvest = Math.max(0, toNum(harvestInput.value, 0));
@@ -2379,6 +2409,7 @@ function wirePlantingForm() {
       lengthM,
       rows,
       lineStart,
+      lineNumbers,
       startType,
       daysNursery,
       daysToHarvest,
@@ -2524,11 +2555,16 @@ function wirePlantingForm() {
     const bed = getBed(state, bedSelect.value);
     if (bed && !hiddenId.value) lengthInput.value = bed.lengthM;
     rowsInput.value = suggestRows(bed, getCrop(state, cropSelect.value));
+    lineNumbersInput.value = formatPlantingLineNumbers(Array.from({ length: Math.max(1, Math.round(Number(rowsInput.value) || 1)) }, (_, index) => index + 1));
     updatePreview();
   });
   startSelect.addEventListener('change', () => {
     syncStartTypeState();
     updatePreview();
+  });
+  lineNumbersInput.addEventListener('input', () => {
+    const lines = parsePlantingLineNumbers(lineNumbersInput.value);
+    if (lines.length) rowsInput.value = String(lines.length);
   });
   form.addEventListener('input', (event) => {
     if (['pf-crop', 'pf-bed', 'pf-variety', 'pf-start'].includes(event.target.id)) return;
@@ -5383,6 +5419,7 @@ document.addEventListener('submit', (event) => {
       if (data.startType === 'self' && toNum(data.daysNursery) <= 0) {
         throw new Error(t('errors.nurseryDaysRequired'));
       }
+      const plantingLineNumbers = parsePlantingLineNumbers(data.lineNumbers);
       const payload = {
         cropId: data.cropId,
         varietyId: data.varietyId || null,
@@ -5390,8 +5427,9 @@ document.addEventListener('submit', (event) => {
         season: Number(data.season) || getState().settings.season,
         sowDate: data.sowDate,
         lengthM: toNum(data.lengthM),
-        rows: toNum(data.rows),
-        lineStart: toNum(data.lineStart) || 1,
+        rows: plantingLineNumbers.length || toNum(data.rows),
+        lineStart: plantingLineNumbers[0] || 1,
+        lineNumbers: plantingLineNumbers,
         startType: data.startType,
         daysNursery: toNum(data.daysNursery),
         daysToHarvest: toNum(data.daysToHarvest),

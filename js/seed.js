@@ -510,6 +510,9 @@ function addPlanting(state, data) {
     lengthM: Number(data.lengthM),
     rows: Number(data.rows) || 1,
     lineStart: Math.max(1, Math.round(Number(data.lineStart) || 1)),
+    lineNumbers: Array.isArray(data.lineNumbers) && data.lineNumbers.length
+      ? [...new Set(data.lineNumbers.map((n) => Math.round(Number(n))).filter((n) => Number.isFinite(n) && n > 0))].sort((a, b) => a - b)
+      : Array.from({ length: Math.max(1, Math.round(Number(data.rows) || 1)) }, (_, index) => Math.max(1, Math.round(Number(data.lineStart) || 1)) + index),
     startType,
     daysNursery,
     daysToHarvest: crop.daysToHarvest,
@@ -1159,6 +1162,15 @@ export function normalizeState(input) {
         lineStart: Number.isFinite(Number(planting.lineStart)) && Number(planting.lineStart) > 0
           ? Math.min(200, Math.round(Number(planting.lineStart)))
           : 1,
+        lineNumbers: (() => {
+          const explicit = Array.isArray(planting.lineNumbers)
+            ? [...new Set(planting.lineNumbers.map(Number).filter((n) => Number.isInteger(n) && n >= 1 && n <= 200))].sort((a, b) => a - b)
+            : [];
+          if (explicit.length) return explicit;
+          const start = Math.max(1, Math.round(Number(planting.lineStart) || 1));
+          const count = Math.max(1, Math.round(Number(planting.rows) || 1));
+          return Array.from({ length: count }, (_, index) => start + index).filter((n) => n <= 200);
+        })(),
         itineraryIds: Array.isArray(planting.itineraryIds)
           ? [...new Set(planting.itineraryIds)].filter((id) => itineraryIds.has(id))
           : [],

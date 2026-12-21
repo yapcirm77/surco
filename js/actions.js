@@ -221,6 +221,11 @@ function normalizeMapLines(value) {
   return Number.isFinite(count) && count > 0 ? Math.min(count, 200) : null;
 }
 
+function normalizeLineNumbers(value) {
+  if (!Array.isArray(value)) return [];
+  return [...new Set(value.map((item) => Math.round(Number(item))).filter((item) => Number.isInteger(item) && item >= 1 && item <= 200))].sort((a, b) => a - b);
+}
+
 export function addBed({ parcelId, name, lengthM, widthM, notes, sunExposure, mapOrientation, mapMixed, mapLines }) {
   return update((state) => {
     const bed = {
@@ -527,6 +532,13 @@ export function savePlanting(input, existingId = null) {
       ? [...new Set(input.itineraryIds)].filter((id) => (state.itineraries || []).some((itinerary) => itinerary.id === id))
       : (existingPlanting?.itineraryIds || []);
 
+    const inputLines = normalizeLineNumbers(input.lineNumbers);
+    const inputRows = Math.max(1, Math.round(Number(input.rows) || 1));
+    const inputLineStart = Math.max(1, Math.round(Number(input.lineStart) || 1));
+    const lineNumbers = inputLines.length
+      ? inputLines
+      : Array.from({ length: inputRows }, (_, index) => inputLineStart + index).filter((line) => line <= 200);
+    const rowCount = Math.max(1, lineNumbers.length);
     const payload = {
       cropId: input.cropId,
       varietyId,
@@ -534,8 +546,9 @@ export function savePlanting(input, existingId = null) {
       season: Number(input.season) || new Date().getFullYear(),
       sowDate: input.sowDate,
       lengthM: Math.max(0, Number(input.lengthM) || 0),
-      rows: Math.max(1, Math.round(Number(input.rows) || 1)),
-      lineStart: Math.max(1, Math.round(Number(input.lineStart) || 1)),
+      rows: rowCount,
+      lineStart: lineNumbers[0] || 1,
+      lineNumbers,
       startType,
       daysNursery,
       daysToHarvest: Math.max(0, Number(input.daysToHarvest) || 0),
@@ -683,6 +696,7 @@ export function duplicateSeason({ fromSeason, toSeason }) {
         lengthM: planting.lengthM,
         rows: planting.rows,
         lineStart: planting.lineStart || 1,
+        lineNumbers: Array.isArray(planting.lineNumbers) ? [...planting.lineNumbers] : [],
         startType: planting.startType,
         daysNursery: planting.daysNursery,
         daysToHarvest: planting.daysToHarvest,
