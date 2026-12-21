@@ -719,6 +719,12 @@ function wireMapViewport(viewport, board) {
   if (sameViewport) {
     constrain();
     apply();
+  } else if (storedView && storedView.viewportW > 0 && storedView.viewportH > 0) {
+    // Al girar el iPad cambia el marco, pero no el zoom elegido por la persona.
+    // Conservamos la escala y solo recolocamos el tablero dentro del nuevo marco.
+    constrain();
+    apply();
+    schedulePersist();
   } else {
     fit();
   }
@@ -858,6 +864,7 @@ function wireMapViewport(viewport, board) {
   const onResize = () => {
     constrain();
     apply();
+    schedulePersist();
   };
   let resizeObserver = null;
   if (typeof ResizeObserver !== 'undefined') {
