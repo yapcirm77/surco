@@ -425,6 +425,15 @@ function wireMapInteractions() {
     mapViewCleanup();
     mapViewCleanup = null;
   }
+  const layersPanel = document.getElementById('map-layers-panel');
+  if (layersPanel) {
+    layersPanel.addEventListener('change', (event) => {
+      const input = event.target.closest?.('[data-map-filter]');
+      if (!input) return;
+      setMapFilter(input.dataset.mapFilter, input.type === 'checkbox' ? input.checked : input.value);
+      renderApp();
+    });
+  }
   const board = document.querySelector('.map-board');
   if (!board) return;
   board.querySelectorAll('[data-map-drag-parcel]').forEach((handle) => {
@@ -510,15 +519,6 @@ function wireMapInteractions() {
       event.stopPropagation();
     });
   }
-  const layersPanel = document.getElementById('map-layers-panel');
-  if (layersPanel) {
-    layersPanel.addEventListener('change', (event) => {
-      const input = event.target.closest?.('[data-map-filter]');
-      if (!input) return;
-      setMapFilter(input.dataset.mapFilter, input.type === 'checkbox' ? input.checked : input.value);
-      renderApp();
-    });
-  }
 }
 
 function readMapViewPrefs() {
@@ -572,7 +572,7 @@ function saveMapMode(mode) {
     if (typeof current !== 'object' || Array.isArray(current)) current = {};
     localStorage.setItem(MAP_VIEW_PREFS_KEY, JSON.stringify({
       ...current,
-      mode: mode === 'plan' ? 'plan' : mode === 'real' ? 'real' : 'cards',
+      mode: mode === 'plan' ? 'plan' : mode === 'real' ? 'real' : mode === 'beds' ? 'beds' : 'cards',
     }));
   } catch {
     // Sin almacenamiento, el modo sigue funcionando en memoria.
@@ -2168,6 +2168,7 @@ function openPlantingModal(plantingId = null, { duplicate = false, bedId: prefer
   const sowDate = existing?.sowDate || defaultSowDate;
   const lengthM = existing?.lengthM ?? bed?.lengthM ?? 1;
   const rows = existing?.rows ?? suggestRows(bed, crop);
+  const lineStart = existing?.lineStart ?? 1;
   const startType = existing ? getStartType(existing) : (Number(crop?.daysNursery) > 0 ? 'self' : 'direct');
   const rawNursery = existing?.daysNursery ?? crop?.daysNursery ?? 0;
   const daysNursery = startType === 'self'
@@ -2233,6 +2234,11 @@ function openPlantingModal(plantingId = null, { duplicate = false, bedId: prefer
           <input id="pf-rows" type="number" name="rows" value="${esc(rows)}" min="1" step="1" required>
         </label>
       </div>
+      <label class="field">
+        <span>${esc(t('ui.label.lineStart'))}</span>
+        <input id="pf-line-start" type="number" name="lineStart" value="${esc(lineStart)}" min="1" step="1">
+        <small class="hint">${esc(t('planting.lineStartHint'))}</small>
+      </label>
       <div class="form-grid form-grid-3">
         <label class="field">
           <span>${esc(t('ui.label.daysNursery'))}</span>
@@ -2292,6 +2298,7 @@ function wirePlantingForm() {
   const sowLabel = field('pf-sow-label');
   const lengthInput = field('pf-length');
   const rowsInput = field('pf-rows');
+  const lineStartInput = field('pf-line-start');
   const nurseryInput = field('pf-nursery');
   const harvestInput = field('pf-harvest');
   const durationInput = field('pf-duration');
@@ -2356,6 +2363,7 @@ function wirePlantingForm() {
     const sowDate = sowInput.value;
     const lengthM = toNum(lengthInput.value, 0);
     const rows = Math.max(1, Math.round(toNum(rowsInput.value, 1)));
+    const lineStart = Math.max(1, Math.round(toNum(lineStartInput.value, 1)));
     const startType = startSelect.value;
     const daysNursery = startType === 'self' ? Math.max(0, toNum(nurseryInput.value, 0)) : 0;
     const daysToHarvest = Math.max(0, toNum(harvestInput.value, 0));
@@ -2370,6 +2378,7 @@ function wirePlantingForm() {
       sowDate,
       lengthM,
       rows,
+      lineStart,
       startType,
       daysNursery,
       daysToHarvest,
@@ -4570,6 +4579,10 @@ function handleAction(action, element, event) {
       return;
     case 'set-map-mode':
       saveMapMode(element.dataset.mode);
+      if (element.dataset.mode !== 'real') {
+        ui.map.bgAdjust = false;
+        ui.map.polygonEdit = null;
+      }
       renderApp();
       return;
     case 'toggle-map-layers':
@@ -5378,6 +5391,7 @@ document.addEventListener('submit', (event) => {
         sowDate: data.sowDate,
         lengthM: toNum(data.lengthM),
         rows: toNum(data.rows),
+        lineStart: toNum(data.lineStart) || 1,
         startType: data.startType,
         daysNursery: toNum(data.daysNursery),
         daysToHarvest: toNum(data.daysToHarvest),

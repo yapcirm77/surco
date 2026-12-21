@@ -509,6 +509,7 @@ function addPlanting(state, data) {
     sowDate: data.sowDate,
     lengthM: Number(data.lengthM),
     rows: Number(data.rows) || 1,
+    lineStart: Math.max(1, Math.round(Number(data.lineStart) || 1)),
     startType,
     daysNursery,
     daysToHarvest: crop.daysToHarvest,
@@ -1155,6 +1156,9 @@ export function normalizeState(input) {
         startType: START_TYPES.includes(planting.startType)
           ? planting.startType
           : (Number(planting.daysNursery) > 0 ? 'self' : 'direct'),
+        lineStart: Number.isFinite(Number(planting.lineStart)) && Number(planting.lineStart) > 0
+          ? Math.min(200, Math.round(Number(planting.lineStart)))
+          : 1,
         itineraryIds: Array.isArray(planting.itineraryIds)
           ? [...new Set(planting.itineraryIds)].filter((id) => itineraryIds.has(id))
           : [],
