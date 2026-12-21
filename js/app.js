@@ -528,9 +528,17 @@ function readMapViewPrefs() {
     const zoom = Number(stored.zoom);
     const panX = Number(stored.panX);
     const panY = Number(stored.panY);
+    const viewportW = Number(stored.viewportW);
+    const viewportH = Number(stored.viewportH);
     if (!Number.isFinite(zoom) || zoom < MAP_ZOOM_MIN || zoom > MAP_ZOOM_MAX) return null;
     if (!Number.isFinite(panX) || !Number.isFinite(panY)) return null;
-    return { zoom, panX, panY };
+    return {
+      zoom,
+      panX,
+      panY,
+      viewportW: Number.isFinite(viewportW) ? viewportW : 0,
+      viewportH: Number.isFinite(viewportH) ? viewportH : 0,
+    };
   } catch {
     return null;
   }
@@ -546,6 +554,9 @@ function saveMapViewPrefs(view) {
       zoom: view.zoom,
       panX: view.panX,
       panY: view.panY,
+      ...(Number.isFinite(Number(view.viewportW)) && Number(view.viewportW) > 0
+        ? { viewportW: Number(view.viewportW), viewportH: Number(view.viewportH) }
+        : {}),
     }));
   } catch {
     // Sin almacenamiento, el mapa sigue funcionando con la vista en memoria.
@@ -623,13 +634,21 @@ function wireMapViewport(viewport, board) {
   const zoomInButton = document.querySelector('[data-map-zoom-in]');
   const zoomOutButton = document.querySelector('[data-map-zoom-out]');
   const zoomFitButton = document.querySelector('[data-map-zoom-fit]');
-  const view = readMapViewPrefs() || { zoom: 1, panX: 0, panY: 0 };
+  const storedView = readMapViewPrefs();
+  const view = storedView || { zoom: 1, panX: 0, panY: 0 };
   let saveTimer = null;
 
   const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+  const persistView = () => {
+    saveMapViewPrefs({
+      ...view,
+      viewportW: viewport.clientWidth,
+      viewportH: viewport.clientHeight,
+    });
+  };
   const schedulePersist = () => {
     clearTimeout(saveTimer);
-    saveTimer = setTimeout(() => saveMapViewPrefs(view), 80);
+    saveTimer = setTimeout(persistView, 80);
   };
   const viewportRect = () => viewport.getBoundingClientRect();
   const constrain = () => {
@@ -694,7 +713,10 @@ function wireMapViewport(viewport, board) {
     schedulePersist();
   };
 
-  if (readMapViewPrefs()) {
+  const sameViewport = Boolean(storedView)
+    && Math.abs(storedView.viewportW - viewport.clientWidth) <= 2
+    && Math.abs(storedView.viewportH - viewport.clientHeight) <= 2;
+  if (sameViewport) {
     constrain();
     apply();
   } else {
@@ -848,7 +870,7 @@ function wireMapViewport(viewport, board) {
   return () => {
     if (saveTimer) {
       clearTimeout(saveTimer);
-      saveMapViewPrefs(view);
+      persistView();
     }
     if (resizeObserver) resizeObserver.disconnect();
     else window.removeEventListener('resize', onResize);
