@@ -2049,7 +2049,11 @@ img {
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: var(--surface-2);
+  background-color: var(--surface-2);
+  background-image:
+    linear-gradient(to right, rgba(211, 202, 181, 0.34) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(211, 202, 181, 0.34) 1px, transparent 1px);
+  background-size: 30px 30px;
   box-shadow: var(--shadow-sm);
   overscroll-behavior: contain;
   touch-action: none;
@@ -2069,11 +2073,7 @@ img {
 .map-board {
   position: relative;
   min-height: 760px;
-  background-color: var(--surface-2);
-  background-image:
-    linear-gradient(to right, rgba(211, 202, 181, 0.34) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(211, 202, 181, 0.34) 1px, transparent 1px);
-  background-size: 30px 30px;
+  background-color: transparent;
   transform-origin: 0 0;
   will-change: transform;
   user-select: none;
@@ -4030,7 +4030,7 @@ img {
 
 .backup-status-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
   gap: 10px;
   margin: 14px 0;
 }
@@ -4039,10 +4039,16 @@ img {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  min-width: 0;
   padding: 11px 12px;
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   background: #faf7ef;
+}
+
+.backup-status .table-sub {
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .backup-status-label {
@@ -5203,6 +5209,10 @@ img {
   align-items: start;
 }
 
+.settings-grid > * {
+  min-width: 0;
+}
+
 .settings-form {
   display: flex;
   flex-direction: column;
@@ -5823,6 +5833,10 @@ img {
 }
 
 @media (max-width: 1040px), (max-width: 1366px) and (orientation: landscape) and (hover: none) and (pointer: coarse) {
+  .settings-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   html,
   body {
     height: 100%;
@@ -6983,6 +6997,14 @@ kbd {
 
   .report-controls .report-season {
     flex: 1 1 100%;
+  }
+}
+
+@media (pointer: coarse) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
   }
 }
 
