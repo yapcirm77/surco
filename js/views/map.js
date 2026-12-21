@@ -771,32 +771,30 @@ function bedsViewHtml(state, mapData) {
     const bedsHtml = beds.map(({ bed, bedPlantings }) => {
       const lineCount = bancalLineCount(bed, bedPlantings);
       const bedLength = Math.max(0.1, Number(bed.lengthM) || 0);
-      const mixedGroups = [];
-      if (bed.mapMixed) {
-        const seen = new Set();
-        bedPlantings.forEach((planting) => {
-          const crop = getCrop(state, planting.cropId);
-          if (!crop || seen.has(crop.id)) return;
-          seen.add(crop.id);
-          mixedGroups.push({
-            crop,
-            plantings: bedPlantings.filter((item) => getCrop(state, item.cropId)?.id === crop.id),
-          });
-        });
-      }
+      const plantingLines = (planting) => (Array.isArray(planting.lineNumbers) && planting.lineNumbers.length
+        ? planting.lineNumbers
+        : Array.from({ length: Math.max(1, Math.round(Number(planting.rows) || 1)) }, (_, index) => Math.max(1, Math.round(Number(planting.lineStart) || 1)) + index));
       const lines = [];
       for (let lineNo = 1; lineNo <= lineCount; lineNo += 1) {
         if (bed.mapMixed) {
           let track = '';
+          const linePlantings = bedPlantings.filter((planting) => plantingLines(planting).includes(lineNo));
+          const mixedGroups = [];
+          const seenCrops = new Set();
+          linePlantings.forEach((planting) => {
+            const crop = getCrop(state, planting.cropId);
+            if (!crop || seenCrops.has(crop.id)) return;
+            seenCrops.add(crop.id);
+            mixedGroups.push({
+              crop,
+              plantings: linePlantings.filter((item) => getCrop(state, item.cropId)?.id === crop.id),
+            });
+          });
           if (mixedGroups.length) {
             const iconCount = Math.max(2, Math.min(10, Math.round(bedLength / 1.2)));
             const iconButtons = Array.from({ length: iconCount }, (_, index) => {
               const group = mixedGroups[index % mixedGroups.length];
-              const planting = group.plantings.find((item) => {
-                const start = Math.max(1, Math.round(Number(item.lineStart) || 1));
-                const span = Math.max(1, Math.round(Number(item.rows) || 1));
-                return lineNo >= start && lineNo < start + span;
-              }) || group.plantings[0];
+              const planting = group.plantings[0];
               const variety = getVariety(state, planting.varietyId);
               const meters = Math.max(0, Number(planting.lengthM) || 0);
               const label = `${[group.crop.name, variety?.name].filter(Boolean).join(' · ')} · ${formatNumber(meters, 1)} m`;
@@ -809,9 +807,7 @@ function bedsViewHtml(state, mapData) {
         }
         const runs = [];
         bedPlantings.forEach((planting) => {
-          const start = Math.max(1, Math.round(Number(planting.lineStart) || 1));
-          const span = Math.max(1, Math.round(Number(planting.rows) || 1));
-          if (lineNo < start || lineNo >= start + span) return;
+          if (!plantingLines(planting).includes(lineNo)) return;
           const crop = getCrop(state, planting.cropId);
           if (!crop) return;
           const variety = getVariety(state, planting.varietyId);
