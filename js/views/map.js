@@ -771,8 +771,42 @@ function bedsViewHtml(state, mapData) {
     const bedsHtml = beds.map(({ bed, bedPlantings }) => {
       const lineCount = bancalLineCount(bed, bedPlantings);
       const bedLength = Math.max(0.1, Number(bed.lengthM) || 0);
+      const mixedGroups = [];
+      if (bed.mapMixed) {
+        const seen = new Set();
+        bedPlantings.forEach((planting) => {
+          const crop = getCrop(state, planting.cropId);
+          if (!crop || seen.has(crop.id)) return;
+          seen.add(crop.id);
+          mixedGroups.push({
+            crop,
+            plantings: bedPlantings.filter((item) => getCrop(state, item.cropId)?.id === crop.id),
+          });
+        });
+      }
       const lines = [];
       for (let lineNo = 1; lineNo <= lineCount; lineNo += 1) {
+        if (bed.mapMixed) {
+          let track = '';
+          if (mixedGroups.length) {
+            const iconCount = Math.max(2, Math.min(10, Math.round(bedLength / 1.2)));
+            const iconButtons = Array.from({ length: iconCount }, (_, index) => {
+              const group = mixedGroups[index % mixedGroups.length];
+              const planting = group.plantings.find((item) => {
+                const start = Math.max(1, Math.round(Number(item.lineStart) || 1));
+                const span = Math.max(1, Math.round(Number(item.rows) || 1));
+                return lineNo >= start && lineNo < start + span;
+              }) || group.plantings[0];
+              const variety = getVariety(state, planting.varietyId);
+              const meters = Math.max(0, Number(planting.lengthM) || 0);
+              const label = `${[group.crop.name, variety?.name].filter(Boolean).join(' · ')} · ${formatNumber(meters, 1)} m`;
+              return `<button type="button" class="beds-icon-btn" data-action="map-select-planting" data-id="${esc(planting.id)}" title="${esc(label)}" aria-label="${esc(label)}" style="--crop-color:${esc(group.crop.color || '#4f8a5b')}">${cropIconContent(group.crop, 20)}</button>`;
+            }).join('');
+            track = `<div class="beds-run beds-run-mixed" role="group" aria-label="${esc(t('map.beds.mixedAria'))}"><span class="beds-run-icons">${iconButtons}</span></div>`;
+          }
+          lines.push(`<div class="beds-line ${track ? 'has-crops' : ''}" aria-label="${esc(t('map.beds.lineLabel', { line: lineNo }))}"><span class="beds-line-no" aria-hidden="true">${lineNo}</span><div class="beds-line-track">${track}</div></div>`);
+          continue;
+        }
         const runs = [];
         bedPlantings.forEach((planting) => {
           const start = Math.max(1, Math.round(Number(planting.lineStart) || 1));
