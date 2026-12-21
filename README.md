@@ -85,7 +85,7 @@ Está inspirada en la filosofía de **QROP** y **Brinjel**, herramientas libres 
   - las fechas se recalculan automáticamente si cambia la siembra o el itinerario;
   - creación, edición, duplicado y borrado de itinerarios y tareas;
   - las tareas generadas aparecen en Tareas, en el calendario y en el resumen.
-- **Ajustes**: nombre de la finca, años mínimos antes de repetir familia, instalación de la app, exportación/importación de copia JSON, copias automáticas locales con restauración, solicitud de almacenamiento persistente, sincronización WebDAV cifrada opcional y compartida, restauración de datos de ejemplo y vaciado de la planificación.
+- **Ajustes**: nombre de la finca, años mínimos antes de repetir familia, instalación de la app, exportación/importación de copia JSON, copias automáticas locales con restauración, solicitud de almacenamiento persistente, sincronización WebDAV; en escritorio se organiza en dos columnas equilibradas y en tabletas o móvil en una sola cifrada opcional y compartida, restauración de datos de ejemplo y vaciado de la planificación.
 - **PWA**: manifest, iconos, service worker, instalación desde el navegador, uso sin conexión, botón **Actualizar app** y atajos a Plan, Tareas, Ventas, Cosechas y Clima.
 - **Responsive**: escritorio con barra lateral; móvil con menú desplegable, barra inferior de cinco accesos, botón **Más**, formularios en hoja inferior, áreas seguras y controles táctiles más grandes.
 - **Accesibilidad y teclado**: foco visible, diálogos con foco atrapado, reducción de movimiento, ayuda con `?` y atajos `Alt+1`–`Alt+6`, `Alt+N` y `Alt+T`.

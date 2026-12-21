@@ -86,7 +86,7 @@ It is inspired by the philosophy of **QROP** and **Brinjel**, free tools created
   - dates are automatically recalculated if the sowing or itinerary changes;
   - creation, editing, duplication and deletion of itineraries and tasks;
   - generated tasks appear in Tasks, on the calendar and in the summary.
-- **Settings**: farm name, minimum years before repeating family, app installation, JSON copy export/import, automatic local copies with restoration, persistent storage request, optional encrypted and shared WebDAV synchronization, example data restoration and schedule clearing.
+- **Settings**: farm name, minimum years before repeating family, app installation, JSON copy export/import, automatic local copies with restoration, persistent storage request, optional encrypted and shared WebDAV synchronization, example data restoration and schedule clearing; on desktop it is arranged in two balanced columns and on tablets or mobile in one column.
 - **PWA**: manifest, icons, service worker, installation from the browser, offline use, **Update app** button and shortcuts to Plan, Tasks, Sales, Harvests and Weather.
 - **Responsive**: desktop with sidebar; mobile with drop-down menu, five-access bottom bar, **More** button, forms on the bottom sheet, safe areas and larger touch controls.
 - **Accessibility and keyboard**: visible focus, stuck focus dialogue, motion reduction, help with `?` and shortcuts `Alt+1`–`Alt+6`, `Alt+N` and `Alt+T`.
