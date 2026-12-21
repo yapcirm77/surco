@@ -2351,6 +2351,179 @@ img {
   font-size: 10px;
 }
 
+.beds-workspace {
+  align-items: start;
+}
+
+.beds-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: 16px;
+  align-items: start;
+  min-width: 0;
+}
+
+.beds-parcel {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--parcel-color, var(--green-700));
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.beds-parcel-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin-bottom: 13px;
+}
+
+.beds-parcel-dot {
+  flex: 0 0 auto;
+  width: 12px;
+  height: 12px;
+  margin-top: 5px;
+  border-radius: 50%;
+  background: var(--parcel-color, var(--green-700));
+}
+
+.beds-parcel-head h3 {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.beds-parcel-head p {
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.beds-bed-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.beds-bed {
+  padding: 9px 10px 11px;
+  border: 1px solid rgba(108, 80, 53, 0.42);
+  border-radius: 13px;
+  background: rgba(139, 105, 75, 0.36);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.beds-bed-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  margin: 0 0 7px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #3b2a1d;
+  text-align: left;
+  cursor: pointer;
+}
+
+.beds-bed-head strong {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.beds-bed-head span {
+  color: #604a36;
+  font-size: 10px;
+  font-weight: 600;
+  text-align: right;
+}
+
+.beds-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.beds-line {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.beds-line-no {
+  flex: 0 0 15px;
+  color: rgba(64, 43, 25, 0.68);
+  font-size: 9px;
+  font-weight: 700;
+  text-align: right;
+}
+
+.beds-line-track {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  min-height: 30px;
+  padding: 2px 5px;
+  border: 1px dashed rgba(75, 52, 31, 0.28);
+  border-radius: 999px;
+  background: rgba(255, 248, 238, 0.24);
+}
+
+.beds-line.has-crops .beds-line-track {
+  border-style: solid;
+  border-color: rgba(255, 255, 255, 0.38);
+  background: rgba(255, 248, 238, 0.2);
+}
+
+.beds-run {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  justify-content: space-evenly;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 24px;
+  padding: 2px 4px;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--crop-color, #4f8a5b) 18%, rgba(255, 255, 255, 0.38));
+  cursor: pointer;
+}
+
+.beds-run:hover,
+.beds-run:focus-visible {
+  background: color-mix(in srgb, var(--crop-color, #4f8a5b) 34%, rgba(255, 255, 255, 0.38));
+  outline: 2px solid color-mix(in srgb, var(--crop-color, #4f8a5b) 70%, #3b2a1d);
+  outline-offset: 1px;
+}
+
+.beds-run-icons {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 18px;
+  line-height: 1;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.beds-run-icons .crop-icon-img {
+  flex: 0 0 auto;
+}
+
 .map-board.is-arranging {
   cursor: grabbing;
 }
@@ -7307,6 +7480,45 @@ kbd {
   .map-print .plan-bed-foot,
   .map-print .map-parcel-title .muted {
     font-size: 9px;
+  }
+
+  .map-print-beds-note {
+    margin-bottom: 9px;
+  }
+
+  .map-print .beds-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 12px;
+  }
+
+  .map-print .beds-parcel {
+    padding: 9px 10px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+    background: #fff;
+    box-shadow: none;
+  }
+
+  .map-print .beds-parcel-head {
+    margin-bottom: 7px;
+  }
+
+  .map-print .beds-parcel-head h3 {
+    font-size: 16px;
+  }
+
+  .map-print .beds-bed {
+    padding: 6px 8px 8px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .map-print .beds-bed-head {
+    cursor: default;
+  }
+
+  .map-print .beds-run {
+    cursor: default;
   }
 
   .map-print-foot {
