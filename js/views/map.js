@@ -53,6 +53,7 @@ function readMapMode() {
     const stored = JSON.parse(localStorage.getItem('surco.map.prefs.v1') || 'null');
     if (stored?.mode === 'plan') return 'plan';
     if (stored?.mode === 'real') return 'real';
+    if (stored?.mode === 'beds') return 'beds';
     return 'cards';
   } catch {
     return 'cards';
@@ -758,6 +759,85 @@ function mapRealLabelsHtml(state, mapParcels, mapPlan) {
   return `${labels.join('')}${hints.join('')}`;
 }
 
+function bancalLineCount(bed, bedPlantings) {
+  const declared = Math.round(Number(bed.mapLines) || 0);
+  if (declared > 0) return Math.min(200, declared);
+  return Math.max(1, ...bedPlantings.map((planting) => Math.max(1, Math.round(Number(planting.rows) || 1))));
+}
+
+function bedsViewHtml(state, mapData) {
+  const parcelsHtml = mapData.parcels.map(({ parcel, beds }) => {
+    const plantingCount = beds.reduce((total, item) => total + item.bedPlantings.length, 0);
+    const bedsHtml = beds.map(({ bed, bedPlantings }) => {
+      const lineCount = bancalLineCount(bed, bedPlantings);
+      const bedLength = Math.max(0.1, Number(bed.lengthM) || 0);
+      const lines = [];
+      for (let lineNo = 1; lineNo <= lineCount; lineNo += 1) {
+        const runs = [];
+        bedPlantings.forEach((planting) => {
+          const start = Math.max(1, Math.round(Number(planting.lineStart) || 1));
+          const span = Math.max(1, Math.round(Number(planting.rows) || 1));
+          if (lineNo < start || lineNo >= start + span) return;
+          const crop = getCrop(state, planting.cropId);
+          if (!crop) return;
+          const variety = getVariety(state, planting.varietyId);
+          const meters = Math.max(0, Number(planting.lengthM) || 0);
+          const ratio = Math.max(0.06, Math.min(1, meters / bedLength));
+          const iconCount = Math.max(1, Math.min(8, Math.round(meters / 1.5)));
+          const icons = Array.from({ length: iconCount }, () => cropIconContent(crop, 20)).join('');
+          const label = `${[crop.name, variety?.name].filter(Boolean).join(' · ')} · ${formatNumber(meters, 1)} m`;
+          runs.push(`<button type="button" class="beds-run" data-action="map-select-planting" data-id="${esc(planting.id)}" title="${esc(label)}" aria-label="${esc(label)}" style="flex-basis:${(ratio * 100).toFixed(2)}%;--crop-color:${esc(crop.color || '#4f8a5b')}"><span class="beds-run-icons">${icons}</span></button>`);
+        });
+        lines.push(`<div class="beds-line ${runs.length ? 'has-crops' : ''}" aria-label="${esc(t('map.beds.lineLabel', { line: lineNo }))}"><span class="beds-line-no" aria-hidden="true">${lineNo}</span><div class="beds-line-track">${runs.join('')}</div></div>`);
+      }
+      return `
+        <article class="beds-bed" data-bed-id="${esc(bed.id)}">
+          <button type="button" class="beds-bed-head" data-action="map-select-bed" data-id="${esc(bed.id)}">
+            <strong>${esc(bed.name || t('map.bedFallback'))}</strong>
+            <span>${formatNumber(Number(bed.lengthM) || 0, 1)} × ${formatNumber(Number(bed.widthM) || 0, 1)} m · ${esc(t('map.plan.lineBadge', { count: lineCount }))}${Number(bed.mapLines) > 0 ? '' : ` · ${esc(t('map.beds.inferredLines'))}`}</span>
+          </button>
+          <div class="beds-lines">${lines.join('')}</div>
+        </article>
+      `;
+    }).join('');
+    return `
+      <section class="beds-parcel" data-parcel-id="${esc(parcel.id)}" style="--parcel-color:${esc(parcel.color || '#4f8a5b')}">
+        <header class="beds-parcel-head">
+          <span class="beds-parcel-dot" aria-hidden="true"></span>
+          <div>
+            <h3>${esc(parcel.name || t('map.parcelFallback'))}</h3>
+            <p>${esc(tc('units.bed', beds.length))} · ${esc(tc('units.planting', plantingCount))}</p>
+          </div>
+        </header>
+        <div class="beds-bed-list">${bedsHtml}</div>
+      </section>
+    `;
+  }).join('');
+  return `<div class="beds-grid">${parcelsHtml}</div>`;
+}
+
+function bedsPrintHtml(state, mapData, season, referenceDate) {
+  const farmName = state.settings.farmName || 'Surco';
+  const pageUrl = typeof location !== 'undefined' ? `${location.origin}${location.pathname}` : '';
+  return `
+    <section class="map-print map-print-beds" aria-hidden="true">
+      <header class="map-print-head">
+        <div>
+          <p class="map-print-farm">${esc(farmName)}</p>
+          <h1>${esc(t('map.mode.beds'))} · ${esc(t('map.title'))}</h1>
+        </div>
+        <p class="map-print-meta">${esc(t('map.legend.season', { season }))} · ${esc(t('map.date.viewing', { date: formatDate(referenceDate, { year: true }) }))}</p>
+      </header>
+      <p class="map-print-meta map-print-beds-note">${esc(t('map.beds.legend'))}</p>
+      <div class="map-print-beds-body">${bedsViewHtml(state, mapData)}</div>
+      <footer class="map-print-foot">
+        <span>Surco · v${esc(APP_VERSION)}</span>
+        <span>${esc(pageUrl)}</span>
+      </footer>
+    </section>
+  `;
+}
+
 export function renderMap(state, ui = {}) {
   const mode = readMapMode();
   const season = state.settings.season;
@@ -777,6 +857,7 @@ export function renderMap(state, ui = {}) {
   const referenceDate = mapData.referenceDate;
   const mapPlan = readMapPlan(state);
   const realMode = mode === 'real';
+  const bedsMode = mode === 'beds';
   const bgAdjust = Boolean(ui.map?.bgAdjust) && realMode;
   const polygonEdit = ui.map?.polygonEdit || null;
   const polygonParcel = polygonEdit ? state.parcels.find((parcel) => parcel.id === polygonEdit.parcelId) : null;
@@ -811,9 +892,13 @@ export function renderMap(state, ui = {}) {
   const pageActions = hasParcels
     ? `
       <div class="page-actions">
+        ${bedsMode ? `
+        <button type="button" class="btn btn-soft" data-action="print-map">${icon('print', 16)} ${esc(t('map.print.action'))}</button>
+        ` : `
         <button type="button" class="btn btn-soft" data-action="auto-layout-map">${icon('refresh', 16)} ${esc(t('map.reorganize'))}</button>
         <button type="button" class="btn btn-soft" data-action="print-map">${icon('print', 16)} ${esc(t('map.print.action'))}</button>
         <button type="button" class="btn btn-soft" data-action="open-map-plan">${icon('image', 16)} ${esc(t('map.plan.button'))}</button>
+        `}
         ${realMode ? `<button type="button" class="btn btn-soft" data-action="open-map-outlines">${icon('ruler', 16)} ${esc(t('map.real.outlines'))}</button>` : ''}
         <button type="button" class="btn btn-soft" data-action="new-planting">${icon('plus', 16)} ${esc(t('map.newPlanting'))}</button>
         <button type="button" class="btn btn-primary" data-action="new-parcel">${icon('plus', 16)} ${esc(t('map.newParcel'))}</button>
@@ -841,15 +926,19 @@ export function renderMap(state, ui = {}) {
           <button type="button" class="map-mode-btn ${mode === 'plan' ? 'is-active' : ''}" data-action="set-map-mode" data-mode="plan" aria-pressed="${mode === 'plan'}">${esc(t('map.mode.plan'))}</button>
           <button type="button" class="map-mode-btn ${mode === 'cards' ? 'is-active' : ''}" data-action="set-map-mode" data-mode="cards" aria-pressed="${mode === 'cards'}">${esc(t('map.mode.cards'))}</button>
           <button type="button" class="map-mode-btn ${mode === 'real' ? 'is-active' : ''}" data-action="set-map-mode" data-mode="real" aria-pressed="${mode === 'real'}">${esc(t('map.mode.real'))}</button>
+          <button type="button" class="map-mode-btn ${mode === 'beds' ? 'is-active' : ''}" data-action="set-map-mode" data-mode="beds" aria-pressed="${mode === 'beds'}">${esc(t('map.mode.beds'))}</button>
         </div>
         <div class="map-legend">
+          ${bedsMode ? `<span>${icon('sprout', 14)} ${esc(t('map.beds.legend'))}</span>` : `
           <span>${icon('grip', 14)} ${esc(t('map.legend.dragParcel'))}</span>
           <span>${icon('sprout', 14)} ${esc(t('map.legend.dragPlanting'))}</span>
+          `}
           <span>${icon('calendar', 14)} ${esc(t('map.legend.season', { season }))}</span>
           <span class="map-date-chip">${icon('clock', 14)} ${esc(t('map.date.viewing', { date: formatDate(referenceDate, { year: true }) }))}</span>
         </div>
         <div class="map-view-controls">
           <button type="button" class="map-layers-toggle ${layersOpen ? 'is-open' : ''} ${activeFilterCount ? 'is-active' : ''}" data-action="toggle-map-layers" aria-expanded="${layersOpen}" aria-controls="map-layers-panel">${icon('layers', 15)} ${esc(t('map.layers.toggle'))}${activeFilterCount ? `<span class="map-layers-count">${activeFilterCount}</span>` : ''}</button>
+          ${bedsMode ? '' : `
           <span class="map-legend-note">${esc(t('map.legend.save'))}</span>
           <div class="map-zoom" role="group" aria-label="${esc(t('map.zoom.aria'))}">
             <button type="button" class="map-zoom-btn" data-map-zoom-out aria-label="${esc(t('map.zoom.out'))}" title="${esc(t('map.zoom.out'))}">${icon('minus', 16)}</button>
@@ -857,6 +946,7 @@ export function renderMap(state, ui = {}) {
             <button type="button" class="map-zoom-btn" data-map-zoom-in aria-label="${esc(t('map.zoom.in'))}" title="${esc(t('map.zoom.in'))}">${icon('plus', 16)}</button>
             <button type="button" class="map-zoom-fit" data-map-zoom-fit title="${esc(t('map.zoom.help'))}">${icon('fit', 15)} ${esc(t('map.zoom.fit'))}</button>
           </div>
+          `}
         </div>
       </div>
       ${layersOpen ? mapLayersPanel(state, filters, activeFilterCount, referenceDate) : ''}
@@ -885,7 +975,13 @@ export function renderMap(state, ui = {}) {
           </div>
         </div>
       ` : ''}
-      ${mapData.parcels.length ? `
+      ${mapData.parcels.length ? (bedsMode ? `
+        <div class="map-workspace beds-workspace ${inspectorHtml ? 'has-inspector' : ''}">
+          ${bedsViewHtml(state, mapData)}
+          ${inspectorHtml}
+        </div>
+        ${inspectorHtml ? `<button type="button" class="map-inspector-backdrop" data-action="map-close-inspector" aria-label="${esc(t('map.inspector.close'))}" tabindex="-1"></button>` : ''}
+      ` : `
         <div class="map-workspace ${inspectorHtml ? 'has-inspector' : ''}">
           <div class="map-viewport" tabindex="0" aria-label="${esc(t('map.viewportAria'))}" title="${esc(t('map.zoom.help'))}">
             <div class="map-board ${realMode ? 'is-real' : ''}" style="width:${MAP_BOARD_WIDTH}px;height:${mapHeight}px">
@@ -900,7 +996,7 @@ export function renderMap(state, ui = {}) {
           ${inspectorHtml}
         </div>
         ${inspectorHtml ? `<button type="button" class="map-inspector-backdrop" data-action="map-close-inspector" aria-label="${esc(t('map.inspector.close'))}" tabindex="-1"></button>` : ''}
-      ` : `
+      `) : `
         <section class="empty-state card map-filter-empty">
           <div class="empty-icon">${icon('filter', 34)}</div>
           <h3>${esc(t('map.layers.noResultsTitle'))}</h3>
@@ -910,7 +1006,7 @@ export function renderMap(state, ui = {}) {
           </div>
         </section>
       `}
-      ${mapPrintHtml(state, mapData.parcels, season, mode, maxBedLength)}
+      ${bedsMode ? bedsPrintHtml(state, mapData, season, referenceDate) : mapPrintHtml(state, mapData.parcels, season, mode, maxBedLength)}
     ` : `
       <section class="empty-state card">
         <div class="empty-icon">${icon('map', 34)}</div>
