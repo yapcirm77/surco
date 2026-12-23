@@ -1607,7 +1607,7 @@
   "planting.noItineraries": "No hay itinerarios todavía. Puedes crearlos en la sección Itinerarios.",
   "planting.notesPlaceholder": "Observaciones de esta siembra...",
   "planting.nurseryHint": "Solo para plántulas hechas en casa.",
-  "planting.occupiedLinesHint": "Escribe los números de línea separados por comas o rangos: 1,4 o 1-2,4. Pueden ser líneas no consecutivas. Filas se actualiza con la cantidad elegida.",
+  "planting.occupiedLinesHint": "Escribe los números de línea separados por comas o rangos: 1,4 o 1-2,4. Pueden ser líneas no consecutivas. Filas y Líneas ocupadas se actualizan entre sí; al cambiar Filas se asigna una secuencia desde la primera línea.",
   "planting.occupiedLinesPlaceholder": "Ej.: 1,4 o 1-2,4",
   "planting.preview.choose": "Elige cultivo, bancal y fecha para ver las fechas calculadas.",
   "planting.preview.direct": "Siembra directa",

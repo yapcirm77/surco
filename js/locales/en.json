@@ -1607,7 +1607,7 @@
   "planting.noItineraries": "No itineraries yet. You can create them in the Itineraries section.",
   "planting.notesPlaceholder": "Notes about this planting...",
   "planting.nurseryHint": "Only for home-grown seedlings.",
-  "planting.occupiedLinesHint": "Enter the row numbers separated by commas or ranges: 1,4 or 1-2,4. Rows do not need to be consecutive. Rows updates to the number selected.",
+  "planting.occupiedLinesHint": "Enter row numbers separated by commas or ranges: 1,4 or 1-2,4. Rows do not need to be consecutive. Rows and Occupied lines stay in sync; changing Rows assigns a sequence starting at the first line.",
   "planting.occupiedLinesPlaceholder": "E.g.: 1,4 or 1-2,4",
   "planting.preview.choose": "Choose a crop, bed and date to see the calculated dates.",
   "planting.preview.direct": "Direct sowing",
