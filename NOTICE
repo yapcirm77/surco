@@ -3,3 +3,11 @@ Copyright (c) 2026 Yapci Rodríguez Martín
 
 Licencia: MIT. El texto completo está en LICENSE.
 Proyecto: https://huertomercadillo.es/agricultores/surco/
+
+Bibliotecas de terceros
+-----------------------
+
+SJCL 1.0.8 (Stanford JavaScript Crypto Library)
+Copyright (c) 2009-2015 Emily Stark, Mike Hamburg, Dan Boneh y colaboradores.
+Licencia BSD de 2 cláusulas. https://github.com/bitwiseshiftleft/sjcl
+Se usa como respaldo de PBKDF2-SHA256 y AES-GCM cuando WebCrypto no está disponible.

@@ -1,6 +1,6 @@
 /* Service worker de Surco: precache para funcionar sin conexión.
    Icono actualizado: bici-azada sobre cielo azul. */
-const CACHE_NAME = 'surco-v1.10.0-map-2-17';
+const CACHE_NAME = 'surco-v1.10.0-map-2-46';
 
 const ASSET_PATHS = [
   './',
@@ -42,6 +42,7 @@ const ASSET_PATHS = [
   './icons/crops/colinabo.svg',
   './icons/crops/curcuma.svg',
   './icons/crops/escarola.svg',
+  './icons/crops/esparrago.svg',
   './icons/crops/espinaca.svg',
   './icons/crops/fresa.svg',
   './icons/crops/girasol.svg',
@@ -90,6 +91,7 @@ const ASSET_PATHS = [
   './js/store.js',
   './js/sync.js',
   './js/utils.js',
+  './js/vendor/sjcl.js',
   './js/views/dashboard.js',
   './js/views/parcels.js',
   './js/views/map.js',
@@ -105,6 +107,10 @@ const ASSET_PATHS = [
   './js/views/sales.js',
   './js/views/climate.js',
   './js/views/costs.js',
+  './js/views/inventory.js',
+  './js/views/irrigation.js',
+  './js/views/scouting.js',
+  './js/views/purchases.js',
   './js/views/settings.js',
   './js/views/report.js',
 ];
