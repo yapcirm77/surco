@@ -281,6 +281,25 @@ function normalizeLineNumbers(value) {
   return [...new Set(value.map((item) => Math.round(Number(item))).filter((item) => Number.isInteger(item) && item >= 1 && item <= 200))].sort((a, b) => a - b);
 }
 
+function expandBedLinesForPlantings(state, bedId, plantings) {
+  const bed = state.beds.find((item) => item.id === bedId);
+  const declared = normalizeMapLines(bed?.mapLines);
+  if (!bed || !declared) return;
+  let maxUsed = declared;
+  for (const planting of plantings || []) {
+    if (!planting || planting.bedId !== bedId) continue;
+    const explicit = normalizeLineNumbers(planting.lineNumbers);
+    const lines = explicit.length
+      ? explicit
+      : Array.from(
+        { length: Math.max(1, Math.round(Number(planting.rows) || 1)) },
+        (_, index) => Math.max(1, Math.round(Number(planting.lineStart) || 1)) + index,
+      );
+    maxUsed = Math.max(maxUsed, ...lines);
+  }
+  if (maxUsed > declared) bed.mapLines = Math.min(200, maxUsed);
+}
+
 function normalizeBedLocation(locationType, structureName) {
   const type = ['tunnel', 'greenhouse'].includes(locationType) ? locationType : 'open';
   return {
@@ -705,11 +724,13 @@ export function savePlanting(input, existingId = null) {
         }
       }
       Object.assign(planting, payload);
+      expandBedLinesForPlantings(state, planting.bedId, [planting]);
       return planting;
     }
 
     const planting = { id: uid('planting'), ...payload };
     state.plantings.push(planting);
+    expandBedLinesForPlantings(state, planting.bedId, [planting]);
     return planting;
   });
 }
@@ -734,6 +755,7 @@ export function movePlanting(id, bedId) {
     if (!planting) throw new Error(t('errors.plantingMissing'));
     if (!bed) throw new Error(t('errors.targetBedMissing'));
     planting.bedId = bed.id;
+    expandBedLinesForPlantings(state, bed.id, [planting]);
     return planting;
   });
 }
@@ -745,6 +767,7 @@ export function batchMovePlantings(ids, bedId) {
     const plantings = selectedPlantings(state, ids);
     if (!plantings.length) throw new Error(t('errors.selectPlantings'));
     for (const planting of plantings) planting.bedId = bed.id;
+    expandBedLinesForPlantings(state, bed.id, plantings);
     return plantings.length;
   });
 }
@@ -869,6 +892,7 @@ export function createSuccession(sourceId, { intervalDays, repetitions, bedId } 
       copies.push(copy);
     }
     state.plantings.push(...copies);
+    expandBedLinesForPlantings(state, destination.id, copies);
     return { ids: copies.map((copy) => copy.id), successionId, count: copies.length };
   });
 }

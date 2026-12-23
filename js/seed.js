@@ -1551,6 +1551,28 @@ export function normalizeState(input) {
       bed.structureName = '';
     }
   }
+  // Repara bancales cuyo número de líneas declarado se quedó por debajo de
+  // las líneas realmente ocupadas por sus siembras. Si el bancal tiene una
+  // cabecera de una línea pero las fresas ocupan 1-3, debe mostrar las tres.
+  for (const bed of state.beds) {
+    const declared = Math.round(Number(bed.mapLines) || 0);
+    if (declared <= 0) continue;
+    let maxUsed = declared;
+    for (const planting of state.plantings) {
+      if (planting.bedId !== bed.id) continue;
+      const explicit = Array.isArray(planting.lineNumbers)
+        ? planting.lineNumbers.map(Number).filter((line) => Number.isInteger(line) && line >= 1 && line <= 200)
+        : [];
+      const lines = explicit.length
+        ? explicit
+        : Array.from(
+          { length: Math.max(1, Math.round(Number(planting.rows) || 1)) },
+          (_, index) => Math.max(1, Math.round(Number(planting.lineStart) || 1)) + index,
+        );
+      maxUsed = Math.max(maxUsed, ...lines);
+    }
+    if (maxUsed > declared) bed.mapLines = Math.min(200, maxUsed);
+  }
   const successionGroups = new Map();
   for (const planting of state.plantings) {
     if (!planting.successionId) continue;

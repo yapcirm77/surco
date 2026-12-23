@@ -2809,6 +2809,13 @@ function wirePlantingForm() {
     const lines = parsePlantingLineNumbers(lineNumbersInput.value);
     if (lines.length) rowsInput.value = String(lines.length);
   });
+  rowsInput.addEventListener('input', () => {
+    const count = Math.max(1, Math.min(200, Math.round(toNum(rowsInput.value, 1) || 1)));
+    const currentLines = parsePlantingLineNumbers(lineNumbersInput.value);
+    const firstLine = currentLines[0] || 1;
+    const lines = Array.from({ length: count }, (_, index) => firstLine + index).filter((line) => line <= 200);
+    lineNumbersInput.value = formatPlantingLineNumbers(lines);
+  });
   form.addEventListener('input', (event) => {
     if (['pf-crop', 'pf-bed', 'pf-variety', 'pf-start'].includes(event.target.id)) return;
     updatePreview();
