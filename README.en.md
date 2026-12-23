@@ -18,7 +18,7 @@
 
 It is inspired by the philosophy of **QROP** and **Brinjel**, free tools created by and for horticulturists, but it is an independent and original development.
 
-![Season summary](docs/dashboard.png)
+![Season summary](https://huertomercadillo.es/agricultores/surco/docs/pdf-src/captures/desktop-dashboard.png)
 
 ## What's included
 
@@ -114,59 +114,59 @@ It is inspired by the philosophy of **QROP** and **Brinjel**, free tools created
 
 | Crop plan (desktop) | Crop plan (mobile) |
 | --- | --- |
-| ![Plan Schedule](docs/plan.png) | ![Mobile plan](docs/plan-movil.png) |
+| ![Plan Schedule](https://huertomercadillo.es/agricultores/surco/docs/pdf-src/captures/desktop-plan-timeline.png) | ![Mobile plan](https://huertomercadillo.es/agricultores/surco/docs/pdf-src/captures/mobile-plan.png) |
 
 | Batch editing | Duplicate season |
 | --- | --- |
-| ![Batch Edit](docs/plan-lote.png) | ![Duplicate season](docs/duplicar-temporada.png) |
+| ![Batch Edit](https://huertomercadillo.es/agricultores/surco/docs/pdf-src/captures/desktop-plan-batch.png) | ![Duplicate season](https://huertomercadillo.es/agricultores/surco/docs/pdf-src/captures/desktop-duplicate-season.png) |
 
 | Welcome | Startup Wizard |
 | --- | --- |
-| ![Surco Welcome](docs/onboarding.png) | ![Surco Startup Wizard](docs/onboarding-paso.png) |
+| ![Surco Welcome](https://huertomercadillo.es/agricultores/surco/docs/pdf-src/captures/desktop-onboarding.png) | ![Surco Startup Wizard](https://huertomercadillo.es/agricultores/surco/docs/pdf-src/captures/desktop-onboarding-step.png) |
 
 | Season report | Report graphics |
 | --- | --- |
-| ![Season Report](docs/informe.png) | ![Report Charts](docs/informe-graficos.png) |
+| ![Season Report](https://huertomercadillo.es/agricultores/surco/docs/pdf-src/captures/desktop-report.png) | ![Report Charts](https://huertomercadillo.es/agricultores/surco/docs/pdf-src/captures/desktop-report-charts.png) |
 
 | Rest and green fertilisers | Crop associations |
 | --- | --- |
-| ![Rest and green fertilisers](docs/soil.png) | ![Crop associations](docs/associations.png) |
+| ![Rest and green fertilisers](https://huertomercadillo.es/agricultores/surco/docs/pdf-src/captures/desktop-soil.png) | ![Crop associations](https://huertomercadillo.es/agricultores/surco/docs/pdf-src/captures/desktop-associations.png) |
 
 | Sunshine on the map | Keyboard Help |
 | --- | --- |
-| ![Sunshine on the map](docs/map.png) | ![Keyboard Help](docs/ayuda-teclado.png) |
+| ![Sunshine on the map](https://huertomercadillo.es/agricultores/surco/docs/pdf-src/captures/desktop-map.png) | ![Keyboard Help](https://huertomercadillo.es/agricultores/surco/docs/pdf-src/captures/desktop-keyboard-help.png) |
 
 | Seeds and seedlings (desktop) | Seeds and seedlings (mobile) |
 | --- | --- |
-| ![Seeds and seedlings](docs/semillas.png) | ![Seeds and seedlings on mobile](docs/semillas-movil.png) |
+| ![Seeds and seedlings](https://huertomercadillo.es/agricultores/surco/docs/pdf-src/captures/desktop-seeds.png) | ![Seeds and seedlings on mobile](https://huertomercadillo.es/agricultores/surco/docs/pdf-src/captures/mobile-seeds.png) |
 
 | Royal nursery and stock | Seeds to buy |
 | --- | --- |
-| ![Recorded nursery and stock](docs/semillas-stock.png) | ![Seeds to buy](docs/semillas-listas.png) |
+| ![Recorded nursery and stock](https://huertomercadillo.es/agricultores/surco/docs/pdf-src/captures/desktop-seeds-stock.png) | ![Seeds to buy](https://huertomercadillo.es/agricultores/surco/docs/pdf-src/captures/desktop-seeds-lists.png) |
 
 | Tasks (desktop) | Tasks (mobile) |
 | --- | --- |
-| ![Tasks](docs/tareas.png) | ![Mobile Tasks](docs/tareas-movil.png) |
+| ![Tasks](https://huertomercadillo.es/agricultores/surco/docs/pdf-src/captures/desktop-tasks.png) | ![Mobile Tasks](https://huertomercadillo.es/agricultores/surco/docs/pdf-src/captures/mobile-tasks.png) |
 
 | Copies and synchronization | Settings (mobile) |
 | --- | --- |
-| ![Copy and sync](docs/ajustes-sincronizacion.png) | ![Mobile settings](docs/ajustes-movil.png) |
+| ![Copy and sync](https://huertomercadillo.es/agricultores/surco/docs/pdf-src/captures/desktop-settings-cloud.png) | ![Mobile settings](https://huertomercadillo.es/agricultores/surco/docs/pdf-src/captures/mobile-settings.png) |
 
 | Itineraries (desktop) | Itineraries (mobile) |
 | --- | --- |
-| ![Itineraries](docs/itinerarios.png) | ![Mobile Itineraries](docs/itinerarios-movil.png) |
+| ![Itineraries](https://huertomercadillo.es/agricultores/surco/docs/pdf-src/captures/desktop-itineraries.png) | ![Mobile Itineraries](https://huertomercadillo.es/agricultores/surco/docs/pdf-src/captures/mobile-itineraries.png) |
 
 | Notebook (desktop) | Notebook (mobile) |
 | --- | --- |
-| ![Notebook](docs/cuaderno.png) | ![Notebook on mobile](docs/cuaderno-movil.png) |
+| ![Notebook](https://huertomercadillo.es/agricultores/surco/docs/pdf-src/captures/desktop-notebook.png) | ![Notebook on mobile](https://huertomercadillo.es/agricultores/surco/docs/pdf-src/captures/mobile-notebook.png) |
 
 | Field Map (Desktop) | Field Map (Mobile) |
 | --- | --- |
-| ![Field Map](docs/map.png) | ![Field map on mobile](docs/map-movil.png) |
+| ![Field Map](https://huertomercadillo.es/agricultores/surco/docs/pdf-src/captures/desktop-map.png) | ![Field map on mobile](https://huertomercadillo.es/agricultores/surco/docs/pdf-src/captures/mobile-map.png) |
 
 | Labour and costs (desktop) | Labour and costs (mobile) |
 | --- | --- |
-| ![Labour and costs](docs/costes.png) | ![Labour and mobile costs](docs/costes-movil.png) |
+| ![Labour and costs](https://huertomercadillo.es/agricultores/surco/docs/pdf-src/captures/desktop-costs.png) | ![Labour and mobile costs](https://huertomercadillo.es/agricultores/surco/docs/pdf-src/captures/mobile-costs.png) |
 
 ## PDF Documentation
 
