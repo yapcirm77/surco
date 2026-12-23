@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="80 100 240 250">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="38%" r="72%">
+      <stop offset="0" stop-color="#fffdf7"/>
+      <stop offset="1" stop-color="#eee6d4"/>
+    </radialGradient>
+    <linearGradient id="stalk" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#91bd5e"/>
+      <stop offset="1" stop-color="#4f813b"/>
+    </linearGradient>
+  </defs>
+  <g fill="none" stroke-linecap="round">
+    <path d="M178 322C176 262 168 208 174 164" stroke="#487637" stroke-width="31"/>
+    <path d="M204 326C204 260 204 190 204 131" stroke="#487637" stroke-width="33"/>
+    <path d="M233 320C236 260 243 210 237 170" stroke="#487637" stroke-width="30"/>
+    <path d="M178 320C176 260 168 208 174 164" stroke="url(#stalk)" stroke-width="24"/>
+    <path d="M204 324C204 260 204 190 204 131" stroke="#79aa51" stroke-width="26"/>
+    <path d="M233 318C236 260 243 210 237 170" stroke="url(#stalk)" stroke-width="23"/>
+    <g fill="#3f6b32" stroke="none">
+      <path d="M174 157c-14 12-16 24-6 31 10-3 16-11 18-23Z"/>
+      <path d="M204 122c-15 11-18 24-8 33 11-3 18-12 21-26Z"/>
+      <path d="M237 161c-13 10-17 21-9 29 10-3 17-10 20-21Z"/>
+    </g>
+    <g stroke="#3f6b32" stroke-width="3" opacity=".7">
+      <path d="M171 204c10 3 18 0 24-8"/>
+      <path d="M173 227c10 3 18 0 24-8"/>
+      <path d="M195 189c11 4 21 0 28-10"/>
+      <path d="M196 214c11 4 21 0 28-10"/>
+      <path d="M230 207c9 2 15-1 20-8"/>
+      <path d="M231 228c9 2 15-1 20-8"/>
+    </g>
+    <path d="M161 280c28 10 62 11 91 0" stroke="#b7a17b" stroke-width="5" opacity=".55"/>
+  </g>
+</svg>
