@@ -178,6 +178,31 @@ test('normalizar estado añade cúrcuma y achicoria a un catálogo de la versió
   assert.equal(state.crops.filter((crop) => crop.id === 'pina').length, 1);
 });
 
+test('normalizar estado añade espárrago a un catálogo de la versión 8', () => {
+  const base = createInitialState({ demo: false });
+  const crops = base.crops.filter((crop) => crop.id !== 'esparrago');
+  const imported = {
+    version: 1,
+    catalogVersion: 8,
+    settings: { farmName: 'Mi huerto', rotationYears: 3, season: 2031 },
+    crops,
+    varieties: [],
+    plantings: [],
+  };
+  const state = normalizeState(imported);
+  const asparagus = state.crops.find((crop) => crop.id === 'esparrago');
+  assert.equal(state.catalogVersion, CATALOG_VERSION);
+  assert.ok(asparagus);
+  assert.equal(asparagus.name, 'Espárrago');
+  assert.equal(asparagus.family, 'Asparagáceas');
+  assert.equal(asparagus.iconFile, 'icons/crops/esparrago.svg');
+  assert.equal(asparagus.daysToHarvest, 730);
+  assert.equal(asparagus.salePrice, 5);
+  assert.equal(asparagus.seedsPerGram, 25);
+  assert.equal(state.crops.length, crops.length + 1);
+  assert.equal(state.crops.filter((crop) => crop.id === 'esparrago').length, 1);
+});
+
 test('normalizar estado actualiza los iconos antiguos de cultivos del catálogo', () => {
   const base = createInitialState({ demo: false });
   const lechuga = base.crops.find((crop) => crop.id === 'lechuga');

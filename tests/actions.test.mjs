@@ -1115,3 +1115,48 @@ test('sincroniza el puente local de Huerto Mercadillo y reconcilia anulaciones',
   assert.equal(store.getState().sales.length, 1);
   assert.equal(store.getState().sales[0].ticketNumber, 'FAC-10');
 });
+
+test('deduplica ventas con el mismo sourceId al normalizar y fusionar dispositivos', () => {
+  fresh();
+  const base = store.getState();
+  const line = {
+    source: 'huerto-mercadillo', sourceId: 'hm:doc-21:l1',
+    ticketId: 'doc-21', ticketNumber: 'FAC-793-2026-0005', date: '2026-12-21', season: 2026,
+    productId: 'p1', productName: 'Fresa', productKey: 'fresa', quantity: 3, unit: 'kg', unitPrice: 9.5, total: 28.5,
+    paymentMethod: 'efectivo', paymentLabel: 'Efectivo', clientName: 'MILENRAMA Herbario',
+    sourceChannel: 'bridge', importedAt: '2026-12-21T10:00:00.000Z', cropId: null, varietyId: null,
+  };
+  const original = {
+    ...structuredClone(base),
+    sales: [
+      { ...line, id: 'sale-z' },
+      { ...line, id: 'sale-a', sourceChannel: 'backup', cropId: 'fresa' },
+    ],
+    saleMappings: {},
+    syncMeta: {},
+    syncTombstones: {},
+  };
+  const deduped = store.replaceState(structuredClone(original));
+  assert.equal(deduped.sales.length, 1);
+  assert.equal(deduped.sales[0].id, 'sale-a');
+  assert.equal(deduped.sales[0].cropId, 'fresa');
+  assert.equal(deduped.sales[0].sourceChannel, 'bridge');
+  assert.ok(deduped.syncTombstones.sales['sale-z']);
+  assert.equal(deduped.syncMeta.sales['sale-z'], undefined);
+
+  // La copia remota antigua aún trae las dos ventas: la fusión debe conservar
+  // una sola y propagar la lápida al siguiente archivo que se suba.
+  const merged = actions.mergeSyncState(structuredClone(original));
+  assert.equal(merged.sales.length, 1);
+  assert.equal(merged.sales[0].id, 'sale-a');
+  assert.ok(merged.syncTombstones.sales['sale-z']);
+
+  // Dos líneas realmente distintas de la misma factura siguen siendo dos ventas.
+  const legit = store.replaceState({
+    ...structuredClone(base), sales: [
+      { ...line, id: 'sale-a', sourceId: 'hm:doc-21:l1' },
+      { ...line, id: 'sale-b', sourceId: 'hm:doc-21:l2' },
+    ], syncMeta: {}, syncTombstones: {},
+  });
+  assert.equal(legit.sales.length, 2);
+});
