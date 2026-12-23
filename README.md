@@ -2,11 +2,18 @@
 
 **English:** [README.en.md](README.en.md)
 
-**Surco** es una aplicación web instalable (PWA) en español e inglés para planificar un huerto o una pequeña finca de hortalizas: parcelas y bancales, mapa de campo, cultivos y variedades, siembras, semillas y plantones, semillero real, stock de semillas, cosechas reales, ventas de Huerto Mercadillo, clima local, mano de obra y costes, edición por lotes, exportaciones CSV/PDF, duplicado de temporada, tareas repetibles, copias automáticas, notas con fotos, rotaciones y tareas. Funciona sin conexión, guarda todos los datos en el propio dispositivo y puede leer las ventas de Huerto Mercadillo mediante una conexión local en el mismo navegador.
+**Surco** es una aplicación web instalable (PWA), en español e inglés, para planificar un huerto o una pequeña finca de hortalizas. Reúne parcelas y bancales, estructuras, mapa de campo, catálogo y variedades, siembras y sucesiones, tareas y carga laboral, semilleros y semillas, cosechas, ventas de Huerto Mercadillo, costes y rentabilidad, informe y analítica de temporada, clima, cuaderno, insumos, riego, sanidad vegetal y compras. Funciona sin conexión, guarda los datos en el dispositivo y puede sincronizarlos de forma cifrada con **Nube Surco** o WebDAV opcional.
 
-**Estado:** proyecto en evolución continua; se actualiza con mejoras y funciones nuevas.
+**Estado:** proyecto en evolución continua. Versión publicada: **Surco 1.10.0**.
 
-**Última actualización:** reducción de las asociaciones a 5 ejemplos representativos con comentario y lista plegable, con migración para estados existentes; el agricultor puede añadir, editar o eliminar sus propias asociaciones. Se mantiene la revisión del Excel de rotaciones en la documentación. El arrastre de siembras en el **Mapa de campo** con dedo o cursor en iPad ya no se queda atascado ni deja el indicador de arrastre visible; el formulario de siembra en iPad ya no se cierra al pulsar **Intro** en Filas u otro campo numérico; eliminación de parcelas directamente desde la cabecera del mapa, con confirmación y retirada de sus bancales y siembras, y botón **Nueva parcela** en el propio mapa; conexión local con Huerto Mercadillo para recibir sus facturas simplificadas y normales y los productos en el mismo navegador, con actualización y retirada de ventas anuladas; nueva sección **Clima** con perfil manual u Open-Meteo, heladas históricas, previsión de siete días, avisos y ventanas de cultivo; sincronización WebDAV compartida entre varios dispositivos o personas, con fusión por entidad, borrados y sincronización automática; y PWA móvil con barra inferior de cinco accesos, menú **Más**, formularios en hoja inferior, áreas seguras y campos de 16 px. Se mantiene la importación de la copia JSON de Huerto Mercadillo y la suma de ingresos al informe de temporada.
+**Última actualización (diciembre de 2026):**
+- **Nube Surco:** sincronización cifrada entre dispositivos con código y frase de cifrado, sin configurar servidores; fusión por entidad, revisión optimista y respaldo SJCL cuando WebCrypto no está disponible.
+- **Ventas de Huerto Mercadillo:** conexión local en el mismo navegador, entrega por portapapeles en iPad cuando las apps están aisladas, deduplicación de ventas por `sourceId` y sincronización de su estado entre dispositivos.
+- **Mapa:** vistas Plano, Tarjetas, Real y Bancales alineadas con Capas y filtros, zoom y capas agronómicas; Mapa está en la barra inferior fija de tablets.
+- **Planificación:** sucesiones automáticas enlazadas, carga semanal con previsión de cuatro semanas, estructuras reales, comparativa entre temporadas y previsto frente a real.
+- **Gestión:** insumos y existencias, riego, plagas y enfermedades, planificación de compras y cuaderno con notas y fotos vinculadas a siembras, bancales y tareas.
+- **Acceso:** modo consulta local para equipos compartidos.
+- **Documentación:** manuales en español e inglés actualizados y con capturas de la interfaz actual.
 
 Está inspirada en la filosofía de **QROP** y **Brinjel**, herramientas libres creadas por y para horticultores, pero es un desarrollo independiente y original.
 
@@ -16,9 +23,9 @@ Está inspirada en la filosofía de **QROP** y **Brinjel**, herramientas libres 
 
 - **Resumen de temporada**: superficie planificada, cultivos, tareas pendientes, próximas cosechas, reparto por familias y alertas de rotación.
 - **Arranque guiado**: primera bienvenida con elección explícita entre datos de ejemplo o huerto vacío; asistente de tres pasos con nombre del huerto, primera parcela/bancal y primera siembra.
-- **Parcelas y bancales**: parcelas con color y notas; bancales con largo, ancho y superficie calculada, creación por lotes de bancales iguales, copia rápida de un bancal y lista de bancales plegable por parcela.
+- **Parcelas y bancales**: parcelas con color y notas; bancales con largo, ancho y superficie calculada; estructuras reales de túnel o invernadero con alta, edición, borrado y notas; asociación de bancales a estructuras, agrupación por ubicación y filtro por estructura o exterior en el plan; creación por lotes de bancales iguales, copia rápida y lista agrupada por ubicación.
 - **Mapa de campo**: tablero visual con las parcelas colocadas por posición; arrastra las parcelas desde el asa, mueve las siembras entre bancales, edita o elimina una parcela desde su cabecera y crea parcelas o siembras desde el propio mapa. Incluye reorganización automática en cuadrícula, zoom, paneo, ajustar a pantalla, rueda con Ctrl, pinza táctil, atajos de teclado y vista recordada en el dispositivo. El modo **Plano** dibuja los bancales a escala, con un tramo por siembra, huecos libres, aviso de exceso y orientación horizontal o vertical configurable. El inspector lateral (hoja inferior en pantalla estrecha) permite consultar la ocupación, añadir siembras en el bancal, editar, mover bancales o siembras, duplicar, ver tareas y deshacer los movimientos. En las camas de cultivos intercalados, la opción **Cama mixta** mantiene el largo real y calcula la ocupación con la siembra más larga en vez de sumar todas. El panel **Capas y filtros** permite ocultar siembras, descansos o bancales vacíos y filtrar por familia, cultivo, estado y parcela; las preferencias se recuerdan. **Imprimir mapa** genera una hoja A4 horizontal con cabecera, leyenda y pie. La **capa agronómica** muestra por bancal avisos de rotación, tareas pendientes, próxima cosecha y cosechas registradas; «Solo lo que necesita atención» reúne los bancales con conflicto de rotación, tareas vencidas o próximas, o cosecha activa o inminente. La ocupación se calcula a una fecha de referencia (por defecto la próxima cosecha) y tiene en cuenta las líneas de la cama: número total de líneas en el bancal × largo × filas de cada siembra. El **modo Real** muestra una foto aérea o plano sin deformar, con fondo ajustable (arrastrar, escalar, girar), opacidad, escala en metros, norte y contornos poligonales con etiquetas por parcela. La vista **Bancales** dibuja cada parcela como canteros marrones translúcidos con las líneas numeradas y los iconos de los cultivos activos a la fecha; el formulario de siembra incluye **Líneas ocupadas** para elegir líneas cualesquiera (por ejemplo 1,4) y la vista también se imprime. En **Cama mixta**, cada línea alterna los cultivos activos asignados a esa línea. La cuadrícula ocupa todo el marco del mapa y permanece fija al mover parcelas; el zoom y el paneo se conservan al girar o reabrir el iPad, guardando el nuevo tamaño del marco sin aumentar la imagen. En tabletas Ajustes pasa a una columna y los campos evitan el zoom automático de Safari.
-- **Catálogo editable**: 59 cultivos de ejemplo con iconos ilustrados propios, familia botánica, días de semillero, días hasta cosecha, duración de cosecha, marco de plantación, rendimiento estimado, precio de venta orientativo y datos de semillas (semillas por gramo, semillas por golpe, reserva, celdas por bandeja y pérdida de semillero); 21 variedades. Al actualizar la app, incorpora automáticamente los cultivos y variedades nuevos sin sobrescribir los editados. Incluye 5 asociaciones de ejemplo con comentario y el agricultor puede añadir las suyas.
+- **Catálogo editable**: 60 cultivos de ejemplo con iconos ilustrados propios, familia botánica, días de semillero, días hasta cosecha, duración de cosecha, marco de plantación, rendimiento estimado, precio de venta orientativo y datos de semillas (semillas por gramo, semillas por golpe, reserva, celdas por bandeja y pérdida de semillero); 21 variedades. Al actualizar la app, incorpora automáticamente los cultivos y variedades nuevos sin sobrescribir los editados. Incluye 5 asociaciones de ejemplo con comentario y el agricultor puede añadir las suyas.
 - **Plan de cultivos**:
   - cronograma anual con barras de semillero, crecimiento y cosecha;
   - vista de lista en tabla (escritorio) y tarjetas (móvil);
@@ -28,6 +35,8 @@ Está inspirada en la filosofía de **QROP** y **Brinjel**, herramientas libres 
   - plantas, superficie y rendimiento estimados;
   - duplicar, editar y eliminar siembras;
   - selección y edición por lotes: mover a bancal, cambiar temporada, desplazar fechas y eliminar;
+- duplicar varias siembras seleccionadas y reordenar el plan arrastrando una siembra o un bloque seleccionado;
+- crear sucesiones de siembra automáticas con intervalo, repeticiones, insignias i/N, ampliación de la cadena, botón × para quitar una siembra y limpieza automática de sucesiones huérfanas;
   - exportar CSV del plan filtrado, imprimir o guardar en PDF y duplicar la temporada completa;
   - búsqueda y filtro por parcela.
 - **Semillas y plantones**: listas generadas a partir de las siembras de la temporada:
@@ -42,13 +51,14 @@ Está inspirada en la filosofía de **QROP** y **Brinjel**, herramientas libres 
   - resumen de kilos, tiempo total y cosechas por cultivo;
   - comparación del rendimiento real con el estimado de cada siembra;
   - filtro por temporada activa o historial completo, búsqueda, edición, borrado, **Exportar CSV** e **Imprimir / PDF**.
-- **Ventas de Huerto Mercadillo**: conexión local con Huerto Mercadillo en el mismo dispositivo (facturas simplificadas y normales, productos, actualización y retirada de anulados) e importación de la copia JSON; asignación de productos a cultivos y variedades, resumen por factura, producto, cultivo, mes y forma de pago, y suma de ingresos en el informe de temporada.
+- **Ventas de Huerto Mercadillo**: conexión local con Huerto Mercadillo en el mismo dispositivo (facturas simplificadas y normales, productos, actualización y retirada de anulados) e importación de la copia JSON; en iPad, si las apps están instaladas por separado, el botón copia las ventas para pegarlas en Surco. Incluye asignación de productos a cultivos y variedades, resumen por factura, producto, cultivo, mes y forma de pago, deduplicación por `sourceId`, suma de ingresos en el informe de temporada y estado conectado persistente tras pegar.
 - **Cuaderno**:
-  - notas fechadas con título, texto, vínculo opcional a una siembra y foto opcional;
+  - notas fechadas con título, texto, vínculo opcional a una siembra, un bancal y una tarea, y foto opcional;
   - compresión automática de la foto y visor ampliado;
-  - búsqueda por título, texto, siembra o fecha y filtro por notas con o sin foto;
+  - búsqueda por título, texto, siembra, bancal, tarea o fecha y filtro por notas con o sin foto;
   - edición y borrado; las notas de una siembra eliminada se conservan como notas históricas;
-   - las fotos se guardan en IndexedDB y las copias JSON incluyen las notas y las fotos.
+   - las fotos se guardan en IndexedDB y las copias JSON incluyen las notas y las fotos;
+- las notas y fotos se pueden vincular a una siembra, un bancal y una tarea, y se pueden buscar por esos nombres.
 - **Mano de obra y costes**:
   - labores con fecha, descripción, vínculo opcional a una siembra, minutos y tarifa horaria propia;
   - gastos con categoría, descripción, importe y vínculo opcional a una siembra;
@@ -59,6 +69,14 @@ Está inspirada en la filosofía de **QROP** y **Brinjel**, herramientas libres 
   - ingresos, margen bruto y rentabilidad por cultivo y bancal;
   - las labores y costes de una siembra eliminada se conservan como históricos.
 - **Informe de temporada**: gráficos de rendimiento, coste por cultivo, evolución mensual de cosechas y tareas completadas; tablas de plan, cosechas, costes, notas y rentabilidad; impresión o PDF único con todos los datos de la temporada.
+- **Gráficos de evolución mensual**: rendimiento cosechado, ventas, costes y tareas planificadas frente a completadas, con tooltips y cambio de temporada.
+- **Analítica avanzada**: comparativa entre temporadas de rendimiento, ingresos, costes, margen y tareas; previsto frente a real en rendimiento, ingresos, tareas y horas, con porcentaje de cumplimiento y exportación CSV independiente.
+- **Nube Surco**: sincronización integrada con código y frase de cifrado, sin WebDAV; el Worker de Cloudflare guarda solo un bloque AES-GCM y la revisión, y Surco fusiona por entidad con sincronización manual o automática.
+- **Acceso y colaboración local**: modo consulta para bloquear cambios accidentales en equipos compartidos, con aviso visible, lectura, exportación e impresión disponibles; se guarda solo en el dispositivo.
+- **Insumos y existencias**: fertilizantes, fitosanitarios, sustratos y otros materiales con stock, stock mínimo, coste, proveedor, caducidad, avisos y filtros.
+- **Riego**: historial de riegos por fecha, parcela, bancal y método, con duración, litros, medias, búsqueda, filtros y avisos de consumo.
+- **Plagas y enfermedades**: observaciones de plagas, enfermedades, malas hierbas y fauna beneficiosa con gravedad, estado, seguimiento y filtros.
+- **Planificación de compras**: lista de semillas, plantones, insumos y materiales con cantidad, proveedor, precio, prioridad, estado, presupuesto y sugerencias automáticas por stock bajo.
 - **Calendario mensual** con semilleros, siembras, trasplantes, plantaciones, cosechas y tareas; filtros por parcela y tipo; detalle al pulsar un día.
 - **Clima local**:
   - perfil con Open-Meteo o con fechas introducidas a mano;
@@ -77,6 +95,7 @@ Está inspirada en la filosofía de **QROP** y **Brinjel**, herramientas libres 
   - repetición diaria, semanal, quincenal o mensual, con fecha límite opcional;
   - posponer un día o una semana, fechas de realización visibles y filtros de hoy, atrasadas y próximos 7 días;
   - exportación de tareas pendientes a `.ics` para el calendario del móvil;
+  - **Carga semanal**: equipo de personas con capacidad semanal, horas estimadas por tarea, horas por defecto editables, previsión automática de cuatro semanas, comparación de horas previstas y reales, totales diarios y semanales por persona, aviso de sobrecarga y arrastre de tareas entre días.
   - edición y borrado de tareas manuales.
 - **Itinerarios y tareas personalizadas**:
   - plantillas de tareas con un hito de la siembra y un desplazamiento de días antes o después;
@@ -85,11 +104,11 @@ Está inspirada en la filosofía de **QROP** y **Brinjel**, herramientas libres 
   - las fechas se recalculan automáticamente si cambia la siembra o el itinerario;
   - creación, edición, duplicado y borrado de itinerarios y tareas;
   - las tareas generadas aparecen en Tareas, en el calendario y en el resumen.
-- **Ajustes**: nombre de la finca, años mínimos antes de repetir familia, instalación de la app, exportación/importación de copia JSON, copias automáticas locales con restauración, solicitud de almacenamiento persistente, sincronización WebDAV; en escritorio se organiza en dos columnas equilibradas y en tabletas o móvil en una sola cifrada opcional y compartida, restauración de datos de ejemplo y vaciado de la planificación.
+- **Ajustes**: nombre de la finca, años mínimos antes de repetir familia, tarifa horaria e idioma; instalación de la app, exportación/importación de copia JSON, copias automáticas locales con restauración, almacenamiento persistente, **Nube Surco** con código y frase, WebDAV opcional, restauración de datos de ejemplo, vaciado de la planificación y **Permisos de este dispositivo** con modo consulta local.
 - **PWA**: manifest, iconos, service worker, instalación desde el navegador, uso sin conexión, botón **Actualizar app** y atajos a Plan, Tareas, Ventas, Cosechas y Clima.
-- **Responsive**: escritorio con barra lateral; móvil con menú desplegable, barra inferior de cinco accesos, botón **Más**, formularios en hoja inferior, áreas seguras y controles táctiles más grandes.
+- **Responsive**: escritorio con barra lateral; tablets y móvil con menú desplegable, barra inferior fija de seis accesos —Inicio, Plan, Calendario, Tareas, Mapa y Más—, formularios en hoja inferior, áreas seguras y controles táctiles más grandes.
 - **Accesibilidad y teclado**: foco visible, diálogos con foco atrapado, reducción de movimiento, ayuda con `?` y atajos `Alt+1`–`Alt+6`, `Alt+N` y `Alt+T`.
-- **Todo local por defecto**: no hay backend ni cuentas; la sincronización WebDAV es opcional y se configura con un servidor propio. Varias personas pueden compartir la misma URL y frase; la fusión es por entidad y los borrados se propagan. El clima solo usa Open-Meteo cuando el usuario busca un municipio o actualiza la previsión. La conexión con Huerto Mercadillo es local y no sale del navegador.
+- **Control local por defecto**: no hay cuentas ni servidor obligatorio; los datos viven en el navegador. **Nube Surco** es opcional y solo almacena un bloque cifrado con AES-GCM y su revisión; WebDAV sigue disponible como alternativa. Varias personas pueden compartir la misma nube o URL y frase; la fusión es por entidad y los borrados se propagan. El clima solo usa Open-Meteo cuando el usuario busca un municipio o actualiza la previsión. La conexión local con Huerto Mercadillo no sale del navegador.
 - **Licencia**: MIT. El texto completo está en [`LICENSE`](LICENSE).
 
 | Plan de cultivos (escritorio) | Plan de cultivos (móvil) |
