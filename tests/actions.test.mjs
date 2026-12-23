@@ -1160,3 +1160,24 @@ test('deduplica ventas con el mismo sourceId al normalizar y fusionar dispositiv
   });
   assert.equal(legit.sales.length, 2);
 });
+
+test('amplía las líneas del bancal cuando una siembra ocupa más líneas de las declaradas', () => {
+  fresh();
+  const parcel = actions.addParcel({ name: 'Huerto naranjos', color: '#4f8a5b', notes: '' });
+  const bed = actions.addBed({ parcelId: parcel.id, name: 'Bancal 16', lengthM: 15, widthM: 1.2, notes: '', mapLines: 1 });
+  const planting = actions.savePlanting({
+    cropId: 'fresa', bedId: bed.id, season: 2030, sowDate: '2030-03-01', lengthM: 15,
+    rows: 3, lineStart: 1, lineNumbers: [1, 2, 3], startType: 'direct', daysNursery: 0,
+    daysToHarvest: 90, harvestDays: 60, notes: '',
+  });
+  assert.equal(planting.rows, 3);
+  assert.deepEqual(planting.lineNumbers, [1, 2, 3]);
+  assert.equal(store.getState().beds.find((item) => item.id === bed.id).mapLines, 3);
+
+  // Un estado antiguo guardado con el bancal a 1 línea debe repararse al cargar.
+  const legacy = structuredClone(store.getState());
+  legacy.beds.find((item) => item.id === bed.id).mapLines = 1;
+  const repaired = store.replaceState(legacy);
+  assert.equal(repaired.beds.find((item) => item.id === bed.id).mapLines, 3);
+  assert.deepEqual(repaired.plantings.find((item) => item.id === planting.id).lineNumbers, [1, 2, 3]);
+});
