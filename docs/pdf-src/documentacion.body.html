@@ -14,8 +14,8 @@
     <div class="toc" id="toc"></div>
     <div class="quick-facts">
       <div><span>Entrega</span><strong>Surco 1.10.0 · PWA offline</strong></div>
-  <div><span>Interfaz</span><strong>17 secciones · escritorio y móvil</strong></div>
-  <div><span>Catálogo</span><strong>59 cultivos y 21 variedades de ejemplo</strong></div>
+  <div><span>Interfaz</span><strong>21 secciones · escritorio y móvil</strong></div>
+  <div><span>Catálogo</span><strong>60 cultivos y 21 variedades de ejemplo</strong></div>
       <div><span>Calidad</span><strong>120 pruebas unitarias + pruebas de navegador</strong></div>
       <div><span>Estado</span><strong>En evolución continua</strong></div>
       <div><span>Licencia</span><strong>MIT · © 2026 Yapci Rodríguez Martín</strong></div>
@@ -46,7 +46,7 @@
   <div class="two-col">
     <div class="mini-card">
       <h3>Local y sin cuentas</h3>
-      <p>Los datos viven en el navegador. No hay registro, servidor de datos ni envío de información personal. La copia de seguridad es un archivo JSON que el usuario controla.</p>
+      <p>Los datos viven en el navegador. No hay registro ni cuentas y, por defecto, no se envía información. Las conexiones opcionales con Open-Meteo o Nube Surco solo se usan si el usuario las activa; el Worker de Nube Surco recibe únicamente un bloque cifrado con AES-GCM. La copia JSON sigue bajo control del usuario.</p>
     </div>
     <div class="mini-card">
       <h3>Usable sin conexión</h3>
@@ -72,23 +72,24 @@
     <li>Parcelas y bancales con medidas, superficie calculada, color identificativo, alta por lotes de bancales iguales, copia rápida y lista de bancales plegable por parcela.</li>
     <li>Mapa de campo para colocar las parcelas arrastrando y mover las siembras entre bancales.</li>
     <li>Agronomía del suelo: descanso y abonos verdes por bancal, asociaciones de cultivos y asoleamiento.</li>
-<li>Catálogo editable de 59 cultivos y 21 variedades (incluidos Cúrcuma, Achicoria, Escarola, Borraja y la lechuga Lollo rosa), con iconos ilustrados propios, datos agronómicos y parámetros de semillas orientativos, migración automática de catálogos antiguos y nombres de cultivo únicos. Incluye 5 asociaciones de ejemplo con comentario; el agricultor puede añadir las suyas desde el catálogo.</li>
+<li>Catálogo editable de 60 cultivos y 21 variedades (incluidos Cúrcuma, Achicoria, Escarola, Borraja y la lechuga Lollo rosa), con iconos ilustrados propios, datos agronómicos y parámetros de semillas orientativos, migración automática de catálogos antiguos y nombres de cultivo únicos. Incluye 5 asociaciones de ejemplo con comentario; el agricultor puede añadir las suyas desde el catálogo.</li>
     <li>Plan de cultivos con cronograma anual y vista de lista/tarjetas, con tres tipos de inicio por siembra.</li>
     <li>Listas de semillas y plantones con cálculo de gramos, plántulas, bandejas y plantones a comprar, con stock de semillas que descuenta lo disponible.</li>
     <li>Semillero real con bandejas, celdas, semillas sembradas, nacimiento, trasplante y trasplante previsto.</li>
     <li>Registro de cosechas reales con fecha, cantidad, unidad, precio de venta, calidad, tiempo de trabajo y comparación con el rendimiento estimado.</li>
     <li>Ventas de Huerto Mercadillo: importación de la copia JSON, asignación de productos a cultivos y suma de ingresos en el informe de temporada.</li>
     <li>Itinerarios de tareas personalizables, con fechas relativas a los hitos de cada siembra y aplicación a una o varias siembras.</li>
-    <li>Cuaderno con notas fechadas, vínculo opcional a siembras y fotos comprimidas guardadas en IndexedDB.</li>
+    <li>Cuaderno con notas fechadas, vínculo opcional a siembras, bancales y tareas, y fotos comprimidas guardadas en IndexedDB.</li>
     <li>Mano de obra y costes por temporada: horas, tarifa horaria, gastos por categoría, resumen por cultivo y coste por kilo cuando hay kilos registrados.</li>
     <li>Precios orientativos por cultivo, ingresos, margen bruto y rentabilidad por cultivo y bancal.</li>
     <li>Informe de temporada con gráficos, tablas y PDF único.</li>
     <li>Edición por lotes de siembras, duplicado de temporada y exportación a CSV y PDF del plan, las cosechas y los costes.</li>
     <li>Calendario mensual de semilleros, siembras, trasplantes, plantaciones, cosechas y tareas.</li>
     <li>Tareas automáticas a partir de cada siembra y tareas manuales repetibles, con posposición, fechas de realización, filtros y exportación `.ics`.</li>
+  <p><strong>Carga semanal.</strong> <code>state.workers</code> guarda el equipo (id, nombre, color y <code>weeklyHours</code>, 40 por defecto) y <code>state.taskWorkload</code> guarda por tarea las horas estimadas y la persona asignada. Se sincronizan como <code>workers</code> (colección) y <code>taskWorkload</code> (objeto). La vista <code>renderWorkload()</code> de Tareas calcula los totales por día y persona; los campos de horas y persona llaman a <code>setTaskWorkload()</code> y las tarjetas se arrastran entre columnas con <code>postponeTask()</code>.</p>
     <li>Historial de rotaciones por bancal y avisos configurables por familia botánica.</li>
-    <li>Instalación como aplicación, funcionamiento sin conexión, botón Actualizar app, copias JSON, copias automáticas locales y sincronización WebDAV cifrada opcional y compartida, con fusión por entidad, borrados y sincronización automática.</li>
-    <li>PWA móvil con barra inferior de cinco accesos, menú <strong>Más</strong>, formularios en hoja inferior, áreas seguras, controles táctiles y campos de 16 px.</li>
+    <li>Instalación como aplicación, funcionamiento sin conexión, botón Actualizar app, copias JSON, copias automáticas locales, Nube Surco con código y frase, WebDAV opcional y fusión por entidad con borrados, sincronización automática y modo consulta local.</li>
+    <li>PWA móvil y tablet con barra inferior de seis accesos, menú <strong>Más</strong>, formularios en hoja inferior, áreas seguras, controles táctiles y campos de 16 px.</li>
     <li>Clima local opcional con Open-Meteo o datos manuales: heladas históricas, previsión de siete días, avisos y ventanas orientativas por cultivo.</li>
 <li>Conexión local opcional con Huerto Mercadillo en el mismo dispositivo: facturas simplificadas y normales, productos y reconciliación de ventas anuladas sin exportar JSON.</li>
     <li>Accesibilidad y teclado: foco visible, foco atrapado en diálogos, reducción de movimiento y atajos de teclado.</li>
@@ -166,9 +167,9 @@
   </div>
 
   <h1 id="s3" class="section-title" data-toc-num="3" data-toc-title="Funcionalidades principales"><span class="section-num">3</span> Funcionalidades principales</h1>
-  <p class="lead">Surco se organiza en diecisiete secciones que cubren el ciclo completo de planificación: desde la estructura y el mapa del terreno hasta las tareas diarias, los itinerarios personalizados, la compra de semillas, el registro de cosechas, las ventas de Huerto Mercadillo, la mano de obra y los costes, la rentabilidad, el informe de temporada, el clima local y el cuaderno de notas con fotos. El flujo recomendado es elegir el arranque, definir parcelas y bancales, revisar el catálogo, planificar las siembras, preparar compras y semilleros, ordenar el trabajo y, por último, anotar lo que se observa, se recolecta y se gasta y se vende. El plan permite editar varias siembras a la vez, exportar CSV/PDF y duplicar la temporada completa.</p>
+  <p class="lead">Surco se organiza en veintiuna secciones que cubren el ciclo completo de planificación: desde la estructura y el mapa del terreno hasta las tareas diarias, los itinerarios personalizados, la compra de semillas, el registro de cosechas, las ventas de Huerto Mercadillo, la mano de obra y los costes, la rentabilidad, el informe de temporada, el clima local y el cuaderno de notas con fotos. El flujo recomendado es elegir el arranque, definir parcelas y bancales, revisar el catálogo, planificar las siembras, preparar compras y semilleros, ordenar el trabajo y, por último, anotar lo que se observa, se recolecta y se gasta y se vende. El plan permite editar varias siembras a la vez, exportar CSV/PDF y duplicar la temporada completa.</p>
 
-  <h2>Las diecisiete secciones</h2>
+  <h2>Las veintiuna secciones</h2>
   <table class="table table-compact">
     <thead>
       <tr>
@@ -178,24 +179,43 @@
     </thead>
     <tbody>
       <tr><td><strong>Resumen</strong></td><td>Muestra métricas de la temporada, próximas tareas y cosechas, familias botánicas y avisos de rotación.</td></tr>
-      <tr><td><strong>Plan de cultivos</strong></td><td>Lista todas las siembras de la temporada en un cronograma anual o en una tabla/tarjetas, con búsqueda, filtros, edición por lotes, exportación CSV/PDF y duplicado de temporada.</td></tr>
+      <tr><td><strong>Plan de cultivos</strong></td><td>Cronograma, tabla y tarjetas con filtros, edición por lotes, <strong>sucesiones automáticas enlazadas</strong>, duplicado de un bloque seleccionado, reordenación manual arrastrando siembras o bloques, cambio de orden entre vistas, exportación CSV/PDF y duplicado de temporada.</td></tr>
       <tr><td><strong>Calendario</strong></td><td>Situa en un mes los semilleros, siembras, trasplantes, plantaciones, cosechas y tareas; permite abrir el detalle de cada día.</td></tr>
-      <tr><td><strong>Tareas</strong></td><td>Reúne tareas automáticas de las siembras y de los itinerarios, además de tareas manuales repetibles; permite posponer, filtrar por fecha, ver la fecha de realización y exportar a `.ics`.</td></tr>
+      <tr><td><strong>Tareas</strong></td><td>Incluye lista, semana y <strong>Carga semanal</strong> con equipo, capacidad por persona, horas por tarea, horas por defecto editables, previsión de cuatro semanas, comparativa de horas previstas y reales, arrastre entre días y exportación `.ics`.</td></tr>
       <tr><td><strong>Itinerarios</strong></td><td>Crea plantillas de tareas con un hito y un desplazamiento antes o después, y las aplica a una o varias siembras.</td></tr>
-      <tr><td><strong>Parcelas y bancales</strong></td><td>Define la estructura física: parcelas, bancales, sus medidas, notas, asoleamiento, descansos y abonos verdes. Permite crear varios bancales iguales a la vez, copiar un bancal y plegar o desplegar la lista de bancales de cada parcela.</td></tr>
-      <tr><td><strong>Mapa</strong></td><td>Coloca las parcelas en un tablero visual y mueve las siembras entre bancales arrastrándolas. Muestra la temporada activa.</td></tr>
+      <tr><td><strong>Parcelas y bancales</strong></td><td>Define parcelas, bancales, medidas, asoleamiento, descansos y abonos verdes; incorpora <strong>estructuras reales</strong> de túnel o invernadero con alta, edición, borrado y notas, asociación de bancales, migración de etiquetas antiguas, agrupación por ubicación y filtro del plan por estructura o exterior.</td></tr>
+      <tr><td><strong>Mapa</strong></td><td>Centro de operaciones con vistas <strong>Plano, Tarjetas, Real y Bancales</strong>, ocupación por fecha y líneas, cama mixta, arrastre de parcelas y siembras, foto o plano real con encaje, norte y escala, contornos y zoom. En tablet y móvil Mapa aparece en la barra inferior fija.</td></tr>
       <tr><td><strong>Rotaciones</strong></td><td>Muestra el historial de cuatro temporadas por bancal y avisa si una familia se repite demasiado pronto.</td></tr>
       <tr><td><strong>Semillas y plantones</strong></td><td>Genera las listas de semillas, plántulas y plantones de la temporada a partir del plan, descuenta el stock y registra semilleros reales, con búsqueda e impresión.</td></tr>
       <tr><td><strong>Cosechas</strong></td><td>Registra lo recolectado por siembra, con precio de venta e ingresos, y compara el rendimiento real con el estimado; incluye filtros, búsqueda e impresión.</td></tr>
       <tr><td><strong>Ventas</strong></td><td>Recibe las ventas de Huerto Mercadillo mediante conexión local o desde su copia JSON, las agrupa por producto y permite asignar cada producto a un cultivo y una variedad. Las ventas se suman a los ingresos del informe de temporada.</td></tr>
       <tr><td><strong>Mano de obra y costes</strong></td><td>Registra labores y gastos de la temporada, valora las horas de cosecha, resume costes por cultivo y categoría y enlaza con la rentabilidad.</td></tr>
-      <tr><td><strong>Cuaderno</strong></td><td>Guarda notas fechadas con texto y foto opcional en IndexedDB, vinculadas a una siembra o generales; permite buscar, filtrar, editar y ampliar fotos.</td></tr>
-<tr><td><strong>Catálogo</strong></td><td>Gestiona 59 cultivos, familias, iconos ilustrados, colores, tiempos, marcos, rendimiento, precio de venta orientativo, necesidad de sol, parámetros de semillas, variedades y asociaciones plegables. Al actualizar la app, añade automáticamente los cultivos nuevos sin sobrescribir los editados, actualiza los iconos antiguos a iconos ilustrados propios y no permite nombres de cultivo duplicados.</td></tr>
-      <tr><td><strong>Informe de temporada</strong></td><td>Reúne ingresos, costes, margen bruto, rentabilidad por cultivo y bancal, gráficos, plan, cosechas y notas en un documento imprimible.</td></tr>
+<tr><td><strong>Insumos y existencias</strong></td><td>Inventario de fertilizantes, abonos, fitosanitarios, sustratos y otros materiales con stock, mínimo, coste, proveedor y caducidad; avisos y filtros.</td></tr>
+      <tr><td><strong>Riego</strong></td><td>Historial por fecha, parcela, bancal y método con duración, litros, consumo total, media y filtros.</td></tr>
+      <tr><td><strong>Plagas y enfermedades</strong></td><td>Observaciones de plagas, enfermedades, malas hierbas y fauna beneficiosa con gravedad, estado y seguimiento.</td></tr>
+      <tr><td><strong>Planificación de compras</strong></td><td>Compras con cantidad, proveedor, precio, prioridad, estado y presupuesto; sugerencias automáticas por stock bajo.</td></tr>
+            <tr><td><strong>Cuaderno</strong></td><td>Guarda notas fechadas con texto y foto opcional en IndexedDB, vinculadas a una siembra, un bancal y una tarea —o generales—; permite buscar, filtrar, editar y ampliar fotos.</td></tr>
+<tr><td><strong>Catálogo</strong></td><td>Gestiona 60 cultivos, familias, iconos ilustrados, colores, tiempos, marcos, rendimiento, precio de venta orientativo, necesidad de sol, parámetros de semillas, variedades y asociaciones plegables. Al actualizar la app, añade automáticamente los cultivos nuevos sin sobrescribir los editados, actualiza los iconos antiguos a iconos ilustrados propios y no permite nombres de cultivo duplicados.</td></tr>
+      <tr><td><strong>Informe de temporada</strong></td><td>Reúne indicadores económicos, rentabilidad, plan, cosechas y notas; añade <strong>evolución mensual</strong> de rendimiento, ventas, costes y tareas, <strong>comparativa entre temporadas</strong>, tarjetas previsto-real y exportación CSV, además de la impresión o PDF.</td></tr>
       <tr><td><strong>Clima</strong></td><td>Configura un perfil local con Open-Meteo o a mano; calcula heladas, muestra una previsión de siete días, avisa de heladas, calor o lluvia fuerte y muestra ventanas orientativas de cultivo para la temporada activa.</td></tr>
-      <tr><td><strong>Ajustes</strong></td><td>Configura nombre del huerto y años de rotación; instala la PWA, gestiona copias automáticas, exportación JSON, almacenamiento persistente y sincronización WebDAV cifrada opcional y compartida, con fusión y borrados.</td></tr>
+      <tr><td><strong>Ajustes</strong></td><td>Configura huerto, rotación e idioma; gestiona copias, PWA, <strong>Nube Surco</strong> con código y frase, WebDAV opcional y <strong>modo consulta local</strong> para bloquear ediciones accidentales en dispositivos compartidos.</td></tr>
     </tbody>
   </table>
+
+  <h2>Incorporaciones de la evolución 1.10.0</h2>
+  <ul>
+    <li><strong>Sucesiones:</strong> <code>createSuccession()</code> crea repeticiones con intervalo y bancal de destino, conserva variedad, medidas, líneas e itinerarios, recalcula fechas y enlaza origen y copias con <code>successionId</code>/<code>successionIndex</code>. Se pueden ampliar, quitar con el botón × y los grupos huérfanos se limpian al borrar o normalizar.</li>
+    <li><strong>Series potentes:</strong> duplicado en bloque, copias seleccionadas, arrastre individual o de bloque con <code>reorderPlantingsBlock()</code>, orden manual <code>planOrder</code> persistente y compartido por cronograma, tabla y tarjetas.</li>
+    <li><strong>Carga semanal:</strong> equipo en <code>state.workers</code> con capacidad, estimaciones en <code>taskWorkload</code>, valores por defecto en <code>taskDefaults</code>, previsión de cuatro semanas, arrastre de tareas y comparativa de horas previstas frente a labores y cosecha registradas.</li>
+    <li><strong>Estructuras:</strong> colección <code>structures</code> con id, parcela, nombre, tipo y notas; los bancales guardan <code>structureId</code>. Se migran nombre y tipo antiguos, se filtran desde el plan y al borrar una estructura los bancales pasan a exterior.</li>
+    <li><strong>Analítica:</strong> <code>seasonComparison()</code> y <code>seasonPlanVsActual()</code> alimentan la comparativa entre temporadas, rendimiento/ingresos/tareas/horas previstos frente a reales, gráficos mensuales y exportación CSV.</li>
+    <li><strong>Insumos, riego, sanidad y compras:</strong> colecciones <code>supplies</code>, <code>irrigations</code>, <code>scouting</code> y <code>purchases</code>, con altas, edición, borrado, búsqueda, filtros, avisos por stock/caducidad y sincronización. Las compras incluyen presupuesto y sugerencias desde stock bajo.</li>
+    <li><strong>Cuaderno:</strong> <code>bedId</code>, <code>taskId</code> y etiqueta de tarea se guardan con la nota; la búsqueda y el visor ampliado muestran todos los vínculos.</li>
+    <li><strong>Mapa y navegación:</strong> orientación corregida también para cama mixta, sentidos renombrados, cuatro vistas, más módulos en la navegación e iconos distinguibles; Mapa está en la barra inferior fija de tablet.</li>
+    <li><strong>Nube Surco:</strong> Worker <code>surco-sync</code> con Cloudflare KV y endpoints <code>/api/state</code>, <code>/api/download</code> y <code>/api/upload</code>. El cliente genera códigos <code>SURCO-…</code>, cifra con AES-GCM, fusiona por entidad y usa revisión optimista con reintentos. WebDAV sigue disponible como proveedor alternativo.</li>
+    <li><strong>Permisos:</strong> <code>state.settings.accessMode</code> admite <code>editor</code> y <code>viewer</code>; un envoltorio de <code>update()</code> bloquea mutaciones en consulta, mientras <code>setAccessMode()</code> permite volver a edición. Es un control local, no autenticación de servidor.</li>
+    <li>Las nuevas colecciones y objetos están en <code>SYNC_COLLECTIONS</code>/<code>SYNC_OBJECTS</code>. Los 127 tests unitarios validan el modelo base; las pruebas de navegador específicas cubren carga, sucesiones, estructuras, analítica, inventario, riego, sanidad, compras, vínculos de fotos, modo consulta y Nube Surco entre dos dispositivos.</li>
+  </ul>
 
   <h2>Arranque guiado</h2>
   <p>La primera visita no obliga a borrar el huerto de ejemplo ni a empezar con datos que no son tuyos. Surco muestra una bienvenida con dos opciones: explorar el ejemplo o crear un huerto vacío. La segunda abre un asistente de tres pasos que recoge el nombre del huerto, la primera parcela y bancal, y una primera siembra opcional. El catálogo de cultivos y variedades se mantiene en ambos caminos.</p>
@@ -259,20 +279,21 @@
 
   <h2>Tareas, copias y sincronización</h2>
   <p>Las tareas automáticas se generan desde las siembras y los itinerarios; las manuales se pueden repetir cada día, semana, quincena o mes, con fecha límite. Surco permite posponer un día o una semana, muestra la fecha real de realización, filtra por hoy, atrasadas o próximos 7 días y exporta las pendientes a un archivo <code>.ics</code> para el calendario del dispositivo.</p>
-  <p>Las copias automáticas guardan en IndexedDB hasta ocho estados anteriores y se pueden restaurar desde Ajustes. La copia JSON manual sigue siendo la copia portable, y el navegador puede solicitar almacenamiento persistente. La sincronización es opcional: Surco puede compartir una copia cifrada con AES-GCM en un servidor WebDAV configurado por el usuario, sin backend propio ni cuentas. La fusión se hace por entidad con marcas de tiempo y lápidas de borrado; si el servidor devuelve ETag, las subidas usan <code>If-Match</code> y reintentan la fusión cuando otro dispositivo ha cambiado el archivo.</p>
+  <p>Las copias automáticas guardan en IndexedDB hasta ocho estados anteriores y se pueden restaurar desde Ajustes. La copia JSON manual sigue siendo la copia portable. La sincronización admite dos proveedores: <strong>Nube Surco</strong>, con código <code>SURCO-…</code>, frase de cifrado, Worker propio en Cloudflare KV y revisión optimista, y <strong>WebDAV</strong> opcional con ETag. En ambos, Surco cifra con AES-GCM y fusiona por entidad con marcas de tiempo y lápidas; el caso de conflicto conserva la modificación más reciente. El modo consulta local bloquea mutaciones si <code>settings.accessMode</code> es <code>viewer</code>.</p>
   <figure>
     <img src="captures/desktop-tasks.png" alt="Tareas de Surco con repetición, posposición y filtros">
     <figcaption><strong>Tareas.</strong> Las manuales muestran repetición, botones de posposición y fecha de realización; el selector filtra por pendientes, hoy, atrasadas, próximos 7 días, todas o hechas.</figcaption>
   </figure>
   <figure>
-    <img src="captures/desktop-settings-sync.png" alt="Ajustes de Surco con copias automáticas y sincronización WebDAV">
-    <figcaption><strong>Copias y sincronización.</strong> Ajustes reúne la copia manual, las copias automáticas, el almacenamiento persistente y la configuración de la nube WebDAV compartida, con sincronización manual y automática.</figcaption>
+    <img src="captures/desktop-settings-cloud.png" alt="Ajustes de Surco con Nube Surco, copias automáticas y permisos locales">
+    <figcaption><strong>Copias y sincronización.</strong> Ajustes reúne copias, almacenamiento persistente, Nube Surco con código y frase, WebDAV opcional y el modo consulta local.</figcaption>
   </figure>
 
   <h2>Integración local con Huerto Mercadillo</h2>
 <p>Además de la importación manual de su copia JSON, Surco puede leer un puente local que Huerto Mercadillo publica en el mismo origen. El puente se guarda en <code>hm.surco.bridge.v1</code> y usa el esquema <code>hm-surco/v1</code>: incluye el catálogo de productos y las facturas simplificadas y normales, con sus líneas, estados y fechas. No incluye la lista de clientes, cierres de caja ni PIN; de cada factura solo se envía el nombre del cliente.</p>
 <p>Surco lee el puente al abrir la aplicación, al pulsar <strong>Sincronizar ahora</strong> y cuando recibe un evento de almacenamiento mientras está abierto. Cada línea importada por el puente se marca con <code>sourceChannel: 'bridge'</code>. La sincronización actualiza las líneas modificadas y retira las que pertenecían a facturas anuladas o eliminadas; las importadas antes por JSON se convierten al puente si coinciden por identificador de origen. La importación JSON manual sigue disponible y no se borra.</p>
 <p>La conexión es opcional y local: requiere que Huerto Mercadillo y Surco se usen en el mismo navegador y dispositivo. No es una sincronización en tiempo real entre dispositivos ni sustituye a la nube WebDAV de Surco. El puente se desactiva en <strong>Ajustes → Surco</strong> de Huerto Mercadillo; al desactivarlo se elimina la clave local, pero Surco conserva las ventas ya importadas.</p>
+<p>En iPadOS las PWAs instaladas tienen almacenamiento aislado, por lo que el puente no puede leer directamente la clave de otra app instalada. <strong>Abrir Surco y sincronizar</strong> copia las ventas dentro del gesto táctil y evita abrir otra pestaña; el usuario las pega en Surco → Ventas → Pegar ventas. Tras importarlas, Surco guarda esa copia recibida en su propio almacenamiento local para mostrar la conexión, la última publicación y permitir futuras reimportaciones manuales. Es una entrega por portapapeles, no una conexión en vivo entre ambas PWAs.</p>
 <p>La pestaña <strong>Surco</strong> aparece en segundo lugar en Ajustes, tanto en modo mercadillo como en modo facturación. En la demo se muestra con un aviso y no publica datos.</p>
   <figure>
     <img src="captures/desktop-sales-bridge.png" alt="Ventas de Surco con la conexión local a Huerto Mercadillo">
@@ -346,14 +367,14 @@
     </div>
     <div class="mini-card">
       <h3>Privado por defecto</h3>
-      <p>No hay cuentas ni analítica. Las únicas peticiones externas son las de Open-Meteo al buscar un municipio o actualizar el clima; el resto de la app funciona con datos locales. El usuario decide cuándo exportar o importar una copia JSON.</p>
+      <p>No hay cuentas ni analítica. Las peticiones externas opcionales son Open-Meteo al buscar un municipio o actualizar el clima y el Worker de Nube Surco al crear, unir o sincronizar una nube; el resto funciona con datos locales. El usuario decide cuándo exportar o importar una copia JSON.</p>
     </div>
   </div>
 
   <h2>Idioma y arquitectura de traducción</h2>
   <p>Surco es bilingüe en tiempo de ejecución: la misma aplicación puede mostrarse en español o en inglés sin recargar ni duplicar datos. El idioma se resuelve en el cliente; no hay servicio externo de traducción ni peticiones de red para traducir. La preferencia se elige en <strong>Ajustes → Idioma de la interfaz</strong> y se aplica de inmediato a la interfaz, al catálogo integrado, a los formatos de fecha y número y al atributo <code>lang</code> del documento.</p>
   <ul>
-    <li><strong>Catálogos:</strong> <code>js/locales/es.json</code> y <code>js/locales/en.json</code> tienen las mismas 2.206 claves. El service worker los precachea. La clave se resuelve en el idioma activo; si falta, se usa el español y, por último, se devuelve la propia clave.</li>
+    <li><strong>Catálogos:</strong> <code>js/locales/es.json</code> y <code>js/locales/en.json</code> tienen las mismas 2.673 claves. El service worker los precachea. La clave se resuelve en el idioma activo; si falta, se usa el español y, por último, se devuelve la propia clave.</li>
     <li><strong>Módulo:</strong> <code>js/i18n.js</code> carga los catálogos al arrancar, guarda la preferencia en <code>localStorage['surco.language.v1']</code>, actualiza <code>document.documentElement.lang</code> y expone <code>t()</code>, <code>tn()</code>, <code>tc()</code>, <code>hasTranslation()</code> y <code>getLocaleTag()</code>. Los idiomas soportados son <code>es</code> y <code>en</code>; el idioma por defecto es español.</li>
     <li><strong>Interpolación y plurales:</strong> <code>t('clave', { variables })</code> sustituye marcadores como <code>{name}</code>. <code>tn()</code> elige la forma <code>.one</code> o <code>.other</code> y <code>tc()</code> añade la cantidad delante. Los catálogos conservan los mismos marcadores en ambos idiomas.</li>
     <li><strong>Catálogo de cultivos:</strong> <code>getCrop()</code>, <code>getVariety()</code> y <code>familyLabel()</code> devuelven una copia localizada para la interfaz. Incluye 59 nombres y notas de cultivo, 19 familias botánicas más «Otras» y 21 nombres de variedad. La traducción es una capa de presentación: no reescribe el estado guardado.</li>
@@ -383,11 +404,12 @@
       <tr><td><code>js/climate.js</code></td><td>Perfil climático, búsqueda de municipio, cálculo histórico de heladas, previsión de siete días, alertas, sensibilidad a heladas y ventanas orientativas de cultivo.</td></tr>
       <tr><td><code>js/seed.js</code></td><td>Catálogo base, perfiles de semillas, precios orientativos, necesidades de sol, asociaciones, variedades, datos de ejemplo (incluidos itinerarios, notas, cosechas, stock, semilleros y descansos) y normalización del estado importado.</td></tr>
       <tr><td><code>js/backups.js</code></td><td>Copias automáticas locales en IndexedDB, restauración, metadatos de última copia y estado del almacenamiento persistente.</td></tr>
-      <tr><td><code>js/sync.js</code></td><td>Cifrado AES-GCM con PBKDF2, subida/descarga opcional por WebDAV, fusión por entidad con marcas de tiempo y lápidas, bloqueo optimista con ETag y configuración de la nube compartida.</td></tr>
+      <tr><td><code>js/sync.js</code></td><td>Cifrado AES-GCM con PBKDF2, proveedores WebDAV y Nube Surco, fusión por entidad con marcas de tiempo y lápidas, bloqueo optimista con ETag/revisión y configuración de ambos servicios.</td></tr>
       <tr><td><code>js/photos.js</code></td><td>Fotos del cuaderno en IndexedDB, caché en memoria, referencias y migración de fotos antiguas.</td></tr>
       <tr><td><code>js/i18n.js</code></td><td>Carga y resolución de los catálogos de idioma, interpolación, plurales, preferencia local y atributo <code>lang</code> del documento.</td></tr>
       <tr><td><code>js/locales/es.json</code>, <code>js/locales/en.json</code></td><td>Catálogos paralelos de la interfaz y del catálogo integrado; el service worker los incluye en el precache.</td></tr>
       <tr><td><code>js/views/</code></td><td>Una vista por sección: resumen, plan, calendario, tareas, itinerarios, parcelas, mapa, rotaciones, semillas y plantones, cosechas, ventas, mano de obra y costes, cuaderno, catálogo, informe de temporada y ajustes.</td></tr>
+      <tr><td><code>surco-sync/worker.js</code>, <code>surco-sync/wrangler.toml</code></td><td>Worker de Nube Surco en Cloudflare: API de estado, descarga y subida, CORS, revisión optimista y almacenamiento KV del bloque cifrado.</td></tr>
       <tr><td><code>js/utils.js</code>, <code>js/constants.js</code></td><td>Fechas y formatos, iconos SVG, utilidades, familias botánicas y constantes.</td></tr>
       <tr><td><code>css/styles.css</code></td><td>Sistema visual completo, responsive y estilos de impresión para las listas de semillas, plantones y cosechas.</td></tr>
       <tr><td><code>sw.js</code>, <code>manifest.webmanifest</code></td><td>Service worker, precache y definición de la PWA instalable.</td></tr>
@@ -409,7 +431,7 @@
   </figure>
 
   <h2>Iconos de cultivo</h2>
-<p>Los cultivos del catálogo tienen un icono ilustrado propio en <code>icons/crops/</code>. Hay 61 archivos SVG: uno por cada uno de los 59 cultivos y dos variantes rojas de lechuga para las variedades <strong>Lollo rosa</strong> y <strong>Hoja de roble</strong>. El campo <code>iconFile</code> del cultivo o de la variedad indica el archivo que se muestra; si no existe, la interfaz usa el emoji de respaldo o el icono genérico de hoja.</p>
+<p>Los cultivos del catálogo tienen un icono ilustrado propio en <code>icons/crops/</code>. Hay 62 archivos SVG: uno por cada uno de los 60 cultivos y dos variantes rojas de lechuga para las variedades <strong>Lollo rosa</strong> y <strong>Hoja de roble</strong>. El campo <code>iconFile</code> del cultivo o de la variedad indica el archivo que se muestra; si no existe, la interfaz usa el emoji de respaldo o el icono genérico de hoja.</p>
   <p>La función <code>cropIconContent()</code> de <code>utils.js</code> decide si debe pintar la imagen o el emoji. Los iconos base se han tomado de los SVG de producto de Huerto Mercadillo, recortados para que la ilustración ocupe el espacio útil. Se han creado variantes para los cultivos sin icono de origen: girasol, alquejenje, apio nabo, col de Bruselas, col china, cúrcuma y achicoria. La coliflor usa el icono blanco de Huerto Mercadillo y las lechugas rojas se han recoloreado.</p>
   <p>Los iconos se precachean en el service worker y las pruebas comprueban que cada cultivo tiene un archivo propio, disponible y sin repeticiones.</p>
 
@@ -531,8 +553,8 @@
       </tr>
     </thead>
     <tbody>
-<tr><td><strong>Pruebas unitarias</strong></td><td>Utilidades, CSV, fechas, métricas, semillas y bandejas, stock de semillas, semilleros reales, descansos, abonos verdes, asociaciones, asoleamiento, registro y conversión de cosechas, precios de venta, ingresos, margen y rentabilidad, importación de precios CSV, importación de ventas de Huerto Mercadillo, puente local, reconciliación de ventas anuladas, mano de obra y costes, edición por lotes, duplicado de temporada, tareas recurrentes, posposición, exportación `.ics`, cifrado AES-GCM, fusión de estados, lápidas de borrado, seguimiento de cambios, perfil climático, cálculo de heladas, alertas, ventanas de cultivo, itinerarios, notas, fotos en IndexedDB, mapa y posiciones, rotaciones, tareas, altas/bajas en cascada, copias JSON, catálogo, migración de asociaciones del Rincón e iconos ilustrados propios, alta por lotes y copia de bancales, manifest y recursos precacheados; internacionalización: catálogos paralelos, marcadores, plurales y claves estáticas.</td><td>126 de 126 correctas</td></tr>
-      <tr><td><strong>Pruebas DOM (jsdom)</strong></td><td>Navegación por las 17 secciones, alta de parcela/bancal, siembra, tarea, tarea repetida, posposición y filtros, variedad, cultivo, agronomía y atajos de teclado, ajustes, sincronización WebDAV, clima, calendario, stock y semillero real, cosechas con precio, labor, gasto, informe de temporada, edición por lotes, duplicado de temporada, itinerarios, cuaderno, mapa y exportación.</td><td>25 de 25 flujos correctos</td></tr>
+<tr><td><strong>Pruebas unitarias</strong></td><td>Utilidades, CSV, fechas, métricas, semillas y bandejas, stock de semillas, semilleros reales, descansos, abonos verdes, asociaciones, asoleamiento, registro y conversión de cosechas, precios de venta, ingresos, margen y rentabilidad, importación de precios CSV, importación de ventas de Huerto Mercadillo, puente local, reconciliación de ventas anuladas, mano de obra y costes, edición por lotes, duplicado de temporada, tareas recurrentes, posposición, exportación `.ics`, cifrado AES-GCM, fusión de estados, lápidas de borrado, seguimiento de cambios, perfil climático, cálculo de heladas, alertas, ventanas de cultivo, itinerarios, notas, fotos en IndexedDB, mapa y posiciones, rotaciones, tareas, altas/bajas en cascada, copias JSON, catálogo, migración de asociaciones del Rincón e iconos ilustrados propios, alta por lotes y copia de bancales, manifest y recursos precacheados; internacionalización: catálogos paralelos, marcadores, plurales y claves estáticas.</td><td>127 de 127 correctas</td></tr>
+      <tr><td><strong>Pruebas DOM (jsdom)</strong></td><td>Navegación por las 21 secciones, alta de parcela/bancal, siembra, tarea, tarea repetida, posposición y filtros, variedad, cultivo, agronomía y atajos de teclado, ajustes, sincronización WebDAV, clima, calendario, stock y semillero real, cosechas con precio, labor, gasto, informe de temporada, edición por lotes, duplicado de temporada, itinerarios, cuaderno, mapa y exportación.</td><td>25 de 25 flujos correctos</td></tr>
       <tr><td><strong>Pruebas end-to-end</strong></td><td>Chrome real: bienvenida y arranque desde cero, carga sin errores de consola, alta de siembra, tarea repetida, cosecha con precio, agronomía y atajos de teclado, itinerario, nota con foto persistida en IndexedDB tras recargar, arrastre de siembras y parcelas en el mapa, registro, edición y borrado de labores y costes, edición por lotes, exportación CSV de plan/cosechas/costes, impresión de plan, costes e informe, duplicado de temporada, exportación JSON, copias automáticas, stock y semillero real, rentabilidad, histórico de cosechas, vistas móviles a 390 px sin desbordamiento y arrastre táctil en el mapa. Comprobaciones específicas: alta de 60 bancales iguales, copia de bancal, plegado de la lista de bancales, actualización de la longitud al cambiar de bancal, catálogo con Cúrcuma y Achicoria y botón Actualizar app. También se comprobó la importación de ventas de Huerto Mercadillo, la asignación de productos a cultivos, su suma en el informe de temporada, la sincronización WebDAV entre dos dispositivos con fusión y propagación de un borrado, la barra inferior con <strong>Más</strong> y los formularios en hoja inferior, la configuración de clima manual y con Open-Meteo, y la conexión local con Huerto Mercadillo con actualización y anulación de ventas.</td><td>Correctas</td></tr>
       <tr><td><strong>Sin conexión</strong></td><td>Service worker activo y recarga completa de la aplicación con la red desactivada.</td><td>Correcta</td></tr>
       <tr><td><strong>Instalabilidad PWA</strong></td><td>Manifest sin errores, iconos 192/512/maskable, service worker controlando la página y captura del evento <code>beforeinstallprompt</code> en un perfil persistente.</td><td>Correcta</td></tr>
@@ -547,20 +569,20 @@
   <h2>Qué no incluye esta versión</h2>
   <ul>
     <li><strong>Fotos locales y comprimidas:</strong> las imágenes se reducen a 900 px de lado y se guardan en IndexedDB del navegador; no se conserva el original ni los metadatos EXIF.</li>
-    <li><strong>Cuaderno limitado:</strong> las notas se vinculan a una siembra o son generales; no hay notas independientes por bancal ni un álbum con varias fotos por nota.</li>
+    <li><strong>Cuaderno y fotos:</strong> cada nota admite una foto y se puede vincular a siembra, bancal y tarea; no hay álbum con varias fotos por nota. Las imágenes se reducen a 900 px y viven en IndexedDB.</li>
     <li><strong>Fotos del cuaderno:</strong> viven en IndexedDB y se cargan al arrancar; el estado local solo guarda referencias. Las imágenes de notas eliminadas no se borran automáticamente para no romper copias y restauraciones anteriores, por lo que el almacenamiento puede crecer con el uso.</li>
     <li><strong>Asociaciones y asoleamiento:</strong> son recomendaciones orientativas por bancal y temporada; no modelan horas exactas de sol, orientación, sombra estacional ni asociaciones de más de dos cultivos.</li>
     <li><strong>Ajustes de semillas por variedad o por siembra:</strong> los parámetros de semillas y semillero son del cultivo; no se pueden variar por variedad ni por siembra concreta.</li>
     <li><strong>Unidades no ponderales:</strong> las cosechas en unidades, manojos o litros se registran, pero no se convierten a kilos ni se comparan con el rendimiento estimado.</li>
 <li><strong>Integración con Huerto Mercadillo:</strong> hay una conexión local opcional en el mismo dispositivo y navegador, además de la copia JSON. La conexión local no viaja entre dispositivos, no importa clientes completos, caja ni PIN, y no sustituye a la sincronización WebDAV de Surco. Las facturas que nunca se importaron por el puente no se reconcilian automáticamente; se pueden importar por JSON. La asignación de productos a cultivos es automática cuando el nombre coincide y se puede corregir a mano.</li>
-    <li><strong>Mapa esquemático:</strong> se colocan parcelas y se mueven siembras entre bancales; los bancales no se arrastran, no se dibuja una escala real y no hay zoom.</li>
-    <li><strong>Cuentas y multiusuario:</strong> no hay cuentas, permisos ni edición en tiempo real. La nube compartida es un archivo WebDAV con la misma URL y frase; Surco fusiona por entidad y propaga borrados, pero no registra quién cambió cada dato. Requiere un servidor con CORS y HTTPS. El bloqueo optimista con ETag evita sobrescrituras si el servidor lo admite; sin ETag, dos subidas simultáneas pueden competir.</li>
+    <li><strong>Mapa:</strong> dispone de vistas Plano, Tarjetas, Real y Bancales, zoom, encaje de foto y contornos; no es un SIG topográfico ni calcula superficies reales a partir de la foto.</li>
+    <li><strong>Cuentas y multiusuario:</strong> no hay cuentas ni edición simultánea en tiempo real. Nube Surco permite fusionar dispositivos mediante código y frase, con bloqueo optimista por revisión; WebDAV sigue disponible. El modo consulta es un bloqueo local y no permisos de servidor. La fusión es por entidad y no registra quién cambió cada campo.</li>
     <li><strong>Copias automáticas locales:</strong> se guardan en IndexedDB del navegador; si se borran los datos del navegador o se pierde el dispositivo, también se pierden. La copia JSON exportada sigue siendo la copia fuera del dispositivo.</li>
-    <li><strong>Duración de las tareas:</strong> las tareas de un itinerario son puntuales; no se les asigna una duración ni se muestran como intervalos.</li>
+    <li><strong>Horas reales:</strong> las tareas tienen horas estimadas o propias y se comparan con labores y cosecha registradas, pero estas no guardan la persona que las realizó; no hay intervalos ni dependencias entre tareas.</li>
     <li><strong>Rotación avanzada:</strong> el aviso se basa en la familia botánica y el bancal; no contempla cultivos concretos, asociaciones ni abonos verdes.</li>
-    <li><strong>Costes manuales:</strong> los gastos se introducen a mano; no hay facturas, proveedores, impuestos ni cálculo automático de semillas o plantones a partir de las listas. El trabajo de cosecha se valora con la tarifa general de Ajustes y no con una tarifa por persona.</li>
+    <li><strong>Costes e inventario:</strong> existen insumos, compras y riegos, pero los consumos no descuentan stock ni crean gastos automáticos; los gastos siguen registrándose a mano. El coste de cosecha usa la tarifa general y no una tarifa por persona.</li>
     <li><strong>Rentabilidad:</strong> el margen bruto es ingreso de cosechas menos costes registrados; no incluye impuestos, amortizaciones, autoconsumo ni jornales no anotados. La importación de precios es un CSV y no lee directamente la base de datos de Huerto Mercadillo.</li>
-    <li><strong>Gráficos:</strong> son básicos y por temporada; no hay comparativas entre años ni series históricas superpuestas.</li>
+    <li><strong>Gráficos:</strong> incluyen evolución mensual de rendimiento, ventas, costes y tareas, comparativa entre temporadas y previsto frente a real; no hay series superpuestas arbitrarias ni exportación directa a XLSX.</li>
     <li><strong>Clima orientativo:</strong> las heladas se calculan con datos históricos de Open-Meteo y las ventanas de cultivo son heurísticas basadas en la sensibilidad a heladas y en la duración del cultivo. No modelan microclima, orientación, suelo, grados día ni predicción de plagas. Surco no cambia las fechas de las siembras automáticamente; solo avisa. La previsión solo se actualiza cuando el usuario lo pide y depende de Open-Meteo.</li>
     <li><strong>Exportaciones:</strong> el CSV usa punto y coma y UTF-8; no hay exportación directa a XLSX ni plantillas de informe personalizables. El PDF se genera con la impresión del navegador.</li>
     <li><strong>Instalación en móvil fuera de localhost:</strong> requiere HTTPS, porque el service worker no se registra en HTTP.</li>
@@ -569,19 +591,12 @@
 
   <h2>Líneas de evolución</h2>
   <ul>
-    <li>Comparativas de rendimiento y margen entre temporadas, cultivos y bancales.</li>
-    <li>Grados día, previsión de cosecha y actualización diaria automática de la previsión climática.</li>
-    <li>Conexión en la nube con Huerto Mercadillo para ventas entre dispositivos y conciliación de cosechas.</li>
-    <li>Factores de conversión por cultivo para unidades no ponderales.</li>
-    <li>Ficha de historial por bancal y álbum de fotos con varias imágenes por nota.</li>
-    <li>Limpieza y gestión de fotos huérfanas en IndexedDB.</li>
-    <li>Asociaciones de más de dos cultivos, horas de sol y orientación del terreno.</li>
-    <li>Parámetros de semillas por variedad o por siembra, y listas de compra con proveedor y precio.</li>
-    <li>Mapa con escala real, zoom y arrastre de bancales.</li>
-    <li>Duración y dependencias entre tareas de un itinerario.</li>
-    <li>Facturas, proveedores y costes automáticos a partir de semillas, plantones y otros consumos.</li>
-    <li>Exportación directa a XLSX y plantillas de informe configurables.</li>
-    <li>Roles y permisos por usuario, historial de cambios y sincronización en tiempo real.</li>
+    <li>Cuentas con roles de servidor, permisos por persona, historial de cambios y edición colaborativa en tiempo real.</li>
+    <li>Horas reales por persona y consumo automático de insumos desde tareas y tratamientos.</li>
+    <li>Presupuesto económico previsto y compras derivadas de todo el plan, incluidas semillas y plantones.</li>
+    <li>Mapa topográfico con escala real, arrastre de bancales y diagramas de plantación más finos.</li>
+    <li>Álbum con varias fotos por nota, limpieza de fotos huérfanas y exportación XLSX.</li>
+    <li>Más automatización climática, grados día y predicción orientativa de riesgos.</li>
   </ul>
 
   <div class="callout">

@@ -14,7 +14,7 @@
     <p class="hint">Screenshots show the Spanish interface; the English interface uses the same layout and terminology.</p>
     <div class="toc" id="toc"></div>
     <div class="quick-facts">
-      <div><span>Tour</span><strong>16 practical chapters · 17 sections</strong></div>
+      <div><span>Tour</span><strong>17 practical chapters · 18 sections</strong></div>
       <div><span>Interface</span><strong>Desktop and mobile</strong></div>
       <div><span>Data</span><strong>Local · JSON copy · cloud optional</strong></div>
       <div><span>Requirements</span><strong>Updated browser · Node 18+ to serve locally</strong></div>
@@ -24,16 +24,17 @@
     <div class="callout">
       <div class="callout-title">What's new in this update</div>
       <ul>
+        <li><strong>Asparagus in the catalogue:</strong> new perennial entry with schedule, planting frame, yield and notes for growing from crowns or seed.</li>
         <li><strong>Local connection with Huerto Mercadillo:</strong> Surco receives simplified invoices and normal invoices and products from the same device without exporting JSON, and updates or withdraws voided sales.</li>
         <li><strong>Field map:</strong> button <strong>New plot</strong>, elimination of plots from their head and complete cleaning of beds and crops.</li>
         <li><strong>Planting form on iPad:</strong> press <strong>Intro</strong> in Rows or in another numerical field it no longer closes the tab; you can continue editing.</li>
         <li><strong>Drag on the map:</strong> moving crops with a finger or cursor on iPad is more reliable; If the browser loses pointer capture, the drag indicator is still cleared on release.</li>
         <li><strong>Local climate:</strong> frost, seven-day forecast and cultivation windows with Open-Meteo or manual data.</li>
-        <li><strong>Optional shared cloud:</strong> WebDAV synchronization between multiple devices or people, with entity merging, deletion propagation, and automatic synchronization every five minutes.</li>
+        <li><strong>Optional shared cloud:</strong> Surco Cloud with a code and encryption passphrase, or WebDAV if you prefer your own server, across devices or people. Includes entity merging, deletion propagation and automatic sync every five minutes.</li>
         <li><strong>Most Polished Mobile PWA:</strong> bottom bar with <strong>More</strong>, bottom sheet forms, iPhone/iPad safe areas, larger touch controls and 16 px fields.</li>
         <li>New section <strong>Sales</strong> to receive sales via local connection or import the JSON copy of Huerto Mercadillo, assign products to crops and varieties and consult imported invoices.</li>
         <li>Sales are added to the income of the <strong>season report</strong>, with its own block per crop and product.</li>
-        <li>59 crops with their own illustrated icons and 21 varieties, including <strong>pink lollo</strong>, <strong>Endive</strong> and <strong>borage</strong>.</li>
+        <li>60 crops with their own illustrated icons and 21 varieties, including <strong>pink lollo</strong>, <strong>Endive</strong> and <strong>borage</strong>.</li>
         <li>5 example crop associations with comment and collapsible list; the farmer can add, edit or delete his own.</li>
         <li>Registration of beds by batch, copy of bed and folding list of beds by plot.</li>
         <li>Button <strong>Update app</strong> and automatic migration of the catalog and icons.</li>
@@ -106,7 +107,7 @@
   <p>The name of the farm appears on the left. On the right is the season selector. If the browser offers to install the application, you will also see a button <strong>Install</strong>; When the app is already installed, the button disappears.</p>
 
   <h2>Navigation</h2>
-  <p>On desktop, the sidebar groups the seventeen sections: Summary, Crop plan, Calendar, Tasks, Itineraries, Plots and beds, Map, Rotations, Seeds and seedlings, Harvests, Sales, Labor and costs, Notebook, Catalog, Season report, Weather and Settings. On mobile, the bottom bar shows shortcuts to Home, Plan, Calendar, Tasks, and <strong>More</strong>; The More button opens the full menu with all seventeen sections. The menu in the upper left corner is still available.</p>
+  <p>On desktop, the sidebar groups the twenty-one sections: Summary, Crop plan, Calendar, Tasks, Itineraries, Plots and beds, Map, Rotations, Seeds and seedlings, Harvests, Sales, Labor and costs, Notebook, Catalog, Season report, Weather and Settings. On tablets and mobile, the fixed bottom bar shows shortcuts to Home, Plan, Calendar, Tasks, <strong>Map</strong> and <strong>More</strong>; the More button opens the full menu with all twenty-one sections. The menu in the upper left corner is still available.</p>
 
   <div class="figure-row">
     <figure class="figure-mobile">
@@ -123,6 +124,12 @@
     <img src="captures/mobile-modal.png" alt="New plot form on bottom sheet on mobile">
     <figcaption>Form on bottom page on mobile.</figcaption>
   </figure>
+
+
+<figure>
+<img src="captures/tablet-bottom-map.png" alt="Surco Map on a tablet with the fixed six-access bottom bar">
+<figcaption><strong>Map on a tablet.</strong> The fixed bottom bar includes Map alongside Home, Plan, Calendar, Tasks and More.</figcaption>
+</figure>
 
   <h2>What changes when the season changes</h2>
   <p>The season selector acts on the <strong>Summary</strong>, the <strong>Crop plan</strong>, the <strong>Field map</strong>, the <strong>Automatic tasks</strong>, the <strong>Rotations</strong>, the lists of <strong>Seeds and seedlings</strong>, the view <strong>Harvests</strong> when your filter is in active season, <strong>Sales</strong>, <strong>Labor and costs</strong>, the windows of <strong>Climate</strong> and the plantings that can be chosen when applying a <strong>Itinerary</strong>. The calendar has its own visible month: you can move through months with the calendar arrows without changing the active season. The notebook shows the notes of all the seasons. Manual tasks are displayed regardless of the season, because they are user reminders.</p>
@@ -167,7 +174,7 @@
     <p>If you have just installed Surco, open it once and check that it loads offline: activate airplane mode or disconnect the network and open the app again. Then you can plan the garden anywhere.</p>
   </div>
 
-  <h1 id="s4" class="section-title" data-toc-num="4" data-toc-title="Plots, beds and map"><span class="section-num">4</span> Plots, beds and map</h1>
+  <h1 id="s4" class="section-title" data-toc-num="4" data-toc-title="Plots and beds"><span class="section-num">4</span> Plots and beds</h1>
   <p class="lead">Before adding crops, it is advisable to describe the terrain. A plot groups several beds; A bed is the physical unit where it is planted and has a length and a width. With those plots and beds, the Map section offers a visual view of the field.</p>
 
   <h2>Create a plot</h2>
@@ -186,6 +193,17 @@
     <li>Save. The card will show its surface, its sunlight, the planned crops and the rest periods or green manures of the active season.</li>
   </ol>
 
+  <h2>Structures: polytunnels and greenhouses</h2>
+  <p>Plots can contain <strong>real structures</strong>: polytunnels and greenhouses with a name, type and notes. On each plot card, select <strong>Tunnel / Greenhouse</strong>, enter a name and choose the type. Each structure appears as a card with edit and delete buttons. Beds are assigned to a structure from the <strong>Location and shelter</strong> selector in their form; the outdoors option means the bed remains in the open.</p>
+  <p>The plot card groups beds by structure: outdoors, polytunnel or greenhouse. Renaming a structure or changing its type automatically updates its associated beds. Deleting a structure <strong>does not delete its beds</strong>: they become outdoors and keep their plantings, tasks and records. In the crop plan you can filter by a particular structure or by outdoor beds.</p>
+  <p>Old locations stored as text on a bed are migrated automatically to a real structure without duplicates. Structures, their notes and bed associations are included in copies, exports and synchronisation.</p>
+
+
+<figure>
+<img src="captures/desktop-parcels-structures.png" alt="Plots and beds with real polytunnel and greenhouse structures">
+<figcaption><strong>Real structures.</strong> Beds can be grouped into named polytunnels and greenhouses with a type and notes.</figcaption>
+</figure>
+
   <h2>What is calculated with the measurements</h2>
   <p>The <strong>long</strong> It is used to calculate how many plants fit in each row. The <strong>width</strong> It is used to suggest the number of rows according to the spacing between rows of the crop and to calculate the surface of the bed. The area multiplied by the crop yield gives the estimated crop yield.</p>
 
@@ -203,6 +221,50 @@
     <p>If you don't know the exact width of your beds, use an approximate measurement. You can always edit it later; Plantings already created are not lost and calculations are updated with the new width.</p>
   </div>
 
+  <h2>Rest and green fertilisers</h2>
+  <p>In <strong>Plots and beds</strong>, the section <strong>ground</strong> allows you to plan rest periods or green manure sowing. Press <strong>Add rest or green manure</strong>, choose the season, the bed, the type and the dates; If it is a green manure, indicate the species (vetch, mustard, phallia, rye, oats, clover...).</p>
+  <p>Rest periods and green manures are shown as labels on the bed card and on the map. When creating or editing a sowing, Surco warns if its dates overlap with one of these periods.</p>
+  <p>The pencil and trash icons for each period allow you to edit or delete it. If you delete the bed or plot, its rest periods and green manures are deleted with them.</p>
+  <figure>
+    <img src="captures/desktop-soil.png" alt="Rest periods and green fertilisers per bed in Surco">
+    <figcaption><strong>Ground.</strong> Each break or green manure saves the bed, type, dates, species and notes.</figcaption>
+  </figure>
+
+  <h1 id="s5" class="section-title" data-toc-num="5" data-toc-title="Maps: the operations centre"><span class="section-num">5</span> Maps: the operations centre</h1>
+  <p class="lead">The field map is Surco’s <strong>operations centre</strong>: it brings together on one screen the plots, beds, what is planted, what is free and what needs doing. It is not just an illustration: from the map you create and edit plots and plantings, move beds and crops and decide where to sow, what to repeat or what to leave at rest.</p>
+  <p>Open it before planning, when you arrive at the garden and after every planting or harvest. At a glance the map answers the questions that come up most: <strong>what is in this bed, how much space is left, what needs doing and where it happens</strong>.</p>
+  <h2>Why the map is the operations centre</h2>
+  <ul>
+    <li><strong>One view for the whole garden.</strong> Plots sit in their real position on the board, beds show their state and plantings can be dragged from one bed to another.</li>
+    <li><strong>Occupancy and dates.</strong> The occupancy date and filters by plot, crop, family or status show what is active today or on a future date and how much space is free.</li>
+    <li><strong>The agronomic layer.</strong> Notices for rotation, pending or overdue tasks, next harvest and recorded harvests turn the map into a working tool.</li>
+    <li><strong>The real plan.</strong> Real mode lets you place a photo or plan of the plot, adjust its fit, scale and north, and draw plot outlines.</li>
+    <li><strong>Beds.</strong> The Beds view shows each bed as a translucent brown bed with its rows, the crops active in each row and icons that open their details.</li>
+    <li><strong>Work without leaving the map.</strong> The inspector lets you add a planting, edit a bed or crop, move, duplicate or undo a move. You can also create plots and plantings and print the field sheet.</li>
+  </ul>
+  <h2>Four ways to look at the same garden</h2>
+  <p>Each view uses the same data and the same occupancy date, but is designed for a different task:</p>
+  <table class="table table-compact">
+    <thead><tr><th>View</th><th>What it is for</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Plan</strong></td><td>See proportional occupancy by length and bed rows.</td></tr>
+      <tr><td><strong>Cards</strong></td><td>Consult and edit all the information for each plot and bed.</td></tr>
+      <tr><td><strong>Real</strong></td><td>Position the plot on a photo or plan and draw outlines.</td></tr>
+      <tr><td><strong>Beds</strong></td><td>See beds, rows and active crops represented by their icons.</td></tr>
+    </tbody>
+  </table>
+  <h2>Recommended routine</h2>
+  <ol>
+    <li><strong>Before sowing:</strong> open the map, choose the planned date and check which beds will be free and which rotations or tasks appear.</li>
+    <li><strong>When sowing:</strong> create the planting from the map or add it to the bed; fill <strong>Starting row</strong> and <strong>Occupied rows</strong> if you want the Beds view to be accurate.</li>
+    <li><strong>When doing tasks:</strong> review the agronomic notices for each bed and mark the task complete from its details.</li>
+    <li><strong>When going to the field:</strong> print the map or the Beds view and take the sheet on paper or as a PDF.</li>
+  </ol>
+  <div class="callout">
+    <div class="callout-title">Start from the map</div>
+    <p>Keep the map open in another tab or pin the view you use most: <strong>Plan</strong> to measure occupancy, <strong>Cards</strong> to consult and edit, <strong>Real</strong> to position yourself on the photo and <strong>Beds</strong> to see rows and crops.</p>
+  </div>
+
   <h2>The field map</h2>
   <p>Open <strong>Map</strong> on the menu. The view shows the active season on a board: each plot is a card with its beds; Each bed shows its sunlight, the crops of that season and, if there are any, rest periods or green manures. The board retains the position of each plot.</p>
   <ol>
@@ -215,7 +277,7 @@
   <p>The map is a schematic representation: it is used to organize and locate, not to measure distances. The beds are not dragged; the positions of the plots are saved. On narrow screens, use <strong>Fit</strong> or pinch to see the whole board, then drag the background to pan.</p>
   <p>The <strong>grid</strong> is fixed and fills the whole map frame, including the margins around the board. Moving and dropping a plot changes only the plot: the grid does not shift. Zoom and pan are remembered on this device. When the iPad is rotated or the frame size changes, Surco keeps the map scale and only repositions it within the new frame; frame measurements are also stored, so closing and reopening the app does not inherit an enlarged zoom. The first time after this correction, an old enlarged view is cleared. On tablets and touch screens, form fields use a font size that avoids Safari automatic zoom, and the interface blocks accidental page enlargement when rotating.</p>
   <p>The <strong>Plan / Cards</strong> selector changes how the board is displayed. <strong>Cards</strong> shows the full card for each bed; <strong>Plan</strong> draws each bed as a bar whose length is proportional to its metres. Inside the bar, each coloured section is a planting and the hatched gaps are free space. If the plantings add up to more metres than the bed, the <strong>Over by</strong> warning appears. Sections open the planting details in the inspector and can be dragged between beds.</p>
-  <p>In each bed's form, <strong>Orientation on the plan</strong> draws it horizontally or vertically. Width and length remain the real measurements used for area and plant calculations. The chosen mode and zoom are saved on this device.</p>
+  <p>In each bed's form, <strong>Drawing direction in Plan view</strong> chooses whether the occupancy bar is drawn from left to right (horizontal) or from top to bottom (vertical). It also applies to <strong>mixed beds</strong>: when horizontal the bar is wide and plantings are stacked in rows; when vertical it is narrow and tall, with plantings stacked along the length. It does not represent north and does not change the real measurements, rows or area and plant calculations. The chosen direction and zoom are saved on this device.</p>
   <p>For a <strong>mixed bed</strong>, with crops alternated in the same rows, edit the bed and tick <strong>Mixed bed (intercropped crops)</strong>. The bed length is not changed: it stays, for example, at 12 m. In a mixed bed Surco no longer adds up the length of every planting; it uses the longest planting to calculate the covered length. You can therefore keep 12 m on each intercropped crop without a false <strong>Over by</strong> warning. The plan stacks these plantings as crops sharing the same length. If you untick the box, the normal sum returns.</p>
   <p>Selecting a bed or a planting opens the <strong>inspector</strong>: a side panel on desktop and a bottom sheet on narrow screens. The inspector shows occupancy and the next harvest and allows <strong>Add planting here</strong>, <strong>Edit bed</strong>, <strong>Move to…</strong> another plot or bed, editing, moving or duplicating a planting and viewing its tasks. Changes keep using the usual forms; moving with the buttons shows a notice with <strong>Undo</strong>. Tap outside the panel, its close button or <strong>Escape</strong> to close it.</p>
   <p><strong>Layers and filters.</strong> The <strong>Layers & filters</strong> button opens a panel with two groups. Under <strong>Show</strong> you can temporarily hide or show plantings, rest periods and green manures, empty beds, or only what needs attention. Under <strong>Filter</strong> you can choose botanical family, crop, status (empty, planted or harvest soon in the next 30 days) and plot. Layers and filters only change the view: they do not delete or modify data. Occupancy is calculated from the visible plantings. Preferences are remembered on this device and <strong>Clear filters</strong> returns everything to normal. If nothing matches, the map shows a notice and a button to clear the filters.</p>
@@ -238,17 +300,9 @@
     <p>Use the map after creating the plots and planning the plantings: you will see at a glance which bed is free and you can rearrange the crops by dragging them.</p>
   </div>
 
-  <h2>Rest and green fertilisers</h2>
-  <p>In <strong>Plots and beds</strong>, the section <strong>ground</strong> allows you to plan rest periods or green manure sowing. Press <strong>Add rest or green manure</strong>, choose the season, the bed, the type and the dates; If it is a green manure, indicate the species (vetch, mustard, phallia, rye, oats, clover...).</p>
-  <p>Rest periods and green manures are shown as labels on the bed card and on the map. When creating or editing a sowing, Surco warns if its dates overlap with one of these periods.</p>
-  <p>The pencil and trash icons for each period allow you to edit or delete it. If you delete the bed or plot, its rest periods and green manures are deleted with them.</p>
-  <figure>
-    <img src="captures/desktop-soil.png" alt="Rest periods and green fertilisers per bed in Surco">
-    <figcaption><strong>Ground.</strong> Each break or green manure saves the bed, type, dates, species and notes.</figcaption>
-  </figure>
 
-  <h1 id="s5" class="section-title" data-toc-num="5" data-toc-title="Catalog of crops and varieties"><span class="section-num">5</span> Catalog of crops and varieties</h1>
-  <p class="lead">Surco includes 59 example crops and 21 varieties. The times and yields are indicative and are designed so that you can plan quickly; The important thing is that you adjust to your climate and your experience.</p>
+  <h1 id="s6" class="section-title" data-toc-num="6" data-toc-title="Catalog of crops and varieties"><span class="section-num">6</span> Catalog of crops and varieties</h1>
+  <p class="lead">Surco includes 60 example crops and 21 varieties. The times and yields are indicative and are designed so that you can plan quickly; The important thing is that you adjust to your climate and your experience.</p>
   <p>Each crop in the catalog has its own illustrated icon. Varieties of red lettuce, <strong>pink lollo</strong> and <strong>oak leaf</strong>, they use a red version of the lettuce icon.</p>
 
   <h2>What each field means</h2>
@@ -316,7 +370,7 @@
     <figcaption><strong>Associations.</strong> Each crop pair shows whether the relationship is good or unfavorable and, if so, the associated grade.</figcaption>
   </figure>
 
-  <h1 id="s6" class="section-title" data-toc-num="6" data-toc-title="Create a planting"><span class="section-num">6</span> Create a planting</h1>
+  <h1 id="s7" class="section-title" data-toc-num="7" data-toc-title="Create a planting"><span class="section-num">7</span> Create a planting</h1>
   <p class="lead">Planting is the central unit of the plan: a combination of crop, variety, bed, type of start, date and size. From this data, Surco calculates transplant and harvest dates, estimated plants, surface area, yield, seed needs and associated tasks.</p>
 
   <h2>Open the form</h2>
@@ -359,7 +413,7 @@
     <p>The season is independent of the planting date. You can plan a fall planting into next year's season, for example. The form always shows the season in which the sowing will be saved.</p>
   </div>
 
-  <h1 id="s7" class="section-title" data-toc-num="7" data-toc-title="Crop plan"><span class="section-num">7</span> Crop plan</h1>
+  <h1 id="s8" class="section-title" data-toc-num="8" data-toc-title="Crop plan"><span class="section-num">8</span> Crop plan</h1>
   <p class="lead">The plan brings together all the crops of the active season. It has two views: the annual schedule, designed to see the evolution of the crops, and the list, designed to consult and edit each sowing. From its tools you can edit several sowings at the same time, export the plan, print it or duplicate the entire season.</p>
 
   <h2>Schedule</h2>
@@ -403,10 +457,23 @@
     <li><strong>Delete:</strong> deletes the selected plantings after confirming. Their crops are eliminated; Your notes, tasks and costs are preserved as historical.</li>
   </ul>
   <p><strong>Select visible</strong> Marks all plantings that match the current search and filter. <strong>Cancel selection</strong> exits selection mode.</p>
+  <p><strong>Duplicate</strong> creates a copy of each selected planting and leaves the copies selected so you can change their dates, bed or season without checking them again. Copies start without harvests, labour or completed tasks.</p>
+  <p><strong>Reorder series.</strong> Every planting has a drag handle. Drag a row, card or timeline bar above or below another to set the season’s manual order: the order is shared by timeline, list and cards and persists after reloading. When several plantings are selected, drag one of them to move the whole block while keeping its internal order.</p>
   <figure>
     <img src="captures/desktop-plan-batch.png" alt="Surco crop plan batch editing">
     <figcaption><strong>Batch editing.</strong> With a marked planting the action bar appears and the plan tools remain available.</figcaption>
   </figure>
+
+  <h2>Planting successions</h2>
+  <p>The <strong>circular arrows</strong> button on each planting opens the <strong>Create succession</strong> form. Choose the days between repetitions, how many repetitions you want and the bed for the new plantings. Surco creates the copies with the same variety, length, rows, lines and itineraries, recalculates their dates and links them to the source planting.</p>
+  <p>Plantings in a succession show a <strong>Succession i/N</strong> badge in the timeline, table and cards. If you create another succession from any of its members, the new ones are appended to the end of the chain using the latest date as the base. The normal copy button creates an independent copy outside the succession. New repetitions do not copy tasks, harvests, logged hours or costs; deleting one member does not delete the others.</p>
+  <p>The <strong>×</strong> on the <strong>Succession i/N</strong> badge removes that planting from the succession without deleting it: the rest remain grouped and are renumbered. If only one member remains after removing one or deleting its bed, the succession is dissolved automatically and the badge disappears.</p>
+
+
+<figure>
+<img src="captures/desktop-plan-successions.png" alt="Crop plan with plantings from a linked succession">
+<figcaption><strong>Linked successions.</strong> The i/N badge identifies each step and × unlinks it without deleting the planting.</figcaption>
+</figure>
 
   <h2>Export CSV and print/PDF</h2>
   <p><strong>Export CSV</strong> Download a sheet with the crops you are viewing (the active season and the search and plot filters). The file uses a semicolon as a separator, UTF-8 and a decimal point, and opens directly in Excel or LibreOffice. <strong>Print / PDF</strong> opens the browser printout with a clean plan table; from the dialog you can save the result as PDF.</p>
@@ -418,7 +485,7 @@
     <figcaption><strong>Duplicate season.</strong> Indicates the destination season; Surco copies the plan and recalculates the dates.</figcaption>
   </figure>
 
-  <h1 id="s8" class="section-title" data-toc-num="8" data-toc-title="Calendar"><span class="section-num">8</span> Calendar</h1>
+  <h1 id="s9" class="section-title" data-toc-num="9" data-toc-title="Calendar"><span class="section-num">9</span> Calendar</h1>
   <p class="lead">The calendar translates the plan into a monthly view. It serves to see at a glance what needs to be done each week and what crops are in harvest.</p>
 
   <h2>Browse by month</h2>
@@ -445,7 +512,7 @@
     <figcaption><strong>Calendar.</strong> Manual tasks appear as gray events; The crops show nurseries, transplants, plantations and harvests with their colors. Days of another month are grayed out.</figcaption>
   </figure>
 
-  <h1 id="s9" class="section-title" data-toc-num="9" data-toc-title="Tasks and itineraries"><span class="section-num">9</span> Tasks and itineraries</h1>
+  <h1 id="s10" class="section-title" data-toc-num="10" data-toc-title="Tasks and itineraries"><span class="section-num">10</span> Tasks and itineraries</h1>
   <p class="lead">Tasks turn the plan into concrete work. Surco automatically generates the milestones for each sowing, allows you to add repeatable manual tasks, postpone them and export them to the calendar, and offers itineraries to repeat care routines with dates related to each sowing.</p>
 
   <h2>Automatic tasks</h2>
@@ -522,10 +589,22 @@
     <figcaption><strong>Weekly view.</strong> Each column corresponds to a day; Tasks are placed on their date and can be marked as done from the card itself.</figcaption>
   </figure>
 
+  <h2>Weekly workload: hours per person</h2>
+  <p>The <strong>Weekly workload</strong> button turns the week into a work editor. Add each person’s name under <strong>Team</strong>; tasks are assigned to a person and a duration in hours. Each day and the weekly total add up the hours, with the distribution by person and those still unassigned. Each person has a weekly capacity in hours —40 h by default— that can be adjusted in their chip; if exceeded, the total is highlighted as overloaded.</p>
+  <p>Each task’s hours can be adjusted in the <strong>Hours</strong> field. If not set, Surco uses an indicative estimate: nursery 30 min, transplant or planting 45 min, harvest 60 min, end of harvest 30 min, itinerary task 45 min and manual task 30 min. Drag a card to another day to change its date; completed tasks cannot be dragged. Hour and person changes are saved when you leave the field. Removing a person unassigns their tasks but keeps the hours.</p>
+  <p><strong>Default hours and forecast.</strong> The seven default values can be edited in the <strong>Default hours</strong> card: sowing or nursery, transplanting, planting, harvest start, harvest end, itinerary task and manual task. They apply only to tasks without their own hours. The <strong>Four-week forecast</strong> card automatically adds up the hours for the selected week and the next three; select a week to open it. Changing a default value recalculates the forecast, totals and workload per person.</p>
+  <p><strong>Planned versus actual.</strong> The weekly comparison shows the planned task hours and the actual hours, which add logged labour and harvest time for that week. The difference is positive when actual hours exceed planned hours and is highlighted in red.</p>
+
+
+<figure>
+<img src="captures/desktop-tasks-workload.png" alt="Weekly task workload by day, person and hours">
+<figcaption><strong>Weekly workload.</strong> Review tasks by day, person and hours with forecast and overload warnings.</figcaption>
+</figure>
+
   <h2>Complete, undo and review</h2>
   <p>Completed tasks go to <strong>Completed</strong> if the filter is set to “All” or “Done”. You can uncheck them to recover them. In a repeated task, completing it creates the next occurrence; the completed one retains its completion date. When you change the active season, the automatic tasks you see are those of that season; The manuals are still visible.</p>
 
-  <h1 id="s10" class="section-title" data-toc-num="10" data-toc-title="Rotations"><span class="section-num">10</span> Rotations</h1>
+  <h1 id="s11" class="section-title" data-toc-num="11" data-toc-title="Rotations"><span class="section-num">11</span> Rotations</h1>
   <p class="lead">The rotations view shows the history of each bed and warns when a botanical family repeats itself too soon. It is a planning aid, not an automatic agronomic rule.</p>
 
   <h2>What does the view show?</h2>
@@ -554,7 +633,7 @@
     <p>The notice is based only on the botanical family and the bed. It does not consider specific crops, associations, green manures, soil pests or local conditions. Use it as a reminder and contrast your decisions with your experience or agronomic advice.</p>
   </div>
 
-  <h1 id="s11" class="section-title" data-toc-num="11" data-toc-title="Seeds and seedlings"><span class="section-num">11</span> Seeds and seedlings</h1>
+  <h1 id="s12" class="section-title" data-toc-num="12" data-toc-title="Seeds and seedlings"><span class="section-num">12</span> Seeds and seedlings</h1>
   <p class="lead">The seeds and seedlings view translates the plan into three lists: seeds to buy, seedlings to produce at home, and seedlings to buy. Also, save the seed stock and the actual nurseries to know what you have and what you have sown in the trays.</p>
 
   <h2>Royal nurseries</h2>
@@ -604,7 +683,7 @@
     <p>Check the catalog before buying: seeds per gram, seeds per punch, reserve, cells per tray and nursery loss change a lot between varieties and growing conditions. If you use purchased seedlings, it is enough to indicate that type of start when planting so that they appear in the list of seedlings.</p>
   </div>
 
-  <h1 id="s12" class="section-title" data-toc-num="12" data-toc-title="Harvests, sales and costs"><span class="section-num">12</span> Harvests, sales and costs</h1>
+  <h1 id="s13" class="section-title" data-toc-num="13" data-toc-title="Harvests, sales and costs"><span class="section-num">13</span> Harvests, sales and costs</h1>
   <p class="lead">The harvest view shows what you have collected from each sowing, compares it with the estimated yield and allows you to write down the sale price. The Sales section imports actual sales from Huerto Mercadillo and assigns them to your crops. The Labor and costs section takes advantage of these work times and adds labor, expenses and an economic summary by crop. The seasonal report brings together profitability, graphs and the printable document.</p>
 
   <h2>What shows</h2>
@@ -682,7 +761,7 @@
   <div class="callout info">
     <div class="callout-title">iPad: installed apps and tabs</div>
     <p>On iPadOS, an app installed on the home screen and Safari tabs have separate storage. If Surco is installed as a standalone app, Huerto Mercadillo cannot read it automatically as if both were in the same tab.</p>
-    <p>In that case, in <strong>Huerto Mercadillo → Settings → Surco</strong> press <strong>Copy sales for Surco</strong>. Open Surco from its icon, go to <strong>Sales</strong>, press <strong>Paste sales</strong> and paste the text into the field (touch and hold → <strong>Paste</strong>, or use <strong>⌘V</strong>). The import starts as soon as you paste. If both apps are open in tabs of the same browser, <strong>Open Surco and sync</strong> reuses the Surco tab. <strong>Import JSON copy</strong> remains available as an alternative.</p>
+    <p>In that case, in <strong>Huerto Mercadillo → Settings → Surco</strong> press <strong>Open Surco and sync</strong>: on iPad the button automatically copies sales to the clipboard without opening another tab. Open Surco from its icon, go to <strong>Sales</strong>, press <strong>Paste sales</strong> and paste the text into the field (touch and hold → <strong>Paste</strong>, or use <strong>⌘V</strong>). The import starts as soon as you paste. Surco stores the received copy and shows the card as <strong>Connected</strong> with the last publication; to receive new sales, copy again from Huerto Mercadillo and paste into Surco. You can also press <strong>Copy sales for Surco</strong> directly. If both apps are open in tabs of the same browser, <strong>Open Surco and sync</strong> reuses the Surco tab. <strong>Import JSON copy</strong> remains available as an alternative.</p>
   </div>
   <figure>
     <img src="captures/desktop-hm-surco.png" alt="Huerto Mercadillo adjustments with the local connection with Surco">
@@ -714,10 +793,22 @@
   <ul>
     <li>income, costs, gross margin and kilos harvested;</li>
     <li>profitability per crop and per bed;</li>
-    <li>performance graphs, cost per crop, monthly evolution of harvests and completed tasks;</li>
+    <li>yield and cost per crop graphs, and monthly evolution of harvested yield, sales, costs and planned versus completed tasks;</li>
     <li>crop plan, harvests, costs and season notes;</li>
     <li>the button <strong>Print / PDF</strong>, which prints the entire report without menus or controls.</li>
   </ul>
+  <h2>Monthly evolution</h2>
+  <p>The <strong>Monthly evolution</strong> section shows four line charts covering the twelve months of the season: <strong>harvested yield</strong> in kg, actual <strong>sales</strong> in euros, <strong>monthly costs</strong> —inputs, recorded labour and harvest labour— and <strong>tasks</strong>, comparing planned with completed ones.</p>
+  <p>Each point shows its value on hover and the chart recalculates when you change the season in the report selector. If a series has no data yet, a notice appears instead of an empty chart.</p>
+
+  <h2>Season comparison</h2>
+  <p>The <strong>Season comparison</strong> table gathers the actual results for each available year: harvested yield, revenue, costs, margin and completed tasks out of the total planned. The selected season is highlighted. The <strong>Export comparison CSV</strong> button downloads the full table for a spreadsheet.</p>
+
+  <h2>Planned versus actual</h2>
+  <p>The <strong>Planned versus actual</strong> block compares four indicators: yield in kg, revenue in euros, completed tasks and working hours. Planned yield comes from area and catalogue yield; planned revenue multiplies that yield by the crop’s indicative price. Planned tasks are the plan total and actual tasks are the completed ones. Planned hours use each task’s own hours or the default hours; actual hours add logged labour and harvest time.</p>
+  <p>Each card shows planned, actual, completion percentage and a bar. <strong>Export planned-versus-actual CSV</strong> downloads the four indicators. Both this section and the comparison are included when printing or saving the report as PDF.</p>
+
+
 <p>The button <strong>Import prices</strong> accepts a CSV with header <code>cultivo;precio</code> or <code>producto;precio</code> (also separated by commas) and updates the indicative price of the crops that match by name. It is the easy way to take average prices from Huerto Mercadillo to Surco. To enter actual sales, use the section <strong>Sales</strong>, with the local connection or with the import of the JSON copy.</p>
   <figure>
     <img src="captures/desktop-report.png" alt="Surco season report with revenue, costs and gross margin">
@@ -728,7 +819,55 @@
     <figcaption><strong>Report graphics.</strong> Yield and cost per crop, monthly evolution of harvests and completed tasks.</figcaption>
   </figure>
 
-  <h1 id="s13" class="section-title" data-toc-num="13" data-toc-title="Notebook, photos and notes"><span class="section-num">13</span> Notebook, photos and notes</h1>
+
+<figure>
+<img src="captures/desktop-report-comparison.png" alt="Season comparison and planned versus actual in the report">
+<figcaption><strong>Season comparison and planned versus actual.</strong> Results by season and delivery against the plan.</figcaption>
+</figure>
+
+  <h2>Supplies and stock</h2>
+  <p>The <strong>Supplies and stock</strong> section is the garden store. It lets you record fertilisers, amendments, plant protection products, substrates and other materials with their current quantity, unit, minimum stock, unit cost, supplier, expiry date and notes.</p>
+  <p>The summary calculates items, low-stock products, expired products or those expiring in the next thirty days, and the estimated store value. The table marks <strong>out of stock</strong>, <strong>low stock</strong>, <strong>expired</strong> and <strong>expiring soon</strong>. You can search by name, supplier or notes and filter by category or alert.</p>
+  <p>Supplies can be created, edited and deleted with confirmation. Stock is independent of the crop catalogue and seeds; it is stored in the supplies collection and included in backups, exports and synchronisation.</p>
+
+
+<figure>
+<img src="captures/desktop-inventory.png" alt="Supplies and stock with stock levels, expiry, supplier and estimated value">
+<figcaption><strong>Supplies and stock.</strong> Stock, minimum, expiry dates, supplier and estimated value.</figcaption>
+</figure>
+
+  <h2>Irrigation: history and consumption</h2>
+  <p>The <strong>Irrigation</strong> section records each irrigation with its date, plot, optional bed, method, duration in minutes, water applied in litres and notes. An irrigation can cover the whole plot or a specific bed. Enter at least duration or litres; the amount may be estimated.</p>
+  <p>The summary adds up the number of irrigations, total water, total time and average litres per irrigation. The table is sorted newest first and allows searching by notes or bed and filtering by plot and method: drip, sprinkler, hose, flood or other. Each record can be edited or deleted with confirmation and is included in backups, exports and synchronisation.</p>
+
+
+<figure>
+<img src="captures/desktop-irrigation.png" alt="Irrigation history with method, duration, litres and accumulated consumption">
+<figcaption><strong>Irrigation.</strong> History with method, duration, litres and accumulated consumption.</figcaption>
+</figure>
+
+  <h2>Pests and diseases</h2>
+  <p>The <strong>Pests and diseases</strong> section records crop health observations with date, plot, optional bed, type, name, severity, status and notes. Types include pest, disease, weed, beneficial fauna or another observation. Severity can be low, medium or high, and follow-up moves through open, being treated or resolved.</p>
+  <p>The summary shows open cases, high severity, those being treated and resolved cases. You can search by name, notes or bed and filter by type, status and plot. Each observation can be edited or deleted with confirmation and is kept in backups, exports and synchronisation.</p>
+
+
+<figure>
+<img src="captures/desktop-scouting.png" alt="Pests and diseases with severity, status and follow-up notes">
+<figcaption><strong>Pests and diseases.</strong> Observations with severity, status and follow-up notes.</figcaption>
+</figure>
+
+  <h2>Purchase planning</h2>
+  <p>The <strong>Purchase planning</strong> section lets you record seeds, seedlings, supplies, tools or other materials to buy. Each purchase stores name, category, quantity, unit, supplier, estimated unit price, deadline, priority, status and notes. Statuses are pending, ordered, received and cancelled; priorities are low, normal and high.</p>
+  <p>The summary shows pending purchases, high priority, ordered items and the estimated budget of active purchases. The table can be searched and filtered by category, status and priority. If supplies are low or out of stock, a suggestion appears with the recommended quantity to restock to twice the minimum; the <strong>Add to purchases</strong> button opens a pre-filled purchase with name, category, unit, supplier and cost.</p>
+  <p>Purchases can be edited and deleted with confirmation and are included in backups, exports and synchronisation.</p>
+
+
+<figure>
+<img src="captures/desktop-purchases.png" alt="Purchase planning with priorities, status and budget">
+<figcaption><strong>Purchase planning.</strong> Priorities, status, budget and low-stock suggestions.</figcaption>
+</figure>
+
+  <h1 id="s14" class="section-title" data-toc-num="14" data-toc-title="Notebook, photos and notes"><span class="section-num">14</span> Notebook, photos and notes</h1>
   <p class="lead">The notebook collects dated notes and optional photos. It is used to write down what you observe in the garden, an incident, a treatment or the result of a work, and to keep the image next to the note.</p>
 
   <h2>What does each note store?</h2>
@@ -770,7 +909,11 @@
   <h2>Notes and plantings</h2>
   <p>When deleting a sowing, its notes are not deleted: the crop and the bed are separated and preserved as a historical reference. If you delete a plot, a bed or a crop that contains crops, its notes are also preserved. <strong>Empty schedule</strong> Yes, it eliminates the entire notebook, along with sowing, harvesting, work, costs, tasks, rest periods and green manures.</p>
 
-  <h1 id="s14" class="section-title" data-toc-num="14" data-toc-title="Local climate"><span class="section-num">14</span> Local climate</h1>
+  <h2>Link notes and photos to beds and tasks</h2>
+  <p>In a note’s form, in addition to the related planting, you can choose a <strong>related bed</strong> and a <strong>related task</strong>. The note and its photo show all links on the card and in the enlarged viewer. You can combine planting, bed and task or use only one; options can be removed while editing without losing the photo.</p>
+  <p>Notebook search also finds notes by the linked bed or task name. Links are stored with the note, included in the JSON backup and kept after reload; if a particular task changes or disappears, the last saved label is kept.</p>
+
+  <h1 id="s15" class="section-title" data-toc-num="15" data-toc-title="Local climate"><span class="section-num">15</span> Local climate</h1>
   <p class="lead">The Climate section adapts Surco to the frost, forecast and season in your area. Surco does not change your sowing on its own: it shows you indicative windows and notifies you when a date is left out.</p>
 
   <h2>What data do you use</h2>
@@ -814,7 +957,7 @@
     <figcaption><strong>Notice on planting.</strong> Surco warns if the date falls outside the climatic window, but allows it to continue.</figcaption>
   </figure>
 
-  <h1 id="s15" class="section-title" data-toc-num="15" data-toc-title="Settings, data and backups"><span class="section-num">15</span> Settings, data and backups</h1>
+  <h1 id="s16" class="section-title" data-toc-num="16" data-toc-title="Settings, data and backups"><span class="section-num">16</span> Settings, data and backups</h1>
   <p class="lead">The Settings section brings together the configuration of the garden, the installation of the app and the management of your data. Surco saves automatic local copies and allows you to export a JSON copy; You can optionally share an encrypted copy with your own WebDAV server.</p>
 
   <h2>Your garden</h2>
@@ -823,7 +966,7 @@
   <h2>Interface language and the English edition</h2>
   <p>Surco is available in <strong>Spanish</strong> and <strong>English</strong>. Change it in <strong>Settings → Interface language</strong>, with the options <strong>Español</strong> and <strong>English</strong>. It applies immediately, without a reload and without changing your data, and is remembered in this browser. It is not inferred from the system language: if you have not chosen one, the interface starts in Spanish.</p>
   <p>The language preference is <strong>local to the device and browser</strong>: it is not included in JSON backups or WebDAV sync, and does not change the language on other devices. On iPad, each app installed on the home screen may also keep its own preference.</p>
-  <p>In English, the whole interface and the text generated by Surco are translated: navigation, forms, validation, warnings, confirmations, pop-up notices, calendar, tables, printing, reports, accessible labels and automatic task names. The <strong>built-in catalogue</strong> is also translated: the 59 crops, botanical families, 21 varieties and growing notes. Months, weekdays and number/date formats use British English conventions (<code>en-GB</code>); in Spanish they use <code>es-ES</code>.</p>
+  <p>In English, the whole interface and the text generated by Surco are translated: navigation, forms, validation, warnings, confirmations, pop-up notices, calendar, tables, printing, reports, accessible labels and automatic task names. The <strong>built-in catalogue</strong> is also translated: the 60 crops, botanical families, 21 varieties and growing notes. Months, weekdays and number/date formats use British English conventions (<code>en-GB</code>); in Spanish they use <code>es-ES</code>.</p>
   <p><strong>Text entered by you is not translated</strong>: farm name, plots, beds, manual tasks, notes, suppliers, customers, Huerto Mercadillo products, or crops and varieties you create. Custom itinerary titles are not translated either. When you switch language, those texts remain as written. The switch does not alter stored content: it only changes how the interface and the built-in catalogue are displayed.</p>
   <p>The PDFs also have an English edition: this guide, the technical documentation and the README. With the interface in English, the <strong>User manual</strong> link in Settings opens the English edition. Screenshots in the PDFs come from the Spanish interface and this is stated at the beginning; the layout and feature names are the same.</p>
 
@@ -850,11 +993,7 @@
     <div class="callout-title">Before cloud sharing</div>
     <p>Use a passphrase that you don't reuse on other sites, and share it only with people who need to edit the garden. Synchronization is not in real time: each device must press <strong>Sync now</strong> or wait for the next automatic sync to see others' changes.</p>
   </div>
-  <figure>
-    <img src="captures/desktop-settings-sync.png" alt="Surco settings with automatic copies and WebDAV synchronization">
-    <figcaption><strong>Settings and synchronization.</strong> On the left, status of the last copy and access to automatic copies; on the right, shared WebDAV cloud configuration, with manual and automatic synchronization.</figcaption>
-  </figure>
-
+  
   <h2>Your data</h2>
   <p>The state is saved in the browser's local storage under the key <code>surco.state.v1</code>; notebook photos and automatic copies live in IndexedDB, and sync settings in a separate local key. There are no accounts or own server. WebDAV sync is optional and is only enabled if you configure it. If you clear your browser data, use another device, or uninstall the app without exporting, you won't be able to recover your garden. Export a copy regularly and save it outside the browser.</p>
 
@@ -867,7 +1006,22 @@
   <p>© 2026 Yapci Rodríguez Martín. Surco is distributed under license <strong>M.I.T.</strong>. The full text is in the file <code>LICENSE</code> of the package and in <code>SURCO APP/surco/LICENSE</code>; authorship and license summary are in <code>NOTICE</code>. It is a standalone application inspired by QROP and Brinjel; does not include code from those projects.</p>
   <p>The card <strong>About</strong>, in Settings, shows the installed version of Surco, remembers the MIT license and offers the button <strong>View keyboard shortcuts</strong>.</p>
 
-  <h1 id="s16" class="section-title" data-toc-num="16" data-toc-title="Troubleshooting and good practices"><span class="section-num">16</span> Troubleshooting and good practices</h1>
+  <h2>Surco Cloud: built-in synchronisation</h2>
+  <p><strong>Surco Cloud</strong> synchronises devices without configuring WebDAV. In <strong>Settings → Surco Cloud</strong>, enter an encryption passphrase of at least eight characters, a name for this device and select <strong>Create new cloud</strong>. Surco generates a <code>SURCO-…</code> code and uploads an encrypted copy.</p>
+  <p>On the second device enter the <strong>same code and passphrase</strong>, select <strong>Connect with code</strong> and wait for the merge to finish. To update both, use <strong>Sync now</strong> on each; if both changed data, sync the first device again to receive the second’s latest changes. <strong>Upload local backup</strong> replaces the cloud and <strong>Download and replace</strong> replaces this device. Automatic sync can be enabled when creating or joining the cloud.</p>
+  <p>The Surco Cloud Worker stores only the AES-GCM encrypted block and its revision number in Cloudflare KV. The passphrase never travels to the server. Merging is per entity and, if both devices edit the same record, the most recent change wins; it is not real time and does not replace backups. If the passphrase is forgotten, create a new cloud from a device that still has the data.</p>
+
+
+<figure>
+<img src="captures/desktop-settings-cloud.png" alt="Surco settings with Surco Cloud, local permissions and backups">
+<figcaption><strong>Surco Cloud.</strong> Create a cloud or join with a code and encryption passphrase; WebDAV remains available as an alternative.</figcaption>
+</figure>
+
+  <h2>Local collaboration and permissions</h2>
+  <p>In <strong>Settings → Permissions on this device</strong> you can enable <strong>read-only mode</strong>. In that mode actions that create, edit, delete, import or synchronise data are blocked, while browsing every section, exporting backups and printing remain available. A permanent notice shows the active mode and you can return to editing from Settings.</p>
+  <p>The mode is saved on this device and is not synchronised. It is a local lock for tablets and shared computers; it does not replace server permissions or backup protection. To work across devices, configure the same WebDAV URL, passphrase and user name on each device: optional synchronisation merges changes and keeps data by collection.</p>
+
+  <h1 id="s17" class="section-title" data-toc-num="17" data-toc-title="Troubleshooting and good practices"><span class="section-num">17</span> Troubleshooting and good practices</h1>
   <p class="lead">Most problems come from how the application is served or from misunderstandings about where data is stored. This section includes the most frequently asked questions and some recommendations for use.</p>
 
   <h2>Good practices</h2>

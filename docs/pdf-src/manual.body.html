@@ -13,7 +13,7 @@
   <p class="toc-intro">Esta guía explica paso a paso cómo usar Surco: bienvenida y asistente de inicio, siembras, mapa, semillero real, stock de semillas, itinerarios, cosechas, ventas de Huerto Mercadillo, costes, rentabilidad, informe de temporada, descanso y abonos verdes, asociaciones, asoleamiento, cuaderno con fotos en IndexedDB, atajos de teclado, tareas repetibles, copias automáticas y sincronización opcional. Las capturas usan el huerto de ejemplo (temporada 2027).</p>
     <div class="toc" id="toc"></div>
     <div class="quick-facts">
-      <div><span>Recorrido</span><strong>16 capítulos prácticos · 17 secciones</strong></div>
+      <div><span>Recorrido</span><strong>17 capítulos prácticos · 18 secciones</strong></div>
       <div><span>Interfaz</span><strong>Escritorio y móvil</strong></div>
       <div><span>Datos</span><strong>Locales · copia JSON · nube opcional</strong></div>
       <div><span>Requisitos</span><strong>Navegador actualizado · Node 18+ para servir en local</strong></div>
@@ -23,16 +23,17 @@
     <div class="callout">
       <div class="callout-title">Novedades de esta actualización</div>
       <ul>
+        <li><strong>Espárrago en el catálogo:</strong> nueva ficha perenne con calendario, marco de plantación, rendimiento y notas de cultivo por garras o semilla.</li>
         <li><strong>Conexión local con Huerto Mercadillo:</strong> Surco recibe las facturas simplificadas y las facturas normales y los productos del mismo dispositivo sin exportar JSON, y actualiza o retira las ventas anuladas.</li>
         <li><strong>Mapa de campo:</strong> botón <strong>Nueva parcela</strong>, eliminación de parcelas desde su cabecera y limpieza completa de bancales y siembras.</li>
         <li><strong>Formulario de siembra en iPad:</strong> pulsar <strong>Intro</strong> en Filas o en otro campo numérico ya no cierra la ficha; puedes seguir editando.</li>
         <li><strong>Arrastre en el mapa:</strong> mover siembras con dedo o cursor en iPad es más fiable; si el navegador pierde la captura del puntero, el indicador de arrastre se limpia igualmente al soltar.</li>
         <li><strong>Clima local:</strong> heladas, previsión de siete días y ventanas de cultivo con Open-Meteo o con datos manuales.</li>
-        <li><strong>Nube compartida opcional:</strong> sincronización WebDAV entre varios dispositivos o personas, con fusión por entidad, propagación de borrados y sincronización automática cada cinco minutos.</li>
+        <li><strong>Nube compartida opcional:</strong> Nube Surco con código y frase de cifrado, o WebDAV si prefieres tu propio servidor, entre varios dispositivos o personas. Incluye fusión por entidad, propagación de borrados y sincronización automática cada cinco minutos.</li>
         <li><strong>PWA móvil más pulida:</strong> barra inferior con <strong>Más</strong>, formularios en hoja inferior, áreas seguras de iPhone/iPad, controles táctiles más grandes y campos de 16 px.</li>
         <li>Nueva sección <strong>Ventas</strong> para recibir ventas por conexión local o importar la copia JSON de Huerto Mercadillo, asignar productos a cultivos y variedades y consultar las facturas importadas.</li>
         <li>Las ventas se suman a los ingresos del <strong>Informe de temporada</strong>, con un bloque propio por cultivo y producto.</li>
-        <li>59 cultivos con iconos ilustrados propios y 21 variedades, incluidas <strong>Lollo rosa</strong>, <strong>Escarola</strong> y <strong>Borraja</strong>.</li>
+        <li>60 cultivos con iconos ilustrados propios y 21 variedades, incluidas <strong>Lollo rosa</strong>, <strong>Escarola</strong> y <strong>Borraja</strong>.</li>
         <li>5 asociaciones de cultivo de ejemplo con comentario y lista plegable; el agricultor puede añadir, editar o eliminar las suyas.</li>
         <li>Alta de bancales por lotes, copia de bancal y lista de bancales plegable por parcela.</li>
         <li>Botón <strong>Actualizar app</strong> y migración automática del catálogo y de los iconos.</li>
@@ -105,7 +106,7 @@
   <p>A la izquierda aparece el nombre de la finca. A la derecha está el selector de temporada. Si el navegador ofrece instalar la aplicación, verás además un botón <strong>Instalar</strong>; cuando la app ya está instalada, el botón desaparece.</p>
 
   <h2>La navegación</h2>
-  <p>En escritorio, la barra lateral agrupa las diecisiete secciones: Resumen, Plan de cultivos, Calendario, Tareas, Itinerarios, Parcelas y bancales, Mapa, Rotaciones, Semillas y plantones, Cosechas, Ventas, Mano de obra y costes, Cuaderno, Catálogo, Informe de temporada, Clima y Ajustes. En móvil, la barra inferior muestra accesos directos a Inicio, Plan, Calendario, Tareas y <strong>Más</strong>; el botón Más abre el menú completo con las diecisiete secciones. El menú de la esquina superior izquierda sigue disponible.</p>
+  <p>En escritorio, la barra lateral agrupa las veintiuna secciones: Resumen, Plan de cultivos, Calendario, Tareas, Itinerarios, Parcelas y bancales, Mapa, Rotaciones, Semillas y plantones, Cosechas, Ventas, Mano de obra y costes, Cuaderno, Catálogo, Informe de temporada, Clima y Ajustes. En tablets y móviles, la barra inferior fija muestra accesos directos a Inicio, Plan, Calendario, Tareas, <strong>Mapa</strong> y <strong>Más</strong>; el botón Más abre el menú completo con las veintiuna secciones. El menú de la esquina superior izquierda sigue disponible.</p>
 
   <div class="figure-row">
     <figure class="figure-mobile">
@@ -122,6 +123,12 @@
     <img src="captures/mobile-modal.png" alt="Formulario de nueva parcela en hoja inferior sobre móvil">
     <figcaption>Formulario en hoja inferior en móvil.</figcaption>
   </figure>
+
+
+<figure>
+<img src="captures/tablet-bottom-map.png" alt="Mapa de Surco en tablet con barra inferior fija de seis accesos">
+<figcaption><strong>Mapa en tablet.</strong> La barra inferior fija incluye Mapa junto a Inicio, Plan, Calendario, Tareas y Más.</figcaption>
+</figure>
 
   <h2>Qué cambia al cambiar de temporada</h2>
   <p>El selector de temporada actúa sobre el <strong>Resumen</strong>, el <strong>Plan de cultivos</strong>, el <strong>Mapa de campo</strong>, las <strong>Tareas automáticas</strong>, las <strong>Rotaciones</strong>, las listas de <strong>Semillas y plantones</strong>, la vista <strong>Cosechas</strong> cuando su filtro está en la temporada activa, <strong>Ventas</strong>, <strong>Mano de obra y costes</strong>, las ventanas de <strong>Clima</strong> y las siembras que se pueden elegir al aplicar un <strong>Itinerario</strong>. El calendario tiene su propio mes visible: puedes moverte por meses con las flechas del calendario sin cambiar la temporada activa. El cuaderno muestra las notas de todas las temporadas. Las tareas manuales se muestran independientemente de la temporada, porque son recordatorios del usuario.</p>
@@ -166,7 +173,7 @@
     <p>Si acabas de instalar Surco, ábrela una vez y comprueba que carga sin conexión: activa el modo avión o desconecta la red y vuelve a abrir la app. Después podrás planificar el huerto en cualquier sitio.</p>
   </div>
 
-  <h1 id="s4" class="section-title" data-toc-num="4" data-toc-title="Parcelas, bancales y mapa"><span class="section-num">4</span> Parcelas, bancales y mapa</h1>
+  <h1 id="s4" class="section-title" data-toc-num="4" data-toc-title="Parcelas y bancales"><span class="section-num">4</span> Parcelas y bancales</h1>
   <p class="lead">Antes de añadir siembras conviene describir el terreno. Una parcela agrupa varios bancales; un bancal es la unidad física donde se planta y tiene un largo y un ancho. Con esas parcelas y bancales, la sección Mapa ofrece una vista visual del campo.</p>
 
   <h2>Crear una parcela</h2>
@@ -185,6 +192,17 @@
     <li>Guarda. La tarjeta mostrará su superficie, su asoleamiento, los cultivos planificados y los descansos o abonos verdes de la temporada activa.</li>
   </ol>
 
+  <h2>Estructuras: túneles e invernaderos</h2>
+  <p>Las parcelas pueden contener <strong>estructuras reales</strong>: túneles e invernaderos con nombre, tipo y notas. En la tarjeta de cada parcela, pulsa <strong>Túnel / Invernadero</strong>, indica el nombre y elige el tipo. Cada estructura aparece como una ficha con sus botones de editar y eliminar. Los bancales se asignan a una estructura desde el selector <strong>Ubicación y protección</strong> de su formulario; la opción exterior significa que el bancal queda al aire libre.</p>
+  <p>La tarjeta de la parcela agrupa los bancales por estructura: exterior, túnel o invernadero. Renombrar una estructura o cambiar su tipo actualiza automáticamente los bancales asociados. Al eliminar una estructura, sus bancales <strong>no se borran</strong>: pasan a exterior y conservan sus siembras, tareas y registros. En el plan puedes filtrar por una estructura concreta o por los bancales exterior.</p>
+  <p>Las ubicaciones antiguas guardadas como texto en el bancal se migran automáticamente a una estructura real sin duplicarlas. Las estructuras, sus notas y las asociaciones con bancales entran en copias, exportaciones y sincronización.</p>
+
+
+<figure>
+<img src="captures/desktop-parcels-structures.png" alt="Parcelas y bancales con estructuras reales de túnel e invernadero">
+<figcaption><strong>Estructuras reales.</strong> Los bancales pueden agruparse en túneles e invernaderos con nombre, tipo y notas.</figcaption>
+</figure>
+
   <h2>Qué se calcula con las medidas</h2>
   <p>El <strong>largo</strong> se usa para calcular cuántas plantas caben en cada fila. El <strong>ancho</strong> se usa para sugerir el número de filas según la separación entre filas del cultivo y para calcular la superficie del bancal. La superficie multiplicada por el rendimiento del cultivo da el rendimiento estimado de la siembra.</p>
 
@@ -202,6 +220,50 @@
     <p>Si no conoces el ancho exacto de tus bancales, usa una medida aproximada. Siempre puedes editarla más adelante; las siembras ya creadas no se pierden y los cálculos se actualizan con el nuevo ancho.</p>
   </div>
 
+  <h2>Descanso y abonos verdes</h2>
+  <p>En <strong>Parcelas y bancales</strong>, la sección <strong>Suelo</strong> permite planificar periodos de descanso o siembras de abono verde. Pulsa <strong>Añadir descanso o abono</strong>, elige la temporada, el bancal, el tipo y las fechas; si es un abono verde, indica la especie (veza, mostaza, facelia, centeno, avena, trébol...).</p>
+  <p>Los descansos y abonos verdes se muestran como etiquetas en la tarjeta del bancal y en el mapa. Al crear o editar una siembra, Surco avisa si sus fechas se solapan con uno de estos periodos.</p>
+  <p>Los iconos de lápiz y papelera de cada periodo permiten editarlo o eliminarlo. Si eliminas el bancal o la parcela, sus descansos y abonos verdes se borran con ellos.</p>
+  <figure>
+    <img src="captures/desktop-soil.png" alt="Descansos y abonos verdes por bancal en Surco">
+    <figcaption><strong>Suelo.</strong> Cada descanso o abono verde guarda bancal, tipo, fechas, especie y notas.</figcaption>
+  </figure>
+
+  <h1 id="s5" class="section-title" data-toc-num="5" data-toc-title="Mapas: el centro de operaciones"><span class="section-num">5</span> Mapas: el centro de operaciones</h1>
+  <p class="lead">El mapa de campo es el <strong>centro de operaciones</strong> de Surco: reúne en una sola pantalla las parcelas, los bancales, lo que hay sembrado, lo que está libre y lo que toca hacer. No es solo una ilustración: desde el mapa se crean y editan parcelas y siembras, se mueven bancales y cultivos y se decide dónde sembrar, qué repetir o qué dejar descansar.</p>
+  <p>Por eso conviene abrirlo antes de planificar, al llegar al huerto y después de cada siembra o cosecha. El mapa responde de un vistazo a las preguntas que más se repiten: <strong>qué hay en este bancal, qué espacio queda, qué toca hacer y dónde se hace</strong>.</p>
+  <h2>Por qué el mapa es el centro de operaciones</h2>
+  <ul>
+    <li><strong>Una sola vista para todo el huerto.</strong> Las parcelas ocupan su posición real en el tablero, los bancales muestran su estado y las siembras se arrastran de un bancal a otro.</li>
+    <li><strong>Ocupación y fechas.</strong> La fecha de ocupación y los filtros por parcela, cultivo, familia o estado permiten saber qué está activo hoy o en una fecha futura y qué espacio queda libre.</li>
+    <li><strong>La capa agronómica.</strong> Los avisos de rotación, tareas pendientes o vencidas, próxima cosecha y cosechas registradas convierten el mapa en una herramienta de trabajo.</li>
+    <li><strong>El plano real.</strong> El modo Real permite colocar una foto o plano de la finca, ajustar su encaje, escala y norte, y dibujar los contornos de las parcelas.</li>
+    <li><strong>Bancales.</strong> La vista Bancales muestra cada cantero marrón translúcido con sus líneas, los cultivos activos en cada línea y sus iconos.</li>
+    <li><strong>Operar sin salir del mapa.</strong> Desde el inspector se añade una siembra, se edita el bancal o el cultivo, se mueve, se duplica o se deshace un movimiento. También se crean parcelas y siembras y se imprime la hoja de campo.</li>
+  </ul>
+  <h2>Cuatro formas de mirar el mismo huerto</h2>
+  <p>Cada vista utiliza los mismos datos y la misma fecha de ocupación, pero está pensada para una tarea distinta:</p>
+  <table class="table table-compact">
+    <thead><tr><th>Vista</th><th>Para qué sirve</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Plano</strong></td><td>Ver la ocupación proporcional por longitud y las líneas de la cama.</td></tr>
+      <tr><td><strong>Tarjetas</strong></td><td>Consultar y editar toda la información de cada parcela y bancal.</td></tr>
+      <tr><td><strong>Real</strong></td><td>Situar la finca sobre una foto o plano y dibujar contornos.</td></tr>
+      <tr><td><strong>Bancales</strong></td><td>Ver canteros, líneas y los cultivos activos representados con sus iconos.</td></tr>
+    </tbody>
+  </table>
+  <h2>Rutina recomendada</h2>
+  <ol>
+    <li><strong>Antes de sembrar:</strong> abre el mapa, elige la fecha prevista y consulta qué bancales estarán libres y qué rotaciones o tareas aparecen.</li>
+    <li><strong>Al sembrar:</strong> crea la siembra desde el mapa o añádela al bancal; anota la <strong>Línea inicial</strong> y las <strong>Líneas ocupadas</strong> si quieres que la vista Bancales sea fiel.</li>
+    <li><strong>Al hacer tareas:</strong> revisa los avisos agronómicos de cada bancal y marca la tarea completada desde su ficha.</li>
+    <li><strong>Al salir al campo:</strong> imprime el mapa o la vista Bancales y lleva la hoja en papel o en PDF.</li>
+  </ol>
+  <div class="callout">
+    <div class="callout-title">El mapa como punto de partida</div>
+    <p>Trabaja con el mapa abierto en otra pestaña o fija la vista que más uses: <strong>Plano</strong> para medir ocupación, <strong>Tarjetas</strong> para consultar y editar, <strong>Real</strong> para situarte sobre la foto y <strong>Bancales</strong> para ver las líneas y los cultivos.</p>
+  </div>
+
   <h2>El mapa de campo</h2>
   <p>Abre <strong>Mapa</strong> en el menú. La vista muestra la temporada activa en un tablero: cada parcela es una tarjeta con sus bancales; cada bancal muestra su asoleamiento, los cultivos de esa temporada y, si los hay, descansos o abonos verdes. El tablero conserva la posición de cada parcela.</p>
   <ol>
@@ -214,7 +276,7 @@
   <p>El mapa es una representación esquemática: sirve para ordenar y localizar, no para medir distancias. Los bancales no se arrastran; las posiciones de las parcelas sí se guardan. En pantallas estrechas, usa <strong>Ajustar</strong> o la pinza para ver el tablero completo y arrastra el fondo para desplazarte.</p>
   <p>La <strong>cuadrícula</strong> es fija y ocupa todo el marco del mapa, también los márgenes que quedan alrededor del tablero. Al mover y soltar una parcela solo cambia la parcela: la cuadrícula no se desplaza. El zoom y el paneo se recuerdan en este dispositivo. Al girar el iPad o cambiar el tamaño del marco, Surco conserva la escala del mapa y solo lo recoloca dentro del nuevo marco; las medidas del marco también se guardan, de modo que al cerrar y reabrir la app no se hereda un zoom aumentado. La primera vez tras esta corrección se limpia una vista antigua que hubiera quedado aumentada. En tablets y pantallas táctiles los campos usan un tamaño de letra que evita el zoom automático de Safari, y la interfaz bloquea la ampliación accidental de la página al girar.</p>
   <p>El selector <strong>Plano / Tarjetas</strong> cambia la forma de ver el tablero. <strong>Tarjetas</strong> muestra la ficha completa de cada bancal; <strong>Plano</strong> dibuja cada bancal como una barra cuya longitud es proporcional a sus metros. Dentro de la barra, cada tramo de color es una siembra y los huecos rayados son superficie libre. Si las siembras suman más metros que el bancal, aparece el aviso <strong>Excede</strong>. Los tramos abren su ficha en el inspector y se pueden arrastrar entre bancales.</p>
-  <p>En el formulario de cada bancal, <strong>Orientación en el plano</strong> permite dibujarlo en horizontal o en vertical. El ancho y el largo siguen siendo las medidas reales que usan los cálculos de superficie y plantas. El modo elegido y el zoom se guardan en este dispositivo.</p>
+  <p>En el formulario de cada bancal, <strong>Sentido de dibujo en la vista Plano</strong> elige si la barra de ocupación se dibuja de izquierda a derecha (horizontal) o de arriba abajo (vertical). También se aplica a las <strong>camas mixtas</strong>: en horizontal la barra es ancha y las siembras se apilan en filas; en vertical es estrecha y alta, con las siembras apiladas en el sentido del largo. No representa el norte ni cambia las medidas reales, las filas o los cálculos de superficie y plantas. El sentido elegido y el zoom se guardan en este dispositivo.</p>
   <p>Para una <strong>cama mixta</strong>, con cultivos alternados dentro de las mismas líneas, edita el bancal y marca <strong>Cama mixta (cultivos intercalados)</strong>. El largo del bancal no se toca: sigue siendo, por ejemplo, de 12 m. En una cama mixta, Surco ya no suma el largo de todas las siembras; usa la siembra más larga para calcular la longitud cubierta. Así puedes dejar 12 m en cada cultivo intercalado sin que aparezca un <strong>Excede</strong> falso. El plano muestra estas siembras apiladas como cultivos que comparten la misma longitud. Si desmarcas la casilla, vuelve la suma normal.</p>
   <p>Al seleccionar un bancal o una siembra se abre el <strong>inspector</strong>: una ficha lateral en escritorio y una hoja inferior en pantallas estrechas. El inspector muestra la ocupación y la próxima cosecha y permite <strong>Añadir siembra aquí</strong>, <strong>Editar bancal</strong>, <strong>Mover a…</strong> una parcela o un bancal, editar, mover o duplicar una siembra y ver sus tareas. Los cambios siguen usando los formularios de siempre; al mover con los botones aparece un aviso con <strong>Deshacer</strong>. Pulsa fuera de la ficha, su cruz o <strong>Escape</strong> para cerrarla.</p>
   <p><strong>Capas y filtros.</strong> El botón <strong>Capas y filtros</strong> abre un panel con dos grupos. En <strong>Mostrar</strong> puedes ocultar o mostrar temporalmente las siembras, los descansos y abonos verdes, los bancales vacíos o mostrar solo lo que necesita atención. En <strong>Filtrar</strong> puedes elegir familia botánica, cultivo, estado (vacío, sembrado o cosecha próxima en los próximos 30 días) y parcela. Las capas y los filtros solo cambian la vista: no borran ni modifican los datos. La ocupación se calcula con las siembras visibles. Las preferencias se recuerdan en este dispositivo y <strong>Limpiar filtros</strong> las devuelve a su estado normal. Si nada coincide, el mapa muestra un aviso y el botón para limpiar los filtros.</p>
@@ -237,17 +299,9 @@
     <p>Usa el mapa después de crear las parcelas y de planificar las siembras: verás de un vistazo qué bancal está libre y podrás reorganizar los cultivos arrastrándolos.</p>
   </div>
 
-  <h2>Descanso y abonos verdes</h2>
-  <p>En <strong>Parcelas y bancales</strong>, la sección <strong>Suelo</strong> permite planificar periodos de descanso o siembras de abono verde. Pulsa <strong>Añadir descanso o abono</strong>, elige la temporada, el bancal, el tipo y las fechas; si es un abono verde, indica la especie (veza, mostaza, facelia, centeno, avena, trébol...).</p>
-  <p>Los descansos y abonos verdes se muestran como etiquetas en la tarjeta del bancal y en el mapa. Al crear o editar una siembra, Surco avisa si sus fechas se solapan con uno de estos periodos.</p>
-  <p>Los iconos de lápiz y papelera de cada periodo permiten editarlo o eliminarlo. Si eliminas el bancal o la parcela, sus descansos y abonos verdes se borran con ellos.</p>
-  <figure>
-    <img src="captures/desktop-soil.png" alt="Descansos y abonos verdes por bancal en Surco">
-    <figcaption><strong>Suelo.</strong> Cada descanso o abono verde guarda bancal, tipo, fechas, especie y notas.</figcaption>
-  </figure>
 
-  <h1 id="s5" class="section-title" data-toc-num="5" data-toc-title="Catálogo de cultivos y variedades"><span class="section-num">5</span> Catálogo de cultivos y variedades</h1>
-  <p class="lead">Surco incluye 59 cultivos de ejemplo y 21 variedades. Los tiempos y rendimientos son orientativos y están pensados para que puedas planificar rápidamente; lo importante es que los ajustes a tu clima y a tu experiencia.</p>
+  <h1 id="s6" class="section-title" data-toc-num="6" data-toc-title="Catálogo de cultivos y variedades"><span class="section-num">6</span> Catálogo de cultivos y variedades</h1>
+  <p class="lead">Surco incluye 60 cultivos de ejemplo y 21 variedades. Los tiempos y rendimientos son orientativos y están pensados para que puedas planificar rápidamente; lo importante es que los ajustes a tu clima y a tu experiencia.</p>
   <p>Cada cultivo del catálogo tiene un icono ilustrado propio. Las variedades de lechuga roja, <strong>Lollo rosa</strong> y <strong>Hoja de roble</strong>, usan una versión roja del icono de lechuga.</p>
 
   <h2>Qué significa cada campo</h2>
@@ -315,7 +369,7 @@
     <figcaption><strong>Asociaciones.</strong> Cada pareja de cultivos muestra si la relación es buena o desfavorable y, si la hay, la nota asociada.</figcaption>
   </figure>
 
-  <h1 id="s6" class="section-title" data-toc-num="6" data-toc-title="Crear una siembra"><span class="section-num">6</span> Crear una siembra</h1>
+  <h1 id="s7" class="section-title" data-toc-num="7" data-toc-title="Crear una siembra"><span class="section-num">7</span> Crear una siembra</h1>
   <p class="lead">La siembra es la unidad central del plan: una combinación de cultivo, variedad, bancal, tipo de inicio, fecha y tamaño. A partir de esos datos Surco calcula las fechas de trasplante y cosecha, las plantas estimadas, la superficie, el rendimiento, las necesidades de semillas y las tareas asociadas.</p>
 
   <h2>Abrir el formulario</h2>
@@ -358,7 +412,7 @@
     <p>La temporada es independiente de la fecha de siembra. Puedes planificar una siembra de otoño dentro de la temporada del año siguiente, por ejemplo. El formulario muestra siempre la temporada en la que se guardará la siembra.</p>
   </div>
 
-  <h1 id="s7" class="section-title" data-toc-num="7" data-toc-title="Plan de cultivos"><span class="section-num">7</span> Plan de cultivos</h1>
+  <h1 id="s8" class="section-title" data-toc-num="8" data-toc-title="Plan de cultivos"><span class="section-num">8</span> Plan de cultivos</h1>
   <p class="lead">El plan reúne todas las siembras de la temporada activa. Tiene dos vistas: el cronograma anual, pensado para ver la evolución de los cultivos, y la lista, pensada para consultar y editar cada siembra. Desde sus herramientas puedes editar varias siembras a la vez, exportar el plan, imprimirlo o duplicar la temporada completa.</p>
 
   <h2>Cronograma</h2>
@@ -402,10 +456,23 @@
     <li><strong>Eliminar:</strong> borra las siembras seleccionadas después de confirmar. Sus cosechas se eliminan; sus notas, labores y costes se conservan como históricos.</li>
   </ul>
   <p><strong>Seleccionar visibles</strong> marca todas las siembras que cumplen la búsqueda y el filtro actuales. <strong>Cancelar selección</strong> sale del modo de selección.</p>
+  <p><strong>Duplicar</strong> crea una copia de cada siembra seleccionada y deja las copias seleccionadas para cambiar sus fechas, bancal o temporada sin volver a marcarlas. Las copias empiezan sin cosechas, labores ni tareas completadas.</p>
+  <p><strong>Reordenar series.</strong> Cada siembra tiene un asa de arrastre. Arrastra una fila, tarjeta o barra del cronograma por encima o por debajo de otra para fijar el orden manual de la temporada: el orden se comparte entre cronograma, lista y tarjetas y se conserva al recargar. Con varias siembras seleccionadas, arrastra una de ellas y se moverá el bloque completo conservando su orden interno.</p>
   <figure>
     <img src="captures/desktop-plan-batch.png" alt="Edición por lotes del plan de cultivos de Surco">
     <figcaption><strong>Edición por lotes.</strong> Con una siembra marcada aparece la barra de acciones y las herramientas del plan permanecen disponibles.</figcaption>
   </figure>
+
+  <h2>Sucesiones de siembra</h2>
+  <p>El botón de <strong>flechas circulares</strong> de cada siembra abre el formulario <strong>Crear sucesión</strong>. Indica los días entre repeticiones, cuántas repeticiones quieres y el bancal de las nuevas siembras. Surco crea las copias con la misma variedad, largo, filas, líneas e itinerarios, recalcula sus fechas y las enlaza con la siembra de origen.</p>
+  <p>Las siembras de una sucesión muestran la insignia <strong>Sucesión i/N</strong> en el cronograma, la tabla y las tarjetas. Si vuelves a crear una sucesión desde cualquiera de sus miembros, las nuevas se añaden al final de la cadena tomando como base la última fecha. El botón de copiar normal crea una copia independiente, fuera de la sucesión. Las repeticiones nuevas no copian tareas, cosechas, horas trabajadas ni costes; eliminar un miembro no elimina a los demás.</p>
+  <p>La <strong>×</strong> de la insignia <strong>Sucesión i/N</strong> quita esa siembra de la sucesión sin borrarla: el resto continúa agrupado y se renumera. Si al quitar un miembro o al eliminar su bancal solo queda uno, la sucesión se deshace automáticamente y desaparece la insignia.</p>
+
+
+<figure>
+<img src="captures/desktop-plan-successions.png" alt="Plan de cultivos con siembras de una sucesión enlazada">
+<figcaption><strong>Sucesiones enlazadas.</strong> La insignia i/N identifica cada paso y la × lo desvincula sin borrar la siembra.</figcaption>
+</figure>
 
   <h2>Exportar CSV e imprimir / PDF</h2>
   <p><strong>Exportar CSV</strong> descarga una hoja con las siembras que estás viendo (la temporada activa y los filtros de búsqueda y parcela). El archivo usa punto y coma como separador, UTF-8 y coma decimal, y se abre directamente en Excel o LibreOffice. <strong>Imprimir / PDF</strong> abre la impresión del navegador con una tabla limpia del plan; desde el diálogo puedes guardar el resultado como PDF.</p>
@@ -417,7 +484,7 @@
     <figcaption><strong>Duplicar temporada.</strong> Indica la temporada destino; Surco copia el plan y recalcula las fechas.</figcaption>
   </figure>
 
-  <h1 id="s8" class="section-title" data-toc-num="8" data-toc-title="Calendario"><span class="section-num">8</span> Calendario</h1>
+  <h1 id="s9" class="section-title" data-toc-num="9" data-toc-title="Calendario"><span class="section-num">9</span> Calendario</h1>
   <p class="lead">El calendario traduce el plan en una vista mensual. Sirve para ver de un vistazo qué toca hacer cada semana y qué cultivos están en cosecha.</p>
 
   <h2>Navegar por meses</h2>
@@ -444,7 +511,7 @@
     <figcaption><strong>Calendario.</strong> Las tareas manuales aparecen como eventos grises; los cultivos muestran semilleros, trasplantes, plantaciones y cosechas con sus colores. Los días de otro mes se muestran atenuados.</figcaption>
   </figure>
 
-  <h1 id="s9" class="section-title" data-toc-num="9" data-toc-title="Tareas e itinerarios"><span class="section-num">9</span> Tareas e itinerarios</h1>
+  <h1 id="s10" class="section-title" data-toc-num="10" data-toc-title="Tareas e itinerarios"><span class="section-num">10</span> Tareas e itinerarios</h1>
   <p class="lead">Las tareas convierten el plan en trabajo concreto. Surco genera automáticamente los hitos de cada siembra, permite añadir tareas manuales repetibles, posponerlas y exportarlas al calendario, y ofrece itinerarios para repetir rutinas de cuidados con fechas relativas a cada siembra.</p>
 
   <h2>Tareas automáticas</h2>
@@ -521,10 +588,22 @@
     <figcaption><strong>Vista semanal.</strong> Cada columna corresponde a un día; las tareas se colocan en su fecha y se pueden marcar como hechas desde la propia tarjeta.</figcaption>
   </figure>
 
+  <h2>Carga semanal: horas por persona</h2>
+  <p>El botón <strong>Carga semanal</strong> convierte la semana en un editor de trabajo. Añade el nombre de cada persona en <strong>Equipo</strong>; las tareas se asignan a una persona y a una duración en horas. Al pie de cada día y en el total semanal se suman las horas, con el reparto por persona y las que siguen sin asignar. Cada persona tiene una capacidad semanal en horas —40 h por defecto— que se puede ajustar en su chip; si se supera, el total se resalta como sobrecarga.</p>
+  <p>Las horas de cada tarea pueden ajustarse con el campo <strong>Horas</strong>. Si no se indican, Surco usa una estimación orientativa: semillero 30 min, trasplante o plantación 45 min, cosecha 60 min, fin de cosecha 30 min, tarea de itinerario 45 min y tarea manual 30 min. Arrastra una tarjeta a otro día para cambiar la fecha; las tareas completadas no se arrastran. Los cambios de horas y persona se guardan al salir del campo. Al quitar una persona, sus tareas quedan sin asignar pero conservan las horas.</p>
+  <p><strong>Horas por defecto y previsión.</strong> Los siete valores por defecto se pueden editar en la tarjeta <strong>Horas por defecto</strong>: siembra o semillero, trasplante, plantación, inicio de cosecha, fin de cosecha, tarea de itinerario y tarea manual. Se aplican solo a las tareas sin horas propias. La tarjeta <strong>Previsión de cuatro semanas</strong> suma automáticamente las horas de la semana seleccionada y las tres siguientes; pulsa una semana para abrirla. Al cambiar un valor por defecto se recalculan la previsión, los totales y la carga por persona.</p>
+  <p><strong>Previstas frente a reales.</strong> La comparación semanal muestra las horas previstas de las tareas y las horas reales, que suman las labores registradas y el tiempo de cosecha de esa semana. La diferencia es positiva cuando las horas reales superan las previstas y se resalta en rojo.</p>
+
+
+<figure>
+<img src="captures/desktop-tasks-workload.png" alt="Carga semanal de tareas por día, persona y horas">
+<figcaption><strong>Carga semanal.</strong> Revisa tareas por día, persona y horas, con previsión y avisos de sobrecarga.</figcaption>
+</figure>
+
   <h2>Completar, deshacer y revisar</h2>
   <p>Las tareas completadas pasan a <strong>Completadas</strong> si el filtro está en «Todas» o «Hechas». Puedes desmarcarlas para recuperarlas. En una tarea repetida, al completarla se crea la siguiente aparición; la completada conserva su fecha de realización. Al cambiar la temporada activa, las tareas automáticas que se ven son las de esa temporada; las manuales siguen visibles.</p>
 
-  <h1 id="s10" class="section-title" data-toc-num="10" data-toc-title="Rotaciones"><span class="section-num">10</span> Rotaciones</h1>
+  <h1 id="s11" class="section-title" data-toc-num="11" data-toc-title="Rotaciones"><span class="section-num">11</span> Rotaciones</h1>
   <p class="lead">La vista de rotaciones muestra el historial de cada bancal y avisa cuando una familia botánica se repite demasiado pronto. Es una ayuda para planificar, no una regla agronómica automática.</p>
 
   <h2>Qué muestra la vista</h2>
@@ -553,7 +632,7 @@
     <p>El aviso se basa solo en la familia botánica y en el bancal. No contempla cultivos concretos, asociaciones, abonos verdes, plagas del suelo ni condiciones locales. Úsalo como recordatorio y contrasta tus decisiones con tu experiencia o con asesoramiento agronómico.</p>
   </div>
 
-  <h1 id="s11" class="section-title" data-toc-num="11" data-toc-title="Semillas y plantones"><span class="section-num">11</span> Semillas y plantones</h1>
+  <h1 id="s12" class="section-title" data-toc-num="12" data-toc-title="Semillas y plantones"><span class="section-num">12</span> Semillas y plantones</h1>
   <p class="lead">La vista de semillas y plantones traduce el plan en tres listas: semillas a comprar, plántulas a producir en casa y plantones a comprar. Además, guarda el stock de semillas y los semilleros reales para saber qué tienes y qué has sembrado en las bandejas.</p>
 
   <h2>Semilleros reales</h2>
@@ -603,7 +682,7 @@
     <p>Revisa el catálogo antes de comprar: las semillas por gramo, las semillas por golpe, la reserva, las celdas por bandeja y la pérdida de semillero cambian mucho entre variedades y condiciones de cultivo. Si usas plántulas compradas, basta con indicar ese tipo de inicio en la siembra para que aparezcan en la lista de plantones.</p>
   </div>
 
-  <h1 id="s12" class="section-title" data-toc-num="12" data-toc-title="Cosechas, ventas y costes"><span class="section-num">12</span> Cosechas, ventas y costes</h1>
+  <h1 id="s13" class="section-title" data-toc-num="13" data-toc-title="Cosechas, ventas y costes"><span class="section-num">13</span> Cosechas, ventas y costes</h1>
   <p class="lead">La vista de cosechas recoge lo que has recolectado de cada siembra, lo compara con el rendimiento estimado y permite anotar el precio de venta. La sección Ventas importa las ventas reales de Huerto Mercadillo y las asigna a tus cultivos. La sección Mano de obra y costes aprovecha esos tiempos de trabajo y añade labores, gastos y un resumen económico por cultivo. El informe de temporada reúne rentabilidad, gráficos y el documento imprimible.</p>
 
   <h2>Qué muestra</h2>
@@ -681,7 +760,7 @@
   <div class="callout info">
     <div class="callout-title">iPad: apps instaladas y pestañas</div>
     <p>En iPadOS, una app instalada en la pantalla de inicio y las pestañas de Safari tienen almacenamiento separado. Si Surco está instalado como app independiente, Huerto Mercadillo no puede leerlo automáticamente como si estuviera en la misma pestaña.</p>
-    <p>En ese caso, en <strong>Huerto Mercadillo → Ajustes → Surco</strong> pulsa <strong>Copiar ventas para Surco</strong>. Abre Surco desde su icono, entra en <strong>Ventas</strong>, pulsa <strong>Pegar ventas</strong> y pega el texto en el campo (mantén pulsado → <strong>Pegar</strong>, o usa <strong>⌘V</strong>). La importación se hace en cuanto pegas. Si ambas apps están abiertas en pestañas del mismo navegador, <strong>Abrir Surco y sincronizar</strong> reutiliza la pestaña de Surco. <strong>Importar copia JSON</strong> sigue disponible como alternativa.</p>
+    <p>En ese caso, en <strong>Huerto Mercadillo → Ajustes → Surco</strong> pulsa <strong>Abrir Surco y sincronizar</strong>: en iPad el botón copia automáticamente las ventas al portapapeles sin abrir otra pestaña. Abre Surco desde su icono, entra en <strong>Ventas</strong>, pulsa <strong>Pegar ventas</strong> y pega el texto en el campo (mantén pulsado → <strong>Pegar</strong>, o usa <strong>⌘V</strong>). La importación se hace en cuanto pegas. Surco guarda la copia recibida y muestra la tarjeta como <strong>Conectado</strong> con la última publicación; para recibir ventas nuevas repite la copia desde Huerto Mercadillo y el pegado en Surco. También puedes pulsar directamente <strong>Copiar ventas para Surco</strong>. Si ambas apps están abiertas en pestañas del mismo navegador, <strong>Abrir Surco y sincronizar</strong> reutiliza la pestaña de Surco. <strong>Importar copia JSON</strong> sigue disponible como alternativa.</p>
   </div>
   <figure>
     <img src="captures/desktop-hm-surco.png" alt="Ajustes de Huerto Mercadillo con la conexión local con Surco">
@@ -713,10 +792,22 @@
   <ul>
     <li>ingresos, costes, margen bruto y kilos cosechados;</li>
     <li>rentabilidad por cultivo y por bancal;</li>
-    <li>gráficos de rendimiento, coste por cultivo, evolución mensual de cosechas y tareas completadas;</li>
+    <li>gráficos de rendimiento y coste por cultivo, y evolución mensual de rendimiento cosechado, ventas, costes y tareas planificadas frente a completadas;</li>
     <li>plan de cultivos, cosechas, costes y notas de la temporada;</li>
     <li>el botón <strong>Imprimir / PDF</strong>, que imprime el informe completo sin menús ni controles.</li>
   </ul>
+  <h2>Evolución mensual</h2>
+  <p>La sección <strong>Evolución mensual</strong> muestra cuatro gráficos de líneas con los doce meses de la temporada: <strong>rendimiento cosechado</strong> en kg, <strong>ventas</strong> reales en euros, <strong>costes del mes</strong> —insumos, mano de obra registrada y mano de obra de cosecha— y <strong>tareas</strong>, comparando las planificadas con las completadas.</p>
+  <p>Cada punto muestra su valor al pasar el cursor y el gráfico se recalcula al cambiar la temporada en el selector del informe. Si una serie aún no tiene datos, aparece un aviso en lugar de un gráfico vacío.</p>
+
+  <h2>Comparación entre temporadas</h2>
+  <p>La tabla <strong>Comparativa entre temporadas</strong> reúne los resultados reales de cada año disponible: rendimiento cosechado, ingresos, costes, margen y tareas completadas sobre el total planificado. La temporada seleccionada queda resaltada. El botón <strong>Exportar comparativa CSV</strong> descarga la tabla completa para abrirla en una hoja de cálculo.</p>
+
+  <h2>Previsto frente a real</h2>
+  <p>El bloque <strong>Previsto frente a real</strong> compara cuatro indicadores: rendimiento en kg, ingresos en euros, tareas completadas y horas de trabajo. El rendimiento previsto procede de la superficie y el rendimiento del catálogo; los ingresos previstos multiplican ese rendimiento por el precio orientativo del cultivo. Las tareas previstas son el total del plan y las reales son las completadas. Las horas previstas usan las horas propias de cada tarea o las horas por defecto; las reales suman la mano de obra registrada y el tiempo de cosecha.</p>
+  <p>Cada tarjeta muestra previsto, real, porcentaje de cumplimiento y una barra. <strong>Exportar previsto-real CSV</strong> descarga los cuatro indicadores. Tanto esta sección como la comparativa se incluyen al imprimir el informe o guardarlo como PDF.</p>
+
+
 <p>El botón <strong>Importar precios</strong> acepta un CSV con cabecera <code>cultivo;precio</code> o <code>producto;precio</code> (también separado por comas) y actualiza el precio orientativo de los cultivos que coincidan por nombre. Es la vía sencilla para llevar precios medios de Huerto Mercadillo a Surco. Para incorporar las ventas reales, usa la sección <strong>Ventas</strong>, con la conexión local o con la importación de la copia JSON.</p>
   <figure>
     <img src="captures/desktop-report.png" alt="Informe de temporada de Surco con ingresos, costes y margen bruto">
@@ -727,7 +818,55 @@
     <figcaption><strong>Gráficos del informe.</strong> Rendimiento y coste por cultivo, evolución mensual de cosechas y tareas completadas.</figcaption>
   </figure>
 
-  <h1 id="s13" class="section-title" data-toc-num="13" data-toc-title="Cuaderno, fotos y notas"><span class="section-num">13</span> Cuaderno, fotos y notas</h1>
+
+<figure>
+<img src="captures/desktop-report-comparison.png" alt="Comparativa entre temporadas y previsto frente a real en el informe">
+<figcaption><strong>Comparativa y previsto frente a real.</strong> Resultados por temporada y cumplimiento del plan.</figcaption>
+</figure>
+
+  <h2>Insumos y existencias</h2>
+  <p>La sección <strong>Insumos y existencias</strong> es el almacén del huerto. Permite registrar fertilizantes, abonos o enmiendas, fitosanitarios, sustratos y otros materiales con su cantidad actual, unidad, stock mínimo, coste por unidad, proveedor, fecha de caducidad y notas.</p>
+  <p>El resumen superior calcula las referencias, los artículos con stock bajo, los caducados o que caducan en los próximos treinta días y el valor estimado del almacén. La tabla avisa con etiquetas de <strong>agotado</strong>, <strong>stock bajo</strong>, <strong>caducado</strong> y <strong>caduca pronto</strong>. Puedes buscar por nombre, proveedor o notas y filtrar por categoría o por alerta.</p>
+  <p>Los insumos se crean, editan y eliminan con confirmación. El stock es independiente del catálogo de cultivos y de las semillas; se guarda en la colección de insumos y se incluye en copias, exportación y sincronización.</p>
+
+
+<figure>
+<img src="captures/desktop-inventory.png" alt="Insumos y existencias con stock, caducidad, proveedor y valor estimado">
+<figcaption><strong>Insumos y existencias.</strong> Stock, mínimo, caducidades, proveedor y valor estimado.</figcaption>
+</figure>
+
+  <h2>Riego: historial y consumo</h2>
+  <p>La sección <strong>Riego</strong> registra cada riego con su fecha, parcela, bancal opcional, método, duración en minutos, agua aplicada en litros y notas. Un riego puede ser de toda la parcela o de un bancal concreto. Indica al menos duración o litros; la cantidad puede ser estimada.</p>
+  <p>El resumen suma los riegos, el agua total, el tiempo total y la media de litros por riego. La tabla se ordena del más reciente al más antiguo y permite buscar por notas o bancal y filtrar por parcela y método: goteo, aspersión, manguera, inundación u otro. Cada registro se puede editar o eliminar con confirmación y se incluye en copias, exportación y sincronización.</p>
+
+
+<figure>
+<img src="captures/desktop-irrigation.png" alt="Historial de riegos con método, duración, litros y consumo acumulado">
+<figcaption><strong>Riego.</strong> Historial con método, duración, litros y consumo acumulado.</figcaption>
+</figure>
+
+  <h2>Plagas y enfermedades</h2>
+  <p>La sección <strong>Plagas y enfermedades</strong> registra observaciones fitosanitarias con fecha, parcela, bancal opcional, tipo, nombre, gravedad, estado y notas. Los tipos son plaga, enfermedad, mala hierba, fauna beneficiosa u otra observación. La gravedad puede ser baja, media o alta, y el seguimiento pasa por abierto, en tratamiento o resuelto.</p>
+  <p>El resumen muestra los casos abiertos, la gravedad alta, los que están en tratamiento y los resueltos. Puedes buscar por nombre, notas o bancal y filtrar por tipo, estado y parcela. Cada observación se edita o elimina con confirmación y se conserva en copias, exportación y sincronización.</p>
+
+
+<figure>
+<img src="captures/desktop-scouting.png" alt="Plagas y enfermedades con gravedad, estado y notas de seguimiento">
+<figcaption><strong>Plagas y enfermedades.</strong> Observaciones con gravedad, estado y notas de seguimiento.</figcaption>
+</figure>
+
+  <h2>Planificación de compras</h2>
+  <p>La sección <strong>Planificación de compras</strong> permite anotar semillas, plantones, insumos, herramientas u otros materiales pendientes de comprar. Cada compra guarda nombre, categoría, cantidad, unidad, proveedor, precio estimado por unidad, fecha límite, prioridad, estado y notas. Los estados son pendiente, pedido, recibido y cancelado; las prioridades son baja, normal y alta.</p>
+  <p>El resumen muestra compras pendientes, prioridad alta, pedidas y el presupuesto previsto de las compras activas. La tabla se puede buscar y filtrar por categoría, estado y prioridad. Si hay insumos con stock bajo o agotado, aparece una sugerencia con la cantidad recomendada para reponer hasta el doble del mínimo; el botón <strong>Añadir a compras</strong> abre una compra precargada con nombre, categoría, unidad, proveedor y coste.</p>
+  <p>Las compras se editan y eliminan con confirmación y se incluyen en copias, exportación y sincronización.</p>
+
+
+<figure>
+<img src="captures/desktop-purchases.png" alt="Planificación de compras con prioridades, estado y presupuesto">
+<figcaption><strong>Planificación de compras.</strong> Prioridades, estado, presupuesto y sugerencias por stock bajo.</figcaption>
+</figure>
+
+  <h1 id="s14" class="section-title" data-toc-num="14" data-toc-title="Cuaderno, fotos y notas"><span class="section-num">14</span> Cuaderno, fotos y notas</h1>
   <p class="lead">El cuaderno reúne notas fechadas y fotos opcionales. Sirve para anotar lo que observas en el huerto, una incidencia, un tratamiento o el resultado de una labor, y para conservar la imagen junto al apunte.</p>
 
   <h2>Qué guarda cada nota</h2>
@@ -769,7 +908,11 @@
   <h2>Notas y siembras</h2>
   <p>Al eliminar una siembra, sus notas no se borran: se desvinculan y conservan el cultivo y el bancal como referencia histórica. Si eliminas una parcela, un bancal o un cultivo que contiene siembras, sus notas también se conservan. <strong>Vaciar planificación</strong> sí elimina el cuaderno completo, junto con las siembras, cosechas, labores, costes, tareas, descansos y abonos verdes.</p>
 
-  <h1 id="s14" class="section-title" data-toc-num="14" data-toc-title="Clima local"><span class="section-num">14</span> Clima local</h1>
+  <h2>Vincular notas y fotos a bancales y tareas</h2>
+  <p>En el formulario de una nota, además de la siembra relacionada, puedes elegir un <strong>bancal relacionado</strong> y una <strong>tarea relacionada</strong>. La nota y su foto muestran todos los vínculos en la tarjeta y en el visor ampliado. Puedes combinar siembra, bancal y tarea o usar solo uno de ellos; las opciones se pueden quitar al editar sin perder la foto.</p>
+  <p>La búsqueda del cuaderno también encuentra notas por el nombre del bancal o de la tarea vinculada. Los vínculos se guardan con la nota, entran en la copia JSON y se conservan al recargar; si una tarea concreta cambia o desaparece, se mantiene la última etiqueta guardada.</p>
+
+  <h1 id="s15" class="section-title" data-toc-num="15" data-toc-title="Clima local"><span class="section-num">15</span> Clima local</h1>
   <p class="lead">La sección Clima adapta Surco a las heladas, la previsión y la temporada de tu zona. Surco no cambia tus siembras por su cuenta: te enseña ventanas orientativas y te avisa cuando una fecha queda fuera.</p>
 
   <h2>Qué datos usa</h2>
@@ -813,7 +956,7 @@
     <figcaption><strong>Aviso en la siembra.</strong> Surco avisa si la fecha queda fuera de la ventana climática, pero deja continuar.</figcaption>
   </figure>
 
-  <h1 id="s15" class="section-title" data-toc-num="15" data-toc-title="Ajustes, datos y copias de seguridad"><span class="section-num">15</span> Ajustes, datos y copias de seguridad</h1>
+  <h1 id="s16" class="section-title" data-toc-num="16" data-toc-title="Ajustes, datos y copias de seguridad"><span class="section-num">16</span> Ajustes, datos y copias de seguridad</h1>
   <p class="lead">La sección de Ajustes reúne la configuración del huerto, la instalación de la app y la gestión de tus datos. Surco guarda copias automáticas locales y permite exportar una copia JSON; opcionalmente puedes compartir una copia cifrada con tu propio servidor WebDAV.</p>
 
   <h2>Tu huerto</h2>
@@ -822,7 +965,7 @@
   <h2>Idioma de la interfaz y versión en inglés</h2>
   <p>Surco está disponible en <strong>español</strong> y <strong>inglés</strong>. El cambio se hace en <strong>Ajustes → Idioma de la interfaz</strong>, con las opciones <strong>Español</strong> y <strong>English</strong>. Se aplica al instante, sin recargar y sin modificar tus datos, y se recuerda en este navegador. No se deduce del idioma del sistema: si no eliges ninguno, la interfaz empieza en español.</p>
   <p>La preferencia de idioma es <strong>local al dispositivo y al navegador</strong>: no se incluye en las copias JSON ni en la sincronización WebDAV, y no cambia la de otros dispositivos. En iPad, cada app instalada en la pantalla de inicio puede tener además su propia preferencia.</p>
-  <p>En inglés se traducen toda la interfaz y los textos generados por Surco: navegación, formularios, validaciones, avisos, confirmaciones, avisos emergentes, calendario, tablas, impresión, informes, etiquetas accesibles y nombres de tareas automáticas. También se traduce el <strong>catálogo integrado</strong>: los 59 cultivos, las familias botánicas, las 21 variedades y las notas de cultivo. Los meses, los días de la semana y los formatos de número y fecha usan las convenciones de inglés británico (<code>en-GB</code>); en español, las de <code>es-ES</code>.</p>
+  <p>En inglés se traducen toda la interfaz y los textos generados por Surco: navegación, formularios, validaciones, avisos, confirmaciones, avisos emergentes, calendario, tablas, impresión, informes, etiquetas accesibles y nombres de tareas automáticas. También se traduce el <strong>catálogo integrado</strong>: los 60 cultivos, las familias botánicas, las 21 variedades y las notas de cultivo. Los meses, los días de la semana y los formatos de número y fecha usan las convenciones de inglés británico (<code>en-GB</code>); en español, las de <code>es-ES</code>.</p>
   <p>No se traducen los <strong>datos que escribes tú</strong>: nombre de la finca, parcelas, bancales, tareas manuales, notas, proveedores, clientes, productos de Huerto Mercadillo ni los cultivos y variedades que crees. Tampoco se traducen los títulos de itinerarios personalizados. Al cambiar de idioma, esos textos se quedan tal como los escribiste. El cambio no altera el contenido guardado: solo cambia cómo se muestran la interfaz y el catálogo integrado.</p>
   <p>Los PDFs también tienen edición inglesa: esta guía, la documentación técnica y el README. Con la interfaz en inglés, el enlace <strong>Manual de usuario</strong> de Ajustes abre la edición inglesa. Las capturas de los PDFs proceden de la interfaz española y así se indica al principio; la distribución y los nombres de las funciones son los mismos.</p>
 
@@ -849,11 +992,7 @@
     <div class="callout-title">Antes de compartir la nube</div>
     <p>Usa una frase de cifrado que no reutilices en otros sitios y compártela solo con las personas que deban editar el huerto. La sincronización no es en tiempo real: cada dispositivo debe pulsar <strong>Sincronizar ahora</strong> o esperar a la siguiente sincronización automática para ver los cambios de los demás.</p>
   </div>
-  <figure>
-    <img src="captures/desktop-settings-sync.png" alt="Ajustes de Surco con copias automáticas y sincronización WebDAV">
-    <figcaption><strong>Ajustes y sincronización.</strong> A la izquierda, estado de la última copia y acceso a las copias automáticas; a la derecha, configuración de la nube WebDAV compartida, con sincronización manual y automática.</figcaption>
-  </figure>
-
+  
   <h2>Tus datos</h2>
   <p>El estado se guarda en el almacenamiento local del navegador bajo la clave <code>surco.state.v1</code>; las fotos del cuaderno y las copias automáticas viven en IndexedDB, y la configuración de sincronización en una clave local aparte. No hay cuentas ni servidor propio. La sincronización WebDAV es opcional y solo se activa si la configuras. Si borras los datos del navegador, usas otro dispositivo o desinstalas la app sin exportar, no podrás recuperar el huerto. Exporta una copia con regularidad y guárdala fuera del navegador.</p>
 
@@ -866,7 +1005,22 @@
   <p>© 2026 Yapci Rodríguez Martín. Surco se distribuye bajo licencia <strong>MIT</strong>. El texto completo está en el archivo <code>LICENSE</code> del paquete y en <code>SURCO APP/surco/LICENSE</code>; la autoría y el resumen de la licencia están en <code>NOTICE</code>. Es una aplicación independiente inspirada en QROP y Brinjel; no incluye código de esos proyectos.</p>
   <p>La tarjeta <strong>Acerca de</strong>, en Ajustes, muestra la versión instalada de Surco, recuerda la licencia MIT y ofrece el botón <strong>Ver atajos de teclado</strong>.</p>
 
-  <h1 id="s16" class="section-title" data-toc-num="16" data-toc-title="Solución de problemas y buenas prácticas"><span class="section-num">16</span> Solución de problemas y buenas prácticas</h1>
+  <h2>Nube Surco: sincronización integrada</h2>
+  <p><strong>Nube Surco</strong> permite sincronizar dispositivos sin configurar WebDAV. En <strong>Ajustes → Nube Surco</strong>, escribe una frase de cifrado de al menos ocho caracteres, un nombre para este dispositivo y pulsa <strong>Crear nube nueva</strong>. Surco genera un código con formato <code>SURCO-…</code> y sube una copia cifrada.</p>
+  <p>En el segundo dispositivo escribe el <strong>mismo código y la misma frase</strong>, pulsa <strong>Conectar con código</strong> y espera a que termine la fusión. Para actualizar ambos, usa <strong>Sincronizar ahora</strong> en cada uno; si los dos han cambiado datos, repite la sincronización en el primero para recibir lo último del segundo. <strong>Subir copia local</strong> reemplaza la nube y <strong>Descargar y reemplazar</strong> reemplaza este dispositivo. La sincronización automática puede activarse al crear o conectar la nube.</p>
+  <p>El Worker de Nube Surco guarda en Cloudflare KV solo el bloque cifrado con AES-GCM y su número de revisión. La frase no viaja al servidor. La fusión es por entidad y, si ambos editan el mismo registro, gana el cambio más reciente; no es tiempo real y no sustituye a las copias de seguridad. Si se olvida la frase, hay que crear una nube nueva desde un dispositivo que conserve los datos.</p>
+
+
+<figure>
+<img src="captures/desktop-settings-cloud.png" alt="Ajustes de Surco con Nube Surco, permisos locales y copias">
+<figcaption><strong>Nube Surco.</strong> Crea una nube o conéctate con código y frase de cifrado; WebDAV sigue disponible como alternativa.</figcaption>
+</figure>
+
+  <h2>Colaboración y permisos locales</h2>
+  <p>En <strong>Ajustes → Permisos de este dispositivo</strong> puedes activar el <strong>modo consulta</strong>. En ese modo las acciones que crean, editan, eliminan, importan o sincronizan datos quedan bloqueadas, mientras que la consulta de todas las secciones, la exportación de copias y la impresión siguen disponibles. Un aviso permanente indica el modo activo y se puede volver a edición desde Ajustes.</p>
+  <p>El modo se guarda en este dispositivo y no se sincroniza. Es un bloqueo local para tablets y equipos compartidos; no sustituye a los permisos de un servidor ni a la protección de las copias. Para trabajar entre dispositivos, usa <strong>Nube Surco</strong> con el mismo código y frase en cada equipo —o WebDAV con la misma URL, frase y usuario—: la sincronización combina los cambios y conserva los datos por colección.</p>
+
+  <h1 id="s17" class="section-title" data-toc-num="17" data-toc-title="Solución de problemas y buenas prácticas"><span class="section-num">17</span> Solución de problemas y buenas prácticas</h1>
   <p class="lead">La mayoría de los problemas vienen de cómo se sirve la aplicación o de malentendidos sobre dónde se guardan los datos. Esta sección recoge las consultas más frecuentes y algunas recomendaciones de uso.</p>
 
   <h2>Buenas prácticas</h2>
