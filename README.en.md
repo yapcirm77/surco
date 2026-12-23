@@ -3,11 +3,18 @@
 **Read this guide in English. [Leer en español](README.md).**
 
 
-**Surco** is an installable web application (PWA) in Spanish and English to plan a garden or a small vegetable farm: plots and beds, field map, crops and varieties, sowing, seeds and seedlings, recorded nursery, seed stock, actual harvests, Huerto Mercadillo sales, local weather, labour and costs, batch editing, CSV/PDF exports, seasonal duplication, repeatable tasks, automatic copies, notes with photos, rotations and tasks. It works offline, saves all data on the device itself and can read Huerto Mercadillo sales through a local connection in the same browser.
+**Surco** is an installable web app (PWA) in Spanish and English for planning a garden or a small vegetable farm. It brings together plots and beds, structures, field map, catalogue and varieties, plantings and successions, tasks and workload, nurseries and seeds, harvests, Huerto Mercadillo sales, costs and profitability, reports and season analytics, weather, notebook, supplies, irrigation, crop health and purchasing. It works offline, stores data on the device and can sync it securely with **Surco Cloud** or optional WebDAV.
 
-**Status:** project in continuous evolution; It is updated with improvements and new features.
+**Status:** actively evolving project. Released version: **Surco 1.10.0**.
 
-**Latest update:** reduction of associations to 5 representative examples with comment and collapsible list, with migration for existing states; The farmer can add, edit or delete his own associations. The Excel review of rotations is maintained in the documentation. Dragging crops on the **Field Map** with finger or cursor on iPad no longer gets stuck or leaves the drag indicator visible; planting form on iPad no longer closes when pressing **Enter** on Rows or another numeric field; deletion of plots directly from the map header, with confirmation and removal of their beds and plantings, and **New plot** button on the map itself; local connection with Huerto Mercadillo to receive your simplified and normal invoices and products in the same browser, with updating and withdrawal of canceled sales; new **Weather** section with manual or Open-Meteo profile, historical frosts, seven-day forecast, warnings and cultivation windows; WebDAV synchronization shared between multiple devices or people, with entity merging, deletions and automatic synchronization; and mobile PWA with five-access bottom bar, **More** menu, forms on the bottom sheet, safe areas and 16 px fields. The import of the JSON copy of Huerto Mercadillo and the addition of income to the season report are maintained.
+**Latest update (December 2026):**
+- **Surco Cloud:** encrypted device sync with a code and passphrase, with no server setup required; entity-level merge, optimistic revision and SJCL fallback when WebCrypto is unavailable.
+- **Huerto Mercadillo sales:** local connection in the same browser, clipboard handoff on iPad when the apps are isolated, sale deduplication by `sourceId` and sync of that status across devices.
+- **Map:** Plan, Cards, Real and Beds views aligned with Layers and filters, zoom and agronomic layers; Map is in the fixed bottom bar on tablets.
+- **Planning:** linked automatic successions, weekly workload with a four-week forecast, real structures, multi-season comparison and planned versus actual.
+- **Management:** supplies and stock, irrigation, pests and diseases, purchase planning and a notebook whose notes and photos link to plantings, beds and tasks.
+- **Access:** local read-only mode for shared devices.
+- **Documentation:** Spanish and English manuals updated with current-interface screenshots.
 
 It is inspired by the philosophy of **QROP** and **Brinjel**, free tools created by and for horticulturists, but it is an independent and original development.
 
@@ -17,9 +24,9 @@ It is inspired by the philosophy of **QROP** and **Brinjel**, free tools created
 
 - **Season summary**: planned surface area, crops, pending tasks, upcoming harvests, distribution by family and rotation alerts.
 - **Guided start**: first welcome with explicit choice between example data or empty orchard; three-step assistant with name of the garden, first plot/bed and first planting.
-- **Plots and beds**: plots with color and notes; beds with length, width and calculated area, batch creation of equal beds, quick copy of a bed and collapsible list of beds per plot.
+- **Plots and beds**: plots with color and notes; beds with length, width and calculated area; real polytunnel and greenhouse structures with create, edit, delete and notes; bed associations, grouping by location and plan filters by structure or outdoors; batch creation of equal beds, quick copy and list grouped by location.
 - **Field map**: visual board with plots placed by position; drag plots from the handle, move plantings between beds, edit or delete a plot from its header and create plots or plantings from the map itself. Includes automatic grid reorganization, zoom, pan, fit to screen, Ctrl + wheel, touch pinch, keyboard shortcuts and a view remembered on the device. The **Plan** mode draws beds to scale, with one section per planting, free gaps, an over-capacity warning and configurable horizontal or vertical orientation. The side inspector (bottom sheet on narrow screens) shows occupancy and allows adding plantings to a bed, editing, moving beds or plantings, duplicating, viewing tasks and undoing moves. For intercropped beds, the **Mixed bed** option keeps the real length and calculates occupancy from the longest planting instead of adding all of them. The **Layers & filters** panel hides plantings, covers or empty beds and filters by family, crop, status and plot; preferences are remembered. **Print map** produces an A4 landscape sheet with header, legend and footer. The **agronomic layer** shows per-bed notices for rotation, pending tasks, next harvest and recorded harvests; “Only what needs attention” gathers beds with rotation conflicts, overdue or upcoming tasks, or an active or imminent harvest. Occupancy is calculated on a reference date (next harvest by default) and can account for bed rows: total bed rows × length × rows of each planting. **Real mode** shows an undistorted aerial photo or plan with an adjustable background (drag, scale, rotate), opacity, metre scale, north, and polygonal plot outlines with labels. The **Beds** view draws each plot as translucent brown garden beds with numbered rows and icons of the crops active on the date; the planting form includes **Occupied rows** to choose arbitrary rows (for example 1,4) and the view can also be printed. In a **Mixed bed**, each row alternates the active crops assigned to that row. The grid fills the whole map frame and remains fixed when plots are moved; zoom and pan are preserved across rotation and reopening on iPad, storing the new frame size without enlarging the image. On tablets Settings switches to one column and fields avoid Safari automatic zoom.
-- **Editable catalog**: 59 example crops with their own illustrated icons, botanical family, nursery days, days until harvest, harvest duration, planting frame, estimated yield, indicative sale price and seed data (seeds per gram, seeds per hole, reserve, cells per tray and nursery loss); 21 varieties. When you update the app, it automatically incorporates new crops and varieties without overwriting the edited ones. It includes 5 example associations with comments and the farmer can add his own.
+- **Editable catalog**: 60 example crops with their own illustrated icons, botanical family, nursery days, days until harvest, harvest duration, planting frame, estimated yield, indicative sale price and seed data (seeds per gram, seeds per hole, reserve, cells per tray and nursery loss); 21 varieties. When you update the app, it automatically incorporates new crops and varieties without overwriting the edited ones. It includes 5 example associations with comments and the farmer can add his own.
 - **Crop plan**:
   - annual schedule with nursery, growth and harvest bars;
   - list view in table (desktop) and cards (mobile);
@@ -29,6 +36,8 @@ It is inspired by the philosophy of **QROP** and **Brinjel**, free tools created
   - estimated plants, area and yield;
   - duplicate, edit and delete plantings;
   - batch selection and editing: move to bed, change season, move dates and delete;
+- duplicate several selected plantings and reorder the plan by dragging one planting or a selected block;
+- create automatic planting successions with interval, repetitions, i/N badges, chain extension, an × button to remove a planting and automatic cleanup of orphaned successions;
   - export CSV of the plan, print or save to PDF and duplicate the entire season;
   - search and filter by plot.
 - **Seeds and seedlings**: lists generated from the season's sowing:
@@ -43,13 +52,14 @@ It is inspired by the philosophy of **QROP** and **Brinjel**, free tools created
   - summary of kilos, total time and harvests by crop;
   - comparison of the actual yield with the estimated yield of each sowing;
   - filter by active season or full history, search, edit, delete, **Export CSV** and **Print / PDF**.
-- **Huerto Mercadillo Sales**: local connection with Huerto Mercadillo on the same device (simplified and normal invoices, products, update and withdrawal of canceled ones) and import of the JSON copy; assignment of products to crops and varieties, summary by invoice, product, crop, month and payment method, and sum of income in the season report.
+- **Huerto Mercadillo sales**: local connection with Huerto Mercadillo on the same device (simplified and normal invoices, products, updates and removal of cancelled sales) plus JSON backup import; on iPad, when both apps are installed separately, the button copies sales for pasting into Surco. Includes product-to-crop and variety assignment, summaries by invoice, product, crop, month and payment method, deduplication by `sourceId`, inclusion in the season report and persistent connected status after pasting.
 - **Notebook**:
-  - dated notes with title, text, optional link to a planting and optional photo;
+  - dated notes with title, text, optional link to a planting, bed and task, and an optional photo;
   - automatic photo compression and expanded viewer;
-  - search by title, text, planting or date and filter by notes with or without photo;
+  - search by title, text, planting, bed, task or date and filter by notes with or without photo;
   - editing and deletion; Notes from a deleted planting are preserved as historical notes;
-   - photos are saved in IndexedDB and JSON copies include the notes and photos.
+   - photos are saved in IndexedDB and JSON copies include the notes and photos;
+- notes and photos can be linked to a planting, bed and task, and searched by those names.
 - **Labour and costs**:
   - tasks with date, description, optional link to a sowing, minutes and own hourly rate;
   - expenses with category, description, amount and optional link to a planting;
@@ -60,6 +70,14 @@ It is inspired by the philosophy of **QROP** and **Brinjel**, free tools created
   - income, gross margin and profitability by crop and field;
   - the labour and costs of an eliminated sowing are kept as historical.
 - **Season report**: performance graphs, cost per crop, monthly evolution of harvests and completed tasks; plan tables, harvests, costs, notes and profitability; single print or PDF with all the season data.
+- **Monthly evolution charts**: harvested yield, sales, costs and planned versus completed tasks, with tooltips and season switching.
+- **Advanced analytics**: season comparison of yield, revenue, costs, margin and tasks; planned versus actual yield, revenue, tasks and hours, with completion percentage and separate CSV exports.
+- **Surco Cloud**: built-in synchronisation with a code and encryption passphrase, no WebDAV required; the Cloudflare Worker stores only an AES-GCM block and revision, and Surco merges per entity with manual or automatic sync.
+- **Local access and collaboration**: read-only mode to prevent accidental changes on shared devices, with visible notice while reading, exporting and printing remain available; stored only on this device.
+- **Supplies and stock**: fertilisers, plant protection products, substrates and other materials with stock, minimum stock, cost, supplier, expiry, alerts and filters.
+- **Irrigation**: log by date, plot, bed and method, with duration, litres, averages, search, filters and consumption insights.
+- **Pests and diseases**: observations of pests, diseases, weeds and beneficial fauna with severity, status, follow-up and filters.
+- **Purchase planning**: seed, seedling, supply and material list with quantity, supplier, price, priority, status, budget and automatic low-stock suggestions.
 - **Monthly calendar** with nurseries, sowings, transplants, plantings, harvests and tasks; filters by plot and type; detail by pressing a day.
 - **Local climate**:
   - profile with Open-Meteo or with dates entered by hand;
@@ -78,6 +96,7 @@ It is inspired by the philosophy of **QROP** and **Brinjel**, free tools created
   - daily, weekly, biweekly or monthly repetition, with optional deadline;
   - postpone a day or a week, visible completion dates and filters for today, behind and next 7 days;
   - export of pending tasks to `.ics` for the mobile calendar;
+- **Weekly workload**: team of people with weekly capacity, estimated hours per task, editable default hours, automatic four-week forecast, planned-versus-actual hours comparison, daily and weekly totals per person, overload warning and drag-and-drop tasks between days.
   - editing and deleting manual tasks.
 - **Custom itineraries and tasks**:
   - task templates with a planting milestone and a shift of days before or after;
@@ -86,11 +105,11 @@ It is inspired by the philosophy of **QROP** and **Brinjel**, free tools created
   - dates are automatically recalculated if the sowing or itinerary changes;
   - creation, editing, duplication and deletion of itineraries and tasks;
   - generated tasks appear in Tasks, on the calendar and in the summary.
-- **Settings**: farm name, minimum years before repeating family, app installation, JSON copy export/import, automatic local copies with restoration, persistent storage request, optional encrypted and shared WebDAV synchronization, example data restoration and schedule clearing; on desktop it is arranged in two balanced columns and on tablets or mobile in one column.
+- **Settings**: farm name, rotation years, hourly rate and language; app installation, JSON backup export/import, automatic local backups with restore, persistent storage, **Surco Cloud** with code and passphrase, optional WebDAV, example-data restore, plan clearing and **Permissions on this device** with local read-only mode.
 - **PWA**: manifest, icons, service worker, installation from the browser, offline use, **Update app** button and shortcuts to Plan, Tasks, Sales, Harvests and Weather.
-- **Responsive**: desktop with sidebar; mobile with drop-down menu, five-access bottom bar, **More** button, forms on the bottom sheet, safe areas and larger touch controls.
+- **Responsive**: desktop with sidebar; tablets and mobile with drop-down menu, fixed six-access bottom bar —Home, Plan, Calendar, Tasks, Map and More—, forms on the bottom sheet, safe areas and larger touch controls.
 - **Accessibility and keyboard**: visible focus, stuck focus dialogue, motion reduction, help with `?` and shortcuts `Alt+1`–`Alt+6`, `Alt+N` and `Alt+T`.
-- **All local by default**: no backend or accounts; WebDAV synchronization is optional and is configured with your own server. Multiple people can share the same URL and phrase; the merging is per entity and the deletions are propagated. The weather only uses Open-Meteo when the user searches for a municipality or updates the forecast. The connection with Huerto Mercadillo is local and does not leave the browser.
+- **Local-first control**: there are no accounts and no mandatory server; data lives in the browser. **Surco Cloud** is optional and stores only an AES-GCM encrypted block plus its revision; WebDAV remains available as an alternative. Several people can share the same cloud or URL and passphrase; merging is per entity and deletions propagate. Weather only uses Open-Meteo when the user searches for a place or refreshes the forecast. The local Huerto Mercadillo connection never leaves the browser.
 - **License**: MIT. The full text is at [`LICENSE`](LICENSE).
 
 | Crop plan (desktop) | Crop plan (mobile) |
