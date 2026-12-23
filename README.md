@@ -17,7 +17,7 @@
 
 Está inspirada en la filosofía de **QROP** y **Brinjel**, herramientas libres creadas por y para horticultores, pero es un desarrollo independiente y original.
 
-![Resumen de temporada](docs/dashboard.png)
+![Resumen de temporada](https://huertomercadillo.es/agricultores/surco/docs/pdf-src/captures/desktop-dashboard.png)
 
 ## Qué incluye
 
@@ -113,59 +113,59 @@ Está inspirada en la filosofía de **QROP** y **Brinjel**, herramientas libres 
 
 | Plan de cultivos (escritorio) | Plan de cultivos (móvil) |
 | --- | --- |
-| ![Cronograma del plan](docs/plan.png) | ![Plan en móvil](docs/plan-movil.png) |
+| ![Cronograma del plan](https://huertomercadillo.es/agricultores/surco/docs/pdf-src/captures/desktop-plan-timeline.png) | ![Plan en móvil](https://huertomercadillo.es/agricultores/surco/docs/pdf-src/captures/mobile-plan.png) |
 
 | Edición por lotes | Duplicar temporada |
 | --- | --- |
-| ![Edición por lotes](docs/plan-lote.png) | ![Duplicar temporada](docs/duplicar-temporada.png) |
+| ![Edición por lotes](https://huertomercadillo.es/agricultores/surco/docs/pdf-src/captures/desktop-plan-batch.png) | ![Duplicar temporada](https://huertomercadillo.es/agricultores/surco/docs/pdf-src/captures/desktop-duplicate-season.png) |
 
 | Bienvenida | Asistente de inicio |
 | --- | --- |
-| ![Bienvenida de Surco](docs/onboarding.png) | ![Asistente de inicio de Surco](docs/onboarding-paso.png) |
+| ![Bienvenida de Surco](https://huertomercadillo.es/agricultores/surco/docs/pdf-src/captures/desktop-onboarding.png) | ![Asistente de inicio de Surco](https://huertomercadillo.es/agricultores/surco/docs/pdf-src/captures/desktop-onboarding-step.png) |
 
 | Informe de temporada | Gráficos del informe |
 | --- | --- |
-| ![Informe de temporada](docs/informe.png) | ![Gráficos del informe](docs/informe-graficos.png) |
+| ![Informe de temporada](https://huertomercadillo.es/agricultores/surco/docs/pdf-src/captures/desktop-report.png) | ![Gráficos del informe](https://huertomercadillo.es/agricultores/surco/docs/pdf-src/captures/desktop-report-charts.png) |
 
 | Descanso y abonos verdes | Asociaciones de cultivos |
 | --- | --- |
-| ![Descanso y abonos verdes](docs/soil.png) | ![Asociaciones de cultivos](docs/associations.png) |
+| ![Descanso y abonos verdes](https://huertomercadillo.es/agricultores/surco/docs/pdf-src/captures/desktop-soil.png) | ![Asociaciones de cultivos](https://huertomercadillo.es/agricultores/surco/docs/pdf-src/captures/desktop-associations.png) |
 
 | Asoleamiento en el mapa | Ayuda de teclado |
 | --- | --- |
-| ![Asoleamiento en el mapa](docs/map.png) | ![Ayuda de teclado](docs/ayuda-teclado.png) |
+| ![Asoleamiento en el mapa](https://huertomercadillo.es/agricultores/surco/docs/pdf-src/captures/desktop-map.png) | ![Ayuda de teclado](https://huertomercadillo.es/agricultores/surco/docs/pdf-src/captures/desktop-keyboard-help.png) |
 
 | Semillas y plantones (escritorio) | Semillas y plantones (móvil) |
 | --- | --- |
-| ![Semillas y plantones](docs/semillas.png) | ![Semillas y plantones en móvil](docs/semillas-movil.png) |
+| ![Semillas y plantones](https://huertomercadillo.es/agricultores/surco/docs/pdf-src/captures/desktop-seeds.png) | ![Semillas y plantones en móvil](https://huertomercadillo.es/agricultores/surco/docs/pdf-src/captures/mobile-seeds.png) |
 
 | Semillero real y stock | Semillas a comprar |
 | --- | --- |
-| ![Semillero real y stock](docs/semillas-stock.png) | ![Semillas a comprar](docs/semillas-listas.png) |
+| ![Semillero real y stock](https://huertomercadillo.es/agricultores/surco/docs/pdf-src/captures/desktop-seeds-stock.png) | ![Semillas a comprar](https://huertomercadillo.es/agricultores/surco/docs/pdf-src/captures/desktop-seeds-lists.png) |
 
 | Tareas (escritorio) | Tareas (móvil) |
 | --- | --- |
-| ![Tareas](docs/tareas.png) | ![Tareas en móvil](docs/tareas-movil.png) |
+| ![Tareas](https://huertomercadillo.es/agricultores/surco/docs/pdf-src/captures/desktop-tasks.png) | ![Tareas en móvil](https://huertomercadillo.es/agricultores/surco/docs/pdf-src/captures/mobile-tasks.png) |
 
 | Copias y sincronización | Ajustes (móvil) |
 | --- | --- |
-| ![Copias y sincronización](docs/ajustes-sincronizacion.png) | ![Ajustes en móvil](docs/ajustes-movil.png) |
+| ![Copias y sincronización](https://huertomercadillo.es/agricultores/surco/docs/pdf-src/captures/desktop-settings-cloud.png) | ![Ajustes en móvil](https://huertomercadillo.es/agricultores/surco/docs/pdf-src/captures/mobile-settings.png) |
 
 | Itinerarios (escritorio) | Itinerarios (móvil) |
 | --- | --- |
-| ![Itinerarios](docs/itinerarios.png) | ![Itinerarios en móvil](docs/itinerarios-movil.png) |
+| ![Itinerarios](https://huertomercadillo.es/agricultores/surco/docs/pdf-src/captures/desktop-itineraries.png) | ![Itinerarios en móvil](https://huertomercadillo.es/agricultores/surco/docs/pdf-src/captures/mobile-itineraries.png) |
 
 | Cuaderno (escritorio) | Cuaderno (móvil) |
 | --- | --- |
-| ![Cuaderno](docs/cuaderno.png) | ![Cuaderno en móvil](docs/cuaderno-movil.png) |
+| ![Cuaderno](https://huertomercadillo.es/agricultores/surco/docs/pdf-src/captures/desktop-notebook.png) | ![Cuaderno en móvil](https://huertomercadillo.es/agricultores/surco/docs/pdf-src/captures/mobile-notebook.png) |
 
 | Mapa de campo (escritorio) | Mapa de campo (móvil) |
 | --- | --- |
-| ![Mapa de campo](docs/map.png) | ![Mapa de campo en móvil](docs/map-movil.png) |
+| ![Mapa de campo](https://huertomercadillo.es/agricultores/surco/docs/pdf-src/captures/desktop-map.png) | ![Mapa de campo en móvil](https://huertomercadillo.es/agricultores/surco/docs/pdf-src/captures/mobile-map.png) |
 
 | Mano de obra y costes (escritorio) | Mano de obra y costes (móvil) |
 | --- | --- |
-| ![Mano de obra y costes](docs/costes.png) | ![Mano de obra y costes en móvil](docs/costes-movil.png) |
+| ![Mano de obra y costes](https://huertomercadillo.es/agricultores/surco/docs/pdf-src/captures/desktop-costs.png) | ![Mano de obra y costes en móvil](https://huertomercadillo.es/agricultores/surco/docs/pdf-src/captures/mobile-costs.png) |
 
 ## Documentación en PDF
 
