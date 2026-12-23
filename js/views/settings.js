@@ -1,6 +1,6 @@
 import { APP_NAME, APP_VERSION } from '../constants.js';
 import { backupStorageAvailable, getBackupMeta } from '../backups.js';
-import { readSyncConfig } from '../sync.js';
+import { readSyncConfig, syncConfigured } from '../sync.js';
 import { currentLocale, t, tc } from '../i18n.js';
 import { esc, formatBytes, formatDateTime, icon } from '../utils.js';
 
@@ -10,6 +10,9 @@ export function renderSettings(state, ui) {
   const canInstall = Boolean(ui.canInstall);
   const backupMeta = getBackupMeta();
   const sync = readSyncConfig();
+  const webdavActive = sync.provider !== 'cloud' && sync.url && sync.passphrase;
+  const cloudActive = sync.provider === 'cloud' && sync.cloudCode && sync.passphrase;
+  const accessMode = state.settings.accessMode === 'viewer' ? 'viewer' : 'editor';
   const storage = ui.storage || { supported: false, persisted: false, usage: 0, quota: 0 };
   const lastManual = backupMeta.lastManualExportAt || '';
   const manualStale = !lastManual || (Date.now() - new Date(lastManual).getTime() > 30 * 86400000);
@@ -171,7 +174,7 @@ export function renderSettings(state, ui) {
             <p class="eyebrow">${esc(t('settings.sync.eyebrow'))}</p>
             <h3>${esc(t('settings.sync.title'))}</h3>
           </div>
-          ${sync.url && sync.passphrase
+          ${webdavActive
             ? `<span class="badge badge-ok">${esc(t('settings.sync.configured'))}</span>`
             : `<span class="badge badge-neutral">${esc(t('settings.sync.optional'))}</span>`}
         </div>
@@ -214,26 +217,99 @@ export function renderSettings(state, ui) {
             <button class="btn btn-primary" type="submit">${icon('check', 16)} ${esc(t('settings.sync.save'))}</button>
           </div>
         </form>
-        <div class="sync-actions">
+        <div class="sync-actions" ${cloudActive ? 'hidden' : ''}>
           <button type="button" class="btn btn-primary" data-action="sync-merge">${icon('refresh', 16)} ${esc(t('settings.sync.now'))}</button>
           <button type="button" class="btn btn-soft" data-action="sync-upload">${icon('upload', 16)} ${esc(t('settings.sync.upload'))}</button>
           <button type="button" class="btn btn-soft" data-action="sync-download">${icon('download', 16)} ${esc(t('settings.sync.download'))}</button>
           <button type="button" class="btn btn-ghost" data-action="sync-clear">${esc(t('settings.sync.clear'))}</button>
         </div>
-        ${sync.lastUploadAt || sync.lastDownloadAt || sync.lastSyncAt ? `
+        ${!cloudActive && (sync.lastUploadAt || sync.lastDownloadAt || sync.lastSyncAt) ? `
           <p class="hint">
             ${sync.lastSyncAt ? esc(t('settings.sync.lastSync', { date: formatDateTime(sync.lastSyncAt) })) : ''}
             ${sync.lastUploadAt ? esc(t('settings.sync.lastUpload', { date: formatDateTime(sync.lastUploadAt) })) : ''}
             ${sync.lastDownloadAt ? esc(t('settings.sync.lastDownload', { date: formatDateTime(sync.lastDownloadAt) })) : ''}
           </p>
         ` : ''}
-        ${sync.auto ? `<p class="hint">${esc(t('settings.sync.autoEnabled'))}</p>` : ''}
-        ${sync.userName ? `<p class="hint">${esc(t('settings.sync.cloudUser', { name: sync.userName }))}</p>` : ''}
-        ${sync.lastError ? `<p class="hint">${esc(t('settings.sync.lastError', { error: sync.lastError }))}</p>` : ''}
+        ${!cloudActive && sync.auto ? `<p class="hint">${esc(t('settings.sync.autoEnabled'))}</p>` : ''}
+        ${!cloudActive && sync.userName ? `<p class="hint">${esc(t('settings.sync.cloudUser', { name: sync.userName }))}</p>` : ''}
+        ${!cloudActive && sync.lastError ? `<p class="hint">${esc(t('settings.sync.lastError', { error: sync.lastError }))}</p>` : ''}
         <div class="data-note">
           ${icon('info', 15)}
           <p>${esc(t('settings.sync.note'))}</p>
         </div>
+      </section>
+      <section class="card cloud-sync-card">
+        <div class="card-head">
+          <div>
+            <p class="eyebrow">${esc(t('settings.cloud.eyebrow'))}</p>
+            <h3>${esc(t('settings.cloud.title'))}</h3>
+          </div>
+          <span class="badge ${cloudActive ? 'badge-ok' : 'badge-neutral'}">${esc(t(cloudActive ? 'settings.cloud.connectedBadge' : 'settings.cloud.optionalBadge'))}</span>
+        </div>
+        <p class="settings-text">${esc(t('settings.cloud.text'))}</p>
+        ${cloudActive ? `
+          <div class="cloud-code-box">
+            <span>${esc(t('settings.cloud.codeLabel'))}</span>
+            <code>${esc(sync.cloudCode)}</code>
+          </div>
+          <p class="hint">${esc(t('settings.cloud.connected', { user: sync.userName || t('settings.cloud.thisDevice') }))}</p>
+          <div class="sync-actions">
+            <button type="button" class="btn btn-primary" data-action="sync-merge">${icon('refresh', 16)} ${esc(t('settings.sync.now'))}</button>
+            <button type="button" class="btn btn-soft" data-action="sync-upload">${icon('upload', 16)} ${esc(t('settings.sync.upload'))}</button>
+            <button type="button" class="btn btn-soft" data-action="sync-download">${icon('download', 16)} ${esc(t('settings.sync.download'))}</button>
+            <button type="button" class="btn btn-ghost" data-action="sync-clear">${esc(t('settings.cloud.disconnect'))}</button>
+          </div>
+          ${sync.lastUploadAt || sync.lastDownloadAt || sync.lastSyncAt ? `<p class="hint">
+            ${sync.lastSyncAt ? esc(t('settings.sync.lastSync', { date: formatDateTime(sync.lastSyncAt) })) : ''}
+            ${sync.lastUploadAt ? esc(t('settings.sync.lastUpload', { date: formatDateTime(sync.lastUploadAt) })) : ''}
+            ${sync.lastDownloadAt ? esc(t('settings.sync.lastDownload', { date: formatDateTime(sync.lastDownloadAt) })) : ''}
+          </p>` : ''}
+          ${sync.auto ? `<p class="hint">${esc(t('settings.sync.autoEnabled'))}</p>` : ''}
+          ${sync.lastError ? `<p class="hint">${esc(t('settings.sync.lastError', { error: sync.lastError }))}</p>` : ''}
+          <p class="hint">${esc(t('settings.cloud.note'))}</p>
+        ` : `
+          <div class="settings-form cloud-sync-form">
+            <label class="field">
+              <span>${esc(t('settings.cloud.codeLabel'))}</span>
+              <input id="cloud-code" type="text" inputmode="text" autocomplete="off" placeholder="SURCO-XXXXXXXXXXXXXX">
+              <small class="hint">${esc(t('settings.cloud.codeHint'))}</small>
+            </label>
+            <label class="field">
+              <span>${esc(t('settings.sync.passphrase'))}</span>
+              <input id="cloud-passphrase" type="password" minlength="8" autocomplete="new-password">
+              <small class="hint">${esc(t('settings.sync.passphraseHint'))}</small>
+            </label>
+            <label class="field">
+              <span>${esc(t('settings.sync.userName'))}</span>
+              <input id="cloud-user-name" type="text" maxlength="60" autocomplete="off" placeholder="${esc(t('settings.cloud.userNamePlaceholder'))}">
+            </label>
+            <label class="check-item">
+              <input id="cloud-auto" type="checkbox">
+              <span class="check-item-body"><strong>${esc(t('settings.sync.auto'))}</strong><small>${esc(t('settings.sync.autoHint'))}</small></span>
+            </label>
+            <div class="form-actions">
+              <button type="button" class="btn btn-primary" data-action="cloud-create">${icon('plus', 16)} ${esc(t('settings.cloud.create'))}</button>
+              <button type="button" class="btn btn-soft" data-action="cloud-join">${icon('arrowRight', 16)} ${esc(t('settings.cloud.join'))}</button>
+            </div>
+            <p class="hint">${esc(t('settings.cloud.steps'))}</p>
+          </div>
+        `}
+      </section>
+      <section class="card collaboration-card">
+        <div class="card-head">
+          <div>
+            <p class="eyebrow">${esc(t('settings.access.eyebrow'))}</p>
+            <h3>${esc(t('settings.access.title'))}</h3>
+          </div>
+          <span class="badge ${accessMode === 'viewer' ? 'badge-warn' : 'badge-ok'}">${esc(t(`settings.access.mode.${accessMode}`))}</span>
+        </div>
+        <p class="settings-text">${esc(t('settings.access.text'))}</p>
+        <div class="callout ${accessMode === 'viewer' ? 'warn' : 'info'}">
+          <div class="callout-title">${esc(t(accessMode === 'viewer' ? 'settings.access.viewerTitle' : 'settings.access.editorTitle'))}</div>
+          <p>${esc(t(accessMode === 'viewer' ? 'settings.access.viewerText' : 'settings.access.editorText'))}</p>
+        </div>
+        <button type="button" class="btn ${accessMode === 'viewer' ? 'btn-primary' : 'btn-soft'}" data-action="set-access-mode" data-mode="${accessMode === 'viewer' ? 'editor' : 'viewer'}">${icon(accessMode === 'viewer' ? 'edit' : 'checkSquare', 16)} ${esc(t(accessMode === 'viewer' ? 'settings.access.backToEditor' : 'settings.access.enableViewer'))}</button>
+        <p class="hint">${esc(t('settings.access.scope'))}</p>
       </section>
       </div>
     </div>

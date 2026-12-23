@@ -8,6 +8,19 @@ import {
 import { t, tc } from '../i18n.js';
 import { cropIconContent, esc, formatDate, formatNumber, icon } from '../utils.js';
 
+function bedLocationInfo(state, bed) {
+  const structure = (state.structures || []).find((item) => item.id === bed?.structureId);
+  const type = structure?.type || (['tunnel', 'greenhouse'].includes(bed?.locationType) ? bed.locationType : 'open');
+  const structureName = String(structure?.name || bed?.structureName || '').trim();
+  const typeLabel = t(`forms.bed.location_${type}`);
+  return {
+    type,
+    key: type === 'open' ? '0:open' : `${type === 'tunnel' ? '1' : '2'}:${type}:${structureName.toLocaleLowerCase()}`,
+    iconName: type === 'open' ? 'sun' : type === 'tunnel' ? 'leaf' : 'home',
+    displayName: type === 'open' || !structureName ? typeLabel : `${typeLabel} · ${structureName}`,
+  };
+}
+
 export function renderParcels(state, ui) {
   const season = state.settings.season;
   const seasonPlantingsList = seasonPlantings(state, season);
@@ -16,6 +29,7 @@ export function renderParcels(state, ui) {
 
   const parcelCards = parcels.map((parcel) => {
     const beds = state.beds.filter((bed) => bed.parcelId === parcel.id);
+    const structures = (state.structures || []).filter((structure) => structure.parcelId === parcel.id);
     const area = beds.reduce((total, bed) => total + (Number(bed.lengthM) || 0) * (Number(bed.widthM) || 0), 0);
     const count = seasonPlantingsList.filter((planting) => beds.some((bed) => bed.id === planting.bedId)).length;
     const bedsOpen = ui.parcelBedsOpen?.[parcel.id] ?? beds.length <= 10;
@@ -42,19 +56,43 @@ export function renderParcels(state, ui) {
           </div>
         </div>
         ${parcel.notes ? `<p class="parcel-notes">${esc(parcel.notes)}</p>` : ''}
+        <div class="parcel-structures">
+          <span class="parcel-structures-label">${icon('home', 14)} ${esc(t('parcels.structures.label'))}</span>
+          ${structures.map((structure) => `
+            <span class="structure-chip">
+              ${icon(structure.type === 'greenhouse' ? 'home' : 'leaf', 13)}
+              <strong>${esc(structure.name)}</strong>
+              <small>${esc(t(`forms.bed.location_${structure.type}`))}</small>
+              <button type="button" class="icon-btn" data-action="edit-structure" data-id="${esc(structure.id)}" title="${esc(t('parcels.structures.edit'))}" aria-label="${esc(t('parcels.structures.editAria', { name: structure.name }))}">${icon('edit', 13)}</button>
+              <button type="button" class="icon-btn danger" data-action="delete-structure" data-id="${esc(structure.id)}" title="${esc(t('parcels.structures.delete'))}" aria-label="${esc(t('parcels.structures.deleteAria', { name: structure.name }))}">${icon('trash', 13)}</button>
+            </span>
+          `).join('')}
+          <button type="button" class="btn btn-soft btn-sm" data-action="new-structure" data-parcel-id="${esc(parcel.id)}">${icon('plus', 13)} ${esc(t('parcels.structures.add'))}</button>
+        </div>
         <div class="parcel-beds">
           <button type="button" class="parcel-beds-toggle" data-action="toggle-parcel-beds" data-id="${esc(parcel.id)}" aria-expanded="${bedsOpen}" aria-controls="beds-${esc(parcel.id)}">
             <span class="parcel-beds-label">${icon('layers', 15)} ${esc(t('parcels.bedsToggle', { count: beds.length }))}</span>
             <span class="parcel-beds-hint"><span class="show">${esc(t('parcels.show'))}</span><span class="hide">${esc(t('parcels.hide'))}</span>${icon('chevronRight', 14, 'parcel-beds-chevron')}</span>
           </button>
           <div class="bed-list" id="beds-${esc(parcel.id)}" ${bedsOpen ? '' : 'hidden'}>
-            ${beds.length === 0 ? `<p class="hint">${esc(t('parcels.noBeds'))}</p>` : beds.map((bed) => {
+            ${beds.length === 0 ? `<p class="hint">${esc(t('parcels.noBeds'))}</p>` : (() => {
+              let lastLocationKey = '';
+              return beds.slice().sort((a, b) => bedLocationInfo(state, a).key.localeCompare(bedLocationInfo(state, b).key)).map((bed) => {
             const bedPlantings = seasonPlantingsList.filter((planting) => planting.bedId === bed.id);
             const crops = [...new Set(bedPlantings.map((planting) => getCrop(state, planting.cropId)).filter(Boolean))];
             const bedArea = (Number(bed.lengthM) || 0) * (Number(bed.widthM) || 0);
             const bedCovers = seasonCovers.filter((cover) => cover.bedId === bed.id);
             const bedName = bed.name || t('parcels.bedFallback');
+            const location = bedLocationInfo(state, bed);
+            const locationHeader = location.key === lastLocationKey ? '' : `
+              <div class="bed-location-head">
+                <span class="bed-location-icon">${icon(location.iconName, 14)}</span>
+                <strong>${esc(location.displayName)}</strong>
+                <span class="bed-location-count">${esc(tc('units.bed', beds.filter((item) => bedLocationInfo(state, item).key === location.key).length))}</span>
+              </div>`;
+            lastLocationKey = location.key;
             return `
+              ${locationHeader}
               <div class="bed-row">
                 <div class="bed-main">
                   <span class="bed-icon">${icon('layers', 17)}</span>
@@ -83,7 +121,8 @@ export function renderParcels(state, ui) {
                 </div>
               </div>
             `;
-            }).join('')}
+              }).join('');
+            })()}
           </div>
         </div>
         <div class="card-foot">

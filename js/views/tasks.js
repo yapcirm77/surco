@@ -1,4 +1,5 @@
 import { shortWeekdayNames, t, tc } from '../i18n.js';
+import { DEFAULT_TASK_MINUTES } from '../constants.js';
 import { allTasks, getBed, taskStatus } from '../model.js';
 import {
   addDays,
@@ -6,6 +7,7 @@ import {
   esc,
   formatDate,
   formatDateTime,
+  formatNumber,
   formatRelative,
   icon,
   parseISO,
@@ -202,13 +204,201 @@ function renderWeek(state, tasks, today, weekStart) {
   `;
 }
 
+function defaultTaskMinutes(state, task) {
+  const configured = Number(state.taskDefaults?.[task.kind]);
+  if (Number.isFinite(configured) && configured >= 0) return configured;
+  return DEFAULT_TASK_MINUTES[task.kind] ?? 30;
+}
+
+function workloadFor(state, task) {
+  const saved = state.taskWorkload?.[task.id];
+  const minutes = saved ? Math.max(0, Number(saved.minutes) || 0) : defaultTaskMinutes(state, task);
+  const personId = saved?.personId && (state.workers || []).some((worker) => worker.id === saved.personId) ? saved.personId : '';
+  return { minutes, personId };
+}
+
+function hoursValue(minutes) {
+  return String(Math.round((Math.max(0, Number(minutes) || 0) / 60) * 100) / 100);
+}
+
+function formatHours(minutes) {
+  return `${formatNumber((Math.max(0, Number(minutes) || 0)) / 60, 1)} h`;
+}
+
+function renderWorkload(state, all, today, weekStart) {
+  const start = startOfWeekISO(weekStart || today);
+  const end = addDays(start, 6);
+  const days = Array.from({ length: 7 }, (_, index) => addDays(start, index));
+  const weekdays = shortWeekdayNames();
+  const workers = state.workers || [];
+  const weekTasks = all.filter((task) => task.dueDate >= start && task.dueDate <= end);
+  const totals = new Map([['', 0], ...workers.map((worker) => [worker.id, 0])]);
+  weekTasks.forEach((task) => {
+    const workload = workloadFor(state, task);
+    const key = totals.has(workload.personId) ? workload.personId : '';
+    totals.set(key, (totals.get(key) || 0) + workload.minutes);
+  });
+  const totalWeek = [...totals.values()].reduce((sum, value) => sum + value, 0);
+  const actualMinutes = (state.labor || [])
+    .filter((entry) => String(entry.date || '') >= start && String(entry.date || '') <= end)
+    .reduce((sum, entry) => sum + Math.max(0, Number(entry.minutes) || 0), 0)
+    + (state.harvests || [])
+      .filter((entry) => String(entry.date || '') >= start && String(entry.date || '') <= end)
+      .reduce((sum, entry) => sum + Math.max(0, Number(entry.workMinutes) || 0), 0);
+  const delta = actualMinutes - totalWeek;
+  const signedHours = (minutes) => `${minutes > 0 ? '+' : minutes < 0 ? '−' : ''}${formatHours(Math.abs(minutes))}`;
+  const forecast = Array.from({ length: 4 }, (_, offset) => {
+    const weekStartDate = addDays(start, offset * 7);
+    const weekEndDate = addDays(weekStartDate, 6);
+    const minutes = all
+      .filter((task) => task.dueDate >= weekStartDate && task.dueDate <= weekEndDate && (offset === 0 || !task.done))
+      .reduce((sum, task) => sum + workloadFor(state, task).minutes, 0);
+    return { start: weekStartDate, end: weekEndDate, minutes };
+  });
+  const defaults = { ...DEFAULT_TASK_MINUTES, ...(state.taskDefaults || {}) };
+  const workerChips = workers.map((worker) => `
+    <span class="workload-worker-chip" style="--worker-color:${esc(worker.color || '#4f8a5b')}">
+      <span class="workload-worker-dot" aria-hidden="true"></span>${esc(worker.name)}
+      <input class="workload-worker-capacity" type="number" data-worker-capacity data-worker-id="${esc(worker.id)}" min="0" max="168" step="0.5" value="${esc(worker.weeklyHours ?? 40)}" title="${esc(t('tasks.workload.capacityAria', { name: worker.name }))}" aria-label="${esc(t('tasks.workload.capacityAria', { name: worker.name }))}">
+      <span class="workload-capacity-unit">${esc(t('tasks.workload.perWeekShort'))}</span>
+      <button type="button" class="workload-worker-remove" data-action="remove-worker" data-id="${esc(worker.id)}" title="${esc(t('tasks.workload.removeWorkerAria', { name: worker.name }))}" aria-label="${esc(t('tasks.workload.removeWorkerAria', { name: worker.name }))}">×</button>
+    </span>
+  `).join('');
+  const totalChips = workers.map((worker) => {
+    const workerMinutes = totals.get(worker.id) || 0;
+    const capacity = Number.isFinite(Number(worker.weeklyHours)) ? Math.max(0, Number(worker.weeklyHours)) : 40;
+    const overloaded = workerMinutes / 60 > capacity + 0.0001;
+    return `<span class="workload-total-chip ${overloaded ? 'is-over' : ''}" style="--worker-color:${esc(worker.color || '#4f8a5b')}" ${overloaded ? `title="${esc(t('tasks.workload.overloadAria', { name: worker.name }))}"` : ''}>${esc(worker.name)} <strong>${esc(formatHours(workerMinutes))}</strong><span class="workload-capacity"> / ${esc(formatNumber(capacity, capacity % 1 ? 1 : 0))} h</span></span>`;
+  }).join('');
+  const unassigned = totals.get('') || 0;
+  return `
+    <section class="workload-team card">
+      <div class="workload-team-copy">
+        <strong>${esc(t('tasks.workload.team'))}</strong>
+        <span class="hint">${esc(workers.length ? t('tasks.workload.teamHint') : t('tasks.workload.noWorkersHint'))}</span>
+      </div>
+      <div class="workload-worker-chips">${workerChips}</div>
+      <div class="workload-add-worker">
+        <input id="workload-worker-name" type="text" maxlength="40" autocomplete="off" placeholder="${esc(t('tasks.workload.addWorkerPlaceholder'))}" aria-label="${esc(t('tasks.workload.addWorkerPlaceholder'))}">
+        <input id="workload-worker-capacity" type="number" min="0" max="168" step="0.5" value="40" title="${esc(t('tasks.workload.defaultCapacityAria'))}" aria-label="${esc(t('tasks.workload.defaultCapacityAria'))}">
+        <button type="button" class="btn btn-sm btn-soft" data-action="add-worker">${icon('plus', 14)} ${esc(t('tasks.workload.addWorker'))}</button>
+      </div>
+      <div class="workload-totals">
+        <span class="workload-totals-label">${esc(t('tasks.workload.total'))}</span>
+        ${totalChips}
+        ${unassigned > 0 ? `<span class="workload-total-chip is-unassigned">${esc(t('tasks.workload.unassigned'))} <strong>${esc(formatHours(unassigned))}</strong></span>` : ''}
+        <span class="workload-grand-total">${esc(formatHours(totalWeek))}</span>
+      </div>
+    </section>
+    <div class="workload-insights">
+      <section class="workload-compare card">
+        <div class="workload-insight-head">
+          <strong>${esc(t('tasks.workload.compare.title'))}</strong>
+          <span class="hint">${esc(t('tasks.workload.compare.hint'))}</span>
+        </div>
+        <div class="workload-compare-grid">
+          <div><span>${esc(t('tasks.workload.compare.planned'))}</span><strong>${esc(formatHours(totalWeek))}</strong></div>
+          <div><span>${esc(t('tasks.workload.compare.actual'))}</span><strong>${esc(formatHours(actualMinutes))}</strong></div>
+          <div><span>${esc(t('tasks.workload.compare.delta'))}</span><strong class="${delta > 0 ? 'is-over' : ''}">${esc(signedHours(delta))}</strong></div>
+        </div>
+      </section>
+      <section class="workload-forecast card">
+        <div class="workload-insight-head">
+          <strong>${esc(t('tasks.workload.forecast.title'))}</strong>
+          <span class="hint">${esc(t('tasks.workload.forecast.hint'))}</span>
+        </div>
+        <div class="workload-forecast-weeks">
+          ${forecast.map((week) => `
+            <button type="button" class="workload-forecast-week ${week.start === start ? 'is-current' : ''}" data-action="goto-workload-week" data-date="${week.start}">
+              <span>${esc(formatDate(week.start))} – ${esc(formatDate(week.end))}</span>
+              <strong>${esc(formatHours(week.minutes))}</strong>
+            </button>
+          `).join('')}
+        </div>
+      </section>
+      <section class="workload-defaults card">
+        <div class="workload-insight-head">
+          <strong>${esc(t('tasks.workload.defaults.title'))}</strong>
+          <span class="hint">${esc(t('tasks.workload.defaults.hint'))}</span>
+        </div>
+        <div class="workload-defaults-grid">
+          ${Object.keys(DEFAULT_TASK_MINUTES).map((kind) => `
+            <label class="workload-field">
+              <span>${esc(t(`tasks.workload.kinds.${kind}`))}</span>
+              <input type="number" data-task-default-kind="${kind}" min="0" max="24" step="0.25" value="${esc(hoursValue(defaults[kind]))}" aria-label="${esc(t(`tasks.workload.kinds.${kind}`))}">
+            </label>
+          `).join('')}
+        </div>
+      </section>
+    </div>
+    <p class="workload-help hint">${esc(t('tasks.workload.dragHint'))}</p>
+    <div class="week-board workload-board">
+      ${days.map((date) => {
+        const dateTasks = weekTasks.filter((task) => task.dueDate === date);
+        const dayMinutes = dateTasks.reduce((sum, task) => sum + workloadFor(state, task).minutes, 0);
+        const parsed = parseISO(date);
+        const isToday = date === today;
+        return `
+          <section class="week-col workload-day ${isToday ? 'is-today' : ''}" data-workload-date="${date}">
+            <header class="week-col-head">
+              <span class="week-day">${esc(weekdays[(parsed.getDay() + 6) % 7])}</span>
+              <strong class="week-date">${parsed.getDate()}</strong>
+              <span class="week-month">${esc(formatDate(date).replace(String(parsed.getDate()), '').trim())}</span>
+              <span class="week-count">${esc(formatHours(dayMinutes))} · ${esc(tc('units.task', dateTasks.length))}</span>
+            </header>
+            <div class="week-col-body">
+              ${dateTasks.length === 0 ? `<p class="week-empty">${esc(t('tasks.workload.noTasks'))}</p>` : dateTasks.map((task) => {
+                const workload = workloadFor(state, task);
+                const status = taskStatus(task, today);
+                const iconMarkup = task.auto && task.cropIcon
+                  ? `<span class="task-crop-icon" style="--crop-color:${esc(task.cropColor || '#4f8a5b')}">${cropIconContent({ icon: task.cropIcon, iconFile: task.cropIconFile }, 16)}</span>`
+                  : `<span class="task-crop-icon type-${status}">${icon('checkSquare', 16)}</span>`;
+                return `
+                  <article class="workload-task ${status === 'done' ? 'is-done' : ''} ${status === 'overdue' ? 'is-overdue' : ''}" data-workload-task-id="${esc(task.id)}" draggable="${task.done ? 'false' : 'true'}" style="--crop-color:${esc(task.cropColor || '#4f8a5b')}">
+                    <div class="workload-task-head">
+                      <span class="workload-drag" aria-hidden="true">${icon('grip', 13)}</span>
+                      ${iconMarkup}
+                      <div class="workload-task-copy">
+                        <div class="workload-task-title">${taskTitle(task)}</div>
+                        <div class="task-meta">${esc(taskMeta(task, state))}</div>
+                      </div>
+                    </div>
+                    <div class="workload-task-fields">
+                      <label class="workload-field">
+                        <span>${esc(t('tasks.workload.hours'))}</span>
+                        <input type="number" data-workload-minutes data-task-id="${esc(task.id)}" min="0" max="24" step="0.25" value="${esc(hoursValue(workload.minutes))}" aria-label="${esc(t('tasks.workload.hoursAria', { title: task.title }))}">
+                      </label>
+                      <label class="workload-field">
+                        <span>${esc(t('tasks.workload.person'))}</span>
+                        <select data-workload-person data-task-id="${esc(task.id)}" aria-label="${esc(t('tasks.workload.personAria', { title: task.title }))}">
+                          <option value="">${esc(t('tasks.workload.unassigned'))}</option>
+                          ${workers.map((worker) => `<option value="${esc(worker.id)}" ${worker.id === workload.personId ? 'selected' : ''}>${esc(worker.name)}</option>`).join('')}
+                        </select>
+                      </label>
+                    </div>
+                    <div class="workload-task-foot">
+                      <button class="task-check ${task.done ? 'is-checked' : ''}" role="checkbox" aria-checked="${task.done}" data-action="toggle-task" data-task-id="${esc(task.id)}" aria-label="${esc(task.done ? t('tasks.markPending') : t('tasks.markDone'))}: ${esc(task.title)}"></button>
+                      ${postponeButtons(task)}
+                    </div>
+                  </article>
+                `;
+              }).join('')}
+            </div>
+          </section>
+        `;
+      }).join('')}
+    </div>
+    <div class="week-range">${esc(t('tasks.week.range', { start: formatDate(start, { year: true }), end: formatDate(end, { year: true }) }))}</div>
+  `;
+}
+
 export function renderTasks(state, ui) {
   const season = state.settings.season;
   const today = todayISO();
   const requestedView = ui.tasks.view || 'list';
   const filter = ui.tasks.filter || 'pending';
   const dateFilter = ['today', 'overdue', 'week'].includes(filter);
-  const view = dateFilter ? 'list' : requestedView;
+  const view = dateFilter ? 'list' : (['list', 'week', 'workload'].includes(requestedView) ? requestedView : 'list');
   const weekStart = ui.tasks.weekStart || startOfWeekISO(today);
   const all = allTasks(state, season);
   const tasks = all.filter((task) => {
@@ -239,8 +429,9 @@ export function renderTasks(state, ui) {
       <div class="segmented" role="group" aria-label="${esc(t('tasks.view.aria'))}">
         <button class="seg-btn ${view === 'list' ? 'is-active' : ''}" data-action="set-tasks-view" data-view="list" aria-pressed="${view === 'list'}">${icon('list', 16)} ${esc(t('tasks.view.list'))}</button>
         <button class="seg-btn ${view === 'week' ? 'is-active' : ''}" data-action="set-tasks-view" data-view="week" aria-pressed="${view === 'week'}">${icon('week', 16)} ${esc(t('tasks.view.week'))}</button>
+        <button class="seg-btn ${view === 'workload' ? 'is-active' : ''}" data-action="set-tasks-view" data-view="workload" aria-pressed="${view === 'workload'}">${icon('clock', 16)} ${esc(t('tasks.view.workload'))}</button>
       </div>
-      <label class="select-box task-filter-box">
+      ${view === 'workload' ? '' : `<label class="select-box task-filter-box">
         <select id="task-filter" data-filter="task-filter" aria-label="${esc(t('tasks.filterAria'))}">
           <option value="pending" ${filter === 'pending' ? 'selected' : ''}>${esc(t('tasks.filter.pending'))}</option>
           <option value="today" ${filter === 'today' ? 'selected' : ''}>${esc(t('tasks.filter.today'))}</option>
@@ -249,17 +440,17 @@ export function renderTasks(state, ui) {
           <option value="all" ${filter === 'all' ? 'selected' : ''}>${esc(t('tasks.filter.all'))}</option>
           <option value="done" ${filter === 'done' ? 'selected' : ''}>${esc(t('tasks.filter.done'))}</option>
         </select>
-      </label>
-      ${view === 'week' ? `
+      </label>`}
+      ${['week', 'workload'].includes(view) ? `
         <div class="week-nav">
           <button class="icon-btn" data-action="week-prev" aria-label="${esc(t('tasks.weekPrev'))}">${icon('chevronLeft', 17)}</button>
           <button class="btn btn-sm btn-soft" data-action="week-today">${esc(t('tasks.thisWeek'))}</button>
           <button class="icon-btn" data-action="week-next" aria-label="${esc(t('tasks.weekNext'))}">${icon('chevronRight', 17)}</button>
         </div>
       ` : ''}
-      <span class="toolbar-count">${esc(tc('units.pending', pendingCount))}</span>
+      ${view === 'workload' ? '' : `<span class="toolbar-count">${esc(tc('units.pending', pendingCount))}</span>`}
     </div>
 
-    ${view === 'list' ? renderList(state, tasks, today, filter) : renderWeek(state, tasks, today, weekStart)}
+    ${view === 'list' ? renderList(state, tasks, today, filter) : view === 'week' ? renderWeek(state, tasks, today, weekStart) : renderWorkload(state, all, today, weekStart)}
   `;
 }

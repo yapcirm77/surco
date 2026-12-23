@@ -38,6 +38,19 @@ function enrich(state, planting) {
   };
 }
 
+function orderPlanItems(items) {
+  return items.map((item, index) => ({ item, index }))
+    .sort((a, b) => {
+      const ao = Number.isFinite(Number(a.item.planOrder)) && a.item.planOrder !== null ? Number(a.item.planOrder) : null;
+      const bo = Number.isFinite(Number(b.item.planOrder)) && b.item.planOrder !== null ? Number(b.item.planOrder) : null;
+      if (ao !== null && bo !== null) return ao - bo || a.index - b.index;
+      if (ao !== null) return -1;
+      if (bo !== null) return 1;
+      return a.index - b.index;
+    })
+    .map(({ item }) => item);
+}
+
 function clipSegment(start, end, yearStart, yearEnd) {
   if (!start || !end) return null;
   const startDate = start < yearStart ? yearStart : start;
@@ -80,9 +93,17 @@ function rowActions(item) {
   const cropName = item.crop?.name || t('plan.cropFallback');
   return `
     <button class="icon-btn" data-action="edit-planting" data-id="${esc(item.id)}" title="${esc(t('plan.actions.edit'))}" aria-label="${esc(t('plan.actions.editAria', { crop: cropName }))}">${icon('edit', 16)}</button>
+    <button class="icon-btn" data-action="succession-planting" data-id="${esc(item.id)}" title="${esc(t('plan.actions.succession'))}" aria-label="${esc(t('plan.actions.successionAria', { crop: cropName }))}">${icon('refresh', 16)}</button>
     <button class="icon-btn" data-action="duplicate-planting" data-id="${esc(item.id)}" title="${esc(t('plan.actions.duplicate'))}" aria-label="${esc(t('plan.actions.duplicateAria', { crop: cropName }))}">${icon('copy', 16)}</button>
     <button class="icon-btn danger" data-action="delete-planting" data-id="${esc(item.id)}" title="${esc(t('plan.actions.delete'))}" aria-label="${esc(t('plan.actions.deleteAria', { crop: cropName }))}">${icon('trash', 16)}</button>
   `;
+}
+
+function successionBadge(item) {
+  if (!item.successionId) return '';
+  const total = item.successionTotal || 1;
+  const number = item.successionNumber || 1;
+  return `<span class="badge badge-soft succession-badge" title="${esc(t('plan.succession.badgeTitle', { total }))}">${icon('refresh', 11)} ${esc(t('plan.succession.badge', { index: number, total }))}<button type="button" class="succession-remove" data-action="remove-succession" data-id="${esc(item.id)}" title="${esc(t('plan.succession.remove'))}" aria-label="${esc(t('plan.succession.removeAria'))}">×</button></span>`;
 }
 
 function selectionCheckbox(item, selected) {
@@ -92,6 +113,11 @@ function selectionCheckbox(item, selected) {
       <input type="checkbox" data-plan-select data-id="${esc(item.id)}" ${selected.has(item.id) ? 'checked' : ''} aria-label="${esc(t('plan.actions.selectAria', { crop: cropName }))}">
     </label>
   `;
+}
+
+function planDragHandle(item) {
+  const cropName = item.crop?.name || t('plan.cropFallback');
+  return `<span class="plan-drag-handle" draggable="true" data-plan-drag-id="${esc(item.id)}" title="${esc(t('plan.reorderHandle'))}" aria-label="${esc(t('plan.reorderHandleAria', { crop: cropName }))}">${icon('grip', 14)}</span>`;
 }
 
 function renderTimeline(items, season, selectionMode = false, selected = new Set()) {
@@ -119,12 +145,13 @@ function renderTimeline(items, season, selectionMode = false, selected = new Set
               ? t('plan.timeline.bar.bought', { sow: formatDate(item.sowDate), harvest: harvestRange })
               : t('plan.timeline.bar.direct', { sow: formatDate(item.sowDate), harvest: harvestRange });
           return `
-            <div class="tl-row${selected.has(item.id) ? ' is-selected' : ''}" role="row" style="--crop-color:${color}">
+            <div class="tl-row${selected.has(item.id) ? ' is-selected' : ''}" role="row" data-plan-row-id="${esc(item.id)}" style="--crop-color:${color}">
               <div class="tl-crop" role="cell">
+                ${planDragHandle(item)}
                 ${selectionMode ? selectionCheckbox(item, selected) : ''}
                 <span class="crop-emoji" style="--crop-color:${color}">${cropIconContent(item.crop, 24)}</span>
                 <div class="tl-crop-text">
-                  <div class="tl-crop-name">${esc(item.crop?.name || t('plan.cropFallback'))}</div>
+                  <div class="tl-crop-name">${esc(item.crop?.name || t('plan.cropFallback'))} ${successionBadge(item)}</div>
                   <div class="tl-crop-meta">${esc(item.variety?.name || t('plan.noVariety'))} · ${esc(item.crop?.family || t('plan.otherFamily'))}</div>
                   ${item.conflict ? `<div class="tl-crop-alert">${icon('alert', 13)} ${esc(t('plan.timeline.repeatedFamily', { season: item.conflict.prior.season }))}</div>` : ''}
                 </div>
@@ -176,13 +203,14 @@ function renderTable(items, state, { selectionMode = false, selected = new Set()
             const startType = getStartType(item);
             const startLabel = startType === 'self' ? t('plan.start.nursery') : startType === 'bought' ? t('plan.start.planting') : t('plan.start.direct');
             return `
-              <tr class="${selected.has(item.id) ? 'is-selected' : ''}">
+              <tr class="${selected.has(item.id) ? 'is-selected' : ''}" data-plan-row-id="${esc(item.id)}">
                 <td>
                   <div class="table-crop">
+                    ${print ? '' : planDragHandle(item)}
                     ${selectionMode && !print ? selectionCheckbox(item, selected) : ''}
                     <span class="crop-emoji" style="--crop-color:${color}">${cropIconContent(item.crop, 24)}</span>
                     <div>
-                      <strong>${esc(item.crop?.name || t('plan.cropFallback'))}</strong>
+                      <strong>${esc(item.crop?.name || t('plan.cropFallback'))}</strong> ${successionBadge(item)}
                       <span class="table-sub">${esc(item.variety?.name || t('plan.noVariety'))} · ${esc(item.crop?.family || t('plan.otherFamily'))}</span>
                     </div>
                   </div>
@@ -224,12 +252,13 @@ function renderCards(items, selectionMode = false, selected = new Set()) {
         const startType = getStartType(item);
         const startLabel = startType === 'self' ? t('plan.start.nursery') : startType === 'bought' ? t('plan.start.planting') : t('plan.start.sowing');
         return `
-          <article class="plan-card${selected.has(item.id) ? ' is-selected' : ''}">
+          <article class="plan-card${selected.has(item.id) ? ' is-selected' : ''}" data-plan-row-id="${esc(item.id)}">
             <div class="plan-card-head">
+              ${planDragHandle(item)}
               ${selectionMode ? selectionCheckbox(item, selected) : ''}
               <span class="crop-emoji" style="--crop-color:${color}">${cropIconContent(item.crop, 24)}</span>
               <div class="plan-card-title">
-                <strong>${esc(item.crop?.name || t('plan.cropFallback'))}</strong>
+                <strong>${esc(item.crop?.name || t('plan.cropFallback'))}</strong> ${successionBadge(item)}
                 <span class="muted small">${esc(item.variety?.name || t('plan.noVariety'))} · ${esc(item.crop?.family || t('plan.otherFamily'))}</span>
               </div>
               <div class="row-actions">${rowActions(item)}</div>
@@ -266,12 +295,21 @@ function renderCards(items, selectionMode = false, selected = new Set()) {
 
 export function renderPlan(state, ui) {
   const season = state.settings.season;
-  const all = seasonPlantings(state, season).map((planting) => enrich(state, planting));
+  const baseItems = orderPlanItems(seasonPlantings(state, season).map((planting) => enrich(state, planting)));
+  const successionCounts = new Map();
+  for (const item of baseItems) {
+    if (item.successionId) successionCounts.set(item.successionId, (successionCounts.get(item.successionId) || 0) + 1);
+  }
+  const all = baseItems.map((item) => item.successionId
+    ? { ...item, successionTotal: successionCounts.get(item.successionId) || 1, successionNumber: (Number(item.successionIndex) || 0) + 1 }
+    : item);
   const query = ui.plan.query || '';
   const parcelId = ui.plan.parcelId || 'all';
+  const structureId = ui.plan.structureId || 'all';
   const q = normalizeText(query);
   const filtered = all
     .filter((item) => parcelId === 'all' || item.bed?.parcelId === parcelId)
+    .filter((item) => structureId === 'all' || (structureId === '__open__' ? !item.bed?.structureId : item.bed?.structureId === structureId))
     .filter((item) => !q || normalizeText(`${item.crop?.name || ''} ${item.crop?.family || ''} ${item.variety?.name || ''} ${item.bed?.name || ''} ${item.parcel?.name || ''}`).includes(q));
   const totalArea = filtered.reduce((total, item) => total + item.metrics.areaM2, 0);
   const view = ui.plan.view || 'timeline';
@@ -295,8 +333,10 @@ export function renderPlan(state, ui) {
     ${selectionMode ? `
       <div class="batch-bar" role="region" aria-label="${esc(t('plan.batch.aria'))}">
         <div class="batch-info"><strong>${esc(tc('units.selectedPlanting', selectedCount))}</strong></div>
+        <span class="batch-reorder-hint hint">${esc(t('plan.batch.dragHint'))}</span>
         <div class="batch-actions">
           <button type="button" class="btn btn-soft btn-sm" data-action="plan-select-visible">${icon('check', 14)} ${esc(t('plan.batch.selectVisible'))}</button>
+          <button type="button" class="btn btn-soft btn-sm" data-action="batch-duplicate" ${selectedCount ? '' : 'disabled'}>${icon('copy', 14)} ${esc(t('plan.batch.duplicate'))}</button>
           <button type="button" class="btn btn-soft btn-sm" data-action="batch-move-bed" ${selectedCount ? '' : 'disabled'}>${icon('layers', 14)} ${esc(t('plan.batch.moveBed'))}</button>
           <button type="button" class="btn btn-soft btn-sm" data-action="batch-change-season" ${selectedCount ? '' : 'disabled'}>${icon('calendar', 14)} ${esc(t('plan.batch.changeSeason'))}</button>
           <button type="button" class="btn btn-soft btn-sm" data-action="batch-shift-dates" ${selectedCount ? '' : 'disabled'}>${icon('clock', 14)} ${esc(t('plan.batch.shiftDates'))}</button>
@@ -324,6 +364,14 @@ export function renderPlan(state, ui) {
         <select data-filter="plan-parcel" aria-label="${esc(t('plan.filter.parcelAria'))}">
           <option value="all">${esc(t('plan.filter.allParcels'))}</option>
           ${state.parcels.map((parcel) => `<option value="${esc(parcel.id)}" ${parcel.id === parcelId ? 'selected' : ''}>${esc(parcel.name)}</option>`).join('')}
+        </select>
+      </label>
+      <label class="select-box">
+        <span class="sr-only">${esc(t('plan.filter.structureAria'))}</span>
+        <select data-filter="plan-structure" aria-label="${esc(t('plan.filter.structureAria'))}">
+          <option value="all">${esc(t('plan.filter.allStructures'))}</option>
+          <option value="__open__" ${structureId === '__open__' ? 'selected' : ''}>${esc(t('plan.filter.openStructure'))}</option>
+          ${(state.structures || []).map((structure) => `<option value="${esc(structure.id)}" ${structure.id === structureId ? 'selected' : ''}>${esc(t(`forms.bed.location_${structure.type}`))} · ${esc(structure.name)} · ${esc(state.parcels.find((parcel) => parcel.id === structure.parcelId)?.name || '')}</option>`).join('')}
         </select>
       </label>
       <div class="segmented" role="group" aria-label="${esc(t('plan.view.aria'))}">

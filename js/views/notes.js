@@ -1,5 +1,5 @@
 import { t, tc } from '../i18n.js';
-import { plantingLabel } from '../model.js';
+import { allTasks, plantingLabel } from '../model.js';
 import {
   esc,
   formatDate,
@@ -11,9 +11,19 @@ function noteTarget(state, note) {
   const planting = note.plantingId
     ? state.plantings.find((item) => item.id === note.plantingId)
     : null;
+  const bed = note.bedId ? state.beds.find((item) => item.id === note.bedId) : null;
+  const task = note.taskId ? allTasks(state, state.settings.season).find((item) => item.id === note.taskId) : null;
+  const bedParcel = bed ? state.parcels.find((item) => item.id === bed.parcelId) : null;
+  const parts = [];
+  if (planting) parts.push(plantingLabel(state, planting));
+  if (bed) parts.push(`${bed.name}${bedParcel?.name ? ` · ${bedParcel.name}` : ''}`);
+  if (task || note.taskLabel) parts.push(task?.title || note.taskLabel);
   return {
     planting,
-    label: planting ? plantingLabel(state, planting) : (note.plantingLabel || ''),
+    bed,
+    task,
+    label: parts.length ? parts.join(' · ') : (note.plantingLabel || ''),
+    iconName: planting ? 'sprout' : bed ? 'layers' : (task || note.taskLabel) ? 'checkSquare' : 'notebook',
   };
 }
 
@@ -31,7 +41,7 @@ function noteCard(state, note) {
           <div class="note-heading">
             <div class="note-meta">
               <span class="note-date">${icon('calendar', 13)} ${formatDate(note.date, { year: true })}</span>
-              <span class="note-target">${icon(target.planting ? 'sprout' : 'notebook', 13)} ${esc(target.label || t('notes.general'))}</span>
+              <span class="note-target">${icon(target.iconName, 13)} ${esc(target.label || t('notes.general'))}</span>
             </div>
             <h3>${esc(note.title)}</h3>
           </div>
