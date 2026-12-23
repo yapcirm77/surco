@@ -1,6 +1,7 @@
 import {
   COST_CATEGORIES,
   COST_CATEGORY_LABELS,
+  DEFAULT_TASK_MINUTES,
   ASSOCIATION_TYPE_LABELS,
   BED_COVER_KIND_LABELS,
   HARVEST_UNITS,
@@ -1198,6 +1199,59 @@ export function profitReport(state, season = state.settings?.season) {
     costReport: cost,
     harvestReport: harvest,
     sales,
+  };
+}
+
+export function seasonComparison(state) {
+  const years = new Set([Number(state.settings?.season) || new Date().getFullYear()]);
+  for (const planting of state.plantings || []) {
+    if (Number(planting.season)) years.add(Number(planting.season));
+  }
+  for (const record of [...(state.harvests || []), ...(state.sales || []), ...(state.costs || []), ...(state.labor || [])]) {
+    const year = Number(String(record.date || '').slice(0, 4));
+    if (year) years.add(year);
+  }
+  return [...years].sort((a, b) => b - a).map((season) => {
+    const report = profitReport(state, season);
+    const tasks = allTasks(state, season).filter((task) => task.auto || String(task.dueDate || '').slice(0, 4) === String(season));
+    return {
+      season,
+      revenue: report.revenue,
+      totalCost: report.totalCost,
+      margin: report.margin,
+      harvestKg: report.harvestKg,
+      tasksTotal: tasks.length,
+      tasksDone: tasks.filter((task) => task.done).length,
+    };
+  });
+}
+
+export function seasonPlanVsActual(state, season) {
+  const activeSeason = Number(season) || Number(state.settings?.season);
+  const report = profitReport(state, activeSeason);
+  const plantings = seasonPlantings(state, activeSeason);
+  let plannedYieldKg = 0;
+  let plannedRevenue = 0;
+  for (const planting of plantings) {
+    const metrics = plantingMetrics(state, planting);
+    plannedYieldKg += metrics.yieldKg;
+    plannedRevenue += metrics.yieldKg * Math.max(0, Number(getCrop(state, planting.cropId)?.salePrice) || 0);
+  }
+  const tasks = allTasks(state, activeSeason)
+    .filter((task) => task.auto || String(task.dueDate || '').slice(0, 4) === String(activeSeason));
+  const plannedMinutes = tasks.reduce((total, task) => {
+    const saved = state.taskWorkload?.[task.id];
+    if (saved) return total + Math.max(0, Number(saved.minutes) || 0);
+    const configured = Number(state.taskDefaults?.[task.kind]);
+    return total + (Number.isFinite(configured) ? Math.max(0, configured) : DEFAULT_TASK_MINUTES[task.kind] ?? 30);
+  }, 0);
+  return {
+    season: activeSeason,
+    yieldKg: { planned: plannedYieldKg, actual: report.harvestKg },
+    revenue: { planned: plannedRevenue, actual: report.revenue },
+    tasks: { planned: tasks.length, actual: tasks.filter((task) => task.done).length },
+    hours: { planned: plannedMinutes / 60, actual: report.costReport.totals.laborMinutes / 60 },
+    totalCost: report.totalCost,
   };
 }
 

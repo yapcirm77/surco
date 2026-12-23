@@ -1,6 +1,16 @@
 import {
   COST_CATEGORIES,
   DEFAULT_LABOR_RATE,
+  DEFAULT_TASK_MINUTES,
+  SUPPLY_CATEGORIES,
+  SUPPLY_UNITS,
+  IRRIGATION_METHODS,
+  SCOUTING_TYPES,
+  SCOUTING_SEVERITIES,
+  SCOUTING_STATUSES,
+  PURCHASE_CATEGORIES,
+  PURCHASE_PRIORITIES,
+  PURCHASE_STATUSES,
   ITINERARY_ANCHORS,
   MAP_BOARD_WIDTH,
   MAP_CARD_WIDTH,
@@ -315,11 +325,16 @@ const BASE_CROPS = [
     daysNursery: 0, daysToHarvest: 60, harvestDays: 60, spacingCm: 25, rowSpacingCm: 40, yieldKgM2: 0.8,
     notes: 'Aromática y melífera. Sembrar directo en primavera; tolera semisombra y se autosiembra con facilidad.',
   },
+  {
+    id: 'esparrago', name: 'Espárrago', family: 'Asparagáceas', icon: '🌱', color: '#6f9b4f',
+    daysNursery: 30, daysToHarvest: 730, harvestDays: 60, spacingCm: 40, rowSpacingCm: 120, yieldKgM2: 0.8,
+    notes: 'Planta perenne. Se propaga por semilla o, mejor, por garras; no cosechar el primer año. Cortar los turiones en primavera cuando midan 15-20 cm. Renovar cada 8-10 años.',
+  },
 ];
 
 // Valores por defecto orientativos para calcular semillas y semilleros.
 // Todos son editables desde el catálogo.
-export const CATALOG_VERSION = 8;
+export const CATALOG_VERSION = 9;
 
 const CATALOG_V2_CROP_IDS = new Set([
   'alcachofa', 'alquejenje', 'apio-nabo', 'batata', 'berros', 'caigua', 'canonigos',
@@ -335,6 +350,8 @@ const CATALOG_V4_CROP_IDS = new Set(['curcuma', 'achicoria']);
 const CATALOG_V5_VARIETY_IDS = new Set(['var-lechuga-lollo-rosa']);
 
 const CATALOG_V6_CROP_IDS = new Set(['escarola', 'borraja']);
+
+const CATALOG_V9_CROP_IDS = new Set(['esparrago']);
 
 const LEGACY_CROP_EMOJIS = new Set(['🥬', '🧅', '🧄', '🫑', '🟠', '🫛', '🫚']);
 
@@ -398,6 +415,7 @@ const SEED_PROFILES = {
   achicoria: { seedsPerGram: 600, trayCells: 104 },
   escarola: { seedsPerGram: 700, trayCells: 104 },
   borraja: { seedsPerGram: 50, trayCells: 40 },
+  esparrago: { seedsPerGram: 25, trayCells: 40 },
 };
 
 // Precios orientativos de venta (€/kg). Son editables en el catálogo y sirven
@@ -415,7 +433,7 @@ const BASE_SALE_PRICES = {
   jengibre: 6, melon: 1.2, mizuna: 4, nabo: 1, okra: 3, 'pak-choi': 1.8,
   pastinaca: 1.8, ruibarbo: 3, sandia: 0.8, tatsoi: 4, yuca: 1,
   pina: 2,
-  curcuma: 8, achicoria: 2.5,
+  curcuma: 8, achicoria: 2.5, esparrago: 5,
 };
 
 const DEFAULT_SEED_PROFILE = {
@@ -887,6 +905,7 @@ export function createInitialState({ demo = true } = {}) {
     },
     climate: normalizeClimate(),
     parcels: [],
+    structures: [],
     beds: [],
     crops: clone(BUILTIN_CROPS),
     varieties: clone(BUILTIN_VARIETIES),
@@ -899,6 +918,10 @@ export function createInitialState({ demo = true } = {}) {
     manualTasks: [],
     taskProgress: {},
     seedStock: [],
+    supplies: [],
+    irrigations: [],
+    scouting: [],
+    purchases: [],
     nurseryBatches: [],
     bedCovers: [],
     associations: clone(BUILTIN_ASSOCIATIONS),
@@ -908,6 +931,23 @@ export function createInitialState({ demo = true } = {}) {
     syncTombstones: {},
   };
   if (demo) seedDemo(state);
+  const successionGroups = new Map();
+  for (const planting of state.plantings) {
+    if (!planting.successionId) continue;
+    if (!successionGroups.has(planting.successionId)) successionGroups.set(planting.successionId, []);
+    successionGroups.get(planting.successionId).push(planting);
+  }
+  for (const group of successionGroups.values()) {
+    if (group.length <= 1) {
+      for (const planting of group) {
+        planting.successionId = null;
+        planting.successionIndex = null;
+      }
+    } else {
+      group.sort((a, b) => (Number(a.successionIndex) || 0) - (Number(b.successionIndex) || 0));
+      group.forEach((planting, index) => { planting.successionIndex = index; });
+    }
+  }
   return state;
 }
 
@@ -1074,6 +1114,9 @@ export function normalizeState(input) {
   if (catalogVersion < 6) {
     for (const id of CATALOG_V6_CROP_IDS) catalogAdditions.add(id);
   }
+  if (catalogVersion < 9) {
+    for (const id of CATALOG_V9_CROP_IDS) catalogAdditions.add(id);
+  }
   if (
     Array.isArray(input.crops)
     && input.crops.length > 0
@@ -1148,6 +1191,9 @@ export function normalizeState(input) {
         mapLines: Number.isFinite(Number(bed?.mapLines)) && Number(bed.mapLines) > 0
           ? Math.min(200, Math.round(Number(bed.mapLines)))
           : null,
+        locationType: ['open', 'tunnel', 'greenhouse'].includes(bed?.locationType) ? bed.locationType : 'open',
+        structureName: ['tunnel', 'greenhouse'].includes(bed?.locationType) ? String(bed?.structureName || '').trim().slice(0, 60) : '',
+        structureId: bed?.structureId ? String(bed.structureId) : null,
       }))
       : [],
     crops,
@@ -1171,6 +1217,13 @@ export function normalizeState(input) {
           const count = Math.max(1, Math.round(Number(planting.rows) || 1));
           return Array.from({ length: count }, (_, index) => start + index).filter((n) => n <= 200);
         })(),
+        planOrder: Number.isFinite(Number(planting.planOrder)) && planting.planOrder !== null
+          ? Math.round(Number(planting.planOrder))
+          : null,
+        successionId: planting.successionId ? String(planting.successionId) : null,
+        successionIndex: Number.isFinite(Number(planting.successionIndex)) && planting.successionIndex !== null
+          ? Math.max(0, Math.round(Number(planting.successionIndex)))
+          : null,
         itineraryIds: Array.isArray(planting.itineraryIds)
           ? [...new Set(planting.itineraryIds)].filter((id) => itineraryIds.has(id))
           : [],
@@ -1187,6 +1240,9 @@ export function normalizeState(input) {
         text: String(note.text || ''),
         plantingId: note.plantingId && plantingIds.has(String(note.plantingId)) ? String(note.plantingId) : null,
         plantingLabel: String(note.plantingLabel || ''),
+        bedId: note.bedId ? String(note.bedId) : null,
+        taskId: note.taskId ? String(note.taskId) : null,
+        taskLabel: String(note.taskLabel || ''),
         photo: typeof note.photo === 'string' && note.photo.toLowerCase().startsWith('data:image/') ? note.photo : '',
         photoId: note.photoId ? String(note.photoId) : '',
         createdAt: note.createdAt || new Date().toISOString(),
@@ -1195,7 +1251,34 @@ export function normalizeState(input) {
       : [],
     manualTasks: Array.isArray(input.manualTasks) ? input.manualTasks.map(normalizeManualTask) : [],
     taskProgress: input.taskProgress && typeof input.taskProgress === 'object' ? input.taskProgress : {},
+    workers: Array.isArray(input.workers)
+      ? input.workers.map((worker, index) => ({
+        id: String(worker?.id || uid('worker')),
+        name: String(worker?.name || `Persona ${index + 1}`).trim() || `Persona ${index + 1}`,
+        color: /^#[0-9a-f]{6}$/i.test(String(worker?.color || '')) ? worker.color : ['#4f8a5b', '#c46a3a', '#3f6d8f', '#8f6a1e'][index % 4],
+        weeklyHours: Number.isFinite(Number(worker?.weeklyHours))
+          ? Math.max(0, Math.min(168, Number(worker.weeklyHours)))
+          : 40,
+      }))
+      : [],
+    taskWorkload: input.taskWorkload && typeof input.taskWorkload === 'object' && !Array.isArray(input.taskWorkload)
+      ? Object.fromEntries(Object.entries(input.taskWorkload).map(([taskId, value]) => [taskId, {
+        minutes: Math.max(0, Math.min(1440, Math.round(Number(value?.minutes) || 0))),
+        personId: value?.personId ? String(value.personId) : '',
+      }]).filter(([, value]) => value.minutes > 0 || value.personId))
+      : {},
+    taskDefaults: Object.fromEntries(Object.entries(DEFAULT_TASK_MINUTES).map(([kind, fallback]) => {
+      const raw = input.taskDefaults?.[kind];
+      const minutes = Number(raw);
+      return [kind, raw !== undefined && raw !== null && raw !== '' && Number.isFinite(minutes)
+        ? Math.max(0, Math.min(1440, Math.round(minutes)))
+        : fallback];
+    })),
     seedStock: [],
+    supplies: [],
+    irrigations: [],
+    scouting: [],
+    purchases: [],
     nurseryBatches: [],
     sales: [],
     saleMappings: {},
@@ -1224,6 +1307,66 @@ export function normalizeState(input) {
   state.nurseryBatches = Array.isArray(input.nurseryBatches)
     ? input.nurseryBatches.map((entry) => normalizeNurseryBatch(entry, state))
     : [];
+  state.supplies = (Array.isArray(input.supplies) ? input.supplies : [])
+    .filter((entry) => entry && String(entry.name || '').trim())
+    .map((entry) => ({
+      id: String(entry.id || uid('supply')),
+      name: String(entry.name || '').trim().slice(0, 80),
+      category: SUPPLY_CATEGORIES.includes(entry.category) ? entry.category : 'otherMaterial',
+      quantity: Math.max(0, Number(entry.quantity) || 0),
+      unit: SUPPLY_UNITS.includes(entry.unit) ? entry.unit : 'kg',
+      minStock: Math.max(0, Number(entry.minStock) || 0),
+      unitCost: Math.max(0, Number(entry.unitCost) || 0),
+      provider: String(entry.provider || '').trim().slice(0, 80),
+      expiryDate: /^\d{4}-\d{2}-\d{2}$/.test(String(entry.expiryDate || '')) ? String(entry.expiryDate) : '',
+      notes: String(entry.notes || '').slice(0, 500),
+      updatedAt: entry.updatedAt || new Date().toISOString(),
+    }));
+  state.irrigations = (Array.isArray(input.irrigations) ? input.irrigations : [])
+    .filter((entry) => entry && /^\d{4}-\d{2}-\d{2}$/.test(String(entry.date || '')))
+    .map((entry) => ({
+      id: String(entry.id || uid('irrigation')),
+      date: String(entry.date),
+      season: Number(entry.season) || Number(String(entry.date).slice(0, 4)) || Number(state.settings.season),
+      parcelId: String(entry.parcelId || ''),
+      bedId: entry.bedId ? String(entry.bedId) : null,
+      method: IRRIGATION_METHODS.includes(entry.method) ? entry.method : 'otherMethod',
+      minutes: Math.max(0, Number(entry.minutes) || 0),
+      liters: Math.max(0, Number(entry.liters) || 0),
+      notes: String(entry.notes || '').slice(0, 500),
+      updatedAt: entry.updatedAt || new Date().toISOString(),
+    }));
+  state.scouting = (Array.isArray(input.scouting) ? input.scouting : [])
+    .filter((entry) => entry && /^\d{4}-\d{2}-\d{2}$/.test(String(entry.date || '')))
+    .map((entry) => ({
+      id: String(entry.id || uid('scouting')),
+      date: String(entry.date),
+      season: Number(entry.season) || Number(String(entry.date).slice(0, 4)) || Number(state.settings.season),
+      parcelId: String(entry.parcelId || ''),
+      bedId: entry.bedId ? String(entry.bedId) : null,
+      type: SCOUTING_TYPES.includes(entry.type) ? entry.type : 'otherObservation',
+      name: String(entry.name || 'Observación').trim().slice(0, 100),
+      severity: SCOUTING_SEVERITIES.includes(entry.severity) ? entry.severity : 'low',
+      status: SCOUTING_STATUSES.includes(entry.status) ? entry.status : 'open',
+      notes: String(entry.notes || '').slice(0, 1000),
+      updatedAt: entry.updatedAt || new Date().toISOString(),
+    }));
+  state.purchases = (Array.isArray(input.purchases) ? input.purchases : [])
+    .filter((entry) => entry && String(entry.name || '').trim())
+    .map((entry) => ({
+      id: String(entry.id || uid('purchase')),
+      name: String(entry.name || '').trim().slice(0, 100),
+      category: PURCHASE_CATEGORIES.includes(entry.category) ? entry.category : 'otherPurchase',
+      quantity: Math.max(0, Number(entry.quantity) || 0),
+      unit: String(entry.unit || 'units').slice(0, 20),
+      supplier: String(entry.supplier || '').trim().slice(0, 80),
+      estimatedPrice: Math.max(0, Number(entry.estimatedPrice) || 0),
+      priority: PURCHASE_PRIORITIES.includes(entry.priority) ? entry.priority : 'normal',
+      status: PURCHASE_STATUSES.includes(entry.status) ? entry.status : 'pending',
+      neededBy: /^\d{4}-\d{2}-\d{2}$/.test(String(entry.neededBy || '')) ? String(entry.neededBy) : '',
+      notes: String(entry.notes || '').slice(0, 500),
+      updatedAt: entry.updatedAt || new Date().toISOString(),
+    }));
   const cropIds = new Set(state.crops.map((crop) => crop.id));
   state.sales = Array.isArray(input.sales) ? input.sales.map(normalizeSale).filter(Boolean) : [];
   for (const sale of state.sales) {
@@ -1235,6 +1378,62 @@ export function normalizeState(input) {
       sale.varietyId = null;
     }
   }
+  // Una misma línea de Huerto Mercadillo puede llegar repetida desde dos
+  // dispositivos. El id interno de cada copia es distinto, pero sourceId
+  // identifica la línea original. Conservamos un único registro determinista
+  // y dejamos lápida para que la limpieza también viaje en la nube.
+  const now = new Date().toISOString();
+  const uniqueSales = [];
+  const salesBySourceId = new Map();
+  for (const sale of state.sales) {
+    const sourceId = String(sale.sourceId || '').trim();
+    if (!sourceId) {
+      uniqueSales.push(sale);
+      continue;
+    }
+    const previous = salesBySourceId.get(sourceId);
+    if (!previous) {
+      salesBySourceId.set(sourceId, sale);
+      uniqueSales.push(sale);
+      continue;
+    }
+    const keeper = String(sale.id) < String(previous.id) ? sale : previous;
+    const duplicate = keeper === sale ? previous : sale;
+    let keeperChanged = false;
+    if (!keeper.cropId && duplicate.cropId) {
+      keeper.cropId = duplicate.cropId;
+      keeper.varietyId = duplicate.varietyId || null;
+      keeperChanged = true;
+    }
+    if (duplicate.sourceChannel === 'bridge' && keeper.sourceChannel !== 'bridge') {
+      keeper.sourceChannel = 'bridge';
+      keeperChanged = true;
+    }
+    if (String(duplicate.importedAt || '') > String(keeper.importedAt || '')) {
+      keeper.importedAt = duplicate.importedAt;
+      keeperChanged = true;
+    }
+    salesBySourceId.set(sourceId, keeper);
+    const slot = uniqueSales.indexOf(previous);
+    if (keeper === sale) uniqueSales[slot] = sale;
+    if (duplicate.id && duplicate.id !== keeper.id) {
+      state.syncTombstones.sales = state.syncTombstones.sales && typeof state.syncTombstones.sales === 'object'
+        ? state.syncTombstones.sales
+        : {};
+      const existingTombstone = state.syncTombstones.sales[duplicate.id];
+      if (!existingTombstone || !(Date.parse(existingTombstone) > Date.parse(now))) {
+        state.syncTombstones.sales[duplicate.id] = now;
+      }
+      if (state.syncMeta.sales && typeof state.syncMeta.sales === 'object') delete state.syncMeta.sales[duplicate.id];
+    }
+    if (keeperChanged && keeper.id) {
+      state.syncMeta.sales = state.syncMeta.sales && typeof state.syncMeta.sales === 'object'
+        ? state.syncMeta.sales
+        : {};
+      state.syncMeta.sales[keeper.id] = now;
+    }
+  }
+  state.sales = uniqueSales;
   state.saleMappings = normalizeSaleMappings(input.saleMappings, state);
   const associationPairs = new Set();
   state.associations = Array.isArray(input.associations)
@@ -1305,6 +1504,7 @@ export function normalizeState(input) {
     ? NaN
     : Number(rawLaborRate);
   state.settings.laborRate = Number.isFinite(laborRate) ? Math.max(0, laborRate) : DEFAULT_LABOR_RATE;
+  state.settings.accessMode = state.settings.accessMode === 'viewer' ? 'viewer' : 'editor';
   for (const note of state.notes) {
     if (!note.plantingId) continue;
     const planting = state.plantings.find((item) => item.id === note.plantingId);
@@ -1316,5 +1516,57 @@ export function normalizeState(input) {
   }
   state.labor = state.labor.map((entry) => normalizeLaborEntry(entry, state));
   state.costs = state.costs.map((entry) => normalizeCostEntry(entry, state));
+  // Las estructuras (túneles e invernaderos) son entidades de pleno derecho.
+  // Migramos los campos antiguos de ubicación de cada bancal sin perder datos.
+  const parcelIds = new Set(state.parcels.map((parcel) => parcel.id));
+  state.structures = (Array.isArray(input.structures) ? input.structures : [])
+    .filter((structure) => structure && parcelIds.has(String(structure.parcelId || '')))
+    .map((structure) => ({
+      id: String(structure.id || uid('structure')),
+      parcelId: String(structure.parcelId),
+      name: String(structure.name || '').trim().slice(0, 60) || (structure.type === 'greenhouse' ? 'Invernadero' : 'Túnel'),
+      type: structure.type === 'greenhouse' ? 'greenhouse' : 'tunnel',
+      notes: String(structure.notes || '').slice(0, 500),
+    }));
+  const structureIds = new Set(state.structures.map((structure) => structure.id));
+  for (const bed of state.beds) {
+    let structure = structureIds.has(bed.structureId) ? state.structures.find((item) => item.id === bed.structureId) : null;
+    if (structure && structure.parcelId !== bed.parcelId) structure = null;
+    if (!structure && ['tunnel', 'greenhouse'].includes(bed.locationType)) {
+      const name = String(bed.structureName || '').trim().slice(0, 60) || (bed.locationType === 'greenhouse' ? 'Invernadero' : 'Túnel');
+      structure = state.structures.find((item) => item.parcelId === bed.parcelId && item.type === bed.locationType && item.name.toLocaleLowerCase() === name.toLocaleLowerCase());
+      if (!structure) {
+        structure = { id: uid('structure'), parcelId: bed.parcelId, name, type: bed.locationType, notes: '' };
+        state.structures.push(structure);
+        structureIds.add(structure.id);
+      }
+    }
+    if (structure) {
+      bed.structureId = structure.id;
+      bed.locationType = structure.type;
+      bed.structureName = structure.name;
+    } else {
+      bed.structureId = null;
+      bed.locationType = 'open';
+      bed.structureName = '';
+    }
+  }
+  const successionGroups = new Map();
+  for (const planting of state.plantings) {
+    if (!planting.successionId) continue;
+    if (!successionGroups.has(planting.successionId)) successionGroups.set(planting.successionId, []);
+    successionGroups.get(planting.successionId).push(planting);
+  }
+  for (const group of successionGroups.values()) {
+    if (group.length <= 1) {
+      for (const planting of group) {
+        planting.successionId = null;
+        planting.successionIndex = null;
+      }
+    } else {
+      group.sort((a, b) => (Number(a.successionIndex) || 0) - (Number(b.successionIndex) || 0));
+      group.forEach((planting, index) => { planting.successionIndex = index; });
+    }
+  }
   return state;
 }

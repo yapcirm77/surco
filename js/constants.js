@@ -37,6 +37,28 @@ export const COST_CATEGORY_LABELS = Object.fromEntries(
 
 export const DEFAULT_LABOR_RATE = 12;
 
+// Estimaciones orientativas en minutos para la carga semanal. Son editables
+// en Tareas → Carga semanal y se aplican a las tareas sin horas propias.
+export const DEFAULT_TASK_MINUTES = {
+  sow: 30,
+  transplant: 45,
+  planting: 45,
+  harvest: 60,
+  'harvest-end': 30,
+  itinerary: 45,
+  tarea: 30,
+};
+
+export const SUPPLY_CATEGORIES = ['fertilizer', 'amendment', 'phytosanitary', 'substrate', 'otherMaterial'];
+export const SUPPLY_UNITS = ['kg', 'g', 'L', 'mL', 'units'];
+export const IRRIGATION_METHODS = ['drip', 'sprinkler', 'hose', 'flood', 'otherMethod'];
+export const SCOUTING_TYPES = ['pest', 'disease', 'weed', 'beneficial', 'otherObservation'];
+export const SCOUTING_SEVERITIES = ['low', 'medium', 'high'];
+export const SCOUTING_STATUSES = ['open', 'treated', 'resolved'];
+export const PURCHASE_CATEGORIES = ['seeds', 'plants', 'fertilizer', 'amendment', 'phytosanitary', 'substrate', 'tools', 'otherPurchase'];
+export const PURCHASE_PRIORITIES = ['low', 'normal', 'high'];
+export const PURCHASE_STATUSES = ['pending', 'ordered', 'received', 'cancelled'];
+
 export const TASK_RECURRENCES = [
   { id: 'none', label: 'No repetir' },
   { id: 'daily', label: 'Cada día' },

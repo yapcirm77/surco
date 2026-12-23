@@ -15,6 +15,15 @@ import {
   START_TYPE_LABELS,
   START_TYPES,
   SUN_EXPOSURES,
+  SUPPLY_CATEGORIES,
+  SUPPLY_UNITS,
+  IRRIGATION_METHODS,
+  SCOUTING_TYPES,
+  SCOUTING_SEVERITIES,
+  SCOUTING_STATUSES,
+  PURCHASE_CATEGORIES,
+  PURCHASE_PRIORITIES,
+  PURCHASE_STATUSES,
   TASK_RECURRENCES,
 } from './constants.js';
 import * as actions from './actions.js';
@@ -29,11 +38,14 @@ import {
   storageStatus,
 } from './backups.js';
 import {
+  cloudState,
   clearSyncConfig,
   downloadSnapshot,
   downloadSnapshotWithMeta,
+  generateCloudCode,
   readSyncConfig,
   saveSyncConfig,
+  SURCO_CLOUD_URL,
   syncConfigured,
   uploadSnapshot,
 } from './sync.js';
@@ -122,6 +134,10 @@ import { renderTasks } from './views/tasks.js';
 import { renderSettings } from './views/settings.js';
 import { renderReport } from './views/report.js';
 import { renderClimate } from './views/climate.js';
+import { renderInventory } from './views/inventory.js';
+import { renderIrrigation } from './views/irrigation.js';
+import { renderScouting } from './views/scouting.js';
+import { renderPurchases } from './views/purchases.js';
 
 const app = document.getElementById('app');
 const modalRoot = document.getElementById('modal-root');
@@ -142,12 +158,16 @@ const ROUTES = [
   { id: 'tareas', icon: 'checkSquare', render: renderTasks, bottom: true },
   { id: 'itinerarios', icon: 'timeline', render: renderItineraries },
   { id: 'parcelas', icon: 'layers', render: renderParcels },
-  { id: 'mapa', icon: 'map', render: renderMap },
+  { id: 'mapa', icon: 'map', render: renderMap, bottom: true },
   { id: 'rotaciones', icon: 'refresh', render: renderRotations },
   { id: 'semillas', icon: 'seed', render: renderSeeds },
   { id: 'cosechas', icon: 'basket', render: renderHarvests },
   { id: 'ventas', icon: 'receipt', render: renderSales },
   { id: 'costes', icon: 'wallet', render: renderCosts },
+  { id: 'insumos', icon: 'package', render: renderInventory },
+  { id: 'riego', icon: 'water', render: renderIrrigation },
+  { id: 'sanidad', icon: 'bug', render: renderScouting },
+  { id: 'compras', icon: 'cart', render: renderPurchases },
   { id: 'cuaderno', icon: 'notebook', render: renderNotes },
   { id: 'catalogo', icon: 'book', render: renderCatalog },
   { id: 'informe', icon: 'chart', render: renderReport },
@@ -157,7 +177,7 @@ const ROUTES = [
 
 const NAV_GROUPS = [
   { titleKey: 'nav.group.planning', ids: ['resumen', 'plan', 'calendario', 'tareas', 'itinerarios'] },
-  { titleKey: 'nav.group.garden', ids: ['parcelas', 'mapa', 'rotaciones', 'semillas', 'cosechas', 'ventas', 'costes', 'cuaderno', 'catalogo'] },
+  { titleKey: 'nav.group.garden', ids: ['parcelas', 'mapa', 'rotaciones', 'semillas', 'cosechas', 'ventas', 'costes', 'insumos', 'riego', 'sanidad', 'compras', 'cuaderno', 'catalogo'] },
   { titleKey: 'nav.group.system', ids: ['informe', 'clima', 'ajustes'] },
 ];
 
@@ -196,6 +216,10 @@ const ui = {
   seeds: { query: '' },
   harvests: { query: '', season: 'current' },
   sales: { query: '', season: 'current' },
+  inventory: { query: '', category: 'all', alert: 'all' },
+  irrigation: { query: '', parcelId: 'all', method: 'all' },
+  scouting: { query: '', parcelId: 'all', type: 'all', status: 'all' },
+  purchases: { query: '', category: 'all', status: 'all', priority: 'all' },
   notes: { query: '', photo: 'all' },
   calendar: { month: initialToday.slice(0, 7), parcelId: 'all', type: 'all' },
   tasks: { view: 'list', filter: 'pending', weekStart: startOfWeekISO(initialToday) },
@@ -354,6 +378,9 @@ function renderApp() {
   }
   const focus = captureFocus();
   const mainHtml = route.render(state, ui);
+  const readOnlyBanner = state.settings.accessMode === 'viewer'
+    ? `<div class="readonly-banner" role="status">${icon('info', 16)} <span>${esc(t('settings.access.banner'))}</span></div>`
+    : '';
   app.innerHTML = `
     <div class="app-shell ${ui.mobileNav ? 'nav-open' : ''}">
       <button type="button" class="skip-link" data-action="skip-to-content">${esc(t('nav.skip'))}</button>
@@ -361,7 +388,7 @@ function renderApp() {
       <div class="nav-backdrop" data-action="close-mobile-nav"></div>
       <div class="main">
         ${renderTopbar(state)}
-        <main class="view" id="view" tabindex="-1">${mainHtml}</main>
+        <main class="view" id="view" tabindex="-1">${readOnlyBanner}${mainHtml}</main>
         ${renderBottomNav()}
       </div>
     </div>
@@ -371,10 +398,123 @@ function renderApp() {
   document.body.classList.toggle('nav-open', ui.mobileNav);
   restoreFocus(focus);
   if (route.id === 'mapa') wireMapInteractions();
+  if (route.id === 'tareas') wireTaskWorkloadInteractions();
+  if (route.id === 'plan') wirePlanOrderingInteractions();
   if (lastRenderedRoute !== route.id) {
     lastRenderedRoute = route.id;
     window.scrollTo(0, 0);
   }
+}
+
+function wireTaskWorkloadInteractions() {
+  const board = document.querySelector('.workload-board');
+  if (!board) return;
+  let draggingId = '';
+  const clearOver = () => board.querySelectorAll('.is-drag-over').forEach((col) => col.classList.remove('is-drag-over'));
+  board.querySelectorAll('[data-workload-task-id]').forEach((card) => {
+    if (card.getAttribute('draggable') !== 'true') return;
+    card.addEventListener('dragstart', (event) => {
+      draggingId = card.dataset.workloadTaskId;
+      card.classList.add('is-dragging');
+      if (event.dataTransfer) {
+        event.dataTransfer.effectAllowed = 'move';
+        try { event.dataTransfer.setData('text/plain', draggingId); } catch { /* Algunos navegadores no permiten escribir el portapapeles. */ }
+      }
+    });
+    card.addEventListener('dragend', () => {
+      draggingId = '';
+      card.classList.remove('is-dragging');
+      clearOver();
+    });
+  });
+  board.querySelectorAll('[data-workload-date]').forEach((column) => {
+    column.addEventListener('dragover', (event) => {
+      if (!draggingId) return;
+      event.preventDefault();
+      if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
+      column.classList.add('is-drag-over');
+    });
+    column.addEventListener('dragleave', (event) => {
+      if (!column.contains(event.relatedTarget)) column.classList.remove('is-drag-over');
+    });
+    column.addEventListener('drop', (event) => {
+      if (!draggingId) return;
+      event.preventDefault();
+      clearOver();
+      const task = findTask(draggingId);
+      draggingId = '';
+      if (!task || task.done) return;
+      const targetDate = column.dataset.workloadDate;
+      const diff = Math.round((Date.parse(`${targetDate}T12:00:00`) - Date.parse(`${task.dueDate}T12:00:00`)) / 86400000);
+      if (!diff) return;
+      try {
+        actions.postponeTask(task, diff);
+        showToast(t('toast.taskMovedTo', { date: formatDate(targetDate, { year: true }) }));
+        renderApp();
+      } catch (error) {
+        showToast(error.message || t('toast.postponeTaskFailed'), 'danger');
+      }
+    });
+  });
+}
+
+function wirePlanOrderingInteractions() {
+  const rows = [...document.querySelectorAll('[data-plan-row-id]')];
+  if (!rows.length) return;
+  let draggingIds = [];
+  const clearRows = () => rows.forEach((row) => row.classList.remove('is-plan-dragging', 'is-plan-drop-before', 'is-plan-drop-after'));
+  document.querySelectorAll('[data-plan-drag-id]').forEach((handle) => {
+    handle.addEventListener('dragstart', (event) => {
+      const id = handle.dataset.planDragId;
+      const selected = ui.plan.selectionMode ? (ui.plan.selected || []) : [];
+      draggingIds = selected.includes(id) && selected.length ? [...selected] : [id];
+      if (event.dataTransfer) {
+        event.dataTransfer.effectAllowed = 'move';
+        try { event.dataTransfer.setData('text/plain', id); } catch { /* Sin portapapeles para el arrastre. */ }
+      }
+      handle.closest('[data-plan-row-id]')?.classList.add('is-plan-dragging');
+      document.body.classList.add('is-plan-reordering');
+    });
+    handle.addEventListener('dragend', () => {
+      draggingIds = [];
+      clearRows();
+      document.body.classList.remove('is-plan-reordering');
+    });
+  });
+  rows.forEach((row) => {
+    row.addEventListener('dragover', (event) => {
+      if (!draggingIds.length) return;
+      event.preventDefault();
+      const rect = row.getBoundingClientRect();
+      const after = event.clientY > rect.top + rect.height / 2;
+      row.classList.toggle('is-plan-drop-before', !after);
+      row.classList.toggle('is-plan-drop-after', after);
+    });
+    row.addEventListener('dragleave', (event) => {
+      if (!row.contains(event.relatedTarget)) row.classList.remove('is-plan-drop-before', 'is-plan-drop-after');
+    });
+    row.addEventListener('drop', (event) => {
+      if (!draggingIds.length) return;
+      event.preventDefault();
+      const ids = [...draggingIds];
+      draggingIds = [];
+      const targetId = row.dataset.planRowId;
+      const rect = row.getBoundingClientRect();
+      const after = event.clientY > rect.top + rect.height / 2;
+      clearRows();
+      document.body.classList.remove('is-plan-reordering');
+      if (!targetId || ids.includes(targetId)) return;
+      try {
+        const moved = actions.reorderPlantingsBlock(ids, targetId, after ? 'after' : 'before');
+        if (moved) {
+          showToast(t(ids.length > 1 ? 'toast.planBlockReordered' : 'toast.planReordered'));
+          renderApp();
+        }
+      } catch (error) {
+        showToast(error.message || t('toast.reorderFailed'), 'danger');
+      }
+    });
+  });
 }
 
 function selectMapTargetFromElement(target) {
@@ -1544,6 +1684,48 @@ function openParcelModal(parcelId = null) {
   }));
 }
 
+function openStructureModal(structureId = null, parcelId = null) {
+  const state = getState();
+  const structure = structureId ? (state.structures || []).find((item) => item.id === structureId) : null;
+  if (!structure && state.parcels.length === 0) {
+    showToast(t('toast.auto0'), 'danger');
+    return;
+  }
+  const selectedParcel = structure?.parcelId || parcelId || state.parcels[0]?.id;
+  const parcelName = state.parcels.find((parcel) => parcel.id === selectedParcel)?.name || '';
+  openModal(formModal({
+    form: 'structure',
+    eyebrow: t('forms.plotsBeds'),
+    title: structure ? t('forms.structure.editTitle') : t('forms.structure.newTitle'),
+    subtitle: t('forms.structure.subtitle'),
+    body: `
+      <input type="hidden" name="id" value="${esc(structure?.id || '')}">
+      ${structure
+        ? `<input type="hidden" name="parcelId" value="${esc(structure.parcelId)}"><p class="hint">${esc(t('forms.structure.parcelFixed', { parcel: parcelName }))}</p>`
+        : `<label class="field"><span>${esc(t('ui.label.plot'))}</span><select name="parcelId" required>${state.parcels.map((parcel) => `<option value="${esc(parcel.id)}" ${parcel.id === selectedParcel ? 'selected' : ''}>${esc(parcel.name)}</option>`).join('')}</select></label>`}
+      <div class="form-grid form-grid-2">
+        <label class="field">
+          <span>${esc(t('forms.structure.name'))}</span>
+          <input name="name" type="text" value="${esc(structure?.name || '')}" maxlength="60" required autocomplete="off" placeholder="${esc(t('forms.structure.namePlaceholder'))}">
+        </label>
+        <label class="field">
+          <span>${esc(t('forms.structure.type'))}</span>
+          <select name="type">
+            <option value="tunnel" ${structure?.type !== 'greenhouse' ? 'selected' : ''}>${esc(t('forms.bed.location_tunnel'))}</option>
+            <option value="greenhouse" ${structure?.type === 'greenhouse' ? 'selected' : ''}>${esc(t('forms.bed.location_greenhouse'))}</option>
+          </select>
+        </label>
+      </div>
+      <label class="field">
+        <span>${esc(t('ui.label.notes'))}</span>
+        <textarea name="notes" rows="2">${esc(structure?.notes || '')}</textarea>
+      </label>
+      <p class="hint">${esc(t('forms.structure.note'))}</p>
+    `,
+    submitLabel: structure ? t('forms.saveChanges') : t('forms.structure.create'),
+  }));
+}
+
 function openBedModal(bedId = null, parcelId = null) {
   const state = getState();
   const bed = bedId ? state.beds.find((item) => item.id === bedId) : null;
@@ -1584,6 +1766,17 @@ function openBedModal(bedId = null, parcelId = null) {
           <input name="widthM" type="number" value="${esc(bed?.widthM ?? 1.2)}" min="0.1" step="0.1" required>
         </label>
       </div>
+      <label class="field">
+        <span>${esc(t('forms.bed.location'))}</span>
+        <select name="structureId">
+          <option value="">${esc(t('forms.bed.location_open'))}</option>
+          ${(state.structures || []).map((structure) => {
+            const parcelName = state.parcels.find((parcel) => parcel.id === structure.parcelId)?.name || '';
+            return `<option value="${esc(structure.id)}" ${bed?.structureId === structure.id ? 'selected' : ''}>${esc(t(`forms.bed.location_${structure.type}`))} · ${esc(structure.name)}${parcelName ? ` — ${esc(parcelName)}` : ''}</option>`;
+          }).join('')}
+        </select>
+        <small class="hint">${esc(t('forms.bed.locationHint'))}</small>
+      </label>
       ${bed ? '' : `
       <label class="field">
         <span>${esc(t('ui.label.identicalBeds'))}</span>
@@ -2162,6 +2355,56 @@ function formatPlantingLineNumbers(numbers) {
     else runs.push({ start: line, end: line });
   });
   return runs.map((run) => run.start === run.end ? String(run.start) : `${run.start}-${run.end}`).join(',');
+}
+
+function openSuccessionModal(plantingId) {
+  const state = getState();
+  const planting = state.plantings.find((item) => item.id === plantingId);
+  if (!planting) {
+    showToast(t('errors.plantingMissing'), 'danger');
+    return;
+  }
+  const crop = getCrop(state, planting.cropId);
+  const bed = getBed(state, planting.bedId);
+  const groupSize = planting.successionId
+    ? state.plantings.filter((item) => item.successionId === planting.successionId).length
+    : 0;
+  openModal(formModal({
+    form: 'succession',
+    eyebrow: t('ui.label.cropPlan'),
+    title: t('forms.succession.title'),
+    subtitle: t('forms.succession.subtitle'),
+    body: `
+      <input type="hidden" name="sourceId" value="${esc(planting.id)}">
+      <p class="hint">${esc(t('forms.succession.source', {
+        crop: crop?.name || t('plan.cropFallback'),
+        bed: bed?.name || t('plan.noBed'),
+        date: formatDate(planting.sowDate, { year: true }),
+      }))}</p>
+      ${groupSize ? `<p class="hint">${esc(t('forms.succession.extends', { count: groupSize }))}</p>` : ''}
+      <div class="form-grid form-grid-2">
+        <label class="field">
+          <span>${esc(t('forms.succession.interval'))}</span>
+          <input name="intervalDays" type="number" min="1" max="365" step="1" value="14" required>
+          <small class="hint">${esc(t('forms.succession.intervalHint'))}</small>
+        </label>
+        <label class="field">
+          <span>${esc(t('forms.succession.repetitions'))}</span>
+          <input name="repetitions" type="number" min="1" max="52" step="1" value="3" required>
+          <small class="hint">${esc(t('forms.succession.repetitionsHint'))}</small>
+        </label>
+      </div>
+      <label class="field">
+        <span>${esc(t('forms.succession.destination'))}</span>
+        <select name="bedId">
+          ${state.beds.map((item) => `<option value="${esc(item.id)}" ${item.id === planting.bedId ? 'selected' : ''}>${esc(item.name)}${item.parcelId ? ` · ${esc(state.parcels.find((parcel) => parcel.id === item.parcelId)?.name || '')}` : ''}</option>`).join('')}
+        </select>
+        <small class="hint">${esc(t('forms.succession.destinationHint'))}</small>
+      </label>
+      <p class="hint">${esc(t('forms.succession.note'))}</p>
+    `,
+    submitLabel: t('forms.succession.submit'),
+  }));
 }
 
 function openPlantingModal(plantingId = null, { duplicate = false, bedId: preferredBedId = null } = {}) {
@@ -2848,6 +3091,291 @@ function wireLaborForm() {
   };
   form.addEventListener('input', update);
   update();
+}
+
+function openPurchaseModal(purchaseId = null, fromSupply = null) {
+  const state = getState();
+  const existing = purchaseId ? (state.purchases || []).find((item) => item.id === purchaseId) : null;
+  if (purchaseId && !existing) {
+    showToast(t('errors.purchaseMissing'), 'danger');
+    return;
+  }
+  const supplyCategory = fromSupply?.category && fromSupply.category !== 'otherMaterial' ? fromSupply.category : null;
+  const suggestedQuantity = fromSupply
+    ? Math.max(Number(fromSupply.minStock) * 2 - Number(fromSupply.quantity), Number(fromSupply.minStock) - Number(fromSupply.quantity), 0.01)
+    : '';
+  const category = existing?.category || supplyCategory || 'seeds';
+  openModal(formModal({
+    form: 'purchase',
+    eyebrow: t('purchases.eyebrow'),
+    title: existing ? t('purchases.form.editTitle') : t('purchases.form.newTitle'),
+    subtitle: t('purchases.form.subtitle'),
+    body: `
+      <input type="hidden" name="id" value="${esc(existing?.id || '')}">
+      <div class="form-grid form-grid-2">
+        <label class="field">
+          <span>${esc(t('purchases.form.name'))}</span>
+          <input name="name" type="text" value="${esc(existing?.name || fromSupply?.name || '')}" maxlength="100" required autocomplete="off" placeholder="${esc(t('purchases.form.namePlaceholder'))}">
+        </label>
+        <label class="field">
+          <span>${esc(t('purchases.form.category'))}</span>
+          <select name="category">
+            ${PURCHASE_CATEGORIES.map((key) => `<option value="${key}" ${category === key ? 'selected' : ''}>${esc(t(`purchases.categories.${key}`))}</option>`).join('')}
+          </select>
+        </label>
+      </div>
+      <div class="form-grid form-grid-2">
+        <label class="field">
+          <span>${esc(t('purchases.form.quantity'))}</span>
+          <input name="quantity" type="number" value="${esc(existing?.quantity ?? suggestedQuantity)}" min="0.01" step="0.01" required>
+        </label>
+        <label class="field">
+          <span>${esc(t('purchases.form.unit'))}</span>
+          <input name="unit" type="text" value="${esc(existing?.unit || fromSupply?.unit || 'ud')}" maxlength="20" required>
+          <small class="hint">${esc(t('purchases.form.unitHint'))}</small>
+        </label>
+      </div>
+      <div class="form-grid form-grid-2">
+        <label class="field">
+          <span>${esc(t('purchases.form.supplier'))}</span>
+          <input name="supplier" type="text" value="${esc(existing?.supplier || fromSupply?.provider || '')}" maxlength="80" autocomplete="off">
+        </label>
+        <label class="field">
+          <span>${esc(t('purchases.form.estimatedPrice'))}</span>
+          <input name="estimatedPrice" type="number" value="${esc(existing?.estimatedPrice ?? fromSupply?.unitCost ?? '')}" min="0" step="0.01">
+        </label>
+      </div>
+      <div class="form-grid form-grid-3">
+        <label class="field">
+          <span>${esc(t('purchases.form.neededBy'))}</span>
+          <input name="neededBy" type="date" value="${esc(existing?.neededBy || '')}">
+        </label>
+        <label class="field">
+          <span>${esc(t('purchases.form.priority'))}</span>
+          <select name="priority">
+            ${PURCHASE_PRIORITIES.map((key) => `<option value="${key}" ${(existing?.priority || 'normal') === key ? 'selected' : ''}>${esc(t(`purchases.priority.${key}`))}</option>`).join('')}
+          </select>
+        </label>
+        <label class="field">
+          <span>${esc(t('purchases.form.status'))}</span>
+          <select name="status">
+            ${PURCHASE_STATUSES.map((key) => `<option value="${key}" ${(existing?.status || 'pending') === key ? 'selected' : ''}>${esc(t(`purchases.status.${key}`))}</option>`).join('')}
+          </select>
+        </label>
+      </div>
+      <label class="field">
+        <span>${esc(t('ui.label.notes'))}</span>
+        <textarea name="notes" rows="2">${esc(existing?.notes || (fromSupply ? t('purchases.form.fromSupplyNote') : ''))}</textarea>
+      </label>
+    `,
+    submitLabel: existing ? t('forms.saveChanges') : t('purchases.form.save'),
+  }));
+}
+
+function openScoutingModal(scoutingId = null) {
+  const state = getState();
+  const existing = scoutingId ? (state.scouting || []).find((item) => item.id === scoutingId) : null;
+  if (scoutingId && !existing) {
+    showToast(t('errors.scoutingMissing'), 'danger');
+    return;
+  }
+  const parcelId = existing?.parcelId || state.parcels[0]?.id || '';
+  openModal(formModal({
+    form: 'scouting',
+    eyebrow: t('scouting.eyebrow'),
+    title: existing ? t('scouting.form.editTitle') : t('scouting.form.newTitle'),
+    subtitle: t('scouting.form.subtitle'),
+    body: `
+      <input type="hidden" name="id" value="${esc(existing?.id || '')}">
+      <div class="form-grid form-grid-2">
+        <label class="field">
+          <span>${esc(t('ui.label.date'))}</span>
+          <input name="date" type="date" value="${esc(existing?.date || todayISO())}" required>
+        </label>
+        <label class="field">
+          <span>${esc(t('scouting.form.type'))}</span>
+          <select name="type">
+            ${SCOUTING_TYPES.map((key) => `<option value="${key}" ${(existing?.type || 'pest') === key ? 'selected' : ''}>${esc(t(`scouting.types.${key}`))}</option>`).join('')}
+          </select>
+        </label>
+      </div>
+      <label class="field">
+        <span>${esc(t('scouting.form.name'))}</span>
+        <input name="name" type="text" value="${esc(existing?.name || '')}" maxlength="100" required autocomplete="off" placeholder="${esc(t('scouting.form.namePlaceholder'))}">
+      </label>
+      <div class="form-grid form-grid-2">
+        <label class="field">
+          <span>${esc(t('ui.label.plot'))}</span>
+          <select name="parcelId" required>
+            ${state.parcels.map((parcel) => `<option value="${esc(parcel.id)}" ${parcel.id === parcelId ? 'selected' : ''}>${esc(parcel.name)}</option>`).join('')}
+          </select>
+        </label>
+        <label class="field">
+          <span>${esc(t('scouting.form.bed'))}</span>
+          <select name="bedId">
+            <option value="">${esc(t('irrigation.wholeParcel'))}</option>
+            ${state.beds.map((bed) => {
+              const parcelName = state.parcels.find((parcel) => parcel.id === bed.parcelId)?.name || '';
+              return `<option value="${esc(bed.id)}" ${existing?.bedId === bed.id ? 'selected' : ''}>${esc(bed.name)}${parcelName ? ` — ${esc(parcelName)}` : ''}</option>`;
+            }).join('')}
+          </select>
+        </label>
+      </div>
+      <div class="form-grid form-grid-2">
+        <label class="field">
+          <span>${esc(t('scouting.form.severity'))}</span>
+          <select name="severity">
+            ${SCOUTING_SEVERITIES.map((key) => `<option value="${key}" ${(existing?.severity || 'low') === key ? 'selected' : ''}>${esc(t(`scouting.severity.${key}`))}</option>`).join('')}
+          </select>
+        </label>
+        <label class="field">
+          <span>${esc(t('scouting.form.status'))}</span>
+          <select name="status">
+            ${SCOUTING_STATUSES.map((key) => `<option value="${key}" ${(existing?.status || 'open') === key ? 'selected' : ''}>${esc(t(`scouting.status.${key}`))}</option>`).join('')}
+          </select>
+        </label>
+      </div>
+      <label class="field">
+        <span>${esc(t('ui.label.notes'))}</span>
+        <textarea name="notes" rows="3" placeholder="${esc(t('scouting.form.notesPlaceholder'))}">${esc(existing?.notes || '')}</textarea>
+      </label>
+    `,
+    submitLabel: existing ? t('forms.saveChanges') : t('scouting.form.save'),
+  }));
+}
+
+function openIrrigationModal(irrigationId = null) {
+  const state = getState();
+  const existing = irrigationId ? (state.irrigations || []).find((item) => item.id === irrigationId) : null;
+  if (irrigationId && !existing) {
+    showToast(t('errors.irrigationMissing'), 'danger');
+    return;
+  }
+  const parcelId = existing?.parcelId || state.parcels[0]?.id || '';
+  openModal(formModal({
+    form: 'irrigation',
+    eyebrow: t('irrigation.eyebrow'),
+    title: existing ? t('irrigation.form.editTitle') : t('irrigation.form.newTitle'),
+    subtitle: t('irrigation.form.subtitle'),
+    body: `
+      <input type="hidden" name="id" value="${esc(existing?.id || '')}">
+      <div class="form-grid form-grid-2">
+        <label class="field">
+          <span>${esc(t('ui.label.date'))}</span>
+          <input name="date" type="date" value="${esc(existing?.date || todayISO())}" required>
+        </label>
+        <label class="field">
+          <span>${esc(t('irrigation.form.method'))}</span>
+          <select name="method">
+            ${IRRIGATION_METHODS.map((key) => `<option value="${key}" ${(existing?.method || 'drip') === key ? 'selected' : ''}>${esc(t(`irrigation.methods.${key}`))}</option>`).join('')}
+          </select>
+        </label>
+      </div>
+      <div class="form-grid form-grid-2">
+        <label class="field">
+          <span>${esc(t('ui.label.plot'))}</span>
+          <select name="parcelId" required>
+            ${state.parcels.map((parcel) => `<option value="${esc(parcel.id)}" ${parcel.id === parcelId ? 'selected' : ''}>${esc(parcel.name)}</option>`).join('')}
+          </select>
+        </label>
+        <label class="field">
+          <span>${esc(t('irrigation.form.bed'))}</span>
+          <select name="bedId">
+            <option value="">${esc(t('irrigation.wholeParcel'))}</option>
+            ${state.beds.map((bed) => {
+              const parcelName = state.parcels.find((parcel) => parcel.id === bed.parcelId)?.name || '';
+              return `<option value="${esc(bed.id)}" ${existing?.bedId === bed.id ? 'selected' : ''}>${esc(bed.name)}${parcelName ? ` — ${esc(parcelName)}` : ''}</option>`;
+            }).join('')}
+          </select>
+        </label>
+      </div>
+      <div class="form-grid form-grid-2">
+        <label class="field">
+          <span>${esc(t('irrigation.form.minutes'))}</span>
+          <input name="minutes" type="number" value="${esc(existing?.minutes ?? '')}" min="0" step="1" placeholder="0">
+        </label>
+        <label class="field">
+          <span>${esc(t('irrigation.form.liters'))}</span>
+          <input name="liters" type="number" value="${esc(existing?.liters ?? '')}" min="0" step="0.1" placeholder="0">
+        </label>
+      </div>
+      <p class="hint">${esc(t('irrigation.form.amountHint'))}</p>
+      <label class="field">
+        <span>${esc(t('ui.label.notes'))}</span>
+        <textarea name="notes" rows="2">${esc(existing?.notes || '')}</textarea>
+      </label>
+    `,
+    submitLabel: existing ? t('forms.saveChanges') : t('irrigation.form.save'),
+  }));
+}
+
+function openSupplyModal(supplyId = null) {
+  const state = getState();
+  const existing = supplyId ? (state.supplies || []).find((item) => item.id === supplyId) : null;
+  if (supplyId && !existing) {
+    showToast(t('errors.supplyMissing'), 'danger');
+    return;
+  }
+  openModal(formModal({
+    form: 'supply',
+    eyebrow: t('inventory.eyebrow'),
+    title: existing ? t('inventory.form.editTitle') : t('inventory.form.newTitle'),
+    subtitle: t('inventory.form.subtitle'),
+    body: `
+      <input type="hidden" name="id" value="${esc(existing?.id || '')}">
+      <div class="form-grid form-grid-2">
+        <label class="field">
+          <span>${esc(t('inventory.form.name'))}</span>
+          <input name="name" type="text" value="${esc(existing?.name || '')}" maxlength="80" required autocomplete="off" placeholder="${esc(t('inventory.form.namePlaceholder'))}">
+        </label>
+        <label class="field">
+          <span>${esc(t('inventory.form.category'))}</span>
+          <select name="category">
+            ${SUPPLY_CATEGORIES.map((key) => `<option value="${key}" ${(existing?.category || 'fertilizer') === key ? 'selected' : ''}>${esc(t(`inventory.categories.${key}`))}</option>`).join('')}
+          </select>
+        </label>
+      </div>
+      <div class="form-grid form-grid-2">
+        <label class="field">
+          <span>${esc(t('inventory.form.quantity'))}</span>
+          <input name="quantity" type="number" value="${esc(existing?.quantity ?? '')}" min="0" step="0.01" required>
+        </label>
+        <label class="field">
+          <span>${esc(t('inventory.form.unit'))}</span>
+          <select name="unit">
+            ${SUPPLY_UNITS.map((unit) => `<option value="${unit}" ${(existing?.unit || 'kg') === unit ? 'selected' : ''}>${esc(t(`inventory.units.${unit}`))}</option>`).join('')}
+          </select>
+        </label>
+      </div>
+      <div class="form-grid form-grid-2">
+        <label class="field">
+          <span>${esc(t('inventory.form.minStock'))}</span>
+          <input name="minStock" type="number" value="${esc(existing?.minStock ?? 0)}" min="0" step="0.01" required>
+          <small class="hint">${esc(t('inventory.form.minStockHint'))}</small>
+        </label>
+        <label class="field">
+          <span>${esc(t('inventory.form.unitCost'))}</span>
+          <input name="unitCost" type="number" value="${esc(existing?.unitCost ?? '')}" min="0" step="0.01">
+          <small class="hint">${esc(t('inventory.form.unitCostHint'))}</small>
+        </label>
+      </div>
+      <div class="form-grid form-grid-2">
+        <label class="field">
+          <span>${esc(t('inventory.form.provider'))}</span>
+          <input name="provider" type="text" value="${esc(existing?.provider || '')}" maxlength="80" autocomplete="off">
+        </label>
+        <label class="field">
+          <span>${esc(t('inventory.form.expiryDate'))}</span>
+          <input name="expiryDate" type="date" value="${esc(existing?.expiryDate || '')}">
+        </label>
+      </div>
+      <label class="field">
+        <span>${esc(t('ui.label.notes'))}</span>
+        <textarea name="notes" rows="2">${esc(existing?.notes || '')}</textarea>
+      </label>
+    `,
+    submitLabel: existing ? t('forms.saveChanges') : t('inventory.form.save'),
+  }));
 }
 
 function openCostModal(costId = null) {
@@ -3564,6 +4092,25 @@ function openNoteModal(noteId = null) {
           </select>
         </label>
       </div>
+      <div class="form-grid form-grid-2">
+        <label class="field">
+          <span>${esc(t('notes.form.bedLink'))}</span>
+          <select name="bedId">
+            <option value="">${esc(t('notes.form.noBedLink'))}</option>
+            ${state.beds.map((bed) => {
+              const parcelName = state.parcels.find((parcel) => parcel.id === bed.parcelId)?.name || '';
+              return `<option value="${esc(bed.id)}" ${existing?.bedId === bed.id ? 'selected' : ''}>${esc(bed.name)}${parcelName ? ` · ${esc(parcelName)}` : ''}</option>`;
+            }).join('')}
+          </select>
+        </label>
+        <label class="field">
+          <span>${esc(t('notes.form.taskLink'))}</span>
+          <select name="taskId">
+            <option value="">${esc(t('notes.form.noTaskLink'))}</option>
+            ${allTasks(state, state.settings.season).map((task) => `<option value="${esc(task.id)}" ${existing?.taskId === task.id ? 'selected' : ''}>${esc(task.title)} · ${esc(formatDate(task.dueDate))}</option>`).join('')}
+          </select>
+        </label>
+      </div>
       <label class="field">
         <span>${esc(t('ui.label.title'))}</span>
         <input name="title" type="text" maxlength="100" required autocomplete="off" value="${esc(existing?.title || '')}" placeholder="${esc(t('notes.form.titlePlaceholder'))}">
@@ -3653,7 +4200,13 @@ function openNotePhotoModal(noteId) {
     return;
   }
   const planting = note.plantingId ? state.plantings.find((item) => item.id === note.plantingId) : null;
-  const label = planting ? plantingLabel(state, planting) : (note.plantingLabel || '');
+  const bed = note.bedId ? state.beds.find((item) => item.id === note.bedId) : null;
+  const task = note.taskId ? allTasks(state, state.settings.season).find((item) => item.id === note.taskId) : null;
+  const label = [
+    planting ? plantingLabel(state, planting) : '',
+    bed ? bed.name : '',
+    task?.title || note.taskLabel || '',
+  ].filter(Boolean).join(' · ');
   openModal(`
     ${modalHead(t('notes.title'), note.title, `${formatDate(note.date, { year: true })}${label ? ` · ${label}` : ''}`)}
     <div class="modal-body">
@@ -4019,6 +4572,60 @@ async function syncMergeNow({ silent = false } = {}) {
   }
 }
 
+async function createSurcoCloud() {
+  const passphrase = String(document.getElementById('cloud-passphrase')?.value || '');
+  if (passphrase.length < 8) {
+    showToast(t('errors.cloudPassphrase'), 'danger');
+    return;
+  }
+  const code = generateCloudCode();
+  saveSyncConfig({
+    provider: 'cloud',
+    cloudCode: code,
+    cloudUrl: SURCO_CLOUD_URL,
+    passphrase,
+    userName: String(document.getElementById('cloud-user-name')?.value || '').trim() || t('settings.cloud.thisDevice'),
+    auto: Boolean(document.getElementById('cloud-auto')?.checked),
+    lastError: '',
+  });
+  configureAutoSync();
+  renderApp();
+  showToast(t('toast.cloudCreated'));
+  await syncMergeNow({ silent: true });
+}
+
+async function joinSurcoCloud() {
+  const code = String(document.getElementById('cloud-code')?.value || '').trim().toUpperCase();
+  const passphrase = String(document.getElementById('cloud-passphrase')?.value || '');
+  if (!/^SURCO-[A-Z0-9]{16}$/.test(code)) {
+    showToast(t('errors.cloudCode'), 'danger');
+    return;
+  }
+  if (passphrase.length < 8) {
+    showToast(t('errors.cloudPassphrase'), 'danger');
+    return;
+  }
+  try {
+    const remote = await cloudState({ cloudCode: code, cloudUrl: SURCO_CLOUD_URL });
+    if (!Number(remote.revision)) throw new Error(t('errors.cloudNotFound'));
+    saveSyncConfig({
+      provider: 'cloud',
+      cloudCode: code,
+      cloudUrl: SURCO_CLOUD_URL,
+      passphrase,
+      userName: String(document.getElementById('cloud-user-name')?.value || '').trim() || t('settings.cloud.thisDevice'),
+      auto: Boolean(document.getElementById('cloud-auto')?.checked),
+      lastError: '',
+    });
+    configureAutoSync();
+    renderApp();
+    showToast(t('toast.cloudJoined'));
+    await syncMergeNow({ silent: true });
+  } catch (error) {
+    showToast(error.message || t('toast.cloudJoinFailed'), 'danger');
+  }
+}
+
 function configureAutoSync() {
   if (autoSyncTimer) {
     clearInterval(autoSyncTimer);
@@ -4080,6 +4687,14 @@ async function refreshClimateNow() {
 function applySalesBridgeRaw(raw, { silent = false } = {}) {
   try {
     const result = actions.syncHuertoMercadilloBridge(raw);
+    // En iPad, Huerto Mercadillo y Surco pueden ser dos PWAs con
+    // almacenamiento aislado. Al pegar las ventas guardamos la última copia
+    // recibida para que la tarjeta muestre la conexión y sus contadores.
+    try {
+      localStorage.setItem(HUERTO_MERCADILLO_BRIDGE_KEY, typeof raw === 'string' ? raw : JSON.stringify(raw));
+    } catch {
+      // La importación ya se ha aplicado aunque el almacenamiento esté lleno.
+    }
     const parts = [];
     if (result.imported) parts.push(tn('toast.newLines', result.imported, { count: result.imported }));
     if (result.updated) parts.push(tn('toast.updatedLines', result.updated, { count: result.updated }));
@@ -4383,6 +4998,14 @@ function handleAction(action, element, event) {
       }));
       showToast(t('toast.auto41'));
       return;
+    case 'export-comparison-csv':
+      downloadCsv(actions.seasonComparisonCsv());
+      showToast(t('toast.analyticsExported'));
+      return;
+    case 'export-variance-csv':
+      downloadCsv(actions.seasonPlanActualCsv(ui.report?.season || state.settings.season));
+      showToast(t('toast.analyticsExported'));
+      return;
     case 'print-plan':
       window.print();
       return;
@@ -4401,6 +5024,20 @@ function handleAction(action, element, event) {
     case 'batch-shift-dates':
       openBatchShiftModal();
       return;
+    case 'batch-duplicate': {
+      const ids = [...(ui.plan.selected || [])];
+      if (!ids.length) return;
+      try {
+        const copyIds = actions.duplicatePlantings(ids);
+        ui.plan.selected = copyIds;
+        ui.plan.selectionMode = true;
+        showToast(tn('toast.plantingsDuplicated', copyIds.length, { count: copyIds.length }));
+        renderApp();
+      } catch (error) {
+        showToast(error.message || t('toast.duplicatePlantingsFailed'), 'danger');
+      }
+      return;
+    }
     case 'batch-delete': {
       const ids = [...(ui.plan.selected || [])];
       if (!ids.length) {
@@ -4424,12 +5061,32 @@ function handleAction(action, element, event) {
       return;
     }
     case 'set-tasks-view':
-      ui.tasks.view = element.dataset.view === 'week' ? 'week' : 'list';
-      if (ui.tasks.view === 'week' && ['today', 'overdue', 'week'].includes(ui.tasks.filter)) {
+      ui.tasks.view = ['week', 'workload'].includes(element.dataset.view) ? element.dataset.view : 'list';
+      if (['week', 'workload'].includes(ui.tasks.view) && ['today', 'overdue', 'week'].includes(ui.tasks.filter)) {
         ui.tasks.filter = 'pending';
       }
       renderApp();
       return;
+    case 'add-worker': {
+      const input = document.getElementById('workload-worker-name');
+      const capacityInput = document.getElementById('workload-worker-capacity');
+      try {
+        const worker = actions.addWorker(input?.value || '', capacityInput ? Number(capacityInput.value) : 40);
+        showToast(t('toast.workerAdded', { name: worker.name }));
+        renderApp();
+      } catch (error) {
+        showToast(error.message || t('toast.workerAddFailed'), 'danger');
+      }
+      return;
+    }
+    case 'remove-worker': {
+      const worker = (getState().workers || []).find((item) => item.id === element.dataset.id);
+      if (!worker) return;
+      actions.removeWorker(worker.id);
+      showToast(t('toast.workerRemoved', { name: worker.name }));
+      renderApp();
+      return;
+    }
     case 'set-task-filter':
       ui.tasks.filter = ['pending', 'today', 'overdue', 'week', 'all', 'done'].includes(element.dataset.filter)
         ? element.dataset.filter
@@ -4562,6 +5219,91 @@ function handleAction(action, element, event) {
     case 'new-cost':
       openCostModal();
       return;
+    case 'new-supply':
+      openSupplyModal();
+      return;
+    case 'new-irrigation':
+      openIrrigationModal();
+      return;
+    case 'new-scouting':
+      openScoutingModal();
+      return;
+    case 'new-purchase':
+      openPurchaseModal();
+      return;
+    case 'new-purchase-from-supply': {
+      const supply = (state.supplies || []).find((item) => item.id === element.dataset.id);
+      if (supply) openPurchaseModal(null, supply);
+      return;
+    }
+    case 'edit-purchase':
+      openPurchaseModal(element.dataset.id);
+      return;
+    case 'delete-purchase': {
+      const entry = (state.purchases || []).find((item) => item.id === element.dataset.id);
+      if (!entry) return;
+      askConfirm({
+        title: t('confirm.purchase.title'),
+        message: t('confirm.purchase.message', { name: entry.name }),
+        confirmLabel: t('confirm.purchase.title'),
+        onConfirm: () => {
+          actions.deletePurchase(entry.id);
+          showToast(t('toast.purchaseDeleted'));
+        },
+      });
+      return;
+    }
+    case 'edit-scouting':
+      openScoutingModal(element.dataset.id);
+      return;
+    case 'delete-scouting': {
+      const entry = (state.scouting || []).find((item) => item.id === element.dataset.id);
+      if (!entry) return;
+      askConfirm({
+        title: t('confirm.scouting.title'),
+        message: t('confirm.scouting.message', { name: entry.name, date: formatDate(entry.date, { year: true }) }),
+        confirmLabel: t('confirm.scouting.title'),
+        onConfirm: () => {
+          actions.deleteScouting(entry.id);
+          showToast(t('toast.scoutingDeleted'));
+        },
+      });
+      return;
+    }
+    case 'edit-irrigation':
+      openIrrigationModal(element.dataset.id);
+      return;
+    case 'delete-irrigation': {
+      const entry = (state.irrigations || []).find((item) => item.id === element.dataset.id);
+      if (!entry) return;
+      askConfirm({
+        title: t('confirm.irrigation.title'),
+        message: t('confirm.irrigation.message', { date: formatDate(entry.date, { year: true }) }),
+        confirmLabel: t('confirm.irrigation.title'),
+        onConfirm: () => {
+          actions.deleteIrrigation(entry.id);
+          showToast(t('toast.irrigationDeleted'));
+        },
+      });
+      return;
+    }
+    case 'edit-supply':
+      openSupplyModal(element.dataset.id);
+      return;
+    case 'delete-supply': {
+      const supply = (state.supplies || []).find((item) => item.id === element.dataset.id);
+      if (!supply) return;
+      askConfirm({
+        title: t('confirm.supply.title'),
+        message: t('confirm.supply.message', { name: supply.name }),
+        confirmLabel: t('confirm.supply.title'),
+        onConfirm: () => {
+          actions.deleteSupply(supply.id);
+          showToast(t('toast.supplyDeleted', { name: supply.name }));
+        },
+      });
+      return;
+    }
     case 'edit-cost':
       openCostModal(element.dataset.id);
       return;
@@ -4604,6 +5346,10 @@ function handleAction(action, element, event) {
       return;
     case 'week-today':
       ui.tasks.weekStart = startOfWeekISO(todayISO());
+      renderApp();
+      return;
+    case 'goto-workload-week':
+      if (element.dataset.date) ui.tasks.weekStart = element.dataset.date;
       renderApp();
       return;
     case 'new-planting':
@@ -4725,11 +5471,30 @@ function handleAction(action, element, event) {
       openMapPlantingTasks(element.dataset.id);
       return;
     case 'edit-planting':
+      // En tablet la ficha del mapa es un panel fijo: al abrir la edición se
+      // retira para que no quede superpuesta ni vuelva a aparecer al guardar.
+      if (ui.route === 'mapa' && ui.map?.selection) {
+        ui.map.selection = null;
+        renderApp();
+      }
       openPlantingModal(element.dataset.id);
       return;
     case 'duplicate-planting':
+      if (ui.route === 'mapa' && ui.map?.selection) {
+        ui.map.selection = null;
+        renderApp();
+      }
       openPlantingModal(element.dataset.id, { duplicate: true });
       return;
+    case 'succession-planting':
+      openSuccessionModal(element.dataset.id);
+      return;
+    case 'remove-succession': {
+      const removed = actions.removeFromSuccession(element.dataset.id);
+      if (removed) showToast(t('toast.successionRemoved'));
+      renderApp();
+      return;
+    }
     case 'delete-planting': {
       const planting = state.plantings.find((item) => item.id === element.dataset.id);
       if (!planting) return;
@@ -4748,6 +5513,13 @@ function handleAction(action, element, event) {
           showToast(t('toast.auto50'));
         },
       });
+      return;
+    }
+    case 'set-access-mode': {
+      const mode = element.dataset.mode === 'viewer' ? 'viewer' : 'editor';
+      actions.setAccessMode(mode);
+      showToast(t(mode === 'viewer' ? 'toast.viewerEnabled' : 'toast.editorEnabled'));
+      renderApp();
       return;
     }
     case 'new-task':
@@ -4886,6 +5658,27 @@ function handleAction(action, element, event) {
     case 'new-parcel':
       openParcelModal();
       return;
+    case 'new-structure':
+      openStructureModal(null, element.dataset.parcelId);
+      return;
+    case 'edit-structure':
+      openStructureModal(element.dataset.id);
+      return;
+    case 'delete-structure': {
+      const structure = (state.structures || []).find((item) => item.id === element.dataset.id);
+      if (!structure) return;
+      const count = state.beds.filter((bed) => bed.structureId === structure.id).length;
+      askConfirm({
+        title: t('confirm.structure.title'),
+        message: t('confirm.structure.message', { name: structure.name, count }),
+        confirmLabel: t('confirm.structure.title'),
+        onConfirm: () => {
+          actions.deleteStructure(structure.id);
+          showToast(t('toast.structureDeleted', { name: structure.name, count }));
+        },
+      });
+      return;
+    }
     case 'edit-parcel':
       openParcelModal(element.dataset.id);
       return;
@@ -5056,6 +5849,12 @@ function handleAction(action, element, event) {
     case 'sync-merge':
       syncMergeNow();
       return;
+    case 'cloud-create':
+      createSurcoCloud();
+      return;
+    case 'cloud-join':
+      joinSurcoCloud();
+      return;
     case 'climate-refresh':
       refreshClimateNow();
       return;
@@ -5194,8 +5993,9 @@ document.addEventListener('submit', (event) => {
       const passphrase = String(data.passphrase || '');
       if (!url) throw new Error(t('form.remoteUrl'));
       if (passphrase.length < 8) throw new Error(t('form.passphraseLength'));
-      saveSyncConfig({
-        url,
+    saveSyncConfig({
+      provider: 'webdav',
+      url,
         username: String(data.username || '').trim(),
         password: String(data.password || ''),
         passphrase,
@@ -5335,11 +6135,99 @@ document.addEventListener('submit', (event) => {
       closeModal();
       return;
     }
+    if (type === 'purchase') {
+      actions.savePurchase({
+        name: data.name,
+        category: data.category,
+        quantity: toNum(data.quantity),
+        unit: data.unit,
+        supplier: data.supplier,
+        estimatedPrice: toNum(data.estimatedPrice),
+        priority: data.priority,
+        status: data.status,
+        neededBy: data.neededBy,
+        notes: data.notes,
+      }, data.id || null);
+      showToast(t(data.id ? 'toast.purchaseUpdated' : 'toast.purchaseAdded', { name: data.name }));
+      closeModal();
+      return;
+    }
+    if (type === 'scouting') {
+      actions.saveScouting({
+        date: data.date,
+        parcelId: data.parcelId,
+        bedId: data.bedId || null,
+        type: data.type,
+        name: data.name,
+        severity: data.severity,
+        status: data.status,
+        notes: data.notes,
+      }, data.id || null);
+      showToast(t(data.id ? 'toast.scoutingUpdated' : 'toast.scoutingAdded', { name: data.name }));
+      closeModal();
+      return;
+    }
+    if (type === 'irrigation') {
+      actions.saveIrrigation({
+        date: data.date,
+        parcelId: data.parcelId,
+        bedId: data.bedId || null,
+        method: data.method,
+        minutes: toNum(data.minutes),
+        liters: toNum(data.liters),
+        notes: data.notes,
+      }, data.id || null);
+      showToast(t(data.id ? 'toast.irrigationUpdated' : 'toast.irrigationAdded'));
+      closeModal();
+      return;
+    }
+    if (type === 'supply') {
+      const payload = {
+        name: data.name,
+        category: data.category,
+        quantity: toNum(data.quantity),
+        unit: data.unit,
+        minStock: toNum(data.minStock),
+        unitCost: toNum(data.unitCost),
+        provider: data.provider,
+        expiryDate: data.expiryDate,
+        notes: data.notes,
+      };
+      actions.saveSupply(payload, data.id || null);
+      showToast(t(data.id ? 'toast.supplyUpdated' : 'toast.supplyAdded', { name: data.name }));
+      closeModal();
+      return;
+    }
+    if (type === 'structure') {
+      if (!String(data.name || '').trim()) throw new Error(t('errors.structureName'));
+      actions.saveStructure({
+        parcelId: data.parcelId,
+        name: data.name,
+        type: data.type,
+        notes: data.notes,
+      }, data.id || null);
+      showToast(t(data.id ? 'toast.structureUpdated' : 'toast.structureAdded', { name: data.name }));
+      closeModal();
+      return;
+    }
+    if (type === 'succession') {
+      const result = actions.createSuccession(data.sourceId, {
+        intervalDays: toNum(data.intervalDays),
+        repetitions: toNum(data.repetitions),
+        bedId: data.bedId,
+      });
+      closeModal();
+      showToast(tn('toast.successionCreated', result.count, {
+        count: result.count,
+        interval: Math.round(toNum(data.intervalDays)),
+      }));
+      return;
+    }
     if (type === 'bed') {
       if (!String(data.name || '').trim()) throw new Error(t('form.bedName'));
       if (toNum(data.lengthM) <= 0 || toNum(data.widthM) <= 0) throw new Error(t('form.dimensionsPositive'));
       if (data.id) {
-        actions.updateBed(data.id, { parcelId: data.parcelId, name: data.name, lengthM: toNum(data.lengthM), widthM: toNum(data.widthM), notes: data.notes, sunExposure: data.sunExposure, mapOrientation: data.mapOrientation, mapMixed: Boolean(data.mapMixed), mapLines: toNum(data.mapLines) });
+        actions.updateBed(data.id, { parcelId: data.parcelId, name: data.name, lengthM: toNum(data.lengthM), widthM: toNum(data.widthM), notes: data.notes, sunExposure: data.sunExposure, mapOrientation: data.mapOrientation, mapMixed: Boolean(data.mapMixed), mapLines: toNum(data.mapLines), structureId: data.structureId });
         showToast(t('toast.auto76'));
       } else {
         const quantity = Math.max(1, Math.min(200, Math.round(toNum(data.quantity) || 1)));
@@ -5358,10 +6246,11 @@ document.addEventListener('submit', (event) => {
             mapOrientation: data.mapOrientation,
             mapMixed: Boolean(data.mapMixed),
             mapLines: toNum(data.mapLines),
+            structureId: data.structureId,
           });
           showToast(tn('toast.bedsCreated', names.length, { count: names.length }));
         } else {
-          actions.addBed({ parcelId: data.parcelId, name: data.name, lengthM: toNum(data.lengthM), widthM: toNum(data.widthM), notes: data.notes, sunExposure: data.sunExposure, mapOrientation: data.mapOrientation, mapMixed: Boolean(data.mapMixed), mapLines: toNum(data.mapLines) });
+          actions.addBed({ parcelId: data.parcelId, name: data.name, lengthM: toNum(data.lengthM), widthM: toNum(data.widthM), notes: data.notes, sunExposure: data.sunExposure, mapOrientation: data.mapOrientation, mapMixed: Boolean(data.mapMixed), mapLines: toNum(data.mapLines), structureId: data.structureId });
           showToast(t('toast.auto77'));
         }
       }
@@ -5633,9 +6522,11 @@ document.addEventListener('submit', (event) => {
       const payload = {
         date: data.date,
         title: data.title,
-        text: data.text,
-        plantingId: data.plantingId || null,
-        photo: data.photo || '',
+    text: data.text,
+    plantingId: data.plantingId || null,
+    bedId: data.bedId || null,
+    taskId: data.taskId || null,
+    photo: data.photo || '',
       };
       if (data.id) {
         actions.saveNote(payload, data.id);
@@ -5710,6 +6601,10 @@ document.addEventListener('input', (event) => {
   else if (search === 'harvests') ui.harvests.query = target.value;
   else if (search === 'sales') ui.sales.query = target.value;
   else if (search === 'notes') ui.notes.query = target.value;
+  else if (search === 'inventory') ui.inventory.query = target.value;
+  else if (search === 'irrigation') ui.irrigation.query = target.value;
+  else if (search === 'scouting') ui.scouting.query = target.value;
+  else if (search === 'purchases') ui.purchases.query = target.value;
   else return;
   clearTimeout(searchTimer);
   searchTimer = setTimeout(() => renderApp(), 120);
@@ -5801,6 +6696,43 @@ document.addEventListener('change', (event) => {
     renderApp();
     return;
   }
+  if (target.matches?.('[data-workload-minutes]')) {
+    const taskId = target.dataset.taskId;
+    const hours = Number(target.value);
+    if (!taskId || !Number.isFinite(hours)) return;
+    actions.setTaskWorkload(taskId, { minutes: Math.round(Math.min(24, Math.max(0, hours)) * 60) });
+    renderApp();
+    return;
+  }
+  if (target.matches?.('[data-worker-capacity]')) {
+    const workerId = target.dataset.workerId;
+    if (!workerId) return;
+    actions.setWorkerCapacity(workerId, Number(target.value));
+    renderApp();
+    return;
+  }
+  if (target.matches?.('[data-task-default-kind]')) {
+    const kind = target.dataset.taskDefaultKind;
+    const hours = Number(target.value);
+    if (!kind || !Number.isFinite(hours)) return;
+    actions.setTaskDefault(kind, Math.round(Math.max(0, Math.min(24, hours)) * 60));
+    renderApp();
+    return;
+  }
+  if (target.matches?.('[data-workload-person]')) {
+    const taskId = target.dataset.taskId;
+    if (!taskId) return;
+    const card = target.closest('[data-workload-task-id]');
+    const hoursInput = card?.querySelector('[data-workload-minutes]');
+    const hours = Number(hoursInput?.value);
+    const saved = getState().taskWorkload?.[taskId];
+    const minutes = Number.isFinite(hours)
+      ? Math.round(Math.max(0, Math.min(24, hours)) * 60)
+      : Number(saved?.minutes || 0);
+    actions.setTaskWorkload(taskId, { minutes, personId: target.value || '' });
+    renderApp();
+    return;
+  }
   if (target.matches?.('[data-filter="task-filter"]')) {
     const next = ['pending', 'today', 'overdue', 'week', 'all', 'done'].includes(target.value)
       ? target.value
@@ -5814,6 +6746,11 @@ document.addEventListener('change', (event) => {
   if (!filter) return;
   if (filter === 'plan-parcel') {
     ui.plan.parcelId = target.value;
+    ui.plan.structureId = 'all';
+    ui.plan.selected = [];
+  }
+  else if (filter === 'plan-structure') {
+    ui.plan.structureId = target.value;
     ui.plan.selected = [];
   }
   else if (filter === 'catalog-family') ui.catalog.family = target.value;
@@ -5823,6 +6760,16 @@ document.addEventListener('change', (event) => {
   else if (filter === 'sales-season') ui.sales.season = target.value === 'all' ? 'all' : 'current';
   else if (filter === 'report-season') ui.report.season = Number(target.value) || getState().settings.season;
   else if (filter === 'note-photo') ui.notes.photo = target.value;
+  else if (filter === 'inventory-category') ui.inventory.category = target.value;
+  else if (filter === 'inventory-alert') ui.inventory.alert = target.value;
+  else if (filter === 'irrigation-parcel') ui.irrigation.parcelId = target.value;
+  else if (filter === 'irrigation-method') ui.irrigation.method = target.value;
+  else if (filter === 'scouting-type') ui.scouting.type = target.value;
+  else if (filter === 'scouting-status') ui.scouting.status = target.value;
+  else if (filter === 'scouting-parcel') ui.scouting.parcelId = target.value;
+  else if (filter === 'purchases-category') ui.purchases.category = target.value;
+  else if (filter === 'purchases-status') ui.purchases.status = target.value;
+  else if (filter === 'purchases-priority') ui.purchases.priority = target.value;
   else return;
   renderApp();
 });

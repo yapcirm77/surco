@@ -5,6 +5,8 @@ const MAGIC = new TextEncoder().encode('SURCO1');
 const SALT_BYTES = 16;
 const IV_BYTES = 12;
 const ITERATIONS = 120000;
+export const SURCO_CLOUD_URL = 'https://surco-sync.yapcirm77.workers.dev';
+const CLOUD_CODE_PREFIX = 'SURCO-';
 
 function defaultConfig() {
   return {
@@ -19,6 +21,9 @@ function defaultConfig() {
     lastDownloadAt: '',
     lastSyncAt: '',
     lastError: '',
+    provider: 'webdav',
+    cloudCode: '',
+    cloudUrl: '',
   };
 }
 
@@ -52,11 +57,166 @@ export function clearSyncConfig() {
 }
 
 export function syncConfigured(config = readSyncConfig()) {
+  if (config.provider === 'cloud') {
+    return Boolean(String(config.cloudCode || '').trim() && String(config.passphrase || '').trim());
+  }
   return Boolean(String(config.url || '').trim() && String(config.passphrase || '').trim());
 }
 
+function randomBytes(length) {
+  const bytes = new Uint8Array(length);
+  if (typeof crypto === 'undefined' || typeof crypto.getRandomValues !== 'function') {
+    throw new Error('Este navegador no permite generar datos aleatorios para cifrar.');
+  }
+  crypto.getRandomValues(bytes);
+  return bytes;
+}
+
+export function generateCloudCode() {
+  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const bytes = randomBytes(16);
+  let code = '';
+  for (const byte of bytes) code += alphabet[byte % alphabet.length];
+  return `${CLOUD_CODE_PREFIX}${code}`;
+}
+
+function normalizeCloudCode(value) {
+  return String(value || '').trim().toUpperCase().replace(/\s+/g, '');
+}
+
+function cloudBase(config) {
+  return String(config.cloudUrl || SURCO_CLOUD_URL).replace(/\/+$/, '');
+}
+
+async function cloudRequest(config, path, options = {}) {
+  const code = normalizeCloudCode(config.cloudCode);
+  if (!code) throw new Error('Falta el código de Nube Surco.');
+  let response;
+  try {
+    response = await fetch(`${cloudBase(config)}${path}?code=${encodeURIComponent(code)}`, {
+      method: options.method || 'GET',
+      headers: options.headers || {},
+      body: options.body,
+      cache: 'no-store',
+      credentials: 'omit',
+    });
+  } catch {
+    throw new Error('No se pudo conectar con Nube Surco. Comprueba la conexión a Internet.');
+  }
+  if (!response.ok) {
+    const error = new Error(response.status === 404
+      ? 'No existe una nube con ese código de sincronización.'
+      : response.status === 409
+        ? 'Otro dispositivo cambió la nube. Vuelve a sincronizar para fusionar los cambios.'
+        : `Nube Surco respondió con error ${response.status}.`);
+    error.status = response.status;
+    if (response.status === 409) error.code = 'conflict';
+    throw error;
+  }
+  return response;
+}
+
+export async function cloudState(config = readSyncConfig()) {
+  const response = await cloudRequest({ ...config, provider: 'cloud' }, '/api/state', { method: 'GET' });
+  return response.json();
+}
+
+async function cloudDownloadSnapshotWithMeta(config) {
+  const response = await cloudRequest(config, '/api/download', { method: 'GET' });
+  const bytes = new Uint8Array(await response.arrayBuffer());
+  const data = await decryptJson(bytes, config.passphrase);
+  if (!data || data.app !== 'surco' || !data.state || typeof data.state !== 'object') {
+    throw new Error('La copia remota no contiene datos válidos de Surco.');
+  }
+  const revision = Number(response.headers.get('x-sync-revision') || 0);
+  return {
+    data,
+    etag: String(revision),
+    lastModified: response.headers.get('x-sync-updated-at') || '',
+  };
+}
+
+async function cloudUploadSnapshot(config, snapshot, options = {}) {
+  const encrypted = await encryptJson(snapshot, config.passphrase);
+  const headers = { 'Content-Type': 'application/octet-stream' };
+  if (options.ifMatch !== undefined && options.ifMatch !== null && options.ifMatch !== '') {
+    headers['x-base-revision'] = String(options.ifMatch);
+  }
+  const response = await cloudRequest(config, '/api/upload', {
+    method: 'PUT',
+    headers,
+    body: encrypted,
+  });
+  return { bytes: encrypted.byteLength, revision: Number(response.headers.get('x-sync-revision') || 0) };
+}
+
 function cryptoAvailable() {
-  return typeof crypto !== 'undefined' && Boolean(crypto.subtle);
+  return typeof crypto !== 'undefined' && Boolean(crypto.subtle)
+    && typeof crypto.subtle.encrypt === 'function'
+    && typeof crypto.subtle.decrypt === 'function';
+}
+
+// Respaldo para navegadores antiguos o contextos sin WebCrypto (por ejemplo,
+// Safari/iPad abierto desde una IP local sin HTTPS). Produce y consume el
+// mismo formato SURCO1 con PBKDF2-SHA256 + AES-GCM que WebCrypto.
+function bytesToBits(bytes) {
+  const words = [];
+  for (let i = 0; i < bytes.length; i += 4) {
+    words.push(
+      (bytes[i] << 24)
+      | ((bytes[i + 1] || 0) << 16)
+      | ((bytes[i + 2] || 0) << 8)
+      | (bytes[i + 3] || 0),
+    );
+  }
+  return sjcl.bitArray.clamp(words, bytes.length * 8);
+}
+
+function bitsToBytes(bits) {
+  const bytes = new Uint8Array(Math.floor(sjcl.bitArray.bitLength(bits) / 8));
+  for (let i = 0; i < bytes.length; i += 1) {
+    bytes[i] = (bits[i >> 2] >>> (24 - (i % 4) * 8)) & 255;
+  }
+  return bytes;
+}
+
+function sjclKey(passphrase, salt) {
+  if (typeof sjcl === 'undefined' || !sjcl.mode || !sjcl.mode.gcm || !sjcl.misc || !sjcl.misc.pbkdf2) {
+    throw new Error('Falta el cifrado de respaldo. Actualiza la app para sincronizar.');
+  }
+  return sjcl.misc.pbkdf2(passphrase, bytesToBits(salt), ITERATIONS, 256);
+}
+
+function encryptWithSJCL(data, passphrase) {
+  const salt = randomBytes(SALT_BYTES);
+  const iv = randomBytes(IV_BYTES);
+  const key = sjclKey(passphrase, salt);
+  const cipher = sjcl.mode.gcm.encrypt(
+    new sjcl.cipher.aes(key),
+    sjcl.codec.utf8String.toBits(JSON.stringify(data)),
+    bytesToBits(iv),
+    [],
+    128,
+  );
+  const cipherBytes = bitsToBytes(cipher);
+  const out = new Uint8Array(MAGIC.length + salt.length + iv.length + cipherBytes.length);
+  out.set(MAGIC, 0);
+  out.set(salt, MAGIC.length);
+  out.set(iv, MAGIC.length + SALT_BYTES);
+  out.set(cipherBytes, MAGIC.length + SALT_BYTES + IV_BYTES);
+  return out;
+}
+
+function decryptWithSJCL(passphrase, salt, iv, cipher) {
+  const key = sjclKey(passphrase, salt);
+  const plain = sjcl.mode.gcm.decrypt(
+    new sjcl.cipher.aes(key),
+    bytesToBits(cipher),
+    bytesToBits(iv),
+    [],
+    128,
+  );
+  return JSON.parse(sjcl.codec.utf8String.fromBits(plain));
 }
 
 async function deriveKey(passphrase, salt) {
@@ -86,8 +246,9 @@ async function deriveKey(passphrase, salt) {
 
 export async function encryptJson(data, passphrase) {
   if (!String(passphrase || '').trim()) throw new Error('Escribe una frase de cifrado.');
-  const salt = crypto.getRandomValues(new Uint8Array(SALT_BYTES));
-  const iv = crypto.getRandomValues(new Uint8Array(IV_BYTES));
+  if (!cryptoAvailable()) return encryptWithSJCL(data, passphrase);
+  const salt = randomBytes(SALT_BYTES);
+  const iv = randomBytes(IV_BYTES);
   const key = await deriveKey(passphrase, salt);
   const cipher = await crypto.subtle.encrypt(
     { name: 'AES-GCM', iv },
@@ -104,9 +265,6 @@ export async function encryptJson(data, passphrase) {
 
 export async function decryptJson(bytes, passphrase) {
   if (!String(passphrase || '').trim()) throw new Error('Escribe la frase de cifrado.');
-  if (!cryptoAvailable()) {
-    throw new Error('Este navegador no permite descifrar. Abre Surco con HTTPS o desde localhost.');
-  }
   const all = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
   const magic = all.slice(0, MAGIC.length);
   if (magic.length !== MAGIC.length || magic.some((value, index) => value !== MAGIC[index])) {
@@ -116,6 +274,7 @@ export async function decryptJson(bytes, passphrase) {
   const iv = all.slice(MAGIC.length + SALT_BYTES, MAGIC.length + SALT_BYTES + IV_BYTES);
   const cipher = all.slice(MAGIC.length + SALT_BYTES + IV_BYTES);
   try {
+    if (!cryptoAvailable()) return decryptWithSJCL(passphrase, salt, iv, cipher);
     const key = await deriveKey(passphrase, salt);
     const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, cipher);
     return JSON.parse(new TextDecoder().decode(plain));
@@ -175,6 +334,7 @@ async function request(config, method, body, options = {}) {
 
 export async function uploadSnapshot(config, snapshot, options = {}) {
   if (!syncConfigured(config)) throw new Error('Completa la URL y la frase de cifrado antes de subir.');
+  if (config.provider === 'cloud') return cloudUploadSnapshot(config, snapshot, options);
   const encrypted = await encryptJson(snapshot, config.passphrase);
   const headers = {};
   if (options.ifMatch) headers['If-Match'] = options.ifMatch;
@@ -189,6 +349,7 @@ export async function downloadSnapshot(config) {
 
 export async function downloadSnapshotWithMeta(config) {
   if (!syncConfigured(config)) throw new Error('Completa la URL y la frase de cifrado antes de descargar.');
+  if (config.provider === 'cloud') return cloudDownloadSnapshotWithMeta(config);
   const response = await request(config, 'GET');
   const bytes = new Uint8Array(await response.arrayBuffer());
   const data = await decryptJson(bytes, config.passphrase);
@@ -219,9 +380,15 @@ export const SYNC_COLLECTIONS = [
   'bedCovers',
   'associations',
   'sales',
+  'workers',
+  'structures',
+  'supplies',
+  'irrigations',
+  'scouting',
+  'purchases',
 ];
 
-export const SYNC_OBJECTS = ['taskProgress', 'saleMappings'];
+export const SYNC_OBJECTS = ['taskProgress', 'saleMappings', 'taskWorkload', 'taskDefaults'];
 
 function syncMap(value) {
   return value && typeof value === 'object' && !Array.isArray(value) ? value : {};

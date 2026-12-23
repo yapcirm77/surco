@@ -1,4 +1,4 @@
-import { getState, replaceState, resetToInitial, update } from './store.js';
+import { getState, replaceState, resetToInitial, update as storeUpdate } from './store.js';
 import {
   allTasks,
   autoTaskId,
@@ -16,6 +16,8 @@ import {
   harvestUnitLabel,
   plantingLabel,
   plantingMetrics,
+  seasonComparison,
+  seasonPlanVsActual,
   seasonPlantings,
 } from './model.js';
 import { normalizeState } from './seed.js';
@@ -24,6 +26,7 @@ import { normalizeClimate } from './climate.js';
 import {
   COST_CATEGORIES,
   DEFAULT_LABOR_RATE,
+  DEFAULT_TASK_MINUTES,
   ASSOCIATION_TYPES,
   BED_COVER_KINDS,
   HARVEST_QUALITIES,
@@ -36,6 +39,15 @@ import {
   START_TYPES,
   START_TYPE_LABELS,
   SUN_EXPOSURES,
+  SUPPLY_CATEGORIES,
+  SUPPLY_UNITS,
+  IRRIGATION_METHODS,
+  SCOUTING_TYPES,
+  SCOUTING_SEVERITIES,
+  SCOUTING_STATUSES,
+  PURCHASE_CATEGORIES,
+  PURCHASE_PRIORITIES,
+  PURCHASE_STATUSES,
   TASK_RECURRENCES,
   TASK_RECURRENCE_LABELS,
 } from './constants.js';
@@ -43,6 +55,48 @@ import { addDays, addMonths, formatNumber, normalizeText, toCsv, todayISO, uid }
 import { t } from './i18n.js';
 import { savePhoto } from './photos.js';
 import { mergeStates } from './sync.js';
+
+function cleanupOrphanSuccessions(state) {
+  const groups = new Map();
+  for (const planting of state.plantings || []) {
+    if (!planting.successionId) continue;
+    if (!groups.has(planting.successionId)) groups.set(planting.successionId, []);
+    groups.get(planting.successionId).push(planting);
+  }
+  for (const group of groups.values()) {
+    if (group.length <= 1) {
+      for (const planting of group) {
+        planting.successionId = null;
+        planting.successionIndex = null;
+      }
+      continue;
+    }
+    group.sort((a, b) => (Number(a.successionIndex) || 0) - (Number(b.successionIndex) || 0));
+    group.forEach((planting, index) => { planting.successionIndex = index; });
+  }
+}
+
+function update(mutator) {
+  const state = getState();
+  if (state.settings?.accessMode === 'viewer') {
+    const error = new Error(t('errors.readOnlyMode'));
+    error.code = 'READ_ONLY';
+    throw error;
+  }
+  return storeUpdate((draft) => {
+    const result = mutator(draft);
+    cleanupOrphanSuccessions(draft);
+    return result;
+  });
+}
+
+export function setAccessMode(mode) {
+  const nextMode = mode === 'viewer' ? 'viewer' : 'editor';
+  return storeUpdate((state) => {
+    state.settings = { ...state.settings, accessMode: nextMode };
+    return nextMode;
+  });
+}
 
 function cleanupProgressForPlantings(state, plantings) {
   if (!plantings.length) return;
@@ -211,6 +265,7 @@ export function deleteParcel(id) {
     state.plantings = state.plantings.filter((planting) => !bedIds.has(planting.bedId));
     state.bedCovers = (state.bedCovers || []).filter((cover) => !bedIds.has(cover.bedId));
     state.beds = state.beds.filter((bed) => !bedIds.has(bed.id));
+    state.structures = (state.structures || []).filter((structure) => structure.parcelId !== id);
     state.parcels = state.parcels.filter((parcel) => parcel.id !== id);
     return { beds: bedIds.size, plantings: affectedPlantings.length, harvests: removedHarvests };
   });
@@ -226,7 +281,71 @@ function normalizeLineNumbers(value) {
   return [...new Set(value.map((item) => Math.round(Number(item))).filter((item) => Number.isInteger(item) && item >= 1 && item <= 200))].sort((a, b) => a - b);
 }
 
-export function addBed({ parcelId, name, lengthM, widthM, notes, sunExposure, mapOrientation, mapMixed, mapLines }) {
+function normalizeBedLocation(locationType, structureName) {
+  const type = ['tunnel', 'greenhouse'].includes(locationType) ? locationType : 'open';
+  return {
+    locationType: type,
+    structureName: type === 'open' ? '' : String(structureName || '').trim().slice(0, 60),
+  };
+}
+
+function resolveBedLocation(state, parcelId, { structureId, locationType, structureName } = {}) {
+  const structure = structureId
+    ? (state.structures || []).find((item) => item.id === structureId && item.parcelId === parcelId)
+    : null;
+  if (structureId && !structure) throw new Error(t('errors.structureMissing'));
+  if (structure) {
+    return { structureId: structure.id, locationType: structure.type, structureName: structure.name };
+  }
+  if (structureId === undefined) {
+    return { structureId: null, ...normalizeBedLocation(locationType, structureName) };
+  }
+  return { structureId: null, locationType: 'open', structureName: '' };
+}
+
+export function saveStructure(input, existingId = null) {
+  return update((state) => {
+    const parcel = state.parcels.find((item) => item.id === input.parcelId);
+    if (!parcel) throw new Error(t('errors.parcelRequired'));
+    const name = String(input.name || '').trim().slice(0, 60);
+    if (!name) throw new Error(t('errors.structureName'));
+    const type = input.type === 'greenhouse' ? 'greenhouse' : 'tunnel';
+    const notes = String(input.notes || '').slice(0, 500);
+    state.structures = state.structures || [];
+    const existing = existingId ? state.structures.find((item) => item.id === existingId) : null;
+    if (existingId && !existing) throw new Error(t('errors.structureMissing'));
+    if (existing) {
+      existing.parcelId = parcel.id;
+      existing.name = name;
+      existing.type = type;
+      existing.notes = notes;
+      for (const bed of state.beds.filter((item) => item.structureId === existing.id)) {
+        bed.locationType = type;
+        bed.structureName = name;
+      }
+      return existing;
+    }
+    const structure = { id: uid('structure'), parcelId: parcel.id, name, type, notes };
+    state.structures.push(structure);
+    return structure;
+  });
+}
+
+export function deleteStructure(id) {
+  return update((state) => {
+    if (!(state.structures || []).some((item) => item.id === id)) return 0;
+    const affected = state.beds.filter((bed) => bed.structureId === id);
+    for (const bed of affected) {
+      bed.structureId = null;
+      bed.locationType = 'open';
+      bed.structureName = '';
+    }
+    state.structures = (state.structures || []).filter((item) => item.id !== id);
+    return affected.length;
+  });
+}
+
+export function addBed({ parcelId, name, lengthM, widthM, notes, sunExposure, mapOrientation, mapMixed, mapLines, structureId, locationType, structureName }) {
   return update((state) => {
     const bed = {
       id: uid('bed'),
@@ -239,13 +358,14 @@ export function addBed({ parcelId, name, lengthM, widthM, notes, sunExposure, ma
       mapOrientation: mapOrientation === 'vertical' ? 'vertical' : 'horizontal',
       mapMixed: Boolean(mapMixed),
       mapLines: normalizeMapLines(mapLines),
+      ...resolveBedLocation(state, parcelId, { structureId, locationType, structureName }),
     };
     state.beds.push(bed);
     return bed;
   });
 }
 
-export function addBeds({ parcelId, names, lengthM, widthM, notes, sunExposure, mapOrientation, mapMixed, mapLines }) {
+export function addBeds({ parcelId, names, lengthM, widthM, notes, sunExposure, mapOrientation, mapMixed, mapLines, structureId, locationType, structureName }) {
   return update((state) => {
     const created = (Array.isArray(names) ? names : [])
       .map((name) => String(name || '').trim())
@@ -261,6 +381,7 @@ export function addBeds({ parcelId, names, lengthM, widthM, notes, sunExposure, 
         mapOrientation: mapOrientation === 'vertical' ? 'vertical' : 'horizontal',
         mapMixed: Boolean(mapMixed),
         mapLines: normalizeMapLines(mapLines),
+        ...resolveBedLocation(state, parcelId, { structureId, locationType, structureName }),
       }));
     state.beds.push(...created);
     return created;
@@ -271,8 +392,23 @@ export function updateBed(id, data) {
   return update((state) => {
     const bed = state.beds.find((item) => item.id === id);
     if (!bed) return null;
+    const parcelId = data.parcelId || bed.parcelId;
+    let location;
+    if (data.structureId !== undefined) {
+      location = resolveBedLocation(state, parcelId, { structureId: data.structureId });
+    } else if (data.locationType !== undefined || data.structureName !== undefined) {
+      location = resolveBedLocation(state, parcelId, {
+        locationType: data.locationType ?? bed.locationType,
+        structureName: data.structureName ?? bed.structureName,
+      });
+    } else {
+      const structure = (state.structures || []).find((item) => item.id === bed.structureId && item.parcelId === parcelId);
+      location = structure
+        ? { structureId: structure.id, locationType: structure.type, structureName: structure.name }
+        : { structureId: null, locationType: 'open', structureName: '' };
+    }
     Object.assign(bed, {
-      parcelId: data.parcelId || bed.parcelId,
+      parcelId,
       name: String(data.name || bed.name).trim(),
       lengthM: Number(data.lengthM) || 0,
       widthM: Number(data.widthM) || 1.2,
@@ -287,6 +423,7 @@ export function updateBed(id, data) {
           : (bed.mapOrientation || 'horizontal'),
       mapMixed: data.mapMixed === undefined ? Boolean(bed.mapMixed) : Boolean(data.mapMixed),
       mapLines: data.mapLines === undefined ? (bed.mapLines || null) : normalizeMapLines(data.mapLines),
+      ...location,
     });
     return bed;
   });
@@ -657,6 +794,116 @@ export function batchSetPlantingSeason(ids, season) {
   });
 }
 
+function orderedSeasonList(state, season) {
+  const items = seasonPlantings(state, season);
+  return items.map((planting, index) => ({ planting, index }))
+    .sort((a, b) => {
+      const ao = Number.isFinite(Number(a.planting.planOrder)) && a.planting.planOrder !== null ? Number(a.planting.planOrder) : null;
+      const bo = Number.isFinite(Number(b.planting.planOrder)) && b.planting.planOrder !== null ? Number(b.planting.planOrder) : null;
+      if (ao !== null && bo !== null) return ao - bo || a.index - b.index;
+      if (ao !== null) return -1;
+      if (bo !== null) return 1;
+      return a.index - b.index;
+    })
+    .map(({ planting }) => planting);
+}
+
+export function duplicatePlantings(ids) {
+  return update((state) => {
+    const wanted = new Set((ids || []).map(String));
+    const sources = state.plantings.filter((planting) => wanted.has(planting.id));
+    if (!sources.length) throw new Error(t('errors.noPlantingsSelected'));
+    const copies = sources.map((planting) => {
+      const copy = JSON.parse(JSON.stringify(planting));
+      copy.id = uid('planting');
+      copy.planOrder = null;
+      copy.successionId = null;
+      copy.successionIndex = null;
+      return copy;
+    });
+    state.plantings.push(...copies);
+    return copies.map((copy) => copy.id);
+  });
+}
+
+export function createSuccession(sourceId, { intervalDays, repetitions, bedId } = {}) {
+  return update((state) => {
+    const source = state.plantings.find((planting) => planting.id === sourceId);
+    if (!source) throw new Error(t('errors.plantingMissing'));
+    const interval = Math.round(Number(intervalDays));
+    const count = Math.round(Number(repetitions));
+    if (!Number.isFinite(interval) || interval < 1 || interval > 365) throw new Error(t('errors.successionInterval'));
+    if (!Number.isFinite(count) || count < 1 || count > 52) throw new Error(t('errors.successionRepetitions'));
+    const destination = state.beds.find((bed) => bed.id === (bedId || source.bedId));
+    if (!destination) throw new Error(t('errors.bedRequired'));
+    const existingGroup = source.successionId
+      ? state.plantings.filter((planting) => planting.successionId === source.successionId)
+      : [];
+    const successionId = source.successionId || uid('succ');
+    let base = source;
+    let maxIndex = 0;
+    if (existingGroup.length) {
+      maxIndex = Math.max(...existingGroup.map((planting) => Number(planting.successionIndex) || 0));
+      base = existingGroup.slice().sort((a, b) => (Number(b.successionIndex) || 0) - (Number(a.successionIndex) || 0)
+        || String(b.sowDate).localeCompare(String(a.sowDate)))[0];
+    } else {
+      source.successionId = successionId;
+      source.successionIndex = 0;
+    }
+    const copies = [];
+    for (let step = 1; step <= count; step += 1) {
+      const sowDate = addDays(base.sowDate, interval * step);
+      const copy = JSON.parse(JSON.stringify(base));
+      copy.id = uid('planting');
+      copy.planOrder = null;
+      copy.sowDate = sowDate;
+      copy.bedId = destination.id;
+      copy.successionId = successionId;
+      copy.successionIndex = maxIndex + step;
+      Object.assign(copy, computeDates({
+        sowDate,
+        daysNursery: copy.daysNursery,
+        daysToHarvest: copy.daysToHarvest,
+        harvestDays: copy.harvestDays,
+      }));
+      copies.push(copy);
+    }
+    state.plantings.push(...copies);
+    return { ids: copies.map((copy) => copy.id), successionId, count: copies.length };
+  });
+}
+
+export function removeFromSuccession(id) {
+  return update((state) => {
+    const planting = state.plantings.find((item) => item.id === id);
+    if (!planting || !planting.successionId) return false;
+    planting.successionId = null;
+    planting.successionIndex = null;
+    return true;
+  });
+}
+
+export function reorderPlantingsBlock(ids, targetId, position = 'before') {
+  return update((state) => {
+    const movedIds = new Set((ids || []).map(String));
+    const first = state.plantings.find((planting) => movedIds.has(planting.id));
+    const target = state.plantings.find((planting) => planting.id === targetId);
+    if (!first || !target || movedIds.has(targetId)) return false;
+    const season = Number(first.season);
+    if (Number(target.season) !== season) return false;
+    const ordered = orderedSeasonList(state, season);
+    const moving = ordered.filter((planting) => movedIds.has(planting.id));
+    if (!moving.length) return false;
+    const rest = ordered.filter((planting) => !movedIds.has(planting.id));
+    let index = rest.findIndex((planting) => planting.id === targetId);
+    if (index < 0) return false;
+    if (position === 'after') index += 1;
+    rest.splice(index, 0, ...moving);
+    rest.forEach((planting, order) => { planting.planOrder = order; });
+    return true;
+  });
+}
+
 export function deletePlantings(ids) {
   return update((state) => {
     const plantings = selectedPlantings(state, ids);
@@ -713,6 +960,178 @@ export function duplicateSeason({ fromSeason, toSeason }) {
     });
     state.plantings.push(...copies);
     return copies.length;
+  });
+}
+
+export function savePurchase(input, existingId = null) {
+  return update((state) => {
+    const name = String(input.name || '').trim().slice(0, 100);
+    if (!name) throw new Error(t('errors.purchaseName'));
+    const quantity = Number(input.quantity);
+    if (!Number.isFinite(quantity) || quantity <= 0) throw new Error(t('errors.purchaseQuantity'));
+    const estimatedPrice = Math.max(0, Number(input.estimatedPrice) || 0);
+    const now = new Date().toISOString();
+    const payload = {
+      name,
+      category: PURCHASE_CATEGORIES.includes(input.category) ? input.category : 'otherPurchase',
+      quantity: Math.max(0, quantity),
+      unit: String(input.unit || 'units').trim().slice(0, 20) || 'units',
+      supplier: String(input.supplier || '').trim().slice(0, 80),
+      estimatedPrice,
+      priority: PURCHASE_PRIORITIES.includes(input.priority) ? input.priority : 'normal',
+      status: PURCHASE_STATUSES.includes(input.status) ? input.status : 'pending',
+      neededBy: /^\d{4}-\d{2}-\d{2}$/.test(String(input.neededBy || '')) ? String(input.neededBy) : '',
+      notes: String(input.notes || '').slice(0, 500),
+      updatedAt: now,
+    };
+    state.purchases = Array.isArray(state.purchases) ? state.purchases : [];
+    const existing = existingId ? state.purchases.find((entry) => entry.id === existingId) : null;
+    if (existingId && !existing) throw new Error(t('errors.purchaseMissing'));
+    if (existing) {
+      Object.assign(existing, payload);
+      return existing;
+    }
+    const purchase = { id: uid('purchase'), ...payload, createdAt: now };
+    state.purchases.push(purchase);
+    return purchase;
+  });
+}
+
+export function deletePurchase(id) {
+  return update((state) => {
+    const before = (state.purchases || []).length;
+    state.purchases = (state.purchases || []).filter((entry) => entry.id !== id);
+    return before - state.purchases.length;
+  });
+}
+
+export function saveScouting(input, existingId = null) {
+  return update((state) => {
+    const date = String(input.date || '');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error(t('errors.scoutingDate'));
+    const parcel = state.parcels.find((item) => item.id === input.parcelId);
+    if (!parcel) throw new Error(t('errors.scoutingParcel'));
+    const bed = input.bedId ? state.beds.find((item) => item.id === input.bedId) : null;
+    if (input.bedId && (!bed || bed.parcelId !== parcel.id)) throw new Error(t('errors.scoutingBed'));
+    const name = String(input.name || '').trim().slice(0, 100);
+    if (!name) throw new Error(t('errors.scoutingName'));
+    const now = new Date().toISOString();
+    const payload = {
+      date,
+      season: Number(date.slice(0, 4)) || Number(state.settings.season),
+      parcelId: parcel.id,
+      bedId: bed ? bed.id : null,
+      type: SCOUTING_TYPES.includes(input.type) ? input.type : 'otherObservation',
+      name,
+      severity: SCOUTING_SEVERITIES.includes(input.severity) ? input.severity : 'low',
+      status: SCOUTING_STATUSES.includes(input.status) ? input.status : 'open',
+      notes: String(input.notes || '').slice(0, 1000),
+      updatedAt: now,
+    };
+    state.scouting = Array.isArray(state.scouting) ? state.scouting : [];
+    const existing = existingId ? state.scouting.find((entry) => entry.id === existingId) : null;
+    if (existingId && !existing) throw new Error(t('errors.scoutingMissing'));
+    if (existing) {
+      Object.assign(existing, payload);
+      return existing;
+    }
+    const entry = { id: uid('scouting'), ...payload, createdAt: now };
+    state.scouting.push(entry);
+    return entry;
+  });
+}
+
+export function deleteScouting(id) {
+  return update((state) => {
+    const before = (state.scouting || []).length;
+    state.scouting = (state.scouting || []).filter((entry) => entry.id !== id);
+    return before - state.scouting.length;
+  });
+}
+
+export function saveIrrigation(input, existingId = null) {
+  return update((state) => {
+    const date = String(input.date || '');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error(t('errors.irrigationDate'));
+    const parcel = state.parcels.find((item) => item.id === input.parcelId);
+    if (!parcel) throw new Error(t('errors.irrigationParcel'));
+    const bed = input.bedId ? state.beds.find((item) => item.id === input.bedId) : null;
+    if (input.bedId && (!bed || bed.parcelId !== parcel.id)) throw new Error(t('errors.irrigationBed'));
+    const minutes = Math.max(0, Number(input.minutes) || 0);
+    const liters = Math.max(0, Number(input.liters) || 0);
+    if (minutes <= 0 && liters <= 0) throw new Error(t('errors.irrigationAmount'));
+    const now = new Date().toISOString();
+    const payload = {
+      date,
+      season: Number(date.slice(0, 4)) || Number(state.settings.season),
+      parcelId: parcel.id,
+      bedId: bed ? bed.id : null,
+      method: IRRIGATION_METHODS.includes(input.method) ? input.method : 'otherMethod',
+      minutes,
+      liters,
+      notes: String(input.notes || '').slice(0, 500),
+      updatedAt: now,
+    };
+    state.irrigations = Array.isArray(state.irrigations) ? state.irrigations : [];
+    const existing = existingId ? state.irrigations.find((entry) => entry.id === existingId) : null;
+    if (existingId && !existing) throw new Error(t('errors.irrigationMissing'));
+    if (existing) {
+      Object.assign(existing, payload);
+      return existing;
+    }
+    const entry = { id: uid('irrigation'), ...payload, createdAt: now };
+    state.irrigations.push(entry);
+    return entry;
+  });
+}
+
+export function deleteIrrigation(id) {
+  return update((state) => {
+    const before = (state.irrigations || []).length;
+    state.irrigations = (state.irrigations || []).filter((entry) => entry.id !== id);
+    return before - state.irrigations.length;
+  });
+}
+
+export function saveSupply(input, existingId = null) {
+  return update((state) => {
+    const name = String(input.name || '').trim().slice(0, 80);
+    if (!name) throw new Error(t('errors.supplyName'));
+    const quantity = Number(input.quantity);
+    const minStock = Number(input.minStock);
+    if (!Number.isFinite(quantity) || quantity < 0) throw new Error(t('errors.supplyQuantity'));
+    if (!Number.isFinite(minStock) || minStock < 0) throw new Error(t('errors.supplyMinStock'));
+    const now = new Date().toISOString();
+    const payload = {
+      name,
+      category: SUPPLY_CATEGORIES.includes(input.category) ? input.category : 'otherMaterial',
+      quantity: Math.max(0, quantity),
+      unit: SUPPLY_UNITS.includes(input.unit) ? input.unit : 'kg',
+      minStock: Math.max(0, minStock),
+      unitCost: Math.max(0, Number(input.unitCost) || 0),
+      provider: String(input.provider || '').trim().slice(0, 80),
+      expiryDate: /^\d{4}-\d{2}-\d{2}$/.test(String(input.expiryDate || '')) ? String(input.expiryDate) : '',
+      notes: String(input.notes || '').slice(0, 500),
+      updatedAt: now,
+    };
+    state.supplies = Array.isArray(state.supplies) ? state.supplies : [];
+    const existing = existingId ? state.supplies.find((entry) => entry.id === existingId) : null;
+    if (existingId && !existing) throw new Error(t('errors.supplyMissing'));
+    if (existing) {
+      Object.assign(existing, payload);
+      return existing;
+    }
+    const supply = { id: uid('supply'), ...payload, createdAt: now };
+    state.supplies.push(supply);
+    return supply;
+  });
+}
+
+export function deleteSupply(id) {
+  return update((state) => {
+    const before = (state.supplies || []).length;
+    state.supplies = (state.supplies || []).filter((entry) => entry.id !== id);
+    return before - state.supplies.length;
   });
 }
 
@@ -1131,6 +1550,12 @@ export function saveNote(input, existingId = null) {
       : (input.plantingId || null);
     const planting = plantingId ? state.plantings.find((item) => item.id === plantingId) : null;
     if (plantingId && !planting) throw new Error(t('errors.selectedPlantingMissing'));
+    const bedId = input.bedId === undefined ? (existing?.bedId || null) : (input.bedId || null);
+    const bed = bedId ? state.beds.find((item) => item.id === bedId) : null;
+    if (bedId && !bed) throw new Error(t('errors.noteBedMissing'));
+    const taskId = input.taskId === undefined ? (existing?.taskId || null) : (input.taskId || null);
+    const task = taskId ? allTasks(state, state.settings.season).find((item) => item.id === taskId) : null;
+    if (taskId && !task && taskId !== existing?.taskId) throw new Error(t('errors.noteTaskMissing'));
 
     const photo = input.photo === undefined ? (existing?.photo || '') : String(input.photo || '');
     if (photo && !/^data:image\//i.test(photo)) {
@@ -1155,6 +1580,9 @@ export function saveNote(input, existingId = null) {
       plantingLabel: planting
         ? plantingLabel(state, planting)
         : (existing?.plantingLabel || String(input.plantingLabel || '')),
+      bedId: bed?.id || null,
+      taskId: task?.id || (taskId && existing?.taskId === taskId ? taskId : null),
+      taskLabel: task ? task.title : (taskId ? (existing?.taskLabel || String(input.taskLabel || '')) : ''),
       photo,
       photoId,
     };
@@ -1498,6 +1926,75 @@ export function toggleTask(task) {
   });
 }
 
+const WORKER_COLORS = ['#4f8a5b', '#c46a3a', '#3f6d8f', '#8f6a1e', '#8b5a9e', '#4f9e8a'];
+
+export function addWorker(name, weeklyHours = 40) {
+  return update((state) => {
+    const clean = String(name || '').trim();
+    if (!clean) throw new Error(t('errors.workerNameRequired'));
+    state.workers = state.workers || [];
+    if (state.workers.length >= 40) throw new Error(t('errors.workersLimit'));
+    const worker = {
+      id: uid('worker'),
+      name: clean.slice(0, 40),
+      color: WORKER_COLORS[state.workers.length % WORKER_COLORS.length],
+      weeklyHours: Number.isFinite(Number(weeklyHours)) ? Math.max(0, Math.min(168, Number(weeklyHours))) : 40,
+    };
+    state.workers.push(worker);
+    return worker;
+  });
+}
+
+export function setWorkerCapacity(id, weeklyHours) {
+  return update((state) => {
+    const worker = (state.workers || []).find((item) => item.id === id);
+    if (!worker) return null;
+    worker.weeklyHours = Number.isFinite(Number(weeklyHours))
+      ? Math.max(0, Math.min(168, Number(weeklyHours)))
+      : 40;
+    return worker;
+  });
+}
+
+export function removeWorker(id) {
+  return update((state) => {
+    state.workers = (state.workers || []).filter((worker) => worker.id !== id);
+    Object.values(state.taskWorkload || {}).forEach((workload) => {
+      if (workload.personId === id) workload.personId = '';
+    });
+    return true;
+  });
+}
+
+export function setTaskDefault(kind, minutes) {
+  return update((state) => {
+    if (!Object.prototype.hasOwnProperty.call(DEFAULT_TASK_MINUTES, kind)) return null;
+    state.taskDefaults = { ...DEFAULT_TASK_MINUTES, ...(state.taskDefaults || {}) };
+    state.taskDefaults[kind] = Number.isFinite(Number(minutes))
+      ? Math.max(0, Math.min(1440, Math.round(Number(minutes))))
+      : DEFAULT_TASK_MINUTES[kind];
+    return state.taskDefaults[kind];
+  });
+}
+
+export function setTaskWorkload(taskId, patch) {
+  return update((state) => {
+    if (!taskId) return null;
+    state.taskWorkload = state.taskWorkload || {};
+    const previous = state.taskWorkload[taskId] || { minutes: 0, personId: '' };
+    const next = {
+      minutes: patch.minutes === undefined
+        ? Math.max(0, Number(previous.minutes) || 0)
+        : Math.max(0, Math.min(1440, Math.round(Number(patch.minutes) || 0))),
+      personId: patch.personId === undefined ? String(previous.personId || '') : String(patch.personId || ''),
+    };
+    if (!state.workers.some((worker) => worker.id === next.personId)) next.personId = '';
+    if (next.minutes > 0 || next.personId) state.taskWorkload[taskId] = next;
+    else delete state.taskWorkload[taskId];
+    return next;
+  });
+}
+
 export function postponeTask(task, days) {
   return update((state) => {
     const shift = Math.round(Number(days) || 0);
@@ -1529,8 +2026,9 @@ export function clearPlan() {
     state.labor = [];
     state.costs = [];
     state.notes = [];
-    state.manualTasks = [];
-    state.taskProgress = {};
+  state.manualTasks = [];
+  state.taskProgress = {};
+  state.taskWorkload = {};
     state.seedStock = [];
     state.nurseryBatches = [];
     state.bedCovers = [];
@@ -1708,6 +2206,37 @@ export function harvestsCsv({ season = null, query = '' } = {}) {
     filename: `surco-cosechas-${allSeasons ? 'todas' : activeSeason}.csv`,
     content: toCsv(rows),
   };
+}
+
+export function seasonComparisonCsv() {
+  const rows = [['Temporada', 'Ingresos', 'Costes', 'Margen', 'Cosecha (kg)', 'Tareas completadas', 'Tareas totales']];
+  for (const row of seasonComparison(getState())) {
+    rows.push([
+      row.season,
+      Math.round(row.revenue * 100) / 100,
+      Math.round(row.totalCost * 100) / 100,
+      Math.round(row.margin * 100) / 100,
+      Math.round(row.harvestKg * 100) / 100,
+      row.tasksDone,
+      row.tasksTotal,
+    ]);
+  }
+  return { filename: 'surco-comparativa-temporadas.csv', content: toCsv(rows) };
+}
+
+export function seasonPlanActualCsv(season = null) {
+  const state = getState();
+  const activeSeason = Number(season) || Number(state.settings.season);
+  const values = seasonPlanVsActual(state, activeSeason);
+  const round = (value) => Math.round((Number(value) || 0) * 100) / 100;
+  const percent = (planned, actual) => (planned > 0 ? `${Math.round((actual / planned) * 1000) / 10}%` : '');
+  const rows = [['Temporada', 'Métrica', 'Previsto', 'Real', 'Real / previsto']];
+  rows.push([activeSeason, 'Rendimiento (kg)', round(values.yieldKg.planned), round(values.yieldKg.actual), percent(values.yieldKg.planned, values.yieldKg.actual)]);
+  rows.push([activeSeason, 'Ingresos (€)', round(values.revenue.planned), round(values.revenue.actual), percent(values.revenue.planned, values.revenue.actual)]);
+  rows.push([activeSeason, 'Tareas completadas', values.tasks.planned, values.tasks.actual, percent(values.tasks.planned, values.tasks.actual)]);
+  rows.push([activeSeason, 'Horas de trabajo', round(values.hours.planned), round(values.hours.actual), percent(values.hours.planned, values.hours.actual)]);
+  rows.push([activeSeason, 'Costes registrados (€)', '', round(values.totalCost), '']);
+  return { filename: `surco-previsto-real-${activeSeason}.csv`, content: toCsv(rows) };
 }
 
 export function costsCsv(season = null) {
