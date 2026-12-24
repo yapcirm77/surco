@@ -14,6 +14,7 @@
 - **Planning:** linked automatic successions, weekly workload with a four-week forecast, real structures, multi-season comparison and planned versus actual.
 - **Management:** supplies and stock, irrigation, pests and diseases, purchase planning and a notebook whose notes and photos link to plantings, beds and tasks.
 - **Catalog:** all 62 crop icons have been renewed with more detailed, product-specific original vector illustrations, and the screenshots, manuals and documentation have been updated.
+- **Community:** the suggestions and bugs inbox is available at [huertomercadillo.es/soporte](https://huertomercadillo.es/soporte/) and from **Settings → About**. It lets you send reports without an account, attach a screenshot and check their status with a tracking code.
 - **Access:** local read-only mode for shared devices.
 - **Documentation:** Spanish and English manuals updated with current-interface screenshots.
 

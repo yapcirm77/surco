@@ -13,6 +13,7 @@
 - **Planificación:** sucesiones automáticas enlazadas, carga semanal con previsión de cuatro semanas, estructuras reales, comparativa entre temporadas y previsto frente a real.
 - **Gestión:** insumos y existencias, riego, plagas y enfermedades, planificación de compras y cuaderno con notas y fotos vinculadas a siembras, bancales y tareas.
 - **Catálogo:** los 62 iconos de cultivos se han renovado con ilustraciones vectoriales propias, más detalladas y diferenciadas por producto, y se han actualizado las capturas, los manuales y la documentación.
+- **Comunidad:** el buzón de sugerencias y fallos está disponible en [huertomercadillo.es/soporte](https://huertomercadillo.es/soporte/) y desde **Ajustes → Acerca de**. Permite enviar avisos sin cuenta, adjuntar una captura y consultar su estado con un código de seguimiento.
 - **Acceso:** modo consulta local para equipos compartidos.
 - **Documentación:** manuales en español e inglés actualizados y con capturas de la interfaz actual.
 
