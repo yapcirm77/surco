@@ -1,20 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="63.9 72.4 272.2 272.2">
-  <defs>
-    <radialGradient id="bg" cx="50%" cy="38%" r="72%">
-      <stop offset="0" stop-color="#fffdf7"/>
-      <stop offset="1" stop-color="#eee6d4"/>
-    </radialGradient>
-  </defs>
-
-<g>
-  <path d="M200 132c-52 4-90 48-82 102 8 56 44 92 82 96 38-4 74-40 82-96 8-54-30-98-82-102Z" fill="#c94f3a"/>
-  <path d="M160 160c-24 28-30 70-17 105 8 22 22 37 38 45-31-8-56-39-61-81-5-31 8-57 40-69Z" fill="#e07a5f" opacity=".55"/>
-  <g fill="#f5d37c">
-    <ellipse cx="176" cy="194" rx="3" ry="6"/><ellipse cx="208" cy="184" rx="3" ry="6"/><ellipse cx="238" cy="200" rx="3" ry="6"/><ellipse cx="164" cy="228" rx="3" ry="6"/><ellipse cx="196" cy="220" rx="3" ry="6"/><ellipse cx="228" cy="232" rx="3" ry="6"/><ellipse cx="180" cy="260" rx="3" ry="6"/><ellipse cx="214" cy="262" rx="3" ry="6"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <title>Fresa</title>
+  <defs><radialGradient id="fondoSurco" cx="50%" cy="35%" r="78%">
+  <stop offset="0" stop-color="#fffdf6"/><stop offset=".68" stop-color="#faf3e3"/><stop offset="1" stop-color="#eee3ca"/>
+</radialGradient></defs>
+  <circle cx="80" cy="80" r="75" fill="url(#fondoSurco)" stroke="#d8ccb0" stroke-width="1.5"/>
+  <g stroke-linecap="round" stroke-linejoin="round">
+  <defs><radialGradient id="fresaG" cx="36%" cy="27%" r="85%"><stop offset="0" stop-color="#ff806c"/><stop offset=".48" stop-color="#e63d4e"/><stop offset="1" stop-color="#a61d37"/></radialGradient></defs>
+  <ellipse cx="80" cy="135" rx="42" ry="6" fill="#705837" opacity=".15"/>
+  <g fill="#448b4c" stroke="#286238" stroke-width="1.5">
+    <path d="M79 46C57 44 40 29 40 12c20-1 34 10 41 28Z"/><path d="M82 46c20-7 37-21 40-38-19-1-35 11-43 29Z" fill="#398247"/><path d="M80 49c-8-16-3-32 8-45 10 15 8 31-1 47Z" fill="#50a05a"/>
   </g>
-  <path d="M200 134c-20-10-34-24-41-42 18 1 35 9 47 25" fill="#4f7f3e"/>
-  <path d="M200 134c13-19 30-29 50-31-4 19-16 34-34 43" fill="#5e9149"/>
-  <path d="M200 134c-4-20 0-36 11-47 9 14 8 30-1 47" fill="#6b9c52"/>
+  <path d="M80 43c27-2 47 16 43 42-5 29-24 53-42 64-20-12-42-37-45-65-2-24 14-41 44-41Z" fill="url(#fresaG)" stroke="#931c36" stroke-width="2.2"/>
+  <path d="M61 63c14-13 31-15 46-3-11 1-21 6-29 14-7-2-12-6-17-11Z" fill="#ff9d8e" opacity=".4"/>
+  <g fill="#ffdf9b" stroke="#b84835" stroke-width=".8">
+    <ellipse cx="58" cy="72" rx="2.3" ry="3.5" transform="rotate(-25 58 72)"/><ellipse cx="78" cy="64" rx="2.3" ry="3.5" transform="rotate(8 78 64)"/><ellipse cx="99" cy="67" rx="2.3" ry="3.5" transform="rotate(25 99 67)"/>
+    <ellipse cx="54" cy="92" rx="2.5" ry="3.8" transform="rotate(-18 54 92)"/><ellipse cx="76" cy="84" rx="2.5" ry="3.8"/><ellipse cx="98" cy="86" rx="2.5" ry="3.8" transform="rotate(18 98 86)"/>
+    <ellipse cx="62" cy="112" rx="2.4" ry="3.6" transform="rotate(-30 62 112)"/><ellipse cx="83" cy="105" rx="2.5" ry="3.8"/><ellipse cx="101" cy="103" rx="2.2" ry="3.5" transform="rotate(27 101 103)"/><ellipse cx="79" cy="122" rx="2.3" ry="3.4" transform="rotate(-8 79 122)"/>
+  </g>
+  <path d="M62 47c8-3 15-1 21 5 8-8 17-9 27-4-8 1-14 4-19 9-3 3-6 3-9 0-5-6-12-9-20-10Z" fill="#327b43" stroke="#235d34" stroke-width="1.5"/>
 </g>
-
 </svg>

@@ -1,29 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="36.0 33.6 327.9 327.9">
-  <defs>
-    <radialGradient id="bg" cx="50%" cy="38%" r="72%">
-      <stop offset="0" stop-color="#fffdf7"/>
-      <stop offset="1" stop-color="#eee6d4"/>
-    </radialGradient>
-    <linearGradient id="root" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#f0a24f"/>
-      <stop offset="1" stop-color="#c96c2d"/>
-    </linearGradient>
-  </defs>
-  <ellipse cx="200" cy="324" rx="98" ry="20" fill="#c9bda6" opacity=".45"/>
-  <g>
-    <path d="M186 148c-18 52-26 104-24 156 0 13 8 22 20 22 18 0 31-12 38-32 12-35 21-82 24-146-15-9-35-9-58 0Z" fill="url(#root)"/>
-    <path d="M186 148c-18 52-26 104-24 156 0 13 8 22 20 22 8 0 14-3 18-8-8-57-4-112 12-164-9-3-18-5-26-6Z" fill="#ffc47e" opacity=".45"/>
-    <g stroke="#b95e26" stroke-width="3" stroke-linecap="round" opacity=".35">
-      <path d="M180 205c14 3 27 2 40-3"/><path d="M174 235c15 4 29 2 43-4"/><path d="M172 266c14 4 27 2 39-4"/><path d="M176 294c12 3 23 1 33-4"/>
-    </g>
-    <g fill="none" stroke="#4d7d3b" stroke-width="7" stroke-linecap="round">
-      <path d="M198 150c-10-30-30-53-58-66"/><path d="M198 150c0-35-10-63-30-84"/><path d="M198 150c12-31 33-53 62-65"/><path d="M198 150c26-26 48-40 76-45"/>
-    </g>
-    <g fill="#6b9c52">
-      <ellipse cx="150" cy="88" rx="21" ry="12" transform="rotate(-30 150 88)"/>
-      <ellipse cx="174" cy="65" rx="21" ry="12" transform="rotate(-5 174 65)"/>
-      <ellipse cx="250" cy="87" rx="21" ry="12" transform="rotate(25 250 87)"/>
-      <ellipse cx="270" cy="104" rx="18" ry="10" transform="rotate(15 270 104)"/>
-    </g>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <title>Zanahoria</title>
+  <defs><radialGradient id="fondoSurco" cx="50%" cy="35%" r="78%">
+  <stop offset="0" stop-color="#fffdf6"/><stop offset=".68" stop-color="#faf3e3"/><stop offset="1" stop-color="#eee3ca"/>
+</radialGradient></defs>
+  <circle cx="80" cy="80" r="75" fill="url(#fondoSurco)" stroke="#d8ccb0" stroke-width="1.5"/>
+  <g stroke-linecap="round" stroke-linejoin="round">
+  <defs><linearGradient id="zanG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb347"/><stop offset=".55" stop-color="#f2842d"/><stop offset="1" stop-color="#ca5a1e"/></linearGradient></defs>
+  <ellipse cx="80" cy="135" rx="40" ry="6" fill="#6d5736" opacity=".14"/>
+  <g fill="none" stroke="#4c914b" stroke-width="3"><path d="M81 58C65 38 47 24 22 13M82 58C78 34 82 17 96 4M84 58c13-19 31-30 55-34M86 60c15-13 29-19 46-18"/></g>
+  <g fill="#4d9a52" stroke="#2e6d3e" stroke-width="1.2"><path d="M48 33c-10-10-9-22 2-30 11 6 13 18 5 31Z"/><path d="M29 24c-9-6-18-4-23 4 8 7 17 7 27 0Z"/><path d="M92 28c0-12 8-21 21-23 4 12-3 22-21 28Z" fill="#5ba760"/><path d="M123 37c8-8 17-9 25-3-5 10-14 13-25 3Z"/></g>
+  <g fill="none" stroke="#a5d892" stroke-width="1.8"><path d="M38 18c8 4 15 10 23 18M93 20c5-5 10-8 16-11M69 41c-1-11 3-22 12-30M111 43c8-7 18-12 28-14"/></g>
+  <path d="M83 55c14-1 25 9 27 25 5 27-10 47-30 69-17-19-28-44-24-68 3-17 11-26 27-26Z" fill="url(#zanG)" stroke="#9c481b" stroke-width="2.3"/>
+  <path d="M66 78c7-11 20-14 34-9-12 4-20 9-27 18Z" fill="#ffe0a1" opacity=".55"/>
+  <g fill="none" stroke="#c36820" stroke-width="1.9" opacity=".7"><path d="M61 81c11 3 25 2 40-1M62 96c11 3 25 2 39-2M69 111c8 2 17 1 25-2M76 124c4 1 8 0 11-2"/></g>
+  <g fill="none" stroke="#6f9a50" stroke-width="2.4"><path d="M81 54c-2-12-1-23 3-34M86 55c4-12 10-22 17-29"/></g>
+  <g fill="none" stroke="#b5a079" stroke-width="1.6"><path d="M70 129c-2 4-5 7-9 10M91 119c5 2 10 1 15-2M58 94c5 3 10 4 15 4"/></g>
+</g>
 </svg>

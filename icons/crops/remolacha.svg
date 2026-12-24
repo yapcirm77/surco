@@ -1,17 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="89.1 96.1 221.8 221.8">
-  <defs>
-    <radialGradient id="bg" cx="50%" cy="38%" r="72%">
-      <stop offset="0" stop-color="#fffdf7"/>
-      <stop offset="1" stop-color="#eee6d4"/>
-    </radialGradient>
-  </defs>
-
-<g>
-  <path d="M200 160c-36 18-57 54-50 92 6 32 27 51 50 54 23-3 44-22 50-54 7-38-14-74-50-92Z" fill="#8f2f4a"/>
-  <path d="M172 188c-18 25-22 59-10 86 7 15 18 25 30 30-23-7-40-29-44-57-4-24 5-45 24-59Z" fill="#b05a72" opacity=".55"/>
-  <path d="M200 160c-5-22-1-40 12-52 8 17 5 35-5 52" fill="#4f7f3e"/>
-  <path d="M200 160c18-18 38-27 60-25-8 19-25 33-48 40" fill="#5e9149"/>
-  <path d="M200 160c-18-18-38-27-60-25 8 19 25 33 48 40" fill="#6b9c52"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <title>Remolacha</title>
+  <defs><radialGradient id="fondoSurco" cx="50%" cy="35%" r="78%">
+  <stop offset="0" stop-color="#fffdf6"/><stop offset=".68" stop-color="#faf3e3"/><stop offset="1" stop-color="#eee3ca"/>
+</radialGradient></defs>
+  <circle cx="80" cy="80" r="75" fill="url(#fondoSurco)" stroke="#d8ccb0" stroke-width="1.5"/>
+  <g stroke-linecap="round" stroke-linejoin="round">
+  <defs><radialGradient id="beetG" cx="36%" cy="26%" r="86%"><stop offset="0" stop-color="#c8529a"/><stop offset=".45" stop-color="#8f2461"/><stop offset="1" stop-color="#531438"/></radialGradient></defs>
+  <ellipse cx="80" cy="134" rx="42" ry="6" fill="#6d5637" opacity=".15"/>
+  <g fill="none" stroke="#b74873" stroke-width="4"><path d="M78 79C65 54 48 37 25 27M81 78c-1-27 3-48 13-66M86 80c15-20 31-34 52-42M77 80c-17-6-32-18-43-34"/></g>
+  <g fill="#347f48" stroke="#235c37" stroke-width="1.6">
+    <path d="M70 47C51 46 35 31 32 12c21-2 38 12 47 32Z"/><path d="M82 43C87 22 103 10 127 13c-5 20-22 32-48 32Z" fill="#3e8a50"/>
+    <path d="M79 47c-6-20 6-35 26-40 9 16 0 32-20 42Z" fill="#4b9857"/><path d="M112 44c13-10 26-11 39-4-9 15-23 19-40 9Z"/>
+  </g>
+  <g fill="none" stroke="#b74776" stroke-width="2.3"><path d="M66 44C54 32 44 25 35 17M76 41c7-12 18-22 33-28M92 42c11-8 21-12 31-16M64 55c-9 0-18-6-25-15M92 56c8-2 16-7 25-13"/></g>
+  <g fill="none" stroke="#a4d696" stroke-width="1.8"><path d="M47 28c8 0 15 2 22 8M86 33c9-4 19-7 31-12M87 45c11-2 21-4 32-2M68 49c6-4 12-6 18-5"/></g>
+  <path d="M79 65c24-3 41 10 44 30 4 23-12 39-43 44-32-5-49-23-45-46 4-19 20-30 44-28Z" fill="url(#beetG)" stroke="#471030" stroke-width="2.3"/>
+  <g fill="none" stroke="#d577b2" stroke-width="2.2" opacity=".55"><path d="M47 84c17-7 41-8 65-1M46 99c18 7 45 7 67-1M59 74c-6 16-3 33 9 48M79 70c-7 18-6 38 0 59M99 74c6 18 3 35-6 50"/></g>
+  <path d="M80 137c2 4 4 8 3 14-4 1-7-1-9-5 0-4 2-7 6-9Z" fill="#75264f"/>
+  <path d="M65 54c5-7 12-10 24-9-10 3-17 7-23 15Z" fill="#efadd5" opacity=".35"/>
 </g>
-
 </svg>

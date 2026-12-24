@@ -1,11 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="46.2 33.2 313.6 313.6">
-<g>
-<path d="M200 330c-40 0-70-33-70-76 0-30 14-54 36-69 17-12 39-17 58-12 30 8 50 35 50 72 0 48-31 85-74 85Z" fill="#f2eadb"/>
-<path d="M200 330c-35 0-63-27-68-63 18 12 42 19 68 19s50-7 68-19c-5 36-33 63-68 63Z" fill="#c7b5c4"/>
-<path d="M200 172c-6-25 0-46 18-64M200 172c-23-17-43-22-61-15M200 172c22-21 43-27 63-18" stroke="#5f8c45" stroke-width="8" fill="none" stroke-linecap="round"/>
-<path d="M196 108c-24-20-25-41-8-58 22 6 36 24 39 51Z" fill="#6f9b50"/>
-<path d="M218 110c19-24 40-30 58-17-6 24-25 40-52 45Z" fill="#5c8742"/>
-<path d="M178 118c-19-14-28-30-26-46 18 1 33 13 42 34Z" fill="#567d3d"/>
-<path d="M180 250c13-9 28-13 44-12" stroke="#d5c6d1" stroke-width="5" fill="none"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <title>Nabo</title>
+  <defs><radialGradient id="fondoSurco" cx="50%" cy="35%" r="78%">
+  <stop offset="0" stop-color="#fffdf6"/><stop offset=".68" stop-color="#faf3e3"/><stop offset="1" stop-color="#eee3ca"/>
+</radialGradient></defs>
+  <circle cx="80" cy="80" r="75" fill="url(#fondoSurco)" stroke="#d8ccb0" stroke-width="1.5"/>
+  <g stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="80" cy="135" rx="42" ry="6" fill="#6e5938" opacity=".14"/>
+  <g fill="none" stroke="#4e934d" stroke-width="4"><path d="M80 66C71 44 52 27 25 17M81 66c0-27 7-45 25-60M83 66c13-19 29-29 48-33M75 68C58 55 42 49 23 49"/></g>
+  <g fill="#438b4c" stroke="#2c693d" stroke-width="1.5"><path d="M41 28C36 13 45 3 61 3c10 10 5 24-9 33Z"/><path d="M27 18c-9-6-18-4-24 5 8 8 18 9 30 1Z"/><path d="M88 31C83 14 95 4 111 8c7 12 1 24-14 31Z" fill="#4f9955"/><path d="M119 35c8-10 19-12 29-4-4 12-15 17-29 4Z"/><path d="M147 36c3 9-1 17-12 22-7-5-8-12-4-18Z" fill="#3d8548"/></g>
+  <g fill="none" stroke="#a4d491" stroke-width="2"><path d="M45 33c8 2 15 8 21 17M100 31c6-5 14-10 23-13M32 61c15-2 28-10 39-24M89 46c10-6 21-10 32-11M34 22c9 4 13 8 18 14"/></g>
+  <path d="M80 60c23-2 41 10 47 30 8 23-8 42-38 47-31 1-55-13-60-35-4-17 9-35 32-40 6-1 12-2 19-2Z" fill="#f2edd9" stroke="#b8ae85" stroke-width="2.2"/>
+  <path d="M80 60c23-2 41 10 47 30 7 19-3 34-22 42-8-22-11-48-25-72Z" fill="#a6557e" opacity=".95"/>
+  <path d="M74 64c-13 12-23 27-30 46 15-6 25-18 32-34Z" fill="#c18bac" opacity=".55"/>
+  <path d="M59 76c14-11 35-14 52-5" fill="none" stroke="#f3d6e6" stroke-width="3" opacity=".65"/>
+  <path d="M80 131c2 4 4 7 3 12-3 3-7 2-9-1 0-5 2-8 6-11Z" fill="#d5c9a6" stroke="#a3936c" stroke-width="1.8"/>
+  <g fill="none" stroke="#b8ab82" stroke-width="1.7"><path d="M73 122c2 5 1 9-2 12M84 120c2 5 1 9 2 13M95 111c0 5-3 9-7 12M52 82c5 12 12 22 21 31"/></g>
 </g>
 </svg>

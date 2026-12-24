@@ -1,14 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="79.9 122.9 245.3 245.3">
-<g>
-<path d="M200 323c-35-28-56-65-63-113M200 323c7-44 29-81 65-110M200 323c-16-44-13-86 9-124M200 323c34-30 45-66 35-108" stroke="#4d803d" stroke-width="8" fill="none" stroke-linecap="round"/>
-<g fill="#6fa64e">
-<circle cx="133" cy="210" r="24"/><circle cx="112" cy="238" r="19"/><circle cx="160" cy="186" r="18"/>
-<circle cx="272" cy="213" r="25"/><circle cx="294" cy="237" r="18"/><circle cx="248" cy="189" r="19"/>
-<circle cx="184" cy="199" r="20"/><circle cx="219" cy="191" r="18"/>
-</g>
-<g fill="#8fbe62">
-<circle cx="143" cy="230" r="12"/><circle cx="262" cy="234" r="12"/><circle cx="201" cy="214" r="11"/>
-</g>
-<path d="M118 178c18-6 34-2 47 10M285 181c-18-7-34-4-48 8" stroke="#d8e8be" stroke-width="4" fill="none" opacity=".8"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <title>Berros</title>
+  <defs><radialGradient id="fondoSurco" cx="50%" cy="35%" r="78%">
+  <stop offset="0" stop-color="#fffdf6"/><stop offset=".68" stop-color="#faf3e3"/><stop offset="1" stop-color="#eee3ca"/>
+</radialGradient></defs>
+  <circle cx="80" cy="80" r="75" fill="url(#fondoSurco)" stroke="#d8ccb0" stroke-width="1.5"/>
+  <g stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="80" cy="135" rx="42" ry="6" fill="#6e5a38" opacity=".13"/>
+  <g fill="none" stroke="#588c43" stroke-width="4"><path d="M59 130C66 105 73 83 82 55M107 132C98 109 92 88 84 61M80 132c2-27 3-50 0-77M40 126c9-19 20-36 36-55"/></g>
+  <g fill="#2f7c47" stroke="#1d5e35" stroke-width="1.4">
+    <ellipse cx="82" cy="45" rx="21" ry="27" transform="rotate(14 82 45)"/>
+    <ellipse cx="51" cy="64" rx="19" ry="25" transform="rotate(-39 51 64)" fill="#42965b"/>
+    <ellipse cx="114" cy="66" rx="19" ry="25" transform="rotate(38 114 66)" fill="#3f8d54"/>
+    <ellipse cx="38" cy="94" rx="17" ry="23" transform="rotate(-55 38 94)" fill="#388851"/>
+    <ellipse cx="124" cy="99" rx="17" ry="23" transform="rotate(59 124 99)" fill="#2f7b48"/>
+    <ellipse cx="66" cy="103" rx="19" ry="24" transform="rotate(-18 66 103)" fill="#36814a"/>
+    <ellipse cx="98" cy="108" rx="18" ry="22" transform="rotate(24 98 108)" fill="#41935d"/>
+  </g>
+  <g fill="none" stroke="#9dd580" stroke-width="2"><path d="M83 25v38M81 41l13-7M81 49l-12-7M110 47c-3 16-5 25-1 37M39 76c9 1 18 12 22 24M66 84c2 13 3 26 2 38M123 82c-7 7-13 18-14 33"/></g>
+  <g fill="#cde6ae"><circle cx="75" cy="34" r="3"/><circle cx="91" cy="52" r="2.5"/><circle cx="45" cy="59" r="2.5"/></g>
+  <ellipse cx="119" cy="36" rx="5" ry="9" transform="rotate(28 119 36)" fill="#b8e5ec" opacity=".85"/>
 </g>
 </svg>

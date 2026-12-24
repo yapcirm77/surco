@@ -1,19 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="38.8 54.3 323.6 323.6">
-  <defs>
-    <radialGradient id="bg" cx="50%" cy="38%" r="72%">
-      <stop offset="0" stop-color="#fffdf7"/>
-      <stop offset="1" stop-color="#eee6d4"/>
-    </radialGradient>
-  </defs>
-
-<g transform="rotate(8 200 220)">
-  <path d="M200 105c-83 52-118 124-102 176 15 49 71 66 102 66s87-17 102-66c16-52-19-124-102-176Z" fill="#4f7f3e"/>
-  <path d="M200 120c-73 47-104 110-90 156 13 42 61 56 90 56s77-14 90-56c14-46-17-109-90-156Z" fill="#f3efe2"/>
-  <path d="M200 132c-64 41-91 97-79 138 11 35 52 48 79 48s68-13 79-48c12-41-15-97-79-138Z" fill="#d95b4a"/>
-  <g fill="#3f2a28">
-    <ellipse cx="178" cy="196" rx="4" ry="7"/><ellipse cx="220" cy="212" rx="4" ry="7"/><ellipse cx="190" cy="246" rx="4" ry="7"/><ellipse cx="232" cy="258" rx="4" ry="7"/><ellipse cx="162" cy="240" rx="4" ry="7"/>
-  </g>
-  <path d="M200 118c-4-14 0-25 9-33 7 10 6 22 0 33" fill="#3f6a32"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <title>Sandía</title>
+  <defs><radialGradient id="fondoSurco" cx="50%" cy="35%" r="78%">
+  <stop offset="0" stop-color="#fffdf6"/><stop offset=".68" stop-color="#faf3e3"/><stop offset="1" stop-color="#eee3ca"/>
+</radialGradient></defs>
+  <circle cx="80" cy="80" r="75" fill="url(#fondoSurco)" stroke="#d8ccb0" stroke-width="1.5"/>
+  <g stroke-linecap="round" stroke-linejoin="round">
+  <defs><radialGradient id="sandG" cx="42%" cy="30%" r="82%"><stop offset="0" stop-color="#ff7770"/><stop offset=".52" stop-color="#ed3d50"/><stop offset="1" stop-color="#b7233e"/></radialGradient></defs>
+  <ellipse cx="80" cy="134" rx="49" ry="7" fill="#6d5636" opacity=".15"/>
+  <path d="M28 64C44 38 68 26 96 29c24 3 42 18 47 40-25 43-78 74-120 63-6-2-6-9-2-17 0-17 2-35 7-51Z" fill="#2d7d47" stroke="#194f35" stroke-width="2.4"/>
+  <path d="M29 68c17-25 40-36 66-34 21 2 37 14 43 32-4 5-8 12-14 19-26 29-61 47-99 48-6-2-4-10 0-18 0-16 1-31 4-47Z" fill="#edf0ce"/>
+  <path d="M33 72c16-22 36-32 60-31 19 1 34 11 40 27-6 7-13 16-22 25-25 24-56 40-90 42-4-2-1-7 3-13 0-17 2-33 9-50Z" fill="url(#sandG)"/>
+  <path d="M64 44c14-3 27-3 39 0-15 1-28 3-42 8Z" fill="#ffaaa0" opacity=".65"/>
+  <g fill="#3b2621"><ellipse cx="72" cy="57" rx="3.3" ry="5" transform="rotate(20 72 57)"/><ellipse cx="95" cy="53" rx="3.2" ry="4.8" transform="rotate(-15 95 53)"/><ellipse cx="62" cy="80" rx="3.5" ry="5.3" transform="rotate(15 62 80)"/><ellipse cx="88" cy="75" rx="3.5" ry="5.4" transform="rotate(-22 88 75)"/><ellipse cx="111" cy="69" rx="3" ry="4.7" transform="rotate(24 111 69)"/><ellipse cx="74" cy="99" rx="3.5" ry="5.3" transform="rotate(-12 74 99)"/><ellipse cx="101" cy="91" rx="3.4" ry="5.2" transform="rotate(17 101 91)"/><ellipse cx="56" cy="108" rx="3.2" ry="4.8" transform="rotate(23 56 108)"/><ellipse cx="86" cy="117" rx="3.3" ry="4.8" transform="rotate(12 86 117)"/></g>
+  <g fill="none" stroke="#205d3b" stroke-width="3" opacity=".85"><path d="M35 87c22 5 52-2 82-27M41 106c24 3 50-5 76-23M58 118c15-2 30-8 45-18"/></g>
 </g>
-
 </svg>

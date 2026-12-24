@@ -1,11 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="86.2 95.7 247.5 247.5">
-<g>
-<path d="M200 330c-9-46-8-86 3-121M200 330c14-45 32-82 55-112M200 330c-19-41-43-72-71-95" stroke="#5d8b42" stroke-width="8" fill="none" stroke-linecap="round"/>
-<path d="M200 207c-20-35-26-68-18-98 24 9 39 34 44 74Z" fill="#5f9447"/>
-<path d="M200 207c5-36 20-63 45-79 8 30-2 58-28 85Z" fill="#76a656"/>
-<path d="M170 251c-35-24-55-53-58-87 30 5 53 28 68 67Z" fill="#4f7f3b"/>
-<path d="M232 249c22-35 47-55 76-61-3 34-24 63-60 82Z" fill="#67984c"/>
-<path d="M200 205c-6 33-8 67-4 103M194 251c-12 4-23 2-34-5M206 255c13 2 25-2 35-10" stroke="#a4c783" stroke-width="4" fill="none" opacity=".8"/>
-<path d="M165 185l-12-17M228 180l13-18M153 224l-16-6M254 223l17-8" stroke="#d7e8c0" stroke-width="4" fill="none" opacity=".8"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <title>Mizuna</title>
+  <defs><radialGradient id="fondoSurco" cx="50%" cy="35%" r="78%">
+  <stop offset="0" stop-color="#fffdf6"/><stop offset=".68" stop-color="#faf3e3"/><stop offset="1" stop-color="#eee3ca"/>
+</radialGradient></defs>
+  <circle cx="80" cy="80" r="75" fill="url(#fondoSurco)" stroke="#d8ccb0" stroke-width="1.5"/>
+  <g stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="80" cy="135" rx="41" ry="6" fill="#6e5938" opacity=".13"/>
+  <g fill="none" stroke="#d2ddb0" stroke-width="5"><path d="M79 129c-1-28-4-55-10-82M82 129c5-28 12-52 24-73M78 128c-14-20-28-38-44-51M84 127c13-18 25-32 43-44M79 129c-12-11-24-22-42-30"/></g>
+  <g fill="#3b874a" stroke="#27643c" stroke-width="1.3">
+    <path d="M68 48C52 44 42 31 43 14c15 0 28 11 32 28Z"/><path d="M64 46C45 45 32 32 30 15c17 0 32 13 36 29Z" fill="#4a9854"/>
+    <path d="M69 50c16-2 30-14 32-30-17-2-30 11-35 27Z" fill="#348046"/><path d="M73 48c15-8 28-18 33-34-18 2-31 16-34 33Z" fill="#54a15a"/>
+    <path d="M78 47c11 11 26 11 39 1-9-12-24-13-38-4Z" fill="#42914e"/><path d="M79 49c11 4 20 10 27 20-12 0-22-7-29-18Z" fill="#368044"/>
+    <path d="M73 48c-11 7-24 9-35 0 9-10 23-10 36-2Z"/><path d="M72 51c-10 7-19 15-25 29-8-12-2-26 10-34Z" fill="#4b9856"/>
+    <path d="M36 85c15-4 28 1 39 13-14 11-31 3-39-13Z"/><path d="M42 82c-17 1-30-8-35-24 16-2 30 7 36 21Z" fill="#4a9653"/>
+    <path d="M125 83c-17-4-33 1-45 14 15 13 35 4 46-12Z"/><path d="M122 83c16-1 28-12 30-27-17 2-29 12-33 25Z" fill="#4e9b57"/>
+    <path d="M39 110c11-6 22-6 33 0-9 11-22 12-35 4Z"/><path d="M42 110c-9 10-21 13-33 9 5-13 19-19 34-10Z" fill="#4b9854"/>
+    <path d="M121 109c-13-6-25-5-37 2 11 12 25 12 40 3Z" fill="#3c874a"/><path d="M122 108c11 9 21 11 31 7-5-12-17-17-30-12Z" fill="#4c9856"/>
+  </g>
+  <g fill="none" stroke="#9bd68c" stroke-width="1.7"><path d="M60 24c2 10 5 19 8 26M47 27c4 10 8 15 16 20M90 25c-3 9-8 17-15 23M107 26c-6 8-14 14-24 18M54 49c8 1 16 1 22-2M56 61c7 4 11 10 14 16M51 74c6 0 13 2 21 6M24 58c8 5 13 12 17 21M126 66c-8 6-15 11-25 15M34 101c9 0 17 2 24 5M108 103c9-1 18-1 27 1"/></g>
 </g>
 </svg>

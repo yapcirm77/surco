@@ -1,22 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="85.8 113.8 228.5 228.5">
-  <defs>
-    <radialGradient id="bg" cx="50%" cy="38%" r="72%">
-      <stop offset="0" stop-color="#fffdf7"/>
-      <stop offset="1" stop-color="#eee6d4"/>
-    </radialGradient>
-  </defs>
-
-<g>
-  <path d="M188 235h24v95h-24z" fill="#8db45f"/>
-  <g fill="#5e9149">
-    <path d="M170 270c-34-4-55-24-57-47 25-2 47 8 63 28Z"/><path d="M230 270c34-4 55-24 57-47-25-2-47 8-63 28Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <title>Coliflor</title>
+  <defs><radialGradient id="fondoSurco" cx="50%" cy="35%" r="78%">
+  <stop offset="0" stop-color="#fffdf6"/><stop offset=".68" stop-color="#faf3e3"/><stop offset="1" stop-color="#eee3ca"/>
+</radialGradient></defs>
+  <circle cx="80" cy="80" r="75" fill="url(#fondoSurco)" stroke="#d8ccb0" stroke-width="1.5"/>
+  <g stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="80" cy="135" rx="45" ry="6" fill="#6c5837" opacity=".14"/>
+  <g fill="#4b8a51" stroke="#2f663d" stroke-width="1.8">
+    <path d="M80 91C52 83 33 93 25 119c19 14 43 13 62-2Z"/><path d="M81 92c27-10 49-2 57 23-18 15-43 15-64 2Z" fill="#3d7b47"/>
+    <path d="M80 94c-17-4-34-18-38-40 17-8 36 1 49 24Z"/><path d="M82 94c16-7 35-21 39-43-17-9-36 0-50 24Z" fill="#42834a"/>
   </g>
-  <g fill="#f3efe2">
-    <circle cx="164" cy="196" r="38"/><circle cx="204" cy="170" r="44"/><circle cx="244" cy="196" r="38"/><circle cx="184" cy="228" r="36"/><circle cx="224" cy="228" r="36"/><circle cx="202" cy="206" r="40"/>
+  <g fill="none" stroke="#a9d18c" stroke-width="2.3"><path d="M40 109c14 1 25 2 38 0M111 115c-10 1-21 2-34 1M50 67c10 8 18 15 27 23M111 65c-10 9-19 15-27 24"/></g>
+  <path d="M79 43c25-2 47 11 49 33 1 16-12 31-36 33-27 1-49-10-51-27-2-18 12-35 38-39Z" fill="#f6efd9" stroke="#c2b58d" stroke-width="2.3"/>
+  <g fill="#fff9e9" stroke="#d8caa5" stroke-width="1.7">
+    <circle cx="58" cy="59" r="14"/><circle cx="80" cy="49" r="16"/><circle cx="103" cy="60" r="15"/><circle cx="50" cy="80" r="14"/><circle cx="72" cy="76" r="16"/><circle cx="96" cy="78" r="17"/><circle cx="115" cy="81" r="11"/><circle cx="68" cy="100" r="13"/><circle cx="91" cy="99" r="13"/>
   </g>
-  <g fill="#fffdf7" opacity=".7">
-    <circle cx="154" cy="182" r="14"/><circle cx="194" cy="158" r="17"/><circle cx="232" cy="184" r="13"/>
-  </g>
+  <g fill="none" stroke="#e1d5b6" stroke-width="1.5"><path d="M62 63c4-5 9-7 15-5M85 54c4-5 10-6 15-2M105 65c4-3 8-3 12 0M53 84c5-4 11-4 16 0M73 81c5-5 12-6 18 0M98 83c5-4 11-3 16 0M70 104c5-3 10-3 15 0M94 103c4-3 8-3 13 0"/></g>
+  <path d="M68 124c8-4 18-4 28 0l-7 13H74Z" fill="#dfe8b8" stroke="#7da267" stroke-width="1.8"/>
 </g>
-
 </svg>

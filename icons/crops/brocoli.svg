@@ -1,22 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="86.3 109.8 227.4 227.4">
-  <defs>
-    <radialGradient id="bg" cx="50%" cy="38%" r="72%">
-      <stop offset="0" stop-color="#fffdf7"/>
-      <stop offset="1" stop-color="#eee6d4"/>
-    </radialGradient>
-  </defs>
-
-<g>
-  <path d="M190 220h20v105h-20z" fill="#8db45f"/>
-  <g fill="#4f7f3e">
-    <circle cx="160" cy="190" r="36"/><circle cx="200" cy="164" r="42"/><circle cx="240" cy="190" r="36"/><circle cx="180" cy="225" r="33"/><circle cx="220" cy="225" r="33"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <title>Brócoli</title>
+  <defs><radialGradient id="fondoSurco" cx="50%" cy="35%" r="78%">
+  <stop offset="0" stop-color="#fffdf6"/><stop offset=".68" stop-color="#faf3e3"/><stop offset="1" stop-color="#eee3ca"/>
+</radialGradient></defs>
+  <circle cx="80" cy="80" r="75" fill="url(#fondoSurco)" stroke="#d8ccb0" stroke-width="1.5"/>
+  <g stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="80" cy="136" rx="44" ry="6" fill="#6b5736" opacity=".15"/>
+  <path d="M64 134c3-17 8-29 18-43 6-6 17-6 21 2-5 14-6 27-5 41-11 3-23 3-34 0Z" fill="#90bf68" stroke="#578546" stroke-width="2"/>
+  <path d="M70 126c4-12 10-23 19-32" fill="none" stroke="#c4df9e" stroke-width="3"/>
+  <g fill="#3f7e44" stroke="#2b5d34" stroke-width="1.6">
+    <circle cx="55" cy="62" r="24"/><circle cx="81" cy="48" r="28" fill="#4c914f"/><circle cx="108" cy="66" r="24" fill="#44874a"/>
+    <circle cx="70" cy="79" r="24"/><circle cx="95" cy="82" r="25" fill="#488b4a"/>
   </g>
-  <g fill="#6b9c52">
-    <circle cx="154" cy="180" r="20"/><circle cx="200" cy="154" r="24"/><circle cx="246" cy="180" r="20"/><circle cx="180" cy="216" r="17"/><circle cx="220" cy="216" r="17"/>
+  <g fill="#73b85f" stroke="#3d7f40" stroke-width="1.2">
+    <circle cx="49" cy="54" r="10"/><circle cx="62" cy="45" r="10"/><circle cx="79" cy="35" r="12"/><circle cx="96" cy="44" r="11"/><circle cx="109" cy="57" r="10"/>
+    <circle cx="43" cy="69" r="9"/><circle cx="60" cy="70" r="11"/><circle cx="78" cy="58" r="11"/><circle cx="99" cy="67" r="11"/><circle cx="116" cy="73" r="9"/>
+    <circle cx="57" cy="89" r="10"/><circle cx="78" cy="84" r="11"/><circle cx="99" cy="91" r="10"/><circle cx="70" cy="100" r="8"/><circle cx="91" cy="103" r="8"/>
   </g>
-  <g fill="#3f6a32" opacity=".5">
-    <circle cx="170" cy="198" r="5"/><circle cx="212" cy="180" r="5"/><circle cx="232" cy="206" r="5"/><circle cx="196" cy="230" r="5"/>
-  </g>
+  <g fill="none" stroke="#a6d78d" stroke-width="2" opacity=".8"><path d="M52 48c4-4 8-5 13-4M79 29c4-2 7-1 11 2M96 39c4-1 7 1 10 4M54 67c4-3 8-3 12-1M77 55c4-3 8-2 12 1M95 64c4-2 8-1 11 2M72 97c3-2 6-2 9 0"/></g>
 </g>
-
 </svg>
