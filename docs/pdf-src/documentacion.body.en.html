@@ -433,7 +433,7 @@
 
   <h2>Crop icons</h2>
 <p>The crops in the catalog have their own illustrated icon on <code>icons/crops/</code>. There are 62 SVG files: one for each of the 60 crops and two red lettuce variants for the varieties <strong>pink lollo</strong> and <strong>oak leaf</strong>. The field <code>iconFile</code> crop or variety indicates the file displayed; if it does not exist, the interface uses the fallback emoji or the generic leaf icon.</p>
-  <p>The function <code>cropIconContent()</code> of <code>utils.js</code> Decide if you should paint the image or the emoji. The base icons have been taken from the Huerto Mercadillo product SVGs, cropped so that the illustration takes up the useful space. Variants have been created for crops without an icon of origin: sunflower, alquejenje, celeriac, Brussels sprouts, bok choy, turmeric and chicory. The cauliflower uses the white Huerto Mercadillo icon and the red lettuces have been recolored.</p>
+  <p>The function <code>cropIconContent()</code> of <code>utils.js</code> decides whether to paint the image or the emoji. In December 2026 the whole collection was replaced with 62 original vector illustrations sharing a cream circular background, fine strokes and garden colours. Each icon highlights the edible part and its distinctive features: bulbs with roots, fruits with calyx, open pods, veined leaves and lettuce varieties with their own silhouettes. The same collection was applied to the equivalent products in Huerto Mercadillo.</p>
   <p>The icons are pre-cached in the service worker and the tests verify that each crop has its own file, available and without repetitions.</p>
 
   <h2>Deployment</h2>

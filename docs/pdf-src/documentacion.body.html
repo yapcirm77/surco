@@ -432,7 +432,7 @@
 
   <h2>Iconos de cultivo</h2>
 <p>Los cultivos del catálogo tienen un icono ilustrado propio en <code>icons/crops/</code>. Hay 62 archivos SVG: uno por cada uno de los 60 cultivos y dos variantes rojas de lechuga para las variedades <strong>Lollo rosa</strong> y <strong>Hoja de roble</strong>. El campo <code>iconFile</code> del cultivo o de la variedad indica el archivo que se muestra; si no existe, la interfaz usa el emoji de respaldo o el icono genérico de hoja.</p>
-  <p>La función <code>cropIconContent()</code> de <code>utils.js</code> decide si debe pintar la imagen o el emoji. Los iconos base se han tomado de los SVG de producto de Huerto Mercadillo, recortados para que la ilustración ocupe el espacio útil. Se han creado variantes para los cultivos sin icono de origen: girasol, alquejenje, apio nabo, col de Bruselas, col china, cúrcuma y achicoria. La coliflor usa el icono blanco de Huerto Mercadillo y las lechugas rojas se han recoloreado.</p>
+  <p>La función <code>cropIconContent()</code> de <code>utils.js</code> decide si debe pintar la imagen o el emoji. En diciembre de 2026 se sustituyó toda la colección por 62 ilustraciones vectoriales originales, con un lenguaje común de fondo circular crema, trazos finos y colores de la huerta. Cada icono destaca la parte comestible y sus rasgos diferenciales: bulbos con raíces, frutos con cáliz, vainas abiertas, hojas con nervios y variedades de lechuga con siluetas propias. La misma colección se aplicó a los productos equivalentes de Huerto Mercadillo.</p>
   <p>Los iconos se precachean en el service worker y las pruebas comprueban que cada cultivo tiene un archivo propio, disponible y sin repeticiones.</p>
 
   <h2>Despliegue</h2>
