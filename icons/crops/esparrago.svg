@@ -1,34 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="80 100 240 250">
-  <defs>
-    <radialGradient id="bg" cx="50%" cy="38%" r="72%">
-      <stop offset="0" stop-color="#fffdf7"/>
-      <stop offset="1" stop-color="#eee6d4"/>
-    </radialGradient>
-    <linearGradient id="stalk" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#91bd5e"/>
-      <stop offset="1" stop-color="#4f813b"/>
-    </linearGradient>
-  </defs>
-  <g fill="none" stroke-linecap="round">
-    <path d="M178 322C176 262 168 208 174 164" stroke="#487637" stroke-width="31"/>
-    <path d="M204 326C204 260 204 190 204 131" stroke="#487637" stroke-width="33"/>
-    <path d="M233 320C236 260 243 210 237 170" stroke="#487637" stroke-width="30"/>
-    <path d="M178 320C176 260 168 208 174 164" stroke="url(#stalk)" stroke-width="24"/>
-    <path d="M204 324C204 260 204 190 204 131" stroke="#79aa51" stroke-width="26"/>
-    <path d="M233 318C236 260 243 210 237 170" stroke="url(#stalk)" stroke-width="23"/>
-    <g fill="#3f6b32" stroke="none">
-      <path d="M174 157c-14 12-16 24-6 31 10-3 16-11 18-23Z"/>
-      <path d="M204 122c-15 11-18 24-8 33 11-3 18-12 21-26Z"/>
-      <path d="M237 161c-13 10-17 21-9 29 10-3 17-10 20-21Z"/>
-    </g>
-    <g stroke="#3f6b32" stroke-width="3" opacity=".7">
-      <path d="M171 204c10 3 18 0 24-8"/>
-      <path d="M173 227c10 3 18 0 24-8"/>
-      <path d="M195 189c11 4 21 0 28-10"/>
-      <path d="M196 214c11 4 21 0 28-10"/>
-      <path d="M230 207c9 2 15-1 20-8"/>
-      <path d="M231 228c9 2 15-1 20-8"/>
-    </g>
-    <path d="M161 280c28 10 62 11 91 0" stroke="#b7a17b" stroke-width="5" opacity=".55"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <title>Espárrago</title>
+  <defs><radialGradient id="fondoSurco" cx="50%" cy="35%" r="78%">
+  <stop offset="0" stop-color="#fffdf6"/><stop offset=".68" stop-color="#faf3e3"/><stop offset="1" stop-color="#eee3ca"/>
+</radialGradient></defs>
+  <circle cx="80" cy="80" r="75" fill="url(#fondoSurco)" stroke="#d8ccb0" stroke-width="1.5"/>
+  <g stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="80" cy="136" rx="42" ry="6" fill="#6e5938" opacity=".14"/>
+  <g fill="#4c9450" stroke="#2e6e3b" stroke-width="1.8">
+    <path d="M67 131c-3-31-2-65 2-97 2-7 11-7 14 0 4 33 5 66 4 98-6 3-14 3-20-1Z"/>
+    <path d="M92 130c-3-27-1-55 6-82 3-6 11-5 13 2-4 27-4 54-1 80-6 3-12 3-18 0Z" fill="#59a35a"/>
+    <path d="M46 128c1-24 6-48 13-70 4-7 13-4 12 3-4 23-6 47-5 67-6 3-13 3-20 0Z" fill="#3f8849"/>
   </g>
+  <g fill="#a6d77e" opacity=".85"><path d="M68 107c-2-24-1-49 2-69 0 22 1 45 2 69Z"/><path d="M94 108c0-24 3-46 8-64-3 21-5 42-4 64Z"/><path d="M48 107c2-19 5-36 10-51-2 17-5 34-6 51Z"/></g>
+  <g fill="#3d7c47"><path d="M68 38c3-12 12-24 23-31 3 8 0 16-7 23 6-3 11-2 15 3-8 7-18 10-31 5Z"/><path d="M89 51c4-9 12-15 21-16 0 7-3 13-8 17 5-1 9 2 11 6-8 2-16 1-24-7Z" fill="#4e9852"/><path d="M47 63c2-10 8-18 15-22 2 7 0 13-4 18 4 0 8 2 9 6-6 3-12 2-20-2Z" fill="#397d45"/></g>
+  <g fill="#a57c5e"><path d="M72 41c3-7 7-12 13-17M73 42c-2-5-2-10 0-15M96 52c5-4 9-7 15-8M50 64c4-5 7-9 12-12"/></g>
+  <path d="M64 131c9-3 19-3 29 0l4 8H62Z" fill="#7ba15d"/>
+</g>
 </svg>

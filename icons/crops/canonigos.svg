@@ -1,12 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="95.7 125.7 210.6 210.6">
-<g>
-<path d="M200 325c-4-38 4-73 23-105M200 325c-21-32-30-64-27-98M200 325c22-29 33-60 32-94M200 325c-38-26-54-54-48-86" stroke="#5c8b42" stroke-width="7" fill="none" stroke-linecap="round"/>
-<g fill="#6fa64e">
-<circle cx="200" cy="160" r="23"/><circle cx="161" cy="174" r="20"/><circle cx="240" cy="171" r="22"/>
-<circle cx="142" cy="202" r="19"/><circle cx="259" cy="205" r="20"/><circle cx="178" cy="194" r="18"/>
-<circle cx="225" cy="198" r="19"/><circle cx="198" cy="221" r="21"/>
-</g>
-<g fill="#8fbe62"><circle cx="190" cy="156" r="10"/><circle cx="232" cy="195" r="9"/><circle cx="158" cy="198" r="8"/></g>
-<path d="M168 232c22 8 44 8 66 0" stroke="#4c7a38" stroke-width="4" fill="none" opacity=".6"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <title>Canónigos</title>
+  <defs><radialGradient id="fondoSurco" cx="50%" cy="35%" r="78%">
+  <stop offset="0" stop-color="#fffdf6"/><stop offset=".68" stop-color="#faf3e3"/><stop offset="1" stop-color="#eee3ca"/>
+</radialGradient></defs>
+  <circle cx="80" cy="80" r="75" fill="url(#fondoSurco)" stroke="#d8ccb0" stroke-width="1.5"/>
+  <g stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="80" cy="134" rx="42" ry="6" fill="#705b38" opacity=".14"/>
+  <g fill="none" stroke="#6da05a" stroke-width="3"><path d="M79 127c1-24 1-48-3-73M58 129c3-18 4-35 1-51M103 128c-2-18-2-36 2-53M42 125c5-14 8-26 9-39M119 124c-4-14-8-27-12-39"/></g>
+  <g fill="#3e854d" stroke="#2b643a" stroke-width="1.3">
+    <path d="M57 78c-16 2-27-10-24-26 16-4 29 7 31 24Z"/><path d="M98 79c17 1 27-11 25-27-15-4-29 7-32 24Z"/>
+    <path d="M79 59c-15-5-19-23-10-38 17 3 23 18 18 35Z"/><path d="M77 88c-17 6-27 22-22 37 17-3 29-17 28-35Z"/>
+    <path d="M80 89c17 4 28 20 24 35-16-4-28-17-29-33Z" fill="#357642"/><path d="M84 83c15-3 27-15 28-32-17-1-30 12-33 29Z"/>
+    <path d="M58 97c-16-3-31 5-35 22 18 6 32-3 39-19Z" fill="#4a9659"/><path d="M104 95c16-4 32 3 37 19-17 8-33 0-42-16Z" fill="#3d824c"/>
+    <path d="M54 114c-11 5-17 13-15 24 13 1 21-7 24-19Z" fill="#4b9757"/><path d="M108 113c11 4 18 12 17 23-13 2-21-6-25-18Z" fill="#357642"/>
+  </g>
+  <g fill="none" stroke="#91c990" stroke-width="1.9"><path d="M46 65c6 1 10 5 13 11M109 64c-7 2-11 6-14 12M79 35c-4 6-6 12-6 18M67 112c-4 5-7 10-7 16M101 112c4 5 8 10 9 17M35 109c5 4 10 6 16 7M128 108c-6 4-12 6-18 7"/></g>
 </g>
 </svg>

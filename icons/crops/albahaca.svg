@@ -1,23 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="90.8 103.3 218.4 218.4">
-  <defs>
-    <radialGradient id="bg" cx="50%" cy="38%" r="72%">
-      <stop offset="0" stop-color="#fffdf7"/>
-      <stop offset="1" stop-color="#eee6d4"/>
-    </radialGradient>
-  </defs>
-  <g>
-  <path d="M200 310c-3-60-2-110 2-160" stroke="#3f6a32" stroke-width="8" stroke-linecap="round" fill="none"/>
-  <g fill="#4f7f3e">
-    <path d="M200 160c-46 0-74 34-69 78 41 3 74-21 88-60-5-7-11-13-19-18Z"/>
-    <path d="M200 160c46 0 74 34 69 78-41 3-74-21-88-60 5-7 11-13 19-18Z"/>
-    <path d="M200 212c-36 4-56 31-51 65 31 1 56-17 66-47-4-7-9-13-15-18Z"/>
-    <path d="M200 212c36 4 56 31 51 65-31 1-56-17-66-47 4-7 9-13 15-18Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <title>Albahaca</title>
+  <defs><radialGradient id="fondoSurco" cx="50%" cy="35%" r="78%">
+  <stop offset="0" stop-color="#fffdf6"/><stop offset=".68" stop-color="#faf3e3"/><stop offset="1" stop-color="#eee3ca"/>
+</radialGradient></defs>
+  <circle cx="80" cy="80" r="75" fill="url(#fondoSurco)" stroke="#d8ccb0" stroke-width="1.5"/>
+  <g stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="80" cy="135" rx="38" ry="6" fill="#6d5938" opacity=".14"/>
+  <g fill="none" stroke="#43823d" stroke-width="4"><path d="M77 131C78 106 81 78 82 41"/><path d="M80 107c15-14 27-28 38-45M76 91c-15-10-28-21-38-36M82 74c10-13 20-24 31-35"/></g>
+  <g fill="#37823d">
+    <path d="M80 87C49 81 31 57 36 30c27-4 51 17 52 50-2 4-5 6-8 7Z"/>
+    <path d="M85 64c1-22 17-42 42-48 11 24-2 50-36 58-2-3-5-6-6-10Z"/>
+    <path d="M73 112c-20 1-39-10-47-31 21-7 42 3 51 27l-4 4Z"/>
+    <path d="M86 105c17-13 37-14 55-3-13 20-35 25-55 9Z"/>
   </g>
-  <g fill="#8db45f" opacity=".65">
-    <path d="M200 170c-33 2-55 26-54 58 30 0 55-20 66-49Z"/>
-    <path d="M200 222c-27 4-43 25-41 49 24 1 44-13 53-36Z"/>
-    <path d="M200 222c27 4 43 25 41 49-24 1-44-13-53-36Z"/>
-  </g>
-  <path d="M200 160c-5-18-1-33 11-45 7 14 5 29-3 45Z" fill="#5e9149"/>
+  <g fill="#79ba5b" opacity=".75"><path d="M42 35c22 3 35 20 40 43-19-7-33-23-40-43Z"/><path d="M111 24c-12 19-19 29-26 38 17-1 32-13 39-32Z"/><path d="M40 87c15 5 23 12 30 21-15-3-25-10-30-21Z"/><path d="M108 107c-13 2-21 4-25 8 13 4 25 0 37-10Z"/></g>
+  <g fill="none" stroke="#b8e08d" stroke-width="2"><path d="M45 46c12 8 22 19 29 34M119 32c-12 10-23 21-32 33M45 93c9 4 16 9 24 16M128 108c-11 3-21 5-31 7"/></g>
+  <g fill="#e8d9fb" stroke="#765294" stroke-width="1.4"><circle cx="83" cy="29" r="5"/><circle cx="73" cy="34" r="4.5"/><circle cx="92" cy="36" r="4.5"/><circle cx="81" cy="39" r="4"/></g>
 </g>
 </svg>

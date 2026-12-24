@@ -1,25 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="109.3 140.3 181.4 181.4">
-  <defs>
-    <radialGradient id="bg" cx="50%" cy="38%" r="72%">
-      <stop offset="0" stop-color="#fffdf7"/>
-      <stop offset="1" stop-color="#eee6d4"/>
-    </radialGradient>
-  </defs>
-  <g>
-  <g stroke="#3f6a32" stroke-width="7" stroke-linecap="round" fill="none">
-    <path d="M200 310c-4-60-2-110 4-160"/><path d="M200 270c-30-22-47-49-50-82"/><path d="M200 245c30-22 47-49 50-82"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <title>Perejil</title>
+  <defs><radialGradient id="fondoSurco" cx="50%" cy="35%" r="78%">
+  <stop offset="0" stop-color="#fffdf6"/><stop offset=".68" stop-color="#faf3e3"/><stop offset="1" stop-color="#eee3ca"/>
+</radialGradient></defs>
+  <circle cx="80" cy="80" r="75" fill="url(#fondoSurco)" stroke="#d8ccb0" stroke-width="1.5"/>
+  <g stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="80" cy="135" rx="39" ry="6" fill="#6e5938" opacity=".13"/>
+  <g fill="none" stroke="#4c9146" stroke-width="4"><path d="M78 131c2-26 2-51-4-76M81 131c5-27 12-49 25-69M76 129c-14-20-26-36-42-47M80 129c13-14 26-27 43-37"/></g>
+  <g fill="#2f8042" stroke="#1e5e33" stroke-width="1.4">
+    <path d="M77 48C54 45 41 29 44 11c11-4 23 3 29 16 6-11 19-13 27-3 4 10-1 19-10 25 8 2 13 7 15 13-10 2-19 0-28-14Z"/>
+    <path d="M109 58c-17-3-26-16-25-31 10-8 22-6 30 5 3-12 14-18 25-13 7 6 7 15 0 23 8 1 15 6 18 13-12 7-30 9-48 3Z" fill="#3a8a49"/>
+    <path d="M39 80c3-16 15-26 29-27 10 8 11 20 3 30 12 3 18 12 16 23-10 6-23 4-33-7-5-6-10-12-15-19Z" fill="#398b48"/>
+    <path d="M115 82c-4-15-15-23-28-22-11 8-12 20-4 29 12 3 20 12 19 22-13 7-28 0-39-12-7-7-10-15-9-23 12 0 24 1 32-9 8 2 17 8 29 15Z" fill="#2f7e41"/>
   </g>
-  <g fill="#4f7f3e">
-    <path d="M200 150c-38 5-64 32-66 68 33 6 61-10 78-44-4-9-8-17-12-24Z"/>
-    <path d="M200 150c38 5 64 32 66 68-33 6-61-10-78-44 4-9 8-17 12-24Z"/>
-    <path d="M200 185c-30 11-47 36-45 66 27-1 49-18 60-48-5-6-10-12-15-18Z"/>
-    <path d="M200 185c30 11 47 36 45 66-27-1-49-18-60-48 5-6 10-12 15-18Z"/>
-  </g>
-  <g fill="#8db45f" opacity=".7">
-    <path d="M200 160c-27 6-45 26-47 52 23 3 43-8 55-32Z"/>
-    <path d="M200 196c-21 9-33 28-31 49 19-1 34-13 42-34Z"/>
-    <path d="M200 196c21 9 33 28 31 49-19-1-34-13-42-34Z"/>
-  </g>
-  <path d="M200 290v22" stroke="#3f6a32" stroke-width="9" stroke-linecap="round"/>
+  <g fill="none" stroke="#8fd18e" stroke-width="1.6"><path d="M49 19c7 4 12 10 18 19M58 29c6 2 12 5 17 9M66 36c6 2 10 5 15 9M100 30c3 6 5 13 4 21M128 34c-4 7-10 12-17 16M39 70c7 2 14 7 21 13M62 72c6 2 12 5 18 11M116 82c4 6 5 14 2 21M94 90c8 4 14 10 18 17M72 51c5 2 10 4 15 8"/></g>
 </g>
 </svg>

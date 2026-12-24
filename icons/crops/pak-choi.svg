@@ -1,11 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="86.4 97.9 245.3 245.3">
-<g>
-<path d="M200 330c-23-36-30-71-21-104 5-20 15-36 21-45 6 9 16 25 21 45 9 33 2 68-21 104Z" fill="#f0ead8"/>
-<path d="M200 330c-13-24-18-49-15-74 5 7 10 11 15 13 5-2 10-6 15-13 3 25-2 50-15 74Z" fill="#d6d0bb"/>
-<path d="M200 207c-21-35-29-67-22-96 26 11 41 37 46 78Z" fill="#5f9447"/>
-<path d="M200 206c21-34 29-65 22-94-26 11-41 36-46 76Z" fill="#75a658"/>
-<path d="M178 244c-30-18-47-42-50-71 25 4 44 21 58 51Z" fill="#4f7e3b"/>
-<path d="M222 242c19-29 41-46 68-51-3 29-20 53-50 71Z" fill="#68994c"/>
-<path d="M200 212c-3 27-3 54 0 81" stroke="#b9c49d" stroke-width="4" fill="none"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <title>Pak choi</title>
+  <defs><radialGradient id="fondoSurco" cx="50%" cy="35%" r="78%">
+  <stop offset="0" stop-color="#fffdf6"/><stop offset=".68" stop-color="#faf3e3"/><stop offset="1" stop-color="#eee3ca"/>
+</radialGradient></defs>
+  <circle cx="80" cy="80" r="75" fill="url(#fondoSurco)" stroke="#d8ccb0" stroke-width="1.5"/>
+  <g stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="80" cy="135" rx="44" ry="6" fill="#6d5837" opacity=".14"/>
+  <g fill="#f1efd8" stroke="#9baa7e" stroke-width="2">
+    <path d="M68 130c-8-18-17-33-32-44-5-5-4-11 3-12 20 2 35 15 43 35 1 8 0 15-14 21Z"/>
+    <path d="M88 130c11-19 19-36 20-54 0-6 5-9 11-5 11 12 16 28 13 44-7 11-23 16-44 15Z" fill="#e6e8c8"/>
+    <path d="M78 130c-10-24-11-52-2-82 2-9 10-12 16-4 12 21 14 52 4 86Z"/>
+  </g>
+  <g fill="#3c8a54" stroke="#25633e" stroke-width="1.8">
+    <path d="M76 57C49 49 33 30 37 11c21-3 40 13 45 39-1 4-2 6-6 7Z"/>
+    <path d="M82 58c23-12 46-12 60 3-7 17-26 25-50 14-6-4-9-9-10-17Z" fill="#468f58"/>
+    <path d="M83 63c17-15 39-17 55-5-4 15-20 25-42 22-8-4-12-9-13-17Z" fill="#4c995e"/>
+    <path d="M46 53c13 1 24 9 32 22-15-2-27-10-32-22Z" fill="#4b985c"/>
+  </g>
+  <g fill="none" stroke="#a6d79a" stroke-width="2"><path d="M45 20c13 3 24 12 32 25M45 25c10 2 21 10 28 22M100 61c11-6 24-7 36-2M74 63c-5 17-5 39 0 59M92 65c6-1 12-2 18-5M81 80c5-8 12-14 21-18M68 100c3 7 6 13 10 18"/></g>
+  <g fill="#bce3b1" opacity=".8"><path d="M52 18c10 2 18 9 25 21-10-1-20-8-25-21ZM112 66c8-3 16-3 24-1-6 4-14 5-24 1Z"/></g>
 </g>
 </svg>

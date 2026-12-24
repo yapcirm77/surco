@@ -1,21 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="82.4 104.9 235.2 235.2">
-  <defs>
-    <radialGradient id="bg" cx="50%" cy="38%" r="72%">
-      <stop offset="0" stop-color="#fffdf7"/>
-      <stop offset="1" stop-color="#eee6d4"/>
-    </radialGradient>
-  </defs>
-
-<g>
-  <g stroke="#3f6a32" stroke-width="8" stroke-linecap="round" fill="none">
-    <path d="M200 300c-4-55-2-105 4-155"/><path d="M200 270c-35-20-54-48-57-84"/><path d="M200 250c35-20 54-48 57-84"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <title>Espinaca</title>
+  <defs><radialGradient id="fondoSurco" cx="50%" cy="35%" r="78%">
+  <stop offset="0" stop-color="#fffdf6"/><stop offset=".68" stop-color="#faf3e3"/><stop offset="1" stop-color="#eee3ca"/>
+</radialGradient></defs>
+  <circle cx="80" cy="80" r="75" fill="url(#fondoSurco)" stroke="#d8ccb0" stroke-width="1.5"/>
+  <g stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="80" cy="135" rx="38" ry="6" fill="#6f5938" opacity=".14"/>
+  <g fill="none" stroke="#bd5874" stroke-width="4"><path d="M77 131c1-22 1-42-3-60M77 129c-10-16-20-30-35-43M79 127c11-15 24-30 41-42M79 120c1-13 3-27 10-39"/></g>
+  <g fill="#2e7546" stroke="#1e5b36" stroke-width="1.5">
+    <path d="M77 74C48 73 33 53 31 27c25-8 47 9 53 39-1 4-3 7-7 8Z"/>
+    <path d="M43 89C25 86 14 73 14 53c20-2 34 8 39 26-2 5-5 8-10 10Z" fill="#398551"/>
+    <path d="M117 88c16-4 26-18 26-37-18-3-32 8-37 25 2 5 5 9 11 12Z" fill="#2f7b4b"/>
+    <path d="M86 70c3-25 23-43 49-42 2 27-16 48-43 51-2-3-5-6-6-9Z" fill="#347e4f"/>
+    <path d="M88 99c7-19 13-31 25-44 14 4 20 15 16 30-10 13-24 19-41 14Z" fill="#398653"/>
   </g>
-  <path d="M200 145c-39 8-67 38-70 76 36 4 66-14 82-49-4-10-8-19-12-27Z" fill="#4f7f3e"/>
-  <path d="M200 145c39 8 67 38 70 76-36 4-66-14-82-49 4-10 8-19 12-27Z" fill="#5e9149"/>
-  <path d="M200 160c-27 6-47 27-51 55 26 3 48-9 60-34-3-8-6-15-9-21Z" fill="#8db45f"/>
-  <path d="M200 160c27 6 47 27 51 55-26 3-48-9-60-34 3-8 6-15 9-21Z" fill="#6b9c52"/>
-  <path d="M143 217c-27-4-45-21-48-43 22-3 41 5 55 22Z" fill="#4f7f3e"/>
-  <path d="M257 217c27-4 45-21 48-43-22-3-41 5-55 22Z" fill="#5e9149"/>
+  <g fill="none" stroke="#9fd18f" stroke-width="2.2"><path d="M42 39c20 1 32 15 38 36M40 57l15-9M50 67l17-5M25 62c10 0 22 8 27 21M107 42c-14 7-20 20-22 34M120 51l-14 3M116 63l-15 4M104 100c-9 8-13 16-15 25M115 92l-13 1"/></g>
+  <path d="M73 128c7-3 14-3 20 0l-6 12H78Z" fill="#bb5f78"/>
+  <g fill="none" stroke="#9b4a63" stroke-width="1.8"><path d="M76 138c-1 5-4 9-8 12M84 138c2 5 6 8 10 10M80 140v9"/></g>
 </g>
-
 </svg>

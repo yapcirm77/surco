@@ -1,14 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="75.5 96.7 248.9 248.9">
-<g>
-<path d="M200 330c-33-20-52-51-52-91 0-48 20-84 52-105 32 21 52 57 52 105 0 40-19 71-52 91Z" fill="#3f713f"/>
-<path d="M200 330c-24-19-38-47-38-82 0-35 13-64 38-84 25 20 38 49 38 84 0 35-14 63-38 82Z" fill="#4f8649"/>
-<g fill="#6b9f58">
-<path d="M200 175c-19-23-20-45-4-65 18 4 30 25 36 62Z"/>
-<path d="M200 175c19-23 20-45 4-65-18 4-30 25-36 62Z"/>
-<path d="M170 225c-27-13-42-34-43-60 24 1 44 18 58 50Z"/>
-<path d="M230 225c27-13 42-34 43-60-24 1-44 18-58 50Z"/>
-</g>
-<path d="M200 178v143M179 209c14 10 28 14 42 13M217 240c-13 7-27 9-42 6" stroke="#a6c68e" stroke-width="4" fill="none" opacity=".75"/>
-<path d="M200 330c16 3 32 3 48 0" stroke="#5d7a42" stroke-width="8" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <title>Tatsoi</title>
+  <defs><radialGradient id="fondoSurco" cx="50%" cy="35%" r="78%">
+  <stop offset="0" stop-color="#fffdf6"/><stop offset=".68" stop-color="#faf3e3"/><stop offset="1" stop-color="#eee3ca"/>
+</radialGradient></defs>
+  <circle cx="80" cy="80" r="75" fill="url(#fondoSurco)" stroke="#d8ccb0" stroke-width="1.5"/>
+  <g stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="80" cy="135" rx="42" ry="6" fill="#6e5937" opacity=".14"/>
+  <g fill="#e5e9c5" stroke="#89a37c" stroke-width="1.8">
+    <path d="M78 131c-12-15-27-28-42-40 2-8 10-11 18-7 15 8 25 25 28 43Z"/>
+    <path d="M83 130c7-18 20-34 38-42 8-1 13 4 10 12-13 16-27 27-48 34Z" fill="#d5dfb2"/>
+    <path d="M80 129c-7-24-4-46 11-62 2 27 1 45-3 65Z"/>
+  </g>
+  <g fill="#2e7c47" stroke="#1d5a35" stroke-width="1.7">
+    <path d="M76 83C51 82 32 68 25 46c20-11 43-2 54 24 1 7-1 11-3 13Z"/>
+    <path d="M85 82c2-25 22-44 46-47 6 22-8 43-38 53-3-1-6-3-8-6Z" fill="#398b50"/>
+    <path d="M80 80c-6-24 2-45 24-57 10 20 4 43-19 61-2-1-3-2-5-4Z" fill="#45965a"/>
+    <path d="M80 84c20-11 41-9 53 6-12 15-32 14-55 7 0-4 1-9 2-13Z" fill="#3d8d52"/>
+  </g>
+  <g fill="none" stroke="#9cd59a" stroke-width="2"><path d="M78 87c-12-11-25-20-42-29M79 85c1-15 8-30 18-44M91 86c14-13 24-20 34-27M86 91c12-3 24-3 34-2M46 62c12 3 21 9 30 18M81 78c8-10 16-17 26-23"/></g>
+  <g fill="#b6e0ac" opacity=".8"><path d="M60 58c8-1 15 4 22 12-9 1-16-3-22-12Z"/><path d="M100 55c7-3 13-4 20-3-6 5-12 7-20 3Z"/><path d="M103 95c8-2 15-1 22 3-7 3-14 3-22-3Z"/></g>
 </g>
 </svg>

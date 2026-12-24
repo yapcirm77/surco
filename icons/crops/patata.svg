@@ -1,22 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="52.5 72.8 294.2 294.2">
-  <defs>
-    <radialGradient id="bg" cx="50%" cy="38%" r="72%">
-      <stop offset="0" stop-color="#fffdf7"/>
-      <stop offset="1" stop-color="#eee6d4"/>
-    </radialGradient>
-    <linearGradient id="skin" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#d4a574"/>
-      <stop offset="1" stop-color="#a46f45"/>
-    </linearGradient>
-  </defs>
-  <ellipse cx="200" cy="316" rx="124" ry="24" fill="#c9bda6" opacity=".45"/>
-  <g transform="rotate(-12 200 210)">
-    <ellipse cx="200" cy="208" rx="116" ry="86" fill="url(#skin)"/>
-    <ellipse cx="168" cy="184" rx="42" ry="28" fill="#e0b98f" opacity=".42"/>
-    <ellipse cx="238" cy="238" rx="18" ry="13" fill="#8b5a36" opacity=".4"/>
-    <ellipse cx="187" cy="252" rx="10" ry="7" fill="#8b5a36" opacity=".35"/>
-    <ellipse cx="252" cy="184" rx="8" ry="6" fill="#8b5a36" opacity=".3"/>
-    <ellipse cx="148" cy="228" rx="7" ry="6" fill="#8b5a36" opacity=".25"/>
-    <path d="M120 210c22-30 54-46 92-48" fill="none" stroke="#f0d3ad" stroke-width="8" stroke-linecap="round" opacity=".4"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <title>Patata</title>
+  <defs><radialGradient id="fondoSurco" cx="50%" cy="35%" r="78%">
+  <stop offset="0" stop-color="#fffdf6"/><stop offset=".68" stop-color="#faf3e3"/><stop offset="1" stop-color="#eee3ca"/>
+</radialGradient></defs>
+  <circle cx="80" cy="80" r="75" fill="url(#fondoSurco)" stroke="#d8ccb0" stroke-width="1.5"/>
+  <g stroke-linecap="round" stroke-linejoin="round">
+  <defs><radialGradient id="patataG" cx="36%" cy="28%" r="85%"><stop offset="0" stop-color="#e3b36b"/><stop offset=".55" stop-color="#bd8340"/><stop offset="1" stop-color="#85562c"/></radialGradient></defs>
+  <ellipse cx="80" cy="133" rx="48" ry="7" fill="#6e5737" opacity=".16"/>
+  <path d="M34 71c13-17 34-27 57-24 20 2 35 13 39 30 5 18-8 31-28 39-19 7-43 8-60 0-17-8-20-26-8-45Z" fill="url(#patataG)" stroke="#704720" stroke-width="2.3"/>
+  <path d="M44 69c10-10 23-16 36-18-11 8-22 20-28 36-6-4-10-9-8-18Z" fill="#ffe0a1" opacity=".38"/>
+  <g fill="#8a5a2d" opacity=".75"><ellipse cx="60" cy="59" rx="4" ry="2.6" transform="rotate(-20 60 59)"/><ellipse cx="95" cy="58" rx="4" ry="2.6" transform="rotate(22 95 58)"/><ellipse cx="115" cy="82" rx="4" ry="2.8" transform="rotate(35 115 82)"/><ellipse cx="75" cy="104" rx="4.2" ry="2.8" transform="rotate(-8 75 104)"/><ellipse cx="46" cy="90" rx="3.5" ry="2.5"/></g>
+  <g fill="none" stroke="#7f552b" stroke-width="1.5" opacity=".65"><path d="M45 78c8 3 15 2 23-2M85 85c8 4 17 3 26-1M58 112c10 3 19 1 28-3M102 66c3 2 5 4 6 7"/></g>
+  <path d="M110 64c3-4 6-7 9-7 6 1 6 8 2 16-3 5-7 5-11 1Z" fill="#d69a54" opacity=".75"/>
+</g>
 </svg>

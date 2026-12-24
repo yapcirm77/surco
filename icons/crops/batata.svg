@@ -1,17 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="43.4 54.9 300.2 300.2">
-  <defs>
-    <radialGradient id="bg" cx="50%" cy="38%" r="72%">
-      <stop offset="0" stop-color="#fffdf7"/>
-      <stop offset="1" stop-color="#eee6d4"/>
-    </radialGradient>
-  </defs>
-
-<g transform="rotate(-18 200 225)">
-  <ellipse cx="200" cy="225" rx="112" ry="68" fill="#8f5a6a"/>
-  <ellipse cx="170" cy="200" rx="34" ry="20" fill="#b07a86" opacity=".55"/>
-  <path d="M110 225c25-34 60-47 92-45" stroke="#6e4350" stroke-width="5" opacity=".35" fill="none"/>
-  <path d="M290 220c-15 22-38 35-65 38" stroke="#6e4350" stroke-width="5" opacity=".3" fill="none"/>
-  <path d="M200 160c-8-20-4-35 9-45 7 14 5 29-3 45Z" fill="#4f7f3e"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <title>Batata</title>
+  <defs><radialGradient id="fondoSurco" cx="50%" cy="35%" r="78%">
+  <stop offset="0" stop-color="#fffdf6"/><stop offset=".68" stop-color="#faf3e3"/><stop offset="1" stop-color="#eee3ca"/>
+</radialGradient></defs>
+  <circle cx="80" cy="80" r="75" fill="url(#fondoSurco)" stroke="#d8ccb0" stroke-width="1.5"/>
+  <g stroke-linecap="round" stroke-linejoin="round">
+  <defs><radialGradient id="batataG" cx="38%" cy="26%" r="85%"><stop offset="0" stop-color="#e18a78"/><stop offset=".55" stop-color="#b7555e"/><stop offset="1" stop-color="#77394c"/></radialGradient></defs>
+  <ellipse cx="80" cy="132" rx="45" ry="7" fill="#745735" opacity=".16"/>
+  <path d="M35 56c22-24 47-35 75-28 23 6 29 23 19 45-10 23-27 45-51 49-21 3-38-9-43-27-5-13-5-25 0-39Z" fill="url(#batataG)" stroke="#71394b" stroke-width="2.2"/>
+  <path d="M42 64c19-18 37-26 55-25-20 8-36 25-46 51-6-8-9-17-9-26Z" fill="#f0b0a0" opacity=".55"/>
+  <g fill="none" stroke="#6f3446" stroke-width="2" opacity=".65"><path d="M64 48c3 4 3 8 1 11M98 50c0 5-2 8-5 10M115 70c-4 1-8 0-10-3M47 95c5-1 9 1 11 4M102 107c-1-5 1-9 4-11M74 108c3-4 8-5 12-3"/></g>
+  <g fill="#f7c26f"><ellipse cx="56" cy="73" rx="18" ry="12" transform="rotate(-27 56 73)"/></g>
+  <ellipse cx="56" cy="73" rx="12" ry="7" fill="#ffd897" transform="rotate(-27 56 73)"/>
+  <g fill="none" stroke="#d17e2f" stroke-width="1.5"><path d="M45 76c7-7 14-10 22-10M43 81c8-6 17-9 25-8M55 66c2 5 6 9 12 13"/></g>
+  <path d="M45 55c4-12 2-23-4-33M122 92c10 2 19 8 23 17" fill="none" stroke="#8e6d42" stroke-width="2"/>
 </g>
-
 </svg>

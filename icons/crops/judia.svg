@@ -1,21 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="54.6 84.0 268.6 268.6">
-  <defs>
-    <radialGradient id="bg" cx="50%" cy="38%" r="72%">
-      <stop offset="0" stop-color="#fffdf7"/>
-      <stop offset="1" stop-color="#eee6d4"/>
-    </radialGradient>
-  </defs>
-
-<g transform="rotate(-12 200 220)">
-  <g fill="#5e9149">
-    <path d="M120 170c72-18 140-9 172 24 8 8 6 17-4 21-61 25-133 20-177-8-8-5-8-13-2-20 3-5 7-10 11-17Z"/>
-    <path d="M128 205c64-13 124-4 157 24 7 6 5 14-4 17-53 17-116 9-154-13-7-4-8-10-4-16 2-4 3-8 5-12Z"/>
-    <path d="M122 242c56-9 110 1 139 24 7 5 5 12-4 15-47 13-102 4-135-14-7-4-8-10-5-15 2-4 3-7 5-10Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <title>Judía</title>
+  <defs><radialGradient id="fondoSurco" cx="50%" cy="35%" r="78%">
+  <stop offset="0" stop-color="#fffdf6"/><stop offset=".68" stop-color="#faf3e3"/><stop offset="1" stop-color="#eee3ca"/>
+</radialGradient></defs>
+  <circle cx="80" cy="80" r="75" fill="url(#fondoSurco)" stroke="#d8ccb0" stroke-width="1.5"/>
+  <g stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="80" cy="134" rx="43" ry="6" fill="#6f5938" opacity=".13"/>
+  <g fill="#448748" stroke="#28643a" stroke-width="1.6"><path d="M92 35c10-14 23-20 39-14-3 13-15 21-33 19Z"/><path d="M95 40c15 0 28 8 34 22-15 2-27-5-34-22Z" fill="#4f9652"/></g>
+  <g fill="#59a65a" stroke="#347942" stroke-width="2">
+    <path d="M35 105c7-30 30-57 67-73 12-5 23 5 21 18-4 32-32 60-71 70-12 3-19-4-17-15Z"/>
+    <path d="M50 115c10-30 32-54 65-69 10-4 17 4 14 14-8 27-35 49-64 59-10 3-17 2-15-4Z" fill="#78bd67"/>
+    <path d="M28 121c14-14 34-26 61-36 12-4 20 2 17 10-8 19-36 33-63 36-12 1-18-4-15-10Z" fill="#43924f"/>
   </g>
-  <g fill="#8db45f" opacity=".55">
-    <circle cx="174" cy="182" r="9"/><circle cx="210" cy="185" r="8"/><circle cx="246" cy="191" r="7"/><circle cx="190" cy="222" r="7"/><circle cx="230" cy="225" r="6"/>
-  </g>
-  <path d="M114 175c-17-7-27-17-32-30 16-1 28 5 38 18Z" fill="#4f7f3e"/>
+  <g fill="none" stroke="#b2e29a" stroke-width="2.3" opacity=".9"><path d="M47 101c13-22 32-42 61-59M66 104c12-20 28-38 57-52M40 116c16-13 34-23 55-31"/></g>
+  <g fill="none" stroke="#2f7540" stroke-width="4"><path d="M96 42c8-17 13-28 24-34M103 35c6 3 11 7 15 13"/></g>
+  <g fill="#d8efb7"><ellipse cx="80" cy="75" rx="3" ry="5" transform="rotate(30 80 75)"/><ellipse cx="95" cy="73" rx="3" ry="5" transform="rotate(30 95 73)"/><ellipse cx="67" cy="94" rx="3" ry="5" transform="rotate(30 67 94)"/></g>
 </g>
-
 </svg>
