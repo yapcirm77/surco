@@ -109,6 +109,7 @@ export function renderSettings(state, ui) {
         </div>
         <p class="settings-text">${esc(t('settings.about.text1'))}</p>
         <p class="settings-text">${esc(t('settings.about.text2Before'))} <a href="${currentLocale() === 'en' ? 'docs/Surco-User-Manual-EN.pdf' : 'docs/Surco-Manual-Usuario.pdf'}" target="_blank" rel="noopener">${esc(t('settings.about.manual'))}</a>${esc(t('settings.about.text2After'))}</p>
+        <p class="settings-text">${esc(t('settings.about.feedbackHint'))} <a href="https://huertomercadillo.es/soporte/?app=surco&version=${encodeURIComponent(APP_VERSION)}" target="_blank" rel="noopener">${esc(t('settings.about.feedback'))}</a>.</p>
         <p class="settings-text">${esc(t('settings.about.text3'))}</p>
         <p class="settings-text">${esc(t('settings.about.license'))}</p>
         <div class="install-actions">
