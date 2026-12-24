@@ -435,6 +435,9 @@
   <p>La función <code>cropIconContent()</code> de <code>utils.js</code> decide si debe pintar la imagen o el emoji. En diciembre de 2026 se sustituyó toda la colección por 62 ilustraciones vectoriales originales, con un lenguaje común de fondo circular crema, trazos finos y colores de la huerta. Cada icono destaca la parte comestible y sus rasgos diferenciales: bulbos con raíces, frutos con cáliz, vainas abiertas, hojas con nervios y variedades de lechuga con siluetas propias. La misma colección se aplicó a los productos equivalentes de Huerto Mercadillo.</p>
   <p>Los iconos se precachean en el service worker y las pruebas comprueban que cada cultivo tiene un archivo propio, disponible y sin repeticiones.</p>
 
+  <h2>Buzón de la comunidad</h2>
+  <p>La web publica <code>/soporte/</code> con el formulario, la consulta de estado y la política de privacidad; la bandeja privada está en <code>/soporte/bandeja.html</code> y requiere la clave de administración. El backend es el Worker independiente <code>surco-buzon</code>, con almacenamiento en Workers KV, límite de envíos por IP, campo antihoneypot y tiempo mínimo de formulario. Los avisos reciben un identificador aleatorio <code>SB-AAAAMMDD-XXXXXXXX</code>; el estado público solo devuelve tipo, aplicación, estado y fechas, nunca el mensaje, el correo ni la captura. Surco enlaza al formulario desde Ajustes y Huerto Mercadillo desde Ajustes → Ayuda. La especificación operativa está en <code>BUZON-COMUNIDAD.md</code>.</p>
+
   <h2>Despliegue</h2>
   <ul>
     <li><strong>Local:</strong> <code>iniciar.cmd</code> (Windows) o <code>node serve.mjs --open</code>. El servidor sirve la carpeta del proyecto en <code>http://127.0.0.1:4173/</code> y elige otro puerto si está ocupado.</li>

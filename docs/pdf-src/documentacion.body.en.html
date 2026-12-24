@@ -436,6 +436,9 @@
   <p>The function <code>cropIconContent()</code> of <code>utils.js</code> decides whether to paint the image or the emoji. In December 2026 the whole collection was replaced with 62 original vector illustrations sharing a cream circular background, fine strokes and garden colours. Each icon highlights the edible part and its distinctive features: bulbs with roots, fruits with calyx, open pods, veined leaves and lettuce varieties with their own silhouettes. The same collection was applied to the equivalent products in Huerto Mercadillo.</p>
   <p>The icons are pre-cached in the service worker and the tests verify that each crop has its own file, available and without repetitions.</p>
 
+  <h2>Community inbox</h2>
+  <p>The website publishes <code>/soporte/</code> with the form, status lookup and privacy policy; the private inbox is at <code>/soporte/bandeja.html</code> and requires the administration key. The backend is the independent <code>surco-buzon</code> Worker, backed by Workers KV, with a per-IP submission limit, honeypot field and minimum form time. Reports receive a random <code>SB-YYYYMMDD-XXXXXXXX</code> identifier; the public status endpoint only returns type, app, status and dates, never the message, email or screenshot. Surco links to the form from Settings and Huerto Mercadillo from Settings → Help. The operational specification is in <code>BUZON-COMUNIDAD.md</code>.</p>
+
   <h2>Deployment</h2>
   <ul>
     <li><strong>Location:</strong> <code>iniciar.cmd</code> (Windows) or <code>node serve.mjs --open</code>. The server serves the project folder in <code>http://127.0.0.1:4173/</code> and choose another port if it is busy.</li>
