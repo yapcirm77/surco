@@ -1,24 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="84.6 119.6 230.7 230.7">
-  <defs>
-    <radialGradient id="bg" cx="50%" cy="38%" r="72%">
-      <stop offset="0" stop-color="#fffdf7"/>
-      <stop offset="1" stop-color="#eee6d4"/>
-    </radialGradient>
-  </defs>
-
-<g>
-  <path d="M200 132c-45 10-76 50-70 96 6 43 35 72 70 78 35-6 64-35 70-78 6-46-25-86-70-96Z" fill="#5e9149"/>
-  <path d="M200 140c-34 10-57 41-54 79 2 31 23 56 54 64-22-20-34-45-34-73 0-26 12-51 34-70Z" fill="#8db45f" opacity=".55"/>
-  <g fill="#4f7f3e" stroke="#3f6a32" stroke-width="2">
-    <path d="M200 150c-25 8-42 30-45 58 16-12 31-16 45-12Z"/>
-    <path d="M200 150c25 8 42 30 45 58-16-12-31-16-45-12Z"/>
-    <path d="M200 172c-22 14-34 37-32 63 12-12 23-17 32-15Z"/>
-    <path d="M200 172c22 14 34 37 32 63-12-12-23-17-32-15Z"/>
-    <path d="M200 196c-15 16-19 40-12 60 7-10 12-13 12-13Z"/>
-    <path d="M200 196c15 16 19 40 12 60-7-10-12-13-12-13Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <title>Alcachofa</title>
+  <defs><radialGradient id="fondoSurco" cx="50%" cy="35%" r="78%">
+  <stop offset="0" stop-color="#fffdf6"/><stop offset=".68" stop-color="#faf3e3"/><stop offset="1" stop-color="#eee3ca"/>
+</radialGradient></defs>
+  <circle cx="80" cy="80" r="75" fill="url(#fondoSurco)" stroke="#d8ccb0" stroke-width="1.5"/>
+  <g stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="80" cy="136" rx="42" ry="6" fill="#6c5939" opacity=".14"/>
+  <g fill="none" stroke="#6a9b55" stroke-width="5"><path d="M80 131c-3-22-4-44-4-64"/><path d="M58 130c13-25 23-39 37-57M102 130c-12-22-24-41-42-59"/><path d="M40 126c22-7 33-23 43-49M122 125c-18-4-34-17-48-43"/></g>
+  <g fill="#608e4c" stroke="#35592e" stroke-width="1.6">
+    <path d="M80 27c23 0 45 18 46 44-2 24-20 42-46 42S36 95 34 71c1-27 22-44 46-44Z"/>
+    <path d="M80 30c-19 2-34 15-38 31 7-5 15-7 22-6-1-10 5-19 16-25Z" fill="#91bc62"/>
+    <path d="M82 31c17 3 30 14 35 28-7-3-14-4-21-3 0-8-5-17-14-25Z" fill="#a1c972"/>
+    <path d="M115 75c-5 23-18 34-35 38 9-12 13-23 14-38 7-1 14-1 21 0Z" fill="#7ba556"/>
+    <path d="M44 76c3 21 15 32 34 37-7-12-10-25-10-38-8-1-16-1-24 1Z" fill="#7ba556"/>
+    <path d="M78 50c10 3 21 14 25 28-9-5-18-8-26-9-3-7-2-14 1-19Z"/>
+    <path d="M82 51c-10 4-19 13-23 25 9-5 17-8 25-8 2-7 1-13-2-17Z" fill="#86b25c"/>
+    <path d="M72 78c8 7 18 10 30 4-4 15-15 25-29 31-2-14-2-24-1-35Z" fill="#8eb95f"/>
   </g>
-  <path d="M200 304v34" stroke="#3f6a32" stroke-width="12" stroke-linecap="round"/>
-  <path d="M170 320c20 10 40 10 60 0" stroke="#4f7f3e" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <g fill="none" stroke="#b4d286" stroke-width="1.6" opacity=".8"><path d="M51 57c8 0 14 3 18 8M108 55c-6 1-12 4-15 8M66 83c5 5 9 12 11 20M97 79c-3 8-7 15-12 20M78 42v15M59 68c6-4 14-7 20-8"/></g>
+  <path d="M70 129c7-4 15-4 22 0l-5 8H74Z" fill="#4f7c42"/>
 </g>
-
 </svg>

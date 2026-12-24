@@ -1,17 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="112.9 108.4 209.1 209.1">
-  <defs>
-    <radialGradient id="bg" cx="50%" cy="38%" r="72%">
-      <stop offset="0" stop-color="#fffdf7"/>
-      <stop offset="1" stop-color="#eee6d4"/>
-    </radialGradient>
-  </defs>
-
-<g>
-  <path d="M130 220c-16-30 2-58 35-62 9-25 38-35 58-20 23-9 51 3 56 29 31 9 42 43 21 64 7 25-12 48-38 46-15 23-47 24-61 3-25 13-54-2-56-29-12 1-22-9-15-31Z" fill="#c9a46a"/>
-  <path d="M142 218c-8-20 5-39 29-42 7-20 30-27 46-16 18-7 40 2 44 23 24 7 33 32 16 48 5 19-9 35-29 34-12 17-37 18-48 2-20 10-42-2-44-23-8-1-16-8-14-26Z" fill="#d9b87a" opacity=".65"/>
-  <g stroke="#a87f4a" stroke-width="4" opacity=".45" fill="none">
-    <path d="M152 196c10 5 16 15 17 27"/><path d="M212 188c-1 14 4 24 14 31"/><path d="M188 246c8-5 14-12 16-21"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <title>Jengibre</title>
+  <defs><radialGradient id="fondoSurco" cx="50%" cy="35%" r="78%">
+  <stop offset="0" stop-color="#fffdf6"/><stop offset=".68" stop-color="#faf3e3"/><stop offset="1" stop-color="#eee3ca"/>
+</radialGradient></defs>
+  <circle cx="80" cy="80" r="75" fill="url(#fondoSurco)" stroke="#d8ccb0" stroke-width="1.5"/>
+  <g stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="80" cy="135" rx="48" ry="7" fill="#6d5735" opacity=".16"/>
+  <g fill="none" stroke="#4c8e4b" stroke-width="4"><path d="M88 55c8-19 17-31 29-41M90 56c-8-15-18-26-32-31"/></g>
+  <g fill="#559d5a"><path d="M94 48C103 31 117 22 136 24c-2 16-14 27-35 32Z"/><path d="M82 50C67 36 52 29 35 30c5 15 18 24 46 28Z" fill="#438a4c"/></g>
+  <g fill="none" stroke="#a4d8a0" stroke-width="2"><path d="M129 27c-12 5-22 11-32 19M43 33c14 4 25 8 37 15"/></g>
+  <g fill="#dfb77e" stroke="#987046" stroke-width="2.2">
+    <path d="M31 97c-5-12 2-23 14-27 13-4 25 3 32 11 5-14 17-24 31-23 17 0 27 10 26 25 13-2 25 6 27 18 2 14-9 25-25 25-11 0-21-5-31-12-10 8-21 13-34 13-12 0-20-5-25-13-6 0-11-5-15-17Z"/>
   </g>
+  <g fill="#f5d7a8" opacity=".55"><path d="M39 80c9-9 20-10 30-3-6 11-17 16-30 3Z"/><path d="M94 78c11-13 26-16 38-6-10 12-23 15-38 6Z"/><path d="M42 106c7 8 18 11 29 6-7 6-17 7-29-6Z"/></g>
+  <g fill="none" stroke="#a67a4c" stroke-width="1.8" opacity=".8"><path d="M53 79c2 15 7 28 17 39M68 81c1 15 5 26 10 36M102 74c-2 14-6 26-13 38M117 83c-2 9-5 18-11 26M37 94c4 12 11 20 20 22"/></g>
+  <circle cx="122" cy="108" r="14" fill="#f6d165" stroke="#a97832" stroke-width="2.2"/><circle cx="122" cy="108" r="8" fill="#ffe58e"/><g fill="none" stroke="#d5a645" stroke-width="1.4"><path d="M115 109c3 3 6 6 10 8M117 99c5 5 8 12 9 19"/></g>
 </g>
-
 </svg>

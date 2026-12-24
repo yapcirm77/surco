@@ -1,28 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="71.3 89.6 255.5 255.5">
-  <defs>
-    <radialGradient id="bg" cx="50%" cy="38%" r="72%">
-      <stop offset="0" stop-color="#fffdf7"/>
-      <stop offset="1" stop-color="#eee6d4"/>
-    </radialGradient>
-  </defs>
-
-<g>
-  <g fill="#c94f3a">
-    <ellipse cx="160" cy="248" rx="35" ry="45"/><ellipse cx="200" cy="260" rx="38" ry="48"/><ellipse cx="240" cy="248" rx="35" ry="45"/>
-  </g>
-  <g fill="#e07a5f" opacity=".5">
-    <ellipse cx="150" cy="232" rx="11" ry="15"/><ellipse cx="189" cy="243" rx="12" ry="16"/><ellipse cx="230" cy="232" rx="11" ry="15"/>
-  </g>
-  <g stroke="#4f7f3e" stroke-width="6" fill="none" stroke-linecap="round">
-    <path d="M160 208c-9-25-26-42-50-52"/><path d="M160 208c3-28 15-51 35-67"/>
-    <path d="M200 216c-3-28-14-50-32-66"/><path d="M200 216c9-25 27-42 51-50"/>
-    <path d="M240 208c-6-25-20-44-41-56"/><path d="M240 208c5-27 19-48 41-61"/>
-  </g>
-  <g fill="#5e9149">
-    <ellipse cx="110" cy="155" rx="22" ry="12" transform="rotate(-30 110 155)"/>
-    <ellipse cx="200" cy="142" rx="22" ry="12" transform="rotate(5 200 142)"/>
-    <ellipse cx="288" cy="148" rx="22" ry="12" transform="rotate(30 288 148)"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <title>Rábano</title>
+  <defs><radialGradient id="fondoSurco" cx="50%" cy="35%" r="78%">
+  <stop offset="0" stop-color="#fffdf6"/><stop offset=".68" stop-color="#faf3e3"/><stop offset="1" stop-color="#eee3ca"/>
+</radialGradient></defs>
+  <circle cx="80" cy="80" r="75" fill="url(#fondoSurco)" stroke="#d8ccb0" stroke-width="1.5"/>
+  <g stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="80" cy="134" rx="40" ry="6" fill="#6f5937" opacity=".14"/>
+  <g fill="none" stroke="#4c8e49" stroke-width="4"><path d="M79 58C68 40 48 26 23 20M80 58c0-23 8-38 25-50M82 59c15-14 31-23 52-26"/></g>
+  <g fill="#448b4e" stroke="#2c683c" stroke-width="1.5">
+    <path d="M48 37C33 35 25 20 31 7c15 2 25 13 25 28Z"/><path d="M79 48c-16-9-24-24-17-39 15 4 23 19 21 35Z" fill="#4e9956"/>
+    <path d="M101 44c5-14 17-22 32-18-1 14-12 24-29 23Z" fill="#3d8348"/><path d="M127 39c11-6 19-4 27 4-8 10-18 11-29 2Z"/></g>
+  <g fill="none" stroke="#a2d391" stroke-width="2"><path d="M39 17c6 6 10 12 13 19M74 38c0-10 3-18 8-25M108 41c6-8 13-12 21-15M42 29c11 1 21 7 31 17M95 49c12-8 23-13 35-15"/></g>
+  <path d="M80 54c27-4 46 12 47 34 1 21-17 37-47 43-31-7-48-23-47-44 1-22 20-37 47-33Z" fill="#d94464" stroke="#96233d" stroke-width="2.3"/>
+  <path d="M80 53c27-2 44 13 45 35-1 15-11 29-28 37 10-18 12-43 1-66-5-4-11-6-18-6Z" fill="#f77a8e" opacity=".6"/>
+  <g fill="none" stroke="#a32241" stroke-width="1.8" opacity=".7"><path d="M54 74c16 4 37 3 56-1M48 92c20 5 44 4 67-2M54 111c15 3 31 2 49-2"/></g>
+  <path d="M78 127c2 6 3 13 7 21-7 0-11-5-13-14Z" fill="#f2e4cc" stroke="#c2ad90" stroke-width="1.7"/>
+  <path d="M61 64c8-6 18-8 28-4-8 2-14 6-21 13Z" fill="#ffb4bd" opacity=".55"/>
 </g>
-
 </svg>

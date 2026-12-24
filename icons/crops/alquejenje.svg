@@ -1,21 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
-  <defs>
-    <radialGradient id="physalis" cx="36%" cy="30%" r="70%">
-      <stop offset="0" stop-color="#f5a14a"/>
-      <stop offset="1" stop-color="#c86a1e"/>
-    </radialGradient>
-  </defs>
-  <g>
-    <ellipse cx="100" cy="180" rx="56" ry="11" fill="#c9bda6" opacity=".45"/>
-    <path d="M100 36c0 18 0 28 0 38" stroke="#5e8a42" stroke-width="5" fill="none" stroke-linecap="round"/>
-    <path d="M100 58c-28 0-51 23-51 57 0 30 22 54 51 64 29-10 51-34 51-64 0-34-23-57-51-57Z" fill="#d9c08b"/>
-    <path d="M100 47c9 0 17 7 23 19-8 3-15 8-23 15-8-7-15-12-23-15 6-12 14-19 23-19Z" fill="#b7a06c"/>
-    <circle cx="100" cy="119" r="37" fill="url(#physalis)"/>
-    <ellipse cx="86" cy="104" rx="12" ry="8" fill="#ffd19a" opacity=".55"/>
-    <g fill="#b7a06c">
-      <path d="M100 148c-8-9-18-12-30-11 7 11 17 18 30 21Z"/>
-      <path d="M100 148c8-9 18-12 30-11-7 11-17 18-30 21Z"/>
-      <path d="M100 149c-1-13 2-24 10-33 6 12 6 25-10 33Z"/>
-    </g>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <title>Alquejenje</title>
+  <defs><radialGradient id="fondoSurco" cx="50%" cy="35%" r="78%">
+  <stop offset="0" stop-color="#fffdf6"/><stop offset=".68" stop-color="#faf3e3"/><stop offset="1" stop-color="#eee3ca"/>
+</radialGradient></defs>
+  <circle cx="80" cy="80" r="75" fill="url(#fondoSurco)" stroke="#d8ccb0" stroke-width="1.5"/>
+  <g stroke-linecap="round" stroke-linejoin="round">
+  <defs><radialGradient id="frutoAlq" cx="35%" cy="28%" r="75%"><stop offset="0" stop-color="#ffd36b"/><stop offset=".55" stop-color="#f59a2f"/><stop offset="1" stop-color="#d85e19"/></radialGradient></defs>
+  <ellipse cx="80" cy="136" rx="38" ry="6" fill="#725936" opacity=".15"/>
+  <path d="M76 27c2-10 10-17 22-20-2 11-8 18-18 23Z" fill="#5d9347"/>
+  <path d="M77 31c-5-13 0-24 12-31" fill="none" stroke="#497b3c" stroke-width="4"/>
+  <path d="M80 31c21-7 39 3 49 22 11 20 5 44-12 59-17 16-43 18-59 1-18-19-16-45 2-67 5-7 12-12 20-15Z" fill="#e7c987" stroke="#bd9453" stroke-width="2.5"/>
+  <g fill="none" stroke="#c7a365" stroke-width="2" opacity=".95"><path d="M81 33c10 16 13 27 5 51M84 34c19 9 26 22 25 43M76 42c-14 18-17 39-3 58M95 43c13 12 18 26 22 38M57 56c-7 19-7 38 13 57M84 31c4 19 1 38-9 58"/></g>
+  <circle cx="81" cy="92" r="25" fill="url(#frutoAlq)" stroke="#bc571d" stroke-width="1.8"/>
+  <ellipse cx="73" cy="82" rx="8" ry="5" fill="#ffe7a2" opacity=".75" transform="rotate(-32 73 82)"/>
+  <path d="M80 115c-6-5-11-8-17-15 4 12 8 18 17 21 7-4 13-12 16-22-6 8-10 11-16 16Z" fill="#6b9a49"/>
+  <path d="M80 117c1 7 2 11 6 16 3-5 3-9 1-14Z" fill="#49793b"/>
+  <g fill="none" stroke="#f7dca0" stroke-width="1.4"><path d="M51 49c8 7 17 7 23 0M99 40c-7 4-11 10-12 16"/></g>
+</g>
 </svg>

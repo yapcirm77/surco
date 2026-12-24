@@ -1,18 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="40.9 49.7 287.8 287.8">
-  <defs>
-    <radialGradient id="bg" cx="50%" cy="38%" r="72%">
-      <stop offset="0" stop-color="#fffdf7"/>
-      <stop offset="1" stop-color="#eee6d4"/>
-    </radialGradient>
-  </defs>
-
-<g transform="rotate(-30 200 220)">
-  <rect x="176" y="92" width="48" height="232" rx="24" fill="#4f7f3e"/>
-  <rect x="182" y="100" width="15" height="214" rx="8" fill="#8db45f" opacity=".6"/>
-  <g fill="#3f6a32" opacity=".55">
-    <circle cx="208" cy="135" r="4"/><circle cx="206" cy="175" r="4"/><circle cx="210" cy="216" r="4"/><circle cx="206" cy="257" r="4"/><circle cx="208" cy="292" r="4"/>
-  </g>
-  <path d="M200 92c-4-16 0-29 11-37 7 12 5 25-2 37" fill="#3f6a32"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <title>Pepino</title>
+  <defs><radialGradient id="fondoSurco" cx="50%" cy="35%" r="78%">
+  <stop offset="0" stop-color="#fffdf6"/><stop offset=".68" stop-color="#faf3e3"/><stop offset="1" stop-color="#eee3ca"/>
+</radialGradient></defs>
+  <circle cx="80" cy="80" r="75" fill="url(#fondoSurco)" stroke="#d8ccb0" stroke-width="1.5"/>
+  <g stroke-linecap="round" stroke-linejoin="round">
+  <defs><linearGradient id="pepG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5fae62"/><stop offset=".5" stop-color="#2f7d4c"/><stop offset="1" stop-color="#1c5b42"/></linearGradient></defs>
+  <ellipse cx="80" cy="134" rx="44" ry="6" fill="#6f5937" opacity=".15"/>
+  <g fill="#4f8e47" stroke="#2f6a39" stroke-width="1.7"><path d="M106 21c7-10 17-14 28-10-3 11-12 17-25 14Z"/><path d="M110 25c12 0 22 6 29 17-12 4-23-1-32-12Z" fill="#5a9d54"/></g>
+  <path d="M111 30c-14 5-30 18-46 37-14 16-28 34-39 51 6 7 16 4 25-7 20-17 48-39 73-65-1-7-5-13-13-16Z" fill="url(#pepG)" stroke="#184c3b" stroke-width="2.3"/>
+  <g fill="none" stroke="#94d18b" stroke-width="2.2" opacity=".65"><path d="M110 35C91 51 68 70 48 92c-7 8-13 17-17 25M118 40C98 56 77 75 57 98c-5 5-9 11-12 17M60 74c2 3 5 6 9 8M78 57c2 4 6 8 11 9M95 43c3 4 7 8 11 8"/></g>
+  <path d="M84 56c-14 11-28 26-38 42" fill="none" stroke="#c7e8ad" stroke-width="3.5" opacity=".36"/>
+  <g fill="#c9e5a4" opacity=".85"><circle cx="95" cy="44" r="2"/><circle cx="88" cy="50" r="1.7"/><circle cx="102" cy="38" r="1.6"/><circle cx="78" cy="60" r="1.7"/></g>
+  <path d="M28 119c1-8 7-14 15-16 2 6 0 12-6 16 3 1 5 3 5 6-6 1-10-1-14-6Z" fill="#3c8448"/>
 </g>
-
 </svg>

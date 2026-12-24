@@ -1,8 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="113.4 120.4 216.2 216.2">
-<g>
-<path d="M150 325c-3-75 9-134 36-179M185 325c-2-84 6-148 25-193M220 325c2-80 12-142 31-184M255 325c9-63 24-114 45-151" stroke="#4f853b" stroke-width="9" fill="none" stroke-linecap="round"/>
-<path d="M150 325c-3-75 9-134 36-179M185 325c-2-84 6-148 25-193M220 325c2-80 12-142 31-184M255 325c9-63 24-114 45-151" stroke="#75a955" stroke-width="3" fill="none" opacity=".7"/>
-<path d="M143 322h125" stroke="#7f9e57" stroke-width="10" stroke-linecap="round"/>
-<path d="M156 288c18 5 36 5 54 0M190 296c18 4 36 4 54 0" stroke="#a9c88a" stroke-width="4" fill="none" opacity=".7"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <title>Cebollino</title>
+  <defs><radialGradient id="fondoSurco" cx="50%" cy="35%" r="78%">
+  <stop offset="0" stop-color="#fffdf6"/><stop offset=".68" stop-color="#faf3e3"/><stop offset="1" stop-color="#eee3ca"/>
+</radialGradient></defs>
+  <circle cx="80" cy="80" r="75" fill="url(#fondoSurco)" stroke="#d8ccb0" stroke-width="1.5"/>
+  <g stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="80" cy="137" rx="36" ry="5" fill="#6e5937" opacity=".13"/>
+  <g fill="none" stroke="#347a44" stroke-width="9" stroke-linecap="round"><path d="M71 132c-9-26-15-54-23-77"/><path d="M77 132c-4-30-4-63-1-89"/><path d="M82 132c5-29 10-61 19-85"/><path d="M88 132c9-24 16-45 27-62"/><path d="M65 133c-7-18-13-34-19-46"/></g>
+  <g fill="none" stroke="#80c56e" stroke-width="2.4"><path d="M70 128c-9-25-15-52-22-72M77 128c-3-28-3-59 0-84M82 128c4-27 9-58 18-81M88 129c8-22 15-42 26-58"/></g>
+  <g fill="none" stroke="#3d7d45" stroke-width="3"><path d="M79 68c-2-18-2-33 1-49M79 62c-12 2-19 9-23 20M80 59c9 2 17 11 21 24M79 58c-4-2-9-4-14-5M79 54c5 0 10 2 14 5"/></g>
+  <g fill="#a06bb8" stroke="#68427f" stroke-width="1.2"><circle cx="80" cy="20" r="10"/><circle cx="68" cy="31" r="9"/><circle cx="92" cy="31" r="9"/><circle cx="64" cy="47" r="8"/><circle cx="98" cy="47" r="8"/><circle cx="80" cy="36" r="9" fill="#b787ca"/></g>
+  <g fill="#ebcdf3"><circle cx="76" cy="16" r="2.5"/><circle cx="64" cy="28" r="2.2"/><circle cx="94" cy="27" r="2.3"/><circle cx="60" cy="44" r="2"/><circle cx="100" cy="42" r="2"/><circle cx="82" cy="34" r="2.2"/></g>
+  <path d="M67 132c6-4 12-4 18 0l4 8H64Z" fill="#d5c39a"/>
 </g>
 </svg>

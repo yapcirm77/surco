@@ -1,23 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="81.3 78.8 237.4 237.4">
-  <defs>
-    <radialGradient id="bg" cx="50%" cy="38%" r="72%">
-      <stop offset="0" stop-color="#fffdf7"/>
-      <stop offset="1" stop-color="#eee6d4"/>
-    </radialGradient>
-  </defs>
-
-<g>
-  <ellipse cx="200" cy="220" rx="106" ry="82" fill="#8fae88"/>
-  <ellipse cx="200" cy="220" rx="100" ry="76" fill="#c9d98a" opacity=".7"/>
-  <g stroke="#6b9c52" stroke-width="3" opacity=".6" fill="none">
-    <path d="M110 210c28 20 61 28 90 26s62-12 90-30"/>
-    <path d="M112 235c28 15 58 20 88 18s58-10 88-24"/>
-    <path d="M118 185c26 14 54 20 82 19s56-8 82-21"/>
-    <path d="M140 160c20 12 40 18 60 18s40-6 60-18"/>
-    <path d="M140 278c20-10 40-15 60-15s40 5 60 15"/>
-  </g>
-  <path d="M200 140c-8-20-3-36 12-47 8 15 5 32-6 47Z" fill="#4f7f3e"/>
-  <path d="M211 126c12-12 27-18 43-17-3 16-13 27-29 34Z" fill="#5e9149"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <title>Melón</title>
+  <defs><radialGradient id="fondoSurco" cx="50%" cy="35%" r="78%">
+  <stop offset="0" stop-color="#fffdf6"/><stop offset=".68" stop-color="#faf3e3"/><stop offset="1" stop-color="#eee3ca"/>
+</radialGradient></defs>
+  <circle cx="80" cy="80" r="75" fill="url(#fondoSurco)" stroke="#d8ccb0" stroke-width="1.5"/>
+  <g stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="80" cy="134" rx="49" ry="7" fill="#6c5837" opacity=".15"/>
+  <path d="M77 34c-2-12 4-21 17-27 5 7 4 15-1 22-5 0-10 2-16 5Z" fill="#5b8d49" stroke="#35643a" stroke-width="1.8"/>
+  <path d="M80 32c22-4 43 5 54 25 12 22 4 46-15 58-19 13-50 12-69-1-21-15-22-43-8-63 9-13 23-17 38-19Z" fill="#d7bd7c" stroke="#8e7c4a" stroke-width="2.3"/>
+  <g fill="none" stroke="#f2e0a4" stroke-width="3" opacity=".75"><path d="M80 34c-20 22-27 51-16 80M84 34c19 25 25 52 12 82M61 38c-14 17-18 38-13 58M108 46c11 16 13 34 7 52"/></g>
+  <g fill="none" stroke="#a59361" stroke-width="1.6" opacity=".75"><path d="M45 55c10 4 16 8 21 15M37 76c13-3 28 1 43 9M46 101c15-9 32-16 54-18M65 123c12-14 31-28 51-37M93 119c10-8 21-16 35-25M51 43c3 17 9 31 17 45M104 45c-4 16-11 30-20 43M39 63c-1 20 2 37 9 52M125 62c-3 19-9 36-19 51M58 38c2 17 5 34 10 50M110 50c-2 17-5 32-11 47"/></g>
+  <g fill="none" stroke="#e8d699" stroke-width="1.2" opacity=".8"><path d="M52 62c8 10 14 20 18 33M69 43c4 16 8 31 10 48M96 44c-3 16-7 31-12 46M112 59c-6 14-13 27-23 40M43 86c13 4 25 10 35 19M80 98c13-6 26-8 40-7"/></g>
+  <ellipse cx="62" cy="59" rx="13" ry="7" fill="#fff0bd" opacity=".3" transform="rotate(-30 62 59)"/>
 </g>
-
 </svg>

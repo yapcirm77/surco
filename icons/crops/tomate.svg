@@ -1,22 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="71.2 96.2 257.6 257.6">
-  <defs>
-    <radialGradient id="bg" cx="50%" cy="38%" r="72%">
-      <stop offset="0" stop-color="#fffdf7"/>
-      <stop offset="1" stop-color="#eee6d4"/>
-    </radialGradient>
-    <radialGradient id="tomato" cx="38%" cy="32%" r="72%">
-      <stop offset="0" stop-color="#e46f54"/>
-      <stop offset="1" stop-color="#a92f27"/>
-    </radialGradient>
-  </defs>
-  <ellipse cx="200" cy="318" rx="96" ry="22" fill="#c9bda6" opacity=".45"/>
-  <g>
-    <circle cx="200" cy="212" r="102" fill="url(#tomato)"/>
-    <ellipse cx="168" cy="176" rx="28" ry="18" fill="#ffb49b" opacity=".42"/>
-    <path d="M200 138c-8 22-3 41 13 54-2-18 5-34 20-45-13-2-24-5-33-9Z" fill="#4f7f3e"/>
-    <path d="M200 138c-20 13-36 28-45 48 17-8 35-10 53-5-4-15-7-29-8-43Z" fill="#5e9149"/>
-    <path d="M200 138c15 16 27 34 34 56-15-10-31-15-48-14 7-14 12-28 14-42Z" fill="#3f7034"/>
-    <path d="M200 140c-1 15-1 29 0 43" fill="none" stroke="#2f5a29" stroke-width="6" stroke-linecap="round"/>
-    <circle cx="200" cy="180" r="9" fill="#3f7034"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <title>Tomate</title>
+  <defs><radialGradient id="fondoSurco" cx="50%" cy="35%" r="78%">
+  <stop offset="0" stop-color="#fffdf6"/><stop offset=".68" stop-color="#faf3e3"/><stop offset="1" stop-color="#eee3ca"/>
+</radialGradient></defs>
+  <circle cx="80" cy="80" r="75" fill="url(#fondoSurco)" stroke="#d8ccb0" stroke-width="1.5"/>
+  <g stroke-linecap="round" stroke-linejoin="round">
+  <defs><radialGradient id="tomG" cx="35%" cy="25%" r="86%"><stop offset="0" stop-color="#ff7d62"/><stop offset=".48" stop-color="#e54131"/><stop offset="1" stop-color="#a92125"/></radialGradient></defs>
+  <ellipse cx="80" cy="135" rx="48" ry="7" fill="#6d5636" opacity=".15"/>
+  <path d="M80 35c-30 3-51 24-51 53 0 26 21 45 51 45s51-20 51-46c0-29-21-49-51-52Z" fill="url(#tomG)" stroke="#861c22" stroke-width="2.4"/>
+  <g fill="none" stroke="#ac2527" stroke-width="2.1" opacity=".65"><path d="M57 45c-14 22-16 50-4 75M103 45c15 23 16 51 2 75M80 38c-4 27-4 60 1 92"/></g>
+  <path d="M52 68c7-15 18-25 32-29-7 12-17 23-27 35Z" fill="#ffb9a1" opacity=".45"/>
+  <path d="M62 45c9-10 22-16 38-17" fill="none" stroke="#ffc5ae" stroke-width="3.4" opacity=".45"/>
+  <g fill="#3e8445" stroke="#265e34" stroke-width="1.5">
+    <path d="M78 43c-14-2-24-11-24-24 2-4 5-4 9-1 3 5 8 9 15 12Z"/>
+    <path d="M82 43c14-3 23-12 24-25-2-4-5-4-9-1-3 5-8 9-15 13Z" fill="#489553"/>
+    <path d="M80 43c-4-14-3-26 2-36 7 10 7 22 0 37Z" fill="#55a35d"/>
+    <path d="M78 44c-13 4-26 3-39-5 14-2 26-2 41 1Z" fill="#327c42"/>
+    <path d="M85 44c13 1 24 5 32 14-13-1-24-4-36-8Z" fill="#327c42"/>
+    <path d="M80 42c2-8 6-14 12-18-1 8-4 15-11 21Z" fill="#68ad65"/>
   </g>
+  <path d="M81 45c-1-7 0-14 1-22" fill="none" stroke="#2f6b39" stroke-width="5"/>
+</g>
 </svg>
