@@ -1,18 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="83.0 87.5 234.1 234.1">
-  <defs>
-    <radialGradient id="bg" cx="50%" cy="38%" r="72%">
-      <stop offset="0" stop-color="#fffdf7"/>
-      <stop offset="1" stop-color="#eee6d4"/>
-    </radialGradient>
-  </defs>
-
-<g>
-  <path d="M200 145c-44 22-66 66-56 108 8 34 30 53 56 56 26-3 48-22 56-56 10-42-12-86-56-108Z" fill="#f3efe2"/>
-  <path d="M200 150c-5 58-4 108 0 154" stroke="#d9d2c0" stroke-width="4"/>
-  <path d="M172 165c-12 45-9 88 8 124" stroke="#d9d2c0" stroke-width="3" opacity=".7"/>
-  <path d="M228 165c12 45 9 88-8 124" stroke="#d9d2c0" stroke-width="3" opacity=".7"/>
-  <path d="M200 145c-8-20-5-35 8-45 7 14 5 29-3 45" fill="#8fae88"/>
-  <path d="M200 145c20-15 38-20 54-16-8 15-23 25-42 29" fill="#6b9c52"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <title>Ajo</title>
+  <defs><radialGradient id="fondoSurco" cx="50%" cy="35%" r="78%">
+  <stop offset="0" stop-color="#fffdf6"/><stop offset=".68" stop-color="#faf3e3"/><stop offset="1" stop-color="#eee3ca"/>
+</radialGradient></defs>
+  <circle cx="80" cy="80" r="75" fill="url(#fondoSurco)" stroke="#d8ccb0" stroke-width="1.5"/>
+  <g stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="80" cy="132" rx="42" ry="7" fill="#7e6845" opacity=".15"/>
+  <path d="M77 30c-2-11 0-20 3-27 3 8 4 17 2 27Z" fill="#c9b995"/>
+  <path d="M77 32c-5-10-3-20 3-29" fill="none" stroke="#e8dcc3" stroke-width="3"/>
+  <g fill="#f2e7d0" stroke="#cbbba0" stroke-width="2">
+    <path d="M78 35c-24 8-43 31-42 58 1 22 19 35 41 36 26 0 48-14 49-38 1-29-17-49-47-56Z"/>
+  </g>
+  <g fill="none" stroke="#d6c6a8" stroke-width="2.2">
+    <path d="M78 37c-14 26-19 58-9 89M79 37c13 28 18 59 7 91M78 39c-24 16-31 45-25 69M80 38c25 19 31 48 23 72"/>
+    <path d="M44 86c16 8 42 12 72 2M41 101c19 9 50 11 76 0"/>
+  </g>
+  <g fill="#d9b8c4" opacity=".6"><ellipse cx="64" cy="76" rx="8" ry="24" transform="rotate(-21 64 76)"/><ellipse cx="99" cy="85" rx="9" ry="28" transform="rotate(17 99 85)"/></g>
+  <g fill="none" stroke="#c7b793" stroke-width="2"><path d="M58 128c-2 5-5 8-9 10M70 131c-1 4-1 7-2 10M82 132v10M94 130c1 4 2 7 2 10M106 126c3 4 5 7 6 10"/></g>
 </g>
-
 </svg>

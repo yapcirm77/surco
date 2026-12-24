@@ -1,12 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
-  <g>
-    <path d="M100 22c-34 0-57 30-57 72 0 36 17 64 40 78 5 3 12 3 17 0 23-14 40-42 40-78 0-42-23-72-40-72Z" fill="#a9c97b"/>
-    <path d="M100 34c-27 0-45 27-45 62 0 31 15 55 34 66 4 2 8 2 12 0 19-11 34-35 34-66 0-35-18-62-35-62Z" fill="#e7efcf"/>
-    <path d="M100 40c-16 0-29 18-32 45-2 22 3 45 15 62 4 5 9 8 14 11" fill="none" stroke="#fffdf3" stroke-width="7" stroke-linecap="round"/>
-    <path d="M100 40c16 0 29 18 32 45 2 22-3 45-15 62-4 5-9 8-14 11" fill="none" stroke="#fffdf3" stroke-width="7" stroke-linecap="round"/>
-    <path d="M100 44v103" stroke="#fffdf3" stroke-width="6" stroke-linecap="round"/>
-    <path d="M84 55c-9 14-13 30-12 50M116 55c9 14 13 30 12 50" fill="none" stroke="#d8e4b8" stroke-width="4" stroke-linecap="round"/>
-    <path d="M100 22c-16 0-29 8-38 22 11 10 24 15 38 15s27-5 38-15c-9-14-22-22-38-22Z" fill="#7fae54"/>
-    <path d="M100 20c-11 1-22 5-32 13 10 7 21 11 32 11s22-4 32-11c-10-8-21-12-32-13Z" fill="#9bc66d" opacity=".85"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <title>Col china</title>
+  <defs><radialGradient id="fondoSurco" cx="50%" cy="35%" r="78%">
+  <stop offset="0" stop-color="#fffdf6"/><stop offset=".68" stop-color="#faf3e3"/><stop offset="1" stop-color="#eee3ca"/>
+</radialGradient></defs>
+  <circle cx="80" cy="80" r="75" fill="url(#fondoSurco)" stroke="#d8ccb0" stroke-width="1.5"/>
+  <g stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="80" cy="135" rx="43" ry="6" fill="#6d5837" opacity=".14"/>
+  <g fill="#3d8a52" stroke="#27643e" stroke-width="1.6">
+    <path d="M77 125C48 103 35 69 43 35c14-20 34-20 47-3 11 18 14 53 12 93Z" fill="#68a95c"/>
+    <path d="M82 125c24-19 39-49 40-75 0-16-10-28-26-30-14 2-23 15-27 35-5 22-3 48 13 70Z" fill="#7db86a"/>
   </g>
+  <g fill="#eef1c7" stroke="#a8b987" stroke-width="1.5">
+    <path d="M82 125c-14-29-18-57-17-85 4-11 12-18 23-20 3 1 9 1 13 5 10 8 16 21 16 38-2 27-16 48-35 62Z" fill="#f3efd5"/>
+    <path d="M75 122c-15-29-20-55-16-82 4-13 17-22 34-27-6 8-10 18-11 29-5 25-5 52-7 80Z" fill="#fbf7e6"/>
+  </g>
+  <g fill="none" stroke="#c5cc99" stroke-width="2"><path d="M80 122c-6-23-8-49-4-74M82 121c10-19 15-40 15-64M77 118c-9-21-13-44-10-68M88 59l13-1M88 73l14-1M86 88l16-2M81 62l-11-2M81 80l-13-2M82 98l-14-2M86 104l14-3"/></g>
+  <g fill="#b8cf81" opacity=".65"><path d="M49 42c14 2 24 12 29 28-13-4-23-13-29-28Z"/><path d="M116 64c-12 4-19 10-25 20 12-1 20-7 25-20Z"/></g>
+</g>
 </svg>

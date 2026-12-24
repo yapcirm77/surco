@@ -1,18 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="69.5 84.0 261.0 261.0">
-  <defs>
-    <radialGradient id="bg" cx="50%" cy="38%" r="72%">
-      <stop offset="0" stop-color="#fffdf7"/>
-      <stop offset="1" stop-color="#eee6d4"/>
-    </radialGradient>
-  </defs>
-
-<g>
-  <path d="M200 160c-48 12-78 55-70 101 7 40 35 65 70 70 35-5 63-30 70-70 8-46-22-89-70-101Z" fill="#b9d79b"/>
-  <path d="M200 160c-30 20-48 55-46 94 2 33 18 59 46 74-24-22-37-53-37-88 0-31 12-59 37-80Z" fill="#f3efe2" opacity=".55"/>
-  <path d="M200 160c30 20 48 55 46 94-2 33-18 59-46 74 24-22 37-53 37-88 0-31-12-59-37-80Z" fill="#8db45f" opacity=".45"/>
-  <path d="M200 160c-19-17-30-37-31-60 19 3 34 14 44 33" fill="#4f7f3e"/>
-  <path d="M200 160c19-17 30-37 31-60-19 3-34 14-44 33" fill="#5e9149"/>
-  <path d="M200 160c-2-25 4-46 17-62 7 20 4 40-8 62Z" fill="#6b9c52"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <title>Colinabo</title>
+  <defs><radialGradient id="fondoSurco" cx="50%" cy="35%" r="78%">
+  <stop offset="0" stop-color="#fffdf6"/><stop offset=".68" stop-color="#faf3e3"/><stop offset="1" stop-color="#eee3ca"/>
+</radialGradient></defs>
+  <circle cx="80" cy="80" r="75" fill="url(#fondoSurco)" stroke="#d8ccb0" stroke-width="1.5"/>
+  <g stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="80" cy="134" rx="43" ry="6" fill="#6f5838" opacity=".14"/>
+  <g fill="none" stroke="#548d4d" stroke-width="4"><path d="M80 68c-11-22-28-38-49-44M81 68c0-26-1-43-5-58M83 67c14-20 32-33 51-36M84 70c6-19 17-31 33-41"/></g>
+  <g fill="#408348"><path d="M35 30C43 14 59 11 71 19c-1 14-14 21-36 11Z"/><path d="M78 21C88 6 105 7 115 20c-8 12-22 13-37 1Z"/><path d="M118 38c14-4 23 4 26 16-11 8-23 2-26-16Z"/></g>
+  <path d="M78 70c21-8 40-1 47 17 9 23-3 43-28 46-24 4-43-6-46-27-3-16 9-31 27-36Z" fill="#a55c78" stroke="#6b3b55" stroke-width="2.3"/>
+  <path d="M69 80c15-10 34-10 45 0" fill="none" stroke="#d3a3b4" stroke-width="8" opacity=".65"/>
+  <g fill="none" stroke="#7b435d" stroke-width="1.8" opacity=".75"><path d="M67 94c11 7 24 9 41 1M67 108c15 7 30 6 45-2M78 75c6 10 5 25-3 42M95 75c7 15 6 32-1 47"/></g>
+  <path d="M72 128c0 7-1 13-4 19 8 0 14-3 17-11M90 128c1 7 4 13 9 17-2-8-2-14-1-19" fill="#7a974d"/>
+  <g fill="none" stroke="#668044" stroke-width="2"><path d="M82 139c-2 5-6 9-11 11M94 138c2 4 4 8 8 10"/></g>
 </g>
-
 </svg>

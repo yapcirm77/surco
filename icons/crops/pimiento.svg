@@ -1,18 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="84.6 89.5 230.9 230.9">
-  <defs>
-    <radialGradient id="bg" cx="50%" cy="38%" r="72%">
-      <stop offset="0" stop-color="#fffdf7"/>
-      <stop offset="1" stop-color="#eee6d4"/>
-    </radialGradient>
-  </defs>
-
-<g>
-  <path d="M200 148c-42-18-82 14-78 74 3 46 37 82 78 86 41-4 75-40 78-86 4-60-36-92-78-74Z" fill="#c94f38"/>
-  <path d="M160 170c-18 28-18 72-2 104 11 20 26 31 42 34-34-4-62-34-66-74-3-28 7-51 26-64Z" fill="#e07a5f" opacity=".55"/>
-  <path d="M240 170c18 28 18 72 2 104-11 20-26 31-42 34 34-4 62-34 66-74 3-28-7-51-26-64Z" fill="#9f3528" opacity=".45"/>
-  <path d="M200 148c0-16 4-29 12-40" stroke="#3f6a32" stroke-width="9" stroke-linecap="round"/>
-  <path d="M212 116c10-10 22-15 36-14-2 14-11 24-26 29" fill="#5e9149"/>
-  <path d="M190 154c-9-14-20-22-35-24 2 14 10 25 24 31" fill="#4f7f3e"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <title>Pimiento</title>
+  <defs><radialGradient id="fondoSurco" cx="50%" cy="35%" r="78%">
+  <stop offset="0" stop-color="#fffdf6"/><stop offset=".68" stop-color="#faf3e3"/><stop offset="1" stop-color="#eee3ca"/>
+</radialGradient></defs>
+  <circle cx="80" cy="80" r="75" fill="url(#fondoSurco)" stroke="#d8ccb0" stroke-width="1.5"/>
+  <g stroke-linecap="round" stroke-linejoin="round">
+  <defs><radialGradient id="pimG" cx="34%" cy="27%" r="84%"><stop offset="0" stop-color="#ff7860"/><stop offset=".45" stop-color="#d9362f"/><stop offset="1" stop-color="#971f25"/></radialGradient></defs>
+  <ellipse cx="80" cy="134" rx="47" ry="7" fill="#6d5837" opacity=".15"/>
+  <path d="M78 38c-3-12 3-21 16-28 8 5 9 14 4 23-4 4-10 6-20 5Z" fill="#4b8c4b" stroke="#2e653b" stroke-width="1.8"/>
+  <path d="M80 40C65 34 47 43 41 60c-7 18-4 43 5 57 7 11 20 13 29 2 3-5 4-9 5-16 2 8 6 15 12 19 12 8 29 0 35-15 7-18 6-41-3-54-9-13-25-18-44-13Z" fill="url(#pimG)" stroke="#7f1e24" stroke-width="2.3"/>
+  <g fill="none" stroke="#aa2729" stroke-width="2.2" opacity=".78"><path d="M56 48c-13 22-13 49-3 69M80 41c-8 23-10 51-4 77M105 46c14 21 14 44 4 63M41 76c-2 13 1 26 10 37"/></g>
+  <g fill="#ffb49e" opacity=".46"><path d="M53 64c5-11 13-19 25-23-2 12-8 21-17 28Z"/><path d="M101 52c8 3 14 8 19 17-8 1-15-2-21-9Z"/></g>
+  <path d="M80 42c-9 6-17 15-22 26 1-13 4-24 8-31-3-3-4-7 0-8 5-1 9 1 14 6 5-2 10-1 14 3-3 4-8 5-14 4Z" fill="#3e7c45" stroke="#285e38" stroke-width="1.5"/>
 </g>
-
 </svg>

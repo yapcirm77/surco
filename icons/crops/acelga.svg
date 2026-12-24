@@ -1,22 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="75.7 100.7 248.6 248.6">
-  <defs>
-    <radialGradient id="bg" cx="50%" cy="38%" r="72%">
-      <stop offset="0" stop-color="#fffdf7"/>
-      <stop offset="1" stop-color="#eee6d4"/>
-    </radialGradient>
-  </defs>
-
-<g>
-  <g stroke="#3f6a32" stroke-width="8" stroke-linecap="round" fill="none">
-    <path d="M200 305c-5-60-2-108 5-154"/><path d="M200 275c-34-20-54-48-57-82"/><path d="M200 255c34-20 54-48 57-82"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <title>Acelga</title>
+  <defs><radialGradient id="fondoSurco" cx="50%" cy="35%" r="78%">
+  <stop offset="0" stop-color="#fffdf6"/><stop offset=".68" stop-color="#faf3e3"/><stop offset="1" stop-color="#eee3ca"/>
+</radialGradient></defs>
+  <circle cx="80" cy="80" r="75" fill="url(#fondoSurco)" stroke="#d8ccb0" stroke-width="1.5"/>
+  <g stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="80" cy="135" rx="42" ry="6" fill="#7a603b" opacity=".15"/>
+  <g fill="none" stroke="#c94155" stroke-width="7">
+    <path d="M80 132C73 110 65 91 50 70"/><path d="M82 132C83 105 89 79 104 55"/><path d="M80 130C79 109 79 89 80 62"/>
   </g>
-  <path d="M200 145c-42 8-70 39-72 79 39 4 70-15 86-52-5-10-9-19-14-27Z" fill="#4f7f3e"/>
-  <path d="M200 145c42 8 70 39 72 79-39 4-70-15-86-52 5-10 9-19 14-27Z" fill="#5e9149"/>
-  <path d="M200 160c-28 7-48 29-52 58 27 3 49-10 62-36-4-8-7-15-10-22Z" fill="#8db45f"/>
-  <path d="M200 160c28 7 48 29 52 58-27 3-49-10-62-36 4-8 7-15 10-22Z" fill="#6b9c52"/>
-  <path d="M138 218c-28-4-46-22-49-45 23-3 42 6 56 24Z" fill="#4f7f3e"/>
-  <path d="M262 218c28-4 46-22 49-45-23-3-42 6-56 24Z" fill="#5e9149"/>
-  <path d="M200 170v120" stroke="#dbe6d2" stroke-width="4" opacity=".55"/>
+  <g fill="#2f7044">
+    <path d="M52 76C24 73 16 48 32 31c22 1 37 18 40 39-7 7-13 8-20 6Z"/>
+    <path d="M108 61C105 37 124 17 145 24c7 21-4 43-30 52-4-5-6-10-7-15Z"/>
+    <path d="M80 68C53 57 52 25 70 12c23 12 29 34 22 54-4 2-8 3-12 2Z"/>
+  </g>
+  <g fill="none" stroke="#9ed56e" stroke-width="2.6" opacity=".95">
+    <path d="M54 80C46 64 36 46 32 33M55 74l-14-6M46 57l-11-1M107 65c1-17 12-32 32-40M107 67l8-17M117 47l13-7M82 70c-4-20-2-38 2-55M74 49l-7-13M82 42l8-15"/>
+  </g>
+  <g fill="none" stroke="#f2a0a6" stroke-width="2.3" opacity=".9"><path d="M52 79c-8-17-13-32-17-47M106 68c4-16 15-31 33-43M82 69c0-20 0-38 1-54"/></g>
 </g>
-
 </svg>

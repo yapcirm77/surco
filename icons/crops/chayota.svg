@@ -1,11 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="70.1 84.1 259.8 259.8">
-<g>
-<path d="M200 330c-53-8-85-42-80-91 4-38 32-66 80-84 48 18 76 46 80 84 5 49-27 83-80 91Z" fill="#9bbb6a"/>
-<path d="M200 330c-31-5-51-25-55-56 16 14 34 21 55 21s39-7 55-21c-4 31-24 51-55 56Z" fill="#7fa24f"/>
-<path d="M186 160c-13-18-28-29-46-32 5 24 19 41 40 49Z" fill="#5c8842"/>
-<path d="M200 155c0-25 7-44 22-57 9 20 6 42-10 62Z" fill="#6f9b50"/>
-<path d="M214 160c17-17 36-23 55-17-9 20-25 32-48 35Z" fill="#4e7b39"/>
-<path d="M156 241c26 14 55 20 88 17" stroke="#c8dc9f" stroke-width="6" fill="none" opacity=".65"/>
-<path d="M200 218v103" stroke="#7c9d4d" stroke-width="5" fill="none"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <title>Chayota</title>
+  <defs><radialGradient id="fondoSurco" cx="50%" cy="35%" r="78%">
+  <stop offset="0" stop-color="#fffdf6"/><stop offset=".68" stop-color="#faf3e3"/><stop offset="1" stop-color="#eee3ca"/>
+</radialGradient></defs>
+  <circle cx="80" cy="80" r="75" fill="url(#fondoSurco)" stroke="#d8ccb0" stroke-width="1.5"/>
+  <g stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="80" cy="135" rx="41" ry="6" fill="#6d5736" opacity=".14"/>
+  <g fill="#4c8d46"><path d="M87 30c10-14 26-18 39-8-6 15-20 22-36 19Z"/><path d="M89 34c16 1 31 11 37 28-16 3-29-5-36-20Z" fill="#3e7d41"/><path d="M73 28c-10-11-24-12-34-2 7 11 18 15 31 10Z"/></g>
+  <g fill="none" stroke="#488b45" stroke-width="4"><path d="M80 44c0-11 2-19 8-26M82 50c-5-14-12-25-23-33"/></g>
+  <path d="M89 40c11 6 19 20 18 36-1 17-6 29-15 39-9 11-21 14-31 7-14-9-18-26-13-44 5-19 17-36 29-42 4-2 8-1 12 4Z" fill="#8fbd5e" stroke="#4d7c3e" stroke-width="2.2"/>
+  <path d="M86 42c-3 27-9 54-21 80" fill="none" stroke="#4f823f" stroke-width="3.5" opacity=".85"/>
+  <path d="M78 50c-17 19-22 48-8 66 6 6 13 5 21-1-10-3-15-11-16-23-1-14 1-27 3-42Z" fill="#bee391" opacity=".72"/>
+  <path d="M92 50c8 7 12 20 10 34-2 14-7 26-15 34 11-2 18-9 23-21 6-17 2-38-18-47Z" fill="#6da14e" opacity=".7"/>
+  <g fill="none" stroke="#d5efb0" stroke-width="2" opacity=".75"><path d="M71 66c5 2 9 6 12 12M66 84c4 4 8 8 11 15M63 103c3 4 6 8 8 14M97 65c6 2 10 7 13 14"/></g>
 </g>
 </svg>

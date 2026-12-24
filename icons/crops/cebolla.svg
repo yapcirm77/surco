@@ -1,20 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="57.5 51.8 284.5 284.5">
-  <defs>
-    <radialGradient id="bg" cx="50%" cy="38%" r="72%">
-      <stop offset="0" stop-color="#fffdf7"/>
-      <stop offset="1" stop-color="#eee6d4"/>
-    </radialGradient>
-  </defs>
-
-<g>
-  <path d="M200 128c-37 30-58 86-48 135 7 34 25 54 48 58 23-4 41-24 48-58 10-49-11-105-48-135Z" fill="#d7a35d"/>
-  <path d="M200 138c-24 30-38 75-32 116 4 26 16 43 32 49-19-2-34-20-40-48-8-45 8-91 40-117Z" fill="#f0c98f" opacity=".65"/>
-  <path d="M200 133c2 75 0 130-2 180" stroke="#b77d3f" stroke-width="4" opacity=".45"/>
-  <path d="M180 155c-9 57-7 103 7 145" stroke="#b77d3f" stroke-width="3" opacity=".35"/>
-  <path d="M220 155c9 57 7 103-7 145" stroke="#b77d3f" stroke-width="3" opacity=".35"/>
-  <path d="M200 130c-9-26-7-47 5-63 10 12 14 30 9 55" fill="#5e9149"/>
-  <path d="M200 130c14-20 30-31 48-32-5 18-19 32-39 40" fill="#4f7f3e"/>
-  <path d="M198 130c-16-18-32-27-49-27 5 17 20 30 40 36" fill="#6b9c52"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <title>Cebolla</title>
+  <defs><radialGradient id="fondoSurco" cx="50%" cy="35%" r="78%">
+  <stop offset="0" stop-color="#fffdf6"/><stop offset=".68" stop-color="#faf3e3"/><stop offset="1" stop-color="#eee3ca"/>
+</radialGradient></defs>
+  <circle cx="80" cy="80" r="75" fill="url(#fondoSurco)" stroke="#d8ccb0" stroke-width="1.5"/>
+  <g stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="80" cy="135" rx="45" ry="7" fill="#715b38" opacity=".15"/>
+  <path d="M77 35c-3-13 0-23 11-31 4 11 3 18-5 27Z" fill="#b78a4f"/>
+  <path d="M84 32c8-9 15-12 24-14-4 10-8 15-17 20Z" fill="#c9a261"/>
+  <path d="M79 35c27 2 47 25 45 55-2 26-20 42-45 42-26 0-44-17-45-43-1-30 18-52 45-54Z" fill="#e3b669" stroke="#a67438" stroke-width="2.4"/>
+  <g fill="none" stroke="#bb8a4e" stroke-width="2" opacity=".75"><path d="M79 37c-15 20-20 55-10 92M81 37c15 25 19 58 7 94M81 38c-24 17-33 50-25 78M79 38c23 20 31 48 23 79M78 39c-5 30-4 60 2 88"/></g>
+  <g fill="none" stroke="#f8e1ad" stroke-width="3" opacity=".6"><path d="M63 55c-9 19-10 40-3 55M98 55c8 16 9 36 2 52"/></g>
+  <g fill="none" stroke="#b28a58" stroke-width="2"><path d="M74 129c-2 5-6 8-11 10M82 131v9M91 129c2 5 5 8 9 10"/></g>
 </g>
-
 </svg>

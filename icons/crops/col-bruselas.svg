@@ -1,22 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
-  <g>
-    <path d="M100 34v142" stroke="#7ea354" stroke-width="9" stroke-linecap="round"/>
-    <path d="M100 44c-16-12-30-10-40 4 14 15 29 15 40 2Z" fill="#6f9b4a"/>
-    <path d="M100 44c16-12 30-10 40 4-14 15-29 15-40 2Z" fill="#5e8a3e"/>
-    <g fill="#5f9147">
-      <circle cx="72" cy="76" r="21"/><circle cx="128" cy="76" r="21"/>
-      <circle cx="68" cy="112" r="23"/><circle cx="132" cy="112" r="23"/>
-      <circle cx="72" cy="150" r="21"/><circle cx="128" cy="150" r="21"/>
-    </g>
-    <g fill="#7cae5b">
-      <circle cx="72" cy="73" r="14"/><circle cx="128" cy="73" r="14"/>
-      <circle cx="68" cy="109" r="16"/><circle cx="132" cy="109" r="16"/>
-      <circle cx="72" cy="147" r="14"/><circle cx="128" cy="147" r="14"/>
-    </g>
-    <g fill="#a8cf83" opacity=".8">
-      <circle cx="68" cy="68" r="6"/><circle cx="124" cy="68" r="6"/>
-      <circle cx="62" cy="104" r="7"/><circle cx="126" cy="104" r="7"/>
-      <circle cx="68" cy="142" r="6"/><circle cx="124" cy="142" r="6"/>
-    </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <title>Coles de Bruselas</title>
+  <defs><radialGradient id="fondoSurco" cx="50%" cy="35%" r="78%">
+  <stop offset="0" stop-color="#fffdf6"/><stop offset=".68" stop-color="#faf3e3"/><stop offset="1" stop-color="#eee3ca"/>
+</radialGradient></defs>
+  <circle cx="80" cy="80" r="75" fill="url(#fondoSurco)" stroke="#d8ccb0" stroke-width="1.5"/>
+  <g stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="80" cy="136" rx="42" ry="6" fill="#6c5736" opacity=".15"/>
+  <path d="M78 135c0-27 1-57 5-92 6-3 12 0 14 6-4 28-4 58-3 86Z" fill="#90b767" stroke="#4d7c42" stroke-width="2"/>
+  <g fill="#4e934f" stroke="#2e6539" stroke-width="1.6">
+    <circle cx="59" cy="46" r="17"/><circle cx="101" cy="48" r="17" fill="#3f8548"/><circle cx="50" cy="75" r="18"/><circle cx="108" cy="78" r="18" fill="#3f8548"/>
+    <circle cx="65" cy="101" r="18"/><circle cx="98" cy="105" r="18" fill="#3b7f45"/><circle cx="80" cy="122" r="17"/>
   </g>
+  <g fill="none" stroke="#9bd486" stroke-width="1.9" opacity=".8"><path d="M49 39c5 3 8 8 9 15M93 40c6 2 10 8 11 14M39 70c7 3 11 8 12 15M98 71c8 1 14 6 18 12M55 95c6 3 10 8 11 14M88 99c7 2 12 7 15 12M70 117c4 2 7 5 8 10"/></g>
+  <g fill="#b3d68f" opacity=".55"><path d="M55 35c5 0 10 3 13 7-5 2-10 1-14-3Z"/><path d="M45 64c6 1 10 3 14 8-5 2-10 0-14-4Z"/><path d="M62 92c4 1 9 4 12 8-5 1-10 0-13-4Z"/></g>
+  <g fill="#6ba85d"><path d="M36 123c18-9 31-12 44-13 20 0 38 4 48 13-12 10-27 15-46 15-20 0-35-5-46-15Z"/></g>
+</g>
 </svg>

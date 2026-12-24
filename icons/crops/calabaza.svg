@@ -1,20 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="79.0 79.5 241.9 241.9">
-  <defs>
-    <radialGradient id="bg" cx="50%" cy="38%" r="72%">
-      <stop offset="0" stop-color="#fffdf7"/>
-      <stop offset="1" stop-color="#eee6d4"/>
-    </radialGradient>
-  </defs>
-
-<g>
-  <ellipse cx="200" cy="225" rx="108" ry="78" fill="#d9782d"/>
-  <ellipse cx="200" cy="225" rx="78" ry="78" fill="#e88b3d"/>
-  <ellipse cx="200" cy="225" rx="44" ry="78" fill="#f0a24f"/>
-  <path d="M200 147c-9-20-7-36 4-49 11 10 15 25 11 44" fill="#4f7f3e"/>
-  <path d="M200 148c15-15 31-22 48-20-4 16-17 28-36 34" fill="#5e9149"/>
-  <g stroke="#b85b22" stroke-width="4" opacity=".35" fill="none">
-    <path d="M138 176c-14 34-12 68 5 95"/><path d="M170 156c-10 40-8 82 7 117"/><path d="M230 156c10 40 8 82-7 117"/><path d="M262 176c14 34 12 68-5 95"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <title>Calabaza</title>
+  <defs><radialGradient id="fondoSurco" cx="50%" cy="35%" r="78%">
+  <stop offset="0" stop-color="#fffdf6"/><stop offset=".68" stop-color="#faf3e3"/><stop offset="1" stop-color="#eee3ca"/>
+</radialGradient></defs>
+  <circle cx="80" cy="80" r="75" fill="url(#fondoSurco)" stroke="#d8ccb0" stroke-width="1.5"/>
+  <g stroke-linecap="round" stroke-linejoin="round">
+  <defs><radialGradient id="pumpG" cx="38%" cy="28%" r="84%"><stop offset="0" stop-color="#ffbd5b"/><stop offset=".48" stop-color="#ed7a25"/><stop offset="1" stop-color="#b94716"/></radialGradient></defs>
+  <ellipse cx="80" cy="135" rx="48" ry="8" fill="#6a5433" opacity=".16"/>
+  <path d="M76 30c-3-11 2-19 12-25 4 5 5 10 4 15-5 1-10 5-12 14Z" fill="#638b45" stroke="#3f6537" stroke-width="1.8"/>
+  <path d="M80 34c26-3 48 12 51 41 4 29-15 52-49 56-35-2-57-23-53-54 3-28 23-43 51-43Z" fill="url(#pumpG)" stroke="#a84518" stroke-width="2.2"/>
+  <g fill="none" stroke="#b94a17" stroke-width="2.2" opacity=".75"><path d="M54 39c-14 27-11 63 12 87M106 40c15 25 11 61-8 86M41 57c-6 21 1 42 16 58M121 58c8 21 1 42-14 58M80 35c-12 24-12 62 0 93"/></g>
+  <g fill="none" stroke="#ffd084" stroke-width="2.5" opacity=".5"><path d="M62 51c-9 20-7 43 3 58M97 51c9 20 7 40-1 56"/></g>
+  <ellipse cx="69" cy="72" rx="13" ry="8" fill="#ffe4a8" opacity=".26" transform="rotate(-40 69 72)"/>
 </g>
-
 </svg>

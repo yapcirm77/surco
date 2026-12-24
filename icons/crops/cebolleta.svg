@@ -1,10 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="84.3 79.8 264.3 264.3">
-<g>
-<path d="M200 330c-37-5-60-28-60-58 0-23 13-40 34-50 10-5 25-8 39-6 34 4 55 24 55 52 0 32-27 57-68 62Z" fill="#f3ead9"/>
-<path d="M200 330c-26-4-45-20-49-43 15 8 32 12 50 12s35-4 50-12c-4 23-23 39-51 43Z" fill="#b9a9b8"/>
-<path d="M175 235c-11-35-10-63 3-85M200 232c0-40 2-70 8-91M225 236c12-34 20-60 24-78" stroke="#5c8b42" stroke-width="12" fill="none" stroke-linecap="round"/>
-<path d="M178 151c-17-14-23-29-18-44 18 2 30 15 36 38Z" fill="#6f9b50"/>
-<path d="M207 142c-2-21 5-37 20-48 9 18 7 36-7 54Z" fill="#4f7b3a"/>
-<path d="M249 159c13-19 28-27 44-23-3 19-16 32-37 39Z" fill="#5d8a44"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <title>Cebolleta</title>
+  <defs><radialGradient id="fondoSurco" cx="50%" cy="35%" r="78%">
+  <stop offset="0" stop-color="#fffdf6"/><stop offset=".68" stop-color="#faf3e3"/><stop offset="1" stop-color="#eee3ca"/>
+</radialGradient></defs>
+  <circle cx="80" cy="80" r="75" fill="url(#fondoSurco)" stroke="#d8ccb0" stroke-width="1.5"/>
+  <g stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="80" cy="136" rx="39" ry="6" fill="#6f5a38" opacity=".13"/>
+  <g fill="none" stroke="#3f8a49" stroke-width="10" stroke-linecap="round"><path d="M77 87C64 63 50 44 29 30"/><path d="M82 87c4-28 4-50 8-74"/><path d="M87 89c16-18 29-33 43-45"/></g>
+  <g fill="none" stroke="#8fca70" stroke-width="3"><path d="M77 88C63 63 48 45 31 32M82 85c3-26 3-47 8-71M87 87c16-16 29-31 42-43"/></g>
+  <path d="M69 86c3-10 10-14 19-11 12 0 21 7 21 20 0 16-10 28-24 39-16-10-26-25-23-42 1-3 4-5 7-6Z" fill="#f5eedb" stroke="#bcb58e" stroke-width="2"/>
+  <g fill="none" stroke="#d3c9a5" stroke-width="1.7"><path d="M82 80c-6 17-4 32 1 43M88 80c4 15 4 29-1 43M75 85c-3 12-1 23 3 32M95 87c1 11-1 22-6 31"/></g>
+  <path d="M74 118c8 7 17 7 25-1-1 14-6 22-13 29-8-7-11-15-12-28Z" fill="#e9dfc5" stroke="#bcb58e" stroke-width="1.8"/>
+  <g fill="none" stroke="#b5a47b" stroke-width="1.8"><path d="M77 141c1 4 3 7 7 9M86 141c-1 4-3 7-5 9M82 143l-2 8M75 139c-3 3-6 5-10 6M91 139c3 3 7 5 12 5"/></g>
+  <g fill="#4f9d55" opacity=".6"><path d="M31 31c11 10 22 25 32 43-8-9-22-26-32-43Z"/></g>
 </g>
 </svg>

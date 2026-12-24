@@ -1,23 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="105.6 143.1 165.8 165.8">
-  <defs>
-    <radialGradient id="bg" cx="50%" cy="38%" r="72%">
-      <stop offset="0" stop-color="#fffdf7"/>
-      <stop offset="1" stop-color="#eee6d4"/>
-    </radialGradient>
-    <linearGradient id="leafA" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#a64b5a"/>
-      <stop offset="1" stop-color="#6e2d3c"/>
-    </linearGradient>
-    <linearGradient id="leafB" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#c76c77"/>
-      <stop offset="1" stop-color="#8b3d49"/>
-    </linearGradient>
-  </defs>
-  <g>
-    <path d="M200 300c-48-8-83-39-83-82 0-26 15-47 38-55 8 31 26 56 52 68-19-22-30-49-29-79 48 6 82 42 82 85 0 33-25 58-60 63Z" fill="url(#leafA)"/>
-    <path d="M201 296c-37-10-61-37-63-70 0-19 10-35 26-43 5 26 18 48 38 61-15-21-22-44-20-68 32 8 54 35 54 68 0 22-15 42-35 52Z" fill="url(#leafB)"/>
-    <path d="M199 292c-22-13-34-33-32-55 1-14 9-26 20-32 2 18 9 34 21 46-9-18-11-35-7-51 18 10 28 27 27 47-1 17-12 33-29 45Z" fill="#e4b3b3" opacity=".75"/>
-    <path d="M200 297c-2-35 4-66 20-92" fill="none" stroke="#5b2833" stroke-width="5" stroke-linecap="round" opacity=".55"/>
-    <path d="M204 255c13-10 27-14 43-11" fill="none" stroke="#5b2833" stroke-width="4" stroke-linecap="round" opacity=".45"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <title>Achicoria</title>
+  <defs><radialGradient id="fondoSurco" cx="50%" cy="35%" r="78%">
+  <stop offset="0" stop-color="#fffdf6"/><stop offset=".68" stop-color="#faf3e3"/><stop offset="1" stop-color="#eee3ca"/>
+</radialGradient></defs>
+  <circle cx="80" cy="80" r="75" fill="url(#fondoSurco)" stroke="#d8ccb0" stroke-width="1.5"/>
+  <g stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="80" cy="136" rx="40" ry="6" fill="#6d5b38" opacity=".14"/>
+  <g fill="#2f7048">
+    <path d="M78 127C44 124 29 97 34 69c13-16 32-11 44 8 13-23 37-27 51-10 7 30-9 58-51 60Z"/>
+    <path d="M78 126C51 110 48 81 60 47c8-12 23-19 39-27 5 30 2 67-21 106Z"/>
+    <path d="M79 126C101 108 115 78 113 45c-8-7-19-6-28 7-13 20-16 44-6 74Z"/>
   </g>
+  <g fill="none" stroke="#b8dfa1" stroke-width="3"><path d="M78 126C61 105 58 80 71 48M86 122c18-23 24-52 18-79M79 124c-10-20-11-38-5-55"/></g>
+  <g fill="none" stroke="#8ec779" stroke-width="2.2" opacity=".9"><path d="M42 84l18 2-12-11M46 103l20-2-10 15M110 92l-18-2 13-10M112 111l-17-2 8 12M69 83l12-2-5 12M58 67l13 3-7 10"/></g>
+  <path d="M34 57c4-16 13-27 24-36" fill="none" stroke="#cbd99a" stroke-width="3"/>
+</g>
 </svg>

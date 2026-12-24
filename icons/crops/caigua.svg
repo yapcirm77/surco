@@ -1,9 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="85.3 27.7 303.7 303.7">
-<g>
-<path d="M250 88c42 22 62 70 50 126-10 46-43 82-86 98-18 7-33 2-40-11-8-16 0-29 15-39 46-31 61-62 54-102-5-28-10-53 7-72Z" fill="#a8c67a"/>
-<path d="M260 111c27 29 32 70 18 110-12 34-39 62-72 77" stroke="#d1e3aa" stroke-width="7" fill="none" opacity=".75"/>
-<path d="M235 255c17 11 32 8 42-6-5-16-20-23-37-16-7 3-9 10-5 22Z" fill="#f1e8c8"/>
-<g fill="#6e8e49"><circle cx="248" cy="258" r="4"/><circle cx="259" cy="249" r="4"/><circle cx="264" cy="262" r="4"/></g>
-<path d="M250 88c-8-18-1-33 16-44 15 9 22 24 17 43Z" fill="#5e8842"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <title>Caigua</title>
+  <defs><radialGradient id="fondoSurco" cx="50%" cy="35%" r="78%">
+  <stop offset="0" stop-color="#fffdf6"/><stop offset=".68" stop-color="#faf3e3"/><stop offset="1" stop-color="#eee3ca"/>
+</radialGradient></defs>
+  <circle cx="80" cy="80" r="75" fill="url(#fondoSurco)" stroke="#d8ccb0" stroke-width="1.5"/>
+  <g stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="80" cy="134" rx="38" ry="6" fill="#705a37" opacity=".14"/>
+  <path d="M112 22c-14 8-24 20-36 34" fill="none" stroke="#4f8843" stroke-width="4"/>
+  <g fill="#4a8943"><path d="M102 37c10-16 25-21 38-12-5 15-18 22-36 20Z"/><path d="M107 36c10 7 20 17 28 30-15 2-27-7-31-24Z"/></g>
+  <path d="M112 27c-6 24-18 51-31 70-10 15-25 22-37 17-9-4-11-16-4-29 12-22 39-49 72-58Z" fill="#8bc35e" stroke="#41783e" stroke-width="2.2"/>
+  <path d="M108 35c-12 15-39 40-51 57-8 11-11 19-8 24 3-7 12-16 22-27 19-19 37-37 47-52Z" fill="#b8e388" opacity=".65"/>
+  <g fill="#6a9f4c" stroke="#3f733e" stroke-width="1.2"><path d="M109 39l6 3-2 7Z"/><path d="M99 55l7 3-2 8Z"/><path d="M87 72l7 3-3 8Z"/><path d="M74 90l7 4-4 8Z"/><path d="M62 108l6 5-6 5Z"/></g>
+  <g fill="none" stroke="#d0eda7" stroke-width="1.8" opacity=".8"><path d="M58 121c11-17 27-40 45-67"/><path d="M57 113c10-3 20-7 29-16M73 90c8-1 17-5 23-12M84 72c7-1 15-4 21-11"/></g>
 </g>
 </svg>
