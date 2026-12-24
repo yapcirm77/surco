@@ -1,24 +1,31 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="86.8 99.6 226.5 226.5">
-  <defs>
-    <radialGradient id="bg" cx="50%" cy="38%" r="72%">
-      <stop offset="0" stop-color="#fffdf7"/>
-      <stop offset="1" stop-color="#eee6d4"/>
-    </radialGradient>
-  </defs>
-
-<g>
-  <path d="M200 130c-44 12-68 57-58 107 9 44 35 72 58 77 23-5 49-33 58-77 10-50-14-95-58-107Z" fill="#e8b84b"/>
-  <path d="M170 154c-24 30-30 75-15 116 7 19 19 33 34 41-28-8-49-36-55-74-7-41 9-73 36-83Z" fill="#f5d37c" opacity=".6"/>
-  <g fill="#c99a3f">
-    <circle cx="178" cy="190" r="7"/><circle cx="200" cy="184" r="7"/><circle cx="222" cy="190" r="7"/>
-    <circle cx="170" cy="220" r="7"/><circle cx="194" cy="214" r="7"/><circle cx="218" cy="220" r="7"/><circle cx="230" cy="238" r="7"/>
-    <circle cx="178" cy="248" r="7"/><circle cx="202" cy="242" r="7"/><circle cx="222" cy="260" r="7"/>
-    <circle cx="186" cy="276" r="7"/><circle cx="210" cy="276" r="7"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <title>Maíz</title>
+  <defs><radialGradient id="fondoSurco" cx="50%" cy="35%" r="78%">
+  <stop offset="0" stop-color="#fffdf6"/><stop offset=".68" stop-color="#faf3e3"/><stop offset="1" stop-color="#eee3ca"/>
+</radialGradient></defs>
+  <circle cx="80" cy="80" r="75" fill="url(#fondoSurco)" stroke="#d8ccb0" stroke-width="1.5"/>
+  <g stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="80" cy="135" rx="39" ry="6" fill="#6d5837" opacity=".14"/>
+  <g fill="#4f8d49" stroke="#306b3d" stroke-width="2">
+    <path d="M30 120c3-27 15-47 37-60 5 32-4 53-36 65Z"/><path d="M130 119c-4-31-18-53-43-66-1 35 10 55 42 70Z" fill="#5f9d55"/>
+    <path d="M55 128c-3-23 6-42 23-55 15 17 18 37 12 58-12 5-24 4-35-3Z" fill="#79b260"/>
   </g>
-  <path d="M166 158c-30-6-51-22-63-46 27-2 51 9 69 32Z" fill="#5e9149"/>
-  <path d="M234 158c30-6 51-22 63-46-27-2-51 9-69 32Z" fill="#4f7f3e"/>
-  <path d="M168 242c-25 13-42 32-48 58 23-2 43-15 58-38Z" fill="#6b9c52" opacity=".85"/>
-  <path d="M232 242c25 13 42 32 48 58-23-2-43-15-58-38Z" fill="#5e9149" opacity=".85"/>
+  <g fill="none" stroke="#a8d393" stroke-width="2.1"><path d="M63 83c-12 11-21 24-25 36M112 119c-2-21-11-39-26-57M75 78c6 15 9 31 9 48M47 115c4-11 10-21 19-30"/></g>
+  <g transform="rotate(28 80 80)">
+    <rect x="62" y="15" width="36" height="117" rx="18" fill="#f2b632" stroke="#bb7d1c" stroke-width="2.5"/>
+    <g fill="#ffd85d" stroke="#cf941f" stroke-width="1.1">
+      <circle cx="70" cy="27" r="5"/><circle cx="80" cy="27" r="5"/><circle cx="90" cy="27" r="5"/>
+      <circle cx="68" cy="39" r="5"/><circle cx="79" cy="39" r="5"/><circle cx="90" cy="39" r="5"/><circle cx="97" cy="37" r="3.5"/>
+      <circle cx="70" cy="51" r="5"/><circle cx="81" cy="51" r="5"/><circle cx="92" cy="51" r="5"/>
+      <circle cx="68" cy="63" r="5"/><circle cx="79" cy="63" r="5"/><circle cx="90" cy="63" r="5"/><circle cx="97" cy="62" r="3.5"/>
+      <circle cx="70" cy="75" r="5"/><circle cx="81" cy="75" r="5"/><circle cx="92" cy="75" r="5"/>
+      <circle cx="69" cy="87" r="5"/><circle cx="80" cy="87" r="5"/><circle cx="91" cy="87" r="5"/>
+      <circle cx="71" cy="99" r="5"/><circle cx="82" cy="99" r="5"/><circle cx="93" cy="99" r="5"/>
+      <circle cx="74" cy="110" r="4.5"/><circle cx="85" cy="110" r="4.5"/>
+      <circle cx="78" cy="120" r="4"/><circle cx="88" cy="120" r="4"/><circle cx="82" cy="128" r="3.4"/>
+    </g>
+    <g fill="#fff2b2" opacity=".65"><path d="M65 25c2-3 5-5 9-5-1 4-4 6-9 5ZM68 61c2-3 5-5 9-5-1 4-4 6-9 5ZM70 97c2-3 5-5 9-5-1 4-4 6-9 5Z"/></g>
+  </g>
+  <g fill="none" stroke="#b78f5c" stroke-width="2"><path d="M60 25c8 4 14 10 19 18M98 20c-3 8-7 14-13 18M78 17c0 7 1 13 2 19"/></g>
 </g>
-
 </svg>

@@ -1,30 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
-  <g>
-    <path d="M100 190c0-36 0-62 0-82" stroke="#5e8a42" stroke-width="7" fill="none" stroke-linecap="round"/>
-    <path d="M100 158c-24-7-40-3-51 12 21 11 41 8 51-12Z" fill="#699b4c"/>
-    <path d="M100 143c24-7 40-3 51 12-21 11-41 8-51-12Z" fill="#5a8841"/>
-    <g transform="translate(100 82)">
-      <g fill="#f0c04a">
-        <ellipse cx="0" cy="-48" rx="12" ry="27"/>
-        <ellipse cx="0" cy="-48" rx="12" ry="27" transform="rotate(30)"/>
-        <ellipse cx="0" cy="-48" rx="12" ry="27" transform="rotate(60)"/>
-        <ellipse cx="0" cy="-48" rx="12" ry="27" transform="rotate(90)"/>
-        <ellipse cx="0" cy="-48" rx="12" ry="27" transform="rotate(120)"/>
-        <ellipse cx="0" cy="-48" rx="12" ry="27" transform="rotate(150)"/>
-        <ellipse cx="0" cy="-48" rx="12" ry="27" transform="rotate(180)"/>
-        <ellipse cx="0" cy="-48" rx="12" ry="27" transform="rotate(210)"/>
-        <ellipse cx="0" cy="-48" rx="12" ry="27" transform="rotate(240)"/>
-        <ellipse cx="0" cy="-48" rx="12" ry="27" transform="rotate(270)"/>
-        <ellipse cx="0" cy="-48" rx="12" ry="27" transform="rotate(300)"/>
-        <ellipse cx="0" cy="-48" rx="12" ry="27" transform="rotate(330)"/>
-      </g>
-      <circle cx="0" cy="0" r="28" fill="#6b4a2a"/>
-      <circle cx="0" cy="0" r="18" fill="#8a5f36" opacity=".75"/>
-      <g fill="#4e351f">
-        <circle cx="-11" cy="-7" r="2.2"/><circle cx="0" cy="-13" r="2.2"/><circle cx="11" cy="-7" r="2.2"/>
-        <circle cx="-14" cy="6" r="2.2"/><circle cx="0" cy="0" r="2.2"/><circle cx="14" cy="6" r="2.2"/>
-        <circle cx="-7" cy="14" r="2.2"/><circle cx="7" cy="14" r="2.2"/>
-      </g>
-    </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <title>Girasol</title>
+  <defs><radialGradient id="fondoSurco" cx="50%" cy="35%" r="78%">
+  <stop offset="0" stop-color="#fffdf6"/><stop offset=".68" stop-color="#faf3e3"/><stop offset="1" stop-color="#eee3ca"/>
+</radialGradient></defs>
+  <circle cx="80" cy="80" r="75" fill="url(#fondoSurco)" stroke="#d8ccb0" stroke-width="1.5"/>
+  <g stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="80" cy="137" rx="40" ry="5" fill="#6e5937" opacity=".13"/>
+  <path d="M80 95c-1 18-2 31-5 42" fill="none" stroke="#4c8c46" stroke-width="7"/>
+  <g fill="#3e874a" stroke="#28643a" stroke-width="1.6"><path d="M75 119C52 119 37 107 32 88c20-3 37 7 44 27Z"/><path d="M85 115c18-10 36-10 50-1-12 18-32 21-50 5Z" fill="#4c9852"/></g>
+  <g fill="#f6c433" stroke="#c78a1e" stroke-width="1.6">
+    <path d="M80 11c9 10 12 21 9 32-8-3-13-10-15-20Z"/><path d="M119 20c1 12-3 22-11 29-5-6-5-15-1-23Z" fill="#ffd54f"/>
+    <path d="M142 48c-5 10-13 17-24 20-1-8 4-15 12-20Z"/><path d="M142 83c-10 4-20 4-29 0 3-8 10-12 20-12Z" fill="#ffd54f"/>
+    <path d="M116 122c-11-3-18-9-23-18 8-3 16-1 23 5Z"/><path d="M85 136c-5-9-5-18 0-27 8 3 12 11 11 21Z" fill="#ffd54f"/>
+    <path d="M46 132c0-10 4-18 12-24 6 6 6 15 1 24Z"/><path d="M21 111c8 0 15 3 21 10-5 5-12 7-20 4Z" fill="#ffd54f"/>
+    <path d="M10 76c9-3 18-2 27 3-3 7-11 10-21 10Z"/><path d="M31 38c6 7 8 16 6 26-8-2-13-8-15-17Z" fill="#ffd54f"/>
   </g>
+  <circle cx="80" cy="82" r="36" fill="#6c3e20" stroke="#4a2914" stroke-width="2.5"/>
+  <circle cx="80" cy="82" r="29" fill="#8c5328"/>
+  <g fill="#4f2b16"><circle cx="80" cy="57" r="2.3"/><circle cx="91" cy="60" r="2.1"/><circle cx="100" cy="67" r="2.3"/><circle cx="105" cy="78" r="2.1"/><circle cx="103" cy="90" r="2.3"/><circle cx="96" cy="100" r="2.1"/><circle cx="85" cy="105" r="2.3"/><circle cx="73" cy="104" r="2.1"/><circle cx="62" cy="98" r="2.3"/><circle cx="57" cy="86" r="2.1"/><circle cx="58" cy="74" r="2.3"/><circle cx="65" cy="64" r="2.1"/><circle cx="72" cy="70" r="2.2"/><circle cx="86" cy="70" r="2.2"/><circle cx="93" cy="82" r="2.2"/><circle cx="83" cy="91" r="2.2"/><circle cx="70" cy="88" r="2.2"/></g>
+  <g fill="#d39342" opacity=".75"><circle cx="74" cy="63" r="1.4"/><circle cx="91" cy="74" r="1.4"/><circle cx="77" cy="82" r="1.4"/><circle cx="96" cy="92" r="1.4"/><circle cx="68" cy="96" r="1.4"/></g>
+</g>
 </svg>
