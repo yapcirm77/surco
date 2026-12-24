@@ -2098,6 +2098,8 @@
   "seeds.unit.g": "gramos",
   "seeds.unit.seeds": "semillas",
   "settings.about.eyebrow": "Acerca de",
+  "settings.about.feedback": "Buzón de la comunidad",
+  "settings.about.feedbackHint": "¿Algo no funciona o echas algo en falta? Escríbenos en el",
   "settings.about.license": "© 2026 Yapci Rodríguez Martín. Se distribuye bajo licencia MIT. El texto completo está en el archivo LICENSE y en NOTICE.",
   "settings.about.manual": "manual de usuario",
   "settings.about.note": "Hecha para tener el huerto bajo control, sin depender de la nube.",

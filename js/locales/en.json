@@ -2098,6 +2098,8 @@
   "seeds.unit.g": "grams",
   "seeds.unit.seeds": "seeds",
   "settings.about.eyebrow": "About",
+  "settings.about.feedback": "Community inbox",
+  "settings.about.feedbackHint": "Something not working or missing? Tell us in the",
   "settings.about.license": "© 2026 Yapci Rodríguez Martín. Distributed under the MIT licence. The full text is in the LICENSE and NOTICE files.",
   "settings.about.manual": "user manual",
   "settings.about.note": "Made to keep your garden under control, without depending on the cloud.",
