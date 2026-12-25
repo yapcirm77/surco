@@ -815,6 +815,8 @@
   "forms.varieties.placeholder": "Ej. Cherry, Romana...",
   "forms.varieties.subtitle": "Las variedades son opcionales; te ayudan a recordar qué has plantado cada temporada.",
   "forms.varieties.title": "Variedades de {crop}",
+  "harvest.bedHint": "Se guarda el bancal donde se recogió. Si mueves la siembra después, las cosechas anteriores conservan su bancal de origen.",
+  "harvest.bedLabel": "Bancal de la cosecha",
   "harvest.form.record": "Registrar cosecha",
   "harvest.form.subtitle": "Asocia la recolección a una siembra. Los kilos y gramos se usan para comparar con el rendimiento estimado; el resto de unidades se muestran sin convertir.",
   "harvest.notesPlaceholder": "Calidad, incidencias, destino de la cosecha...",

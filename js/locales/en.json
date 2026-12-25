@@ -815,6 +815,8 @@
   "forms.varieties.placeholder": "e.g. Cherry, Romana...",
   "forms.varieties.subtitle": "Varieties are optional; they help you remember what you planted each season.",
   "forms.varieties.title": "Varieties of {crop}",
+  "harvest.bedHint": "This stores the bed where it was harvested. If you move the planting later, earlier harvests keep their original bed.",
+  "harvest.bedLabel": "Harvest bed",
   "harvest.form.record": "Record harvest",
   "harvest.form.subtitle": "Link the harvest to a planting. Kilograms and grams are used to compare with the estimated yield; other units are shown without conversion.",
   "harvest.notesPlaceholder": "Quality, incidents, harvest destination...",
