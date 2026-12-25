@@ -14,6 +14,7 @@
 - **Gestión:** insumos y existencias, riego, plagas y enfermedades, planificación de compras y cuaderno con notas y fotos vinculadas a siembras, bancales y tareas.
 - **Catálogo:** los 62 iconos de cultivos se han renovado con ilustraciones vectoriales propias, más detalladas y diferenciadas por producto, y se han actualizado las capturas, los manuales y la documentación.
 - **Comunidad:** el buzón de sugerencias y fallos está disponible en [huertomercadillo.es/soporte](https://huertomercadillo.es/soporte/) y desde **Ajustes → Acerca de**. Permite enviar avisos sin cuenta, adjuntar una captura y consultar su estado con un código de seguimiento.
+- **Cosechas:** cada recolección guarda el bancal donde se recogió. Mover una siembra a otro bancal ya no desplaza ni borra el historial del bancal de origen; las cosechas nuevas usan el bancal actual y las antiguas pueden corregirse desde el formulario de edición.
 - **Acceso:** modo consulta local para equipos compartidos.
 - **Documentación:** manuales en español e inglés actualizados y con capturas de la interfaz actual.
 
