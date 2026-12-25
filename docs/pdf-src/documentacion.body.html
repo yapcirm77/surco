@@ -471,7 +471,7 @@
       <tr><td><code>nurseryBatches</code></td><td>Semilleros reales: cultivo, variedad, temporada, fecha de siembra, bandejas, celdas, semillas sembradas, nacidas, trasplantadas y notas.</td></tr>
       <tr><td><code>bedCovers</code></td><td>Descansos y abonos verdes: bancal, temporada, tipo, especie, fechas de inicio y fin y notas.</td></tr>
       <tr><td><code>associations</code></td><td>Asociaciones de cultivos: dos cultivos, tipo buena/desfavorable y notas.</td></tr>
-      <tr><td><code>harvests</code></td><td>Cosechas: siembra, fecha, cantidad, unidad, precio de venta, calidad, tiempo de trabajo y notas.</td></tr>
+      <tr><td><code>harvests</code></td><td>Cosechas: siembra, <code>bedId</code> histórico del bancal donde se recogió, fecha, cantidad, unidad, precio de venta, calidad, tiempo de trabajo y notas. Mover la siembra no modifica el <code>bedId</code> de las cosechas existentes; los informes por bancal imputan ingresos y kilos al bancal histórico.</td></tr>
 <tr><td><code>sales</code></td><td>Líneas de venta importadas de Huerto Mercadillo: factura, fecha, temporada, producto, cantidad, unidad, precio, importe, forma de pago, cliente, cultivo y variedad asignados, origen, identificador de origen y canal (<code>backup</code> o <code>bridge</code>).</td></tr>
       <tr><td><code>saleMappings</code></td><td>Asignación persistente de cada producto de Huerto Mercadillo a un cultivo y, opcionalmente, a una variedad.</td></tr>
       <tr><td><code>climate</code></td><td>Perfil climático local: nombre, coordenadas, altitud, proveedor, fechas de helada, temporada, previsión de siete días y fecha de actualización.</td></tr>

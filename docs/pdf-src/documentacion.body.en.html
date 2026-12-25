@@ -472,7 +472,7 @@
       <tr><td><code>nurseryBatches</code></td><td>Real nurseries: cultivation, variety, season, sowing date, trays, cells, seeds sown, born, transplanted and notes.</td></tr>
       <tr><td><code>bedCovers</code></td><td>Rest periods and green manures: bed, season, type, species, start and end dates and notes.</td></tr>
       <tr><td><code>associations</code></td><td>Crop associations: two crops, good/unfavorable type and notes.</td></tr>
-      <tr><td><code>harvests</code></td><td>Harvests: sowing, date, quantity, unit, sale price, quality, work time and notes.</td></tr>
+      <tr><td><code>harvests</code></td><td>Harvests: sowing, historical <code>bedId</code> of the bed where it was collected, date, quantity, unit, sale price, quality, work time and notes. Moving the planting does not change the <code>bedId</code> of existing harvests; per-bed reports allocate revenue and kilograms to the historical bed.</td></tr>
 <tr><td><code>sales</code></td><td>Sales lines imported from Huerto Mercadillo: invoice, date, season, product, quantity, unit, price, amount, payment method, customer, assigned crop and variety, origin, origin identifier and channel (<code>backup</code> or <code>bridge</code>).</td></tr>
       <tr><td><code>saleMappings</code></td><td>Persistent assignment of each Huerto Mercadillo product to a crop and, optionally, to a variety.</td></tr>
       <tr><td><code>climate</code></td><td>Local climate profile: name, coordinates, altitude, provider, frost dates, season, seven-day forecast and update date.</td></tr>
