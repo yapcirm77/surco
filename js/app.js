@@ -2895,6 +2895,11 @@ function openHarvestModal(harvestId = null) {
   const workMinutes = existing?.workMinutes ?? '';
   const price = existing?.price ?? '';
   const notes = existing?.notes || '';
+  const existingHarvestBedId = existing?.bedId && state.beds.some((bed) => bed.id === existing.bedId) ? existing.bedId : '';
+  const harvestBedId = existingHarvestBedId
+    || state.plantings.find((planting) => planting.id === plantingId)?.bedId
+    || state.beds[0]?.id
+    || '';
 
   openModal(formModal({
     form: 'harvest',
@@ -2903,12 +2908,21 @@ function openHarvestModal(harvestId = null) {
     subtitle: t('harvest.form.subtitle'),
     body: `
       <input type="hidden" name="id" value="${esc(existing?.id || '')}">
-      <label class="field">
-        <span>${esc(t('ui.label.sowing'))}</span>
-        <select id="hf-planting" name="plantingId" required>
-          ${harvestPlantingOptions(state, plantings, plantingId)}
-        </select>
-      </label>
+      <div class="form-grid form-grid-2">
+        <label class="field">
+          <span>${esc(t('ui.label.sowing'))}</span>
+          <select id="hf-planting" name="plantingId" required>
+            ${harvestPlantingOptions(state, plantings, plantingId)}
+          </select>
+        </label>
+        <label class="field">
+          <span>${esc(t('harvest.bedLabel'))}</span>
+          <select id="hf-bed" name="bedId" required>
+            ${bedOptions(state, harvestBedId)}
+          </select>
+          <small class="hint">${esc(t('harvest.bedHint'))}</small>
+        </label>
+      </div>
       <div class="form-grid form-grid-3">
         <label class="field">
           <span>${esc(t('ui.label.harvestDate'))}</span>
@@ -2959,6 +2973,7 @@ function wireHarvestForm() {
   const form = modalRoot.querySelector('form[data-form="harvest"]');
   if (!form) return;
   const plantingSelect = form.querySelector('#hf-planting');
+  const bedSelect = form.querySelector('#hf-bed');
   const dateInput = form.querySelector('#hf-date');
   const hiddenId = form.querySelector('input[name="id"]');
   const preview = form.querySelector('#hf-preview');
@@ -3006,7 +3021,11 @@ function wireHarvestForm() {
     `;
   }
 
-  plantingSelect.addEventListener('change', updatePreview);
+  plantingSelect.addEventListener('change', () => {
+    const planting = state.plantings.find((item) => item.id === plantingSelect.value);
+    if (planting && bedSelect && state.beds.some((bed) => bed.id === planting.bedId)) bedSelect.value = planting.bedId;
+    updatePreview();
+  });
   dateInput.addEventListener('input', updatePreview);
   form.addEventListener('change', (event) => {
     if (event.target.id === 'hf-planting') return;
@@ -6349,6 +6368,7 @@ document.addEventListener('submit', (event) => {
       if (toNum(data.quantity) <= 0) throw new Error(t('errors.harvestQuantityPositive'));
       const payload = {
         plantingId: data.plantingId,
+        bedId: data.bedId,
         date: data.date,
         quantity: toNum(data.quantity),
         unit: data.unit,

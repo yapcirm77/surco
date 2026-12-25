@@ -931,6 +931,12 @@ export function createInitialState({ demo = true } = {}) {
     syncTombstones: {},
   };
   if (demo) seedDemo(state);
+  for (const harvest of state.harvests) {
+    if (!harvest.bedId) {
+      const planting = state.plantings.find((item) => item.id === harvest.plantingId);
+      if (planting?.bedId) harvest.bedId = planting.bedId;
+    }
+  }
   const successionGroups = new Map();
   for (const planting of state.plantings) {
     if (!planting.successionId) continue;
@@ -1573,6 +1579,16 @@ export function normalizeState(input) {
     }
     if (maxUsed > declared) bed.mapLines = Math.min(200, maxUsed);
   }
+  // Las cosechas nuevas guardan el bancal donde se recogieron. Los registros
+  // anteriores a este campo se sellan con el bancal actual de su siembra una
+  // sola vez; a partir de ahora mover la siembra no altera ese historial.
+  state.harvests = (Array.isArray(state.harvests) ? state.harvests : [])
+    .filter((harvest) => harvest && typeof harvest === 'object')
+    .map((harvest) => {
+      if (typeof harvest.bedId === 'string' && harvest.bedId) return harvest;
+      const planting = state.plantings.find((item) => item.id === harvest.plantingId);
+      return { ...harvest, bedId: planting?.bedId || '' };
+    });
   const successionGroups = new Map();
   for (const planting of state.plantings) {
     if (!planting.successionId) continue;

@@ -1271,8 +1271,21 @@ export function saveHarvest(input, existingId = null) {
       throw new Error(t('errors.harvestQualityInvalid'));
     }
 
+    const existingHarvest = existingId ? (state.harvests || []).find((item) => item.id === existingId) : null;
+    if (existingId && !existingHarvest) throw new Error(t('errors.harvestMissing'));
+    // La cosecha guarda el bancal donde se recogió. Cambiar de bancal la
+    // siembra más adelante no reescribe el historial de cosechas anteriores.
+    const requestedBedId = typeof input.bedId === 'string' ? input.bedId : '';
+    const requestedBedExists = state.beds.some((bed) => bed.id === requestedBedId);
+    let bedId;
+    if (requestedBedExists) bedId = requestedBedId;
+    else if (existingHarvest && existingHarvest.plantingId === planting.id) {
+      bedId = existingHarvest.bedId || planting.bedId || '';
+    } else bedId = planting.bedId || '';
+
     const payload = {
       plantingId: input.plantingId,
+      bedId,
       date: input.date,
       quantity,
       unit: input.unit,
@@ -1285,10 +1298,8 @@ export function saveHarvest(input, existingId = null) {
     };
 
     if (existingId) {
-      const harvest = (state.harvests || []).find((item) => item.id === existingId);
-      if (!harvest) throw new Error(t('errors.harvestMissing'));
-      Object.assign(harvest, payload, { updatedAt: new Date().toISOString() });
-      return harvest;
+      Object.assign(existingHarvest, payload, { updatedAt: new Date().toISOString() });
+      return existingHarvest;
     }
 
     const harvest = {

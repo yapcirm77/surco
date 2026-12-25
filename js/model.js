@@ -724,7 +724,7 @@ export function harvestReport(state, { season = null, query = '' } = {}) {
     const crop = getCrop(state, planting.cropId);
     if (!crop) continue;
     const variety = getVariety(state, planting.varietyId);
-    const bed = getBed(state, planting.bedId);
+    const bed = getBed(state, record.bedId || planting.bedId);
     const parcel = bed ? getParcel(state, bed.parcelId) : null;
     const unitLabel = harvestUnitLabel(record.unit);
     const searchText = normalizeText([
@@ -766,12 +766,13 @@ export function harvestReport(state, { season = null, query = '' } = {}) {
 
     let plantingEntry = byPlantingMap.get(planting.id);
     if (!plantingEntry) {
+      const currentBed = getBed(state, planting.bedId);
       plantingEntry = {
         planting,
         crop,
         variety,
-        bed,
-        parcel,
+        bed: currentBed,
+        parcel: currentBed ? getParcel(state, currentBed.parcelId) : null,
         shape: plantingMetrics(state, planting),
         actualKg: 0,
         expectedKg: 0,
@@ -1108,13 +1109,13 @@ export function profitReport(state, season = state.settings?.season) {
       marginPct: entry.revenue > 0 ? (margin / entry.revenue) * 100 : null,
     };
   });
-  for (const entry of byPlanting) {
-    if (!entry.bed) continue;
-    let bedEntry = bedMap.get(entry.bed.id);
+  const ensureBedEntry = (bed, parcel) => {
+    if (!bed) return null;
+    let bedEntry = bedMap.get(bed.id);
     if (!bedEntry) {
       bedEntry = {
-        bed: entry.bed,
-        parcel: entry.parcel,
+        bed,
+        parcel,
         revenue: 0,
         harvestKg: 0,
         totalCost: 0,
@@ -1122,12 +1123,25 @@ export function profitReport(state, season = state.settings?.season) {
         marginPct: null,
         plantings: 0,
       };
-      bedMap.set(entry.bed.id, bedEntry);
+      bedMap.set(bed.id, bedEntry);
     }
-    bedEntry.revenue += entry.revenue;
-    bedEntry.harvestKg += entry.harvestKg;
-    bedEntry.totalCost += entry.totalCost;
+    return bedEntry;
+  };
+  // Los ingresos, kilos y minutos de cosecha se imputan al bancal donde se
+  // recogieron. Los costes de la siembra siguen su ubicación actual.
+  for (const record of harvest.records) {
+    const bedEntry = ensureBedEntry(record.bed, record.parcel);
+    if (!bedEntry) continue;
+    bedEntry.revenue += harvestIncome(state, record);
+    bedEntry.harvestKg += Math.max(0, Number(record.kg) || 0);
+    bedEntry.totalCost += (Math.max(0, Number(record.workMinutes) || 0) / 60) * defaultRate;
+  }
+  for (const entry of byPlanting) {
+    if (!entry.bed) continue;
+    const bedEntry = ensureBedEntry(entry.bed, entry.parcel);
+    if (!bedEntry) continue;
     bedEntry.plantings += 1;
+    bedEntry.totalCost += entry.explicitLaborCost + entry.inputCost;
   }
   const byBed = [...bedMap.values()].map((entry) => ({
     ...entry,
