@@ -1181,3 +1181,49 @@ test('amplía las líneas del bancal cuando una siembra ocupa más líneas de la
   assert.equal(repaired.beds.find((item) => item.id === bed.id).mapLines, 3);
   assert.deepEqual(repaired.plantings.find((item) => item.id === planting.id).lineNumbers, [1, 2, 3]);
 });
+
+test('mover una siembra conserva el bancal histórico de sus cosechas', () => {
+  const { parcel, bed: origin } = addBasicFarm();
+  const destination = actions.addBed({ parcelId: parcel.id, name: 'Bancal 2', lengthM: 8, widthM: 1.2, notes: '' });
+  const planting = actions.savePlanting({
+    cropId: 'tomate', bedId: origin.id, season: 2030, sowDate: '2030-02-20', lengthM: 8,
+    rows: 2, daysNursery: 45, daysToHarvest: 65, harvestDays: 90, notes: '',
+  });
+  const first = actions.saveHarvest({ plantingId: planting.id, date: '2030-06-01', quantity: 10, unit: 'kg', price: 2, workMinutes: 60, notes: 'Origen' });
+  const second = actions.saveHarvest({ plantingId: planting.id, date: '2030-06-05', quantity: 5, unit: 'kg', price: 2, workMinutes: 30, notes: 'Origen 2' });
+  assert.equal(first.bedId, origin.id);
+  assert.equal(second.bedId, origin.id);
+
+  actions.movePlanting(planting.id, destination.id);
+  let state = store.getState();
+  assert.equal(state.plantings.find((item) => item.id === planting.id).bedId, destination.id);
+  assert.deepEqual(state.harvests.map((item) => item.bedId), [origin.id, origin.id]);
+  let report = model.harvestReport(state, { season: 2030 });
+  assert.equal(report.records.length, 2);
+  assert.deepEqual(report.records.map((item) => item.bed.id), [origin.id, origin.id]);
+  assert.equal(model.harvestReport(state, { query: 'Bancal 1' }).records.length, 2);
+  assert.equal(model.harvestReport(state, { query: 'Bancal 2' }).records.length, 0);
+  let profit = model.profitReport(state, 2030);
+  assert.equal(profit.byBed.find((item) => item.bed.id === origin.id).revenue, 30);
+
+  const afterMove = actions.saveHarvest({ plantingId: planting.id, date: '2030-06-10', quantity: 4, unit: 'kg', price: 2, notes: 'Destino' });
+  assert.equal(afterMove.bedId, destination.id);
+  actions.saveHarvest({ plantingId: planting.id, date: '2030-06-10', quantity: 4.5, unit: 'kg', price: 2, notes: 'Destino editado' }, afterMove.id);
+  state = store.getState();
+  assert.equal(state.harvests.find((item) => item.id === afterMove.id).bedId, destination.id);
+  assert.deepEqual(state.harvests.map((item) => item.bedId), [origin.id, origin.id, destination.id]);
+  profit = model.profitReport(state, 2030);
+  assert.equal(profit.byBed.find((item) => item.bed.id === origin.id).revenue, 30);
+  assert.equal(profit.byBed.find((item) => item.bed.id === destination.id).revenue, 9);
+
+  // Un estado antiguo sin bedId en las cosechas se sella al cargar y ya no
+  // cambia de bancal si posteriormente se mueve la siembra.
+  const legacy = structuredClone(state);
+  legacy.beds.push(actions.addBed({ parcelId: parcel.id, name: 'Bancal 3', lengthM: 8, widthM: 1.2, notes: '' }));
+  legacy.harvests.forEach((item) => { delete item.bedId; });
+  let restored = store.replaceState(legacy);
+  assert.ok(restored.harvests.every((item) => item.bedId === destination.id));
+  actions.movePlanting(planting.id, origin.id);
+  restored = store.getState();
+  assert.ok(restored.harvests.every((item) => item.bedId === destination.id));
+});
