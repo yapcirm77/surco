@@ -1227,3 +1227,31 @@ test('mover una siembra conserva el bancal histórico de sus cosechas', () => {
   restored = store.getState();
   assert.ok(restored.harvests.every((item) => item.bedId === destination.id));
 });
+
+test('reordenar parcelas desde Bancales conserva los huecos y sincroniza el orden de Tarjetas', () => {
+  fresh();
+  const created = ['A', 'B', 'C', 'D'].map((name) => actions.addParcel({ name, color: '#4f8a5b', notes: '' }));
+  const initialSlots = store.getState().parcels.map((parcel) => ({ mapX: parcel.mapX, mapY: parcel.mapY }));
+  const mapOrder = () => store.getState().parcels.slice()
+    .sort(model.compareParcelMapPosition).map((parcel) => parcel.name);
+  assert.deepEqual(mapOrder(), ['A', 'B', 'C', 'D']);
+
+  // Desde abajo a arriba: C ocupa el hueco de A y las demás se desplazan.
+  assert.equal(actions.reorderMapParcel(created[2].id, created[0].id), true);
+  assert.deepEqual(mapOrder(), ['C', 'A', 'B', 'D']);
+  const slotSignature = (parcels) => parcels.map((parcel) => `${parcel.mapX},${parcel.mapY}`).sort();
+  assert.deepEqual(
+    slotSignature(store.getState().parcels),
+    slotSignature(initialSlots),
+  );
+  const afterFirstMove = store.getState().parcels;
+  assert.equal(afterFirstMove.find((parcel) => parcel.id === created[2].id).mapX, initialSlots[0].mapX);
+  assert.equal(afterFirstMove.find((parcel) => parcel.id === created[2].id).mapY, initialSlots[0].mapY);
+
+  // Desde arriba hacia abajo: C vuelve al último hueco.
+  assert.equal(actions.reorderMapParcel(created[2].id, created[3].id), true);
+  assert.deepEqual(mapOrder(), ['A', 'B', 'D', 'C']);
+  assert.equal(actions.reorderMapParcel(created[0].id, created[0].id), false);
+  assert.equal(actions.reorderMapParcel(created[0].id, 'parcel-inexistente'), false);
+  assert.deepEqual(mapOrder(), ['A', 'B', 'D', 'C']);
+});

@@ -11,6 +11,7 @@ import {
   bedCoversForSeason,
   buildSeedPlan,
   buildSeedLists,
+  compareParcelMapPosition,
   computeDates,
   costCategoryLabel,
   costReport,
@@ -101,6 +102,16 @@ test('posiciones por defecto del mapa en cuadrícula de tres columnas', () => {
   assert.deepEqual(defaultParcelMapPosition(3), { x: 60, y: 620 });
   assert.deepEqual(defaultParcelMapPosition(4), { x: 460, y: 620 });
   assert.deepEqual(defaultParcelMapPosition(5), { x: 860, y: 620 });
+});
+
+test('el orden de lectura del mapa sigue filas y columnas aunque cambie el orden de alta', () => {
+  const unordered = [
+    { id: 'd', mapX: 860, mapY: 620 },
+    { id: 'b', mapX: 460, mapY: 60 },
+    { id: 'c', mapX: 60, mapY: 620 },
+    { id: 'a', mapX: 60, mapY: 60 },
+  ];
+  assert.deepEqual(unordered.slice().sort(compareParcelMapPosition).map((item) => item.id), ['a', 'b', 'c', 'd']);
 });
 
 test('normalizar estado migra la cuadrícula automática antigua de 2 a 3 columnas sin mover diseños personalizados', () => {
