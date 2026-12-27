@@ -826,10 +826,13 @@ function bedsViewHtml(state, mapData) {
       }
       return `
         <article class="beds-bed" data-bed-id="${esc(bed.id)}">
-          <button type="button" class="beds-bed-head" data-action="map-select-bed" data-id="${esc(bed.id)}">
-            <strong>${esc(bed.name || t('map.bedFallback'))}</strong>
-            <span>${formatNumber(Number(bed.lengthM) || 0, 1)} × ${formatNumber(Number(bed.widthM) || 0, 1)} m · ${esc(t('map.plan.lineBadge', { count: lineCount }))}${Number(bed.mapLines) > 0 ? '' : ` · ${esc(t('map.beds.inferredLines'))}`}</span>
-          </button>
+          <div class="beds-bed-top">
+            <button type="button" class="map-drag-handle beds-bed-drag-handle" data-map-drag-bed-to-parcel aria-label="${esc(t('map.beds.dragBedAria', { name: bed.name || t('map.bedFallback') }))}" title="${esc(t('map.beds.dragBedTitle'))}">${icon('grip', 13)}</button>
+            <button type="button" class="beds-bed-head" data-action="map-select-bed" data-id="${esc(bed.id)}">
+              <strong>${esc(bed.name || t('map.bedFallback'))}</strong>
+              <span>${formatNumber(Number(bed.lengthM) || 0, 1)} × ${formatNumber(Number(bed.widthM) || 0, 1)} m · ${esc(t('map.plan.lineBadge', { count: lineCount }))}${Number(bed.mapLines) > 0 ? '' : ` · ${esc(t('map.beds.inferredLines'))}`}</span>
+            </button>
+          </div>
           <div class="beds-lines">${lines.join('')}</div>
         </article>
       `;
@@ -965,7 +968,7 @@ export function renderMap(state, ui = {}) {
         </div>
         <div class="map-legend">
           ${bedsMode ? `<span>${icon('sprout', 14)} ${esc(t('map.beds.legend'))}</span>
-          <span>${icon('grip', 14)} ${esc(t('map.legend.dragParcel'))}</span>` : `
+          <span>${icon('grip', 14)} ${esc(t('map.beds.dragHint'))}</span>` : `
           <span>${icon('grip', 14)} ${esc(t('map.legend.dragParcel'))}</span>
           <span>${icon('sprout', 14)} ${esc(t('map.legend.dragPlanting'))}</span>
           `}
