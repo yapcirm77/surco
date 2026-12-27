@@ -1579,6 +1579,24 @@ export function normalizeState(input) {
     }
     if (maxUsed > declared) bed.mapLines = Math.min(200, maxUsed);
   }
+  // Migración de la distribución automática antigua (tablero de 900 px, dos
+  // columnas). Solo se toca si TODAS las parcelas siguen exactamente en sus
+  // posiciones generadas; una distribución personalizada se respeta.
+  const legacyParcelSlot = (index) => ({
+    x: 60 + (index % 2) * (360 + 40),
+    y: 60 + Math.floor(index / 2) * 440,
+  });
+  const isLegacyAutoLayout = state.parcels.length > 0 && state.parcels.every((parcel, index) => {
+    const slot = legacyParcelSlot(index);
+    return Number(parcel.mapX) === slot.x && Number(parcel.mapY) === slot.y;
+  });
+  if (isLegacyAutoLayout) {
+    state.parcels.forEach((parcel, index) => {
+      const position = defaultParcelMapPosition(index);
+      parcel.mapX = position.x;
+      parcel.mapY = position.y;
+    });
+  }
   // Las cosechas nuevas guardan el bancal donde se recogieron. Los registros
   // anteriores a este campo se sellan con el bancal actual de su siembra una
   // sola vez; a partir de ahora mover la siembra no altera ese historial.

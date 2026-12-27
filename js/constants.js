@@ -123,13 +123,13 @@ export const ITINERARY_ANCHORS = [
 export const NOTE_PHOTO_MAX_CHARS = 400000;
 export const NOTE_PHOTO_MAX_SIDE = 900;
 
-export const MAP_BOARD_WIDTH = 900;
+export const MAP_BOARD_WIDTH = 1280;
 export const MAP_BOARD_MIN_HEIGHT = 760;
 export const MAP_CARD_WIDTH = 360;
 export const MAP_GRID_MARGIN = 60;
 export const MAP_GRID_GAP = 40;
-export const MAP_GRID_COLUMNS = 2;
-export const MAP_ROW_HEIGHT = 440;
+export const MAP_GRID_COLUMNS = 3;
+export const MAP_ROW_HEIGHT = 560;
 
 export const FAMILY_COLORS = {
   'Solanáceas': '#c85a4a',

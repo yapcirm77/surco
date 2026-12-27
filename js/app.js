@@ -784,7 +784,7 @@ function wireMapViewport(viewport, board) {
   const persistView = () => {
     saveMapViewPrefs({
       ...view,
-      viewVersion: 2,
+      viewVersion: 3,
       viewportW: viewport.clientWidth,
       viewportH: viewport.clientHeight,
     });
@@ -857,13 +857,13 @@ function wireMapViewport(viewport, board) {
   };
 
   const sameViewport = Boolean(storedView)
-    && storedView.viewVersion === 2
+    && storedView.viewVersion === 3
     && Math.abs(storedView.viewportW - viewport.clientWidth) <= 2
     && Math.abs(storedView.viewportH - viewport.clientHeight) <= 2;
   if (sameViewport) {
     constrain();
     apply();
-  } else if (storedView && storedView.viewVersion === 2 && storedView.viewportW > 0 && storedView.viewportH > 0) {
+  } else if (storedView && storedView.viewVersion === 3 && storedView.viewportW > 0 && storedView.viewportH > 0) {
     // Al girar el iPad cambia el marco, pero no el zoom elegido por la persona.
     // Conservamos la escala y solo recolocamos el tablero dentro del nuevo marco.
     constrain();
