@@ -9,7 +9,7 @@
 **Última actualización (diciembre de 2026):**
 - **Nube Surco:** sincronización cifrada entre dispositivos con código y frase de cifrado, sin configurar servidores; fusión por entidad, revisión optimista y respaldo SJCL cuando WebCrypto no está disponible.
 - **Ventas de Huerto Mercadillo:** conexión local en el mismo navegador, entrega por portapapeles en iPad cuando las apps están aisladas, deduplicación de ventas por `sourceId` y sincronización de su estado entre dispositivos.
-- **Mapa:** vistas Plano, Tarjetas, Real y Bancales alineadas con Capas y filtros, zoom y capas agronómicas; Mapa está en la barra inferior fija de tablets.
+- **Mapa:** vistas Plano, Tarjetas, Real y Bancales alineadas con Capas y filtros, zoom y capas agronómicas; Mapa está en la barra inferior fija de tablets. El tablero de Tarjetas y Plano se amplió a tres columnas de parcelas, con más separación vertical para evitar solapamientos y migración automática de la distribución antigua.
 - **Planificación:** sucesiones automáticas enlazadas, carga semanal con previsión de cuatro semanas, estructuras reales, comparativa entre temporadas y previsto frente a real.
 - **Gestión:** insumos y existencias, riego, plagas y enfermedades, planificación de compras y cuaderno con notas y fotos vinculadas a siembras, bancales y tareas.
 - **Catálogo:** los 62 iconos de cultivos se han renovado con ilustraciones vectoriales propias, más detalladas y diferenciadas por producto, y se han actualizado las capturas, los manuales y la documentación.
@@ -230,7 +230,7 @@ Al abrir Surco por primera vez, elige entre **probar con datos de ejemplo** o **
 
 1. **Temporada**: usa las flechas `‹ ›` de la barra superior para cambiar el año que estás planificando. Al abrir la app por primera vez, la temporada activa es el año actual o el siguiente si ya estamos en otoño.
 2. **Parcelas**: crea una parcela y sus bancales. Las medidas se usan para calcular superficie, número de plantas y rendimiento; puedes indicar su asoleamiento y planificar descansos o abonos verdes.
-3. **Mapa**: abre **Mapa**, arrastra las parcelas desde el asa para colocarlas y mueve las siembras entre bancales arrastrando sus chips. **Reorganizar** devuelve las parcelas a una cuadrícula de dos columnas.
+3. **Mapa**: abre **Mapa**, arrastra las parcelas desde el asa para colocarlas y mueve las siembras entre bancales arrastrando sus chips. **Reorganizar** devuelve las parcelas a una cuadrícula de tres columnas.
 4. **Catálogo**: revisa los cultivos que vienen por defecto, edítalos o crea los tuyos. Cada cultivo puede tener varias variedades, sus datos de semillas y semillero, un precio de venta orientativo y su necesidad de sol. En la sección de asociaciones puedes indicar qué cultivos se llevan bien o mal.
 5. **Plan de cultivos**: pulsa **Nueva siembra** y elige cultivo, variedad (opcional), bancal, tipo de inicio, fecha y días. Surco calcula:
    - tipo de inicio: siembra directa, plántula hecha en casa (semillero) o plántula comprada;

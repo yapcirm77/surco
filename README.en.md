@@ -10,7 +10,7 @@
 **Latest update (December 2026):**
 - **Surco Cloud:** encrypted device sync with a code and passphrase, with no server setup required; entity-level merge, optimistic revision and SJCL fallback when WebCrypto is unavailable.
 - **Huerto Mercadillo sales:** local connection in the same browser, clipboard handoff on iPad when the apps are isolated, sale deduplication by `sourceId` and sync of that status across devices.
-- **Map:** Plan, Cards, Real and Beds views aligned with Layers and filters, zoom and agronomic layers; Map is in the fixed bottom bar on tablets.
+- **Map:** Plan, Cards, Real and Beds views aligned with Layers and filters, zoom and agronomic layers; Map is in the fixed bottom bar on tablets. The Cards and Plan board was widened to three plot columns, with more vertical spacing to prevent overlap and automatic migration of the old layout.
 - **Planning:** linked automatic successions, weekly workload with a four-week forecast, real structures, multi-season comparison and planned versus actual.
 - **Management:** supplies and stock, irrigation, pests and diseases, purchase planning and a notebook whose notes and photos link to plantings, beds and tasks.
 - **Catalog:** all 62 crop icons have been renewed with more detailed, product-specific original vector illustrations, and the screenshots, manuals and documentation have been updated.
@@ -229,7 +229,7 @@ When you open Surco for the first time, choose between **try with example data**
 
 1. **Season**: Use the `‹ ›` arrows in the top bar to change the year you are planning. When you open the app for the first time, the active season is the current year or the next year if it is already autumn.
 2. **Plots**: create a plot and its beds. The measurements are used to calculate surface area, number of plants and yield; You can indicate its sun exposure and plan rest periods or green fertilisers.
-3. **Map**: open **Map**, drag the plots from the handle to place them and move the crops between beds by dragging their chips. **Rearrange** returns the plots to a two-column grid.
+3. **Map**: open **Map**, drag the plots from the handle to place them and move the crops between beds by dragging their chips. **Rearrange** returns the plots to a three-column grid.
 4. **Catalog**: review the default crops, edit them or create your own. Each crop can have several varieties, its seed and nursery data, an indicative sale price and its need for sun. In the associations section you can indicate which crops get along well or poorly.
 5. **Crop plan**: press **New sowing** and choose crop, variety (optional), bed, start type, date and days. Surco calculates:
    - type of start: direct sowing, home-grown home-grown seedling or purchased seedling;
