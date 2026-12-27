@@ -2369,10 +2369,16 @@ img {
 
 .beds-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
   align-items: start;
   min-width: 0;
+}
+
+@media (max-width: 900px) {
+  .beds-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .beds-parcel {
@@ -2383,6 +2389,35 @@ img {
   border-radius: 16px;
   background: var(--surface);
   box-shadow: var(--shadow-sm);
+}
+
+.beds-parcel-head .beds-drag-handle {
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  margin-top: -1px;
+}
+
+.beds-parcel.is-reorder-origin {
+  opacity: 0.3;
+  outline: 2px dashed var(--green-600);
+  outline-offset: 3px;
+}
+
+.beds-parcel.is-reorder-target {
+  outline: 3px solid var(--green-600);
+  outline-offset: 3px;
+}
+
+.beds-parcel-ghost {
+  position: fixed;
+  z-index: 1200;
+  pointer-events: none;
+  margin: 0;
+  opacity: 0.95;
+  transform: rotate(1deg);
+  box-shadow: 0 24px 54px -24px rgba(20, 48, 34, 0.72);
+  transition: none;
 }
 
 .beds-parcel-head {
