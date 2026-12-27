@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createInitialState } from '../js/seed.js';
+import { createInitialState, normalizeState } from '../js/seed.js';
 import {
   allTasks,
   associationAdvice,
@@ -94,11 +94,38 @@ test('computeDates con siembra directa', () => {
   assert.equal(dates.harvestEnd, '2030-07-30');
 });
 
-test('posiciones por defecto del mapa en cuadrícula de dos columnas', () => {
+test('posiciones por defecto del mapa en cuadrícula de tres columnas', () => {
   assert.deepEqual(defaultParcelMapPosition(0), { x: 60, y: 60 });
   assert.deepEqual(defaultParcelMapPosition(1), { x: 460, y: 60 });
-  assert.deepEqual(defaultParcelMapPosition(2), { x: 60, y: 500 });
-  assert.deepEqual(defaultParcelMapPosition(3), { x: 460, y: 500 });
+  assert.deepEqual(defaultParcelMapPosition(2), { x: 860, y: 60 });
+  assert.deepEqual(defaultParcelMapPosition(3), { x: 60, y: 620 });
+  assert.deepEqual(defaultParcelMapPosition(4), { x: 460, y: 620 });
+  assert.deepEqual(defaultParcelMapPosition(5), { x: 860, y: 620 });
+});
+
+test('normalizar estado migra la cuadrícula automática antigua de 2 a 3 columnas sin mover diseños personalizados', () => {
+  const legacyAuto = {
+    settings: { farmName: 'Mi huerto', rotationYears: 3, season: 2031 },
+    parcels: Array.from({ length: 5 }, (_, index) => ({
+      id: `p${index}`, name: `Parcela ${index + 1}`, color: '#4f8a5b',
+      mapX: 60 + (index % 2) * 400,
+      mapY: 60 + Math.floor(index / 2) * 440,
+    })),
+  };
+  const migrated = normalizeState(legacyAuto);
+  migrated.parcels.forEach((parcel, index) => {
+    assert.deepEqual({ x: parcel.mapX, y: parcel.mapY }, defaultParcelMapPosition(index));
+  });
+  assert.deepEqual({ x: migrated.parcels[2].mapX, y: migrated.parcels[2].mapY }, { x: 860, y: 60 });
+
+  const custom = structuredClone(legacyAuto);
+  custom.parcels[2].mapX = 137;
+  custom.parcels[2].mapY = 211;
+  const respected = normalizeState(custom);
+  assert.deepEqual(
+    respected.parcels.map((parcel) => ({ x: parcel.mapX, y: parcel.mapY })),
+    custom.parcels.map((parcel) => ({ x: parcel.mapX, y: parcel.mapY })),
+  );
 });
 
 test('métricas de una siembra: plantas, superficie y rendimiento', () => {
