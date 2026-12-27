@@ -580,6 +580,14 @@ function wireMapInteractions() {
     handle.addEventListener('pointerdown', (event) => startBedsParcelReorderDrag(event, handle));
     handle.addEventListener('keydown', moveBedsParcelByKeyboard);
   });
+  document.querySelectorAll('[data-map-drag-bed-to-parcel]').forEach((handle) => {
+    handle.addEventListener('pointerdown', (event) => startBedsBedMoveDrag(event, handle));
+    handle.addEventListener('click', () => {
+      if (performance.now() < mapClickSuppressionUntil) return;
+      const bedId = handle.closest('.beds-bed')?.dataset.bedId;
+      if (bedId) openMapMoveBedModal(bedId);
+    });
+  });
   if (board) {
     board.querySelectorAll('[data-map-drag-parcel]').forEach((handle) => {
       handle.addEventListener('pointerdown', (event) => startMapParcelDrag(event, handle, board));
@@ -1235,6 +1243,102 @@ function moveBedsParcelByKeyboard(event) {
       .find((button) => button.closest('.beds-parcel')?.dataset.parcelId === movedId);
     next?.focus();
   });
+}
+
+function startBedsBedMoveDrag(event, handle) {
+  if (event.pointerType === 'mouse' && event.button !== 0) return;
+  const bed = handle.closest('.beds-bed');
+  const originParcel = bed?.closest('.beds-parcel');
+  if (!bed || !originParcel) return;
+  const bedId = bed.dataset.bedId;
+  const startX = event.clientX;
+  const startY = event.clientY;
+  const pointerId = event.pointerId;
+  const initialRect = bed.getBoundingClientRect();
+  const grabX = startX - initialRect.left;
+  const grabY = startY - initialRect.top;
+  let dragging = false;
+  let ghost = null;
+  let targetParcel = null;
+  let activeTarget = null;
+
+  const clearTarget = () => {
+    if (activeTarget) {
+      activeTarget.classList.remove('is-bed-drop-target');
+      activeTarget = null;
+    }
+    targetParcel = null;
+  };
+  const cleanup = () => {
+    clearTarget();
+    bed.classList.remove('is-move-origin');
+    if (ghost) {
+      ghost.remove();
+      ghost = null;
+    }
+    window.removeEventListener('pointermove', onMove);
+    window.removeEventListener('pointerup', onUp);
+    window.removeEventListener('pointercancel', onCancel);
+    window.removeEventListener('blur', onCancel);
+    try {
+      handle.releasePointerCapture(pointerId);
+    } catch {
+      // La captura ya se ha liberado.
+    }
+  };
+  const onMove = (moveEvent) => {
+    const dx = moveEvent.clientX - startX;
+    const dy = moveEvent.clientY - startY;
+    if (!dragging && Math.hypot(dx, dy) > 6) {
+      dragging = true;
+      ghost = bed.cloneNode(true);
+      ghost.classList.add('beds-bed-ghost');
+      ghost.classList.remove('is-move-origin');
+      ghost.removeAttribute('data-bed-id');
+      ghost.removeAttribute('data-map-drag-bed-to-parcel');
+      ghost.setAttribute('aria-hidden', 'true');
+      ghost.inert = true;
+      ghost.style.width = `${initialRect.width}px`;
+      document.body.appendChild(ghost);
+      bed.classList.add('is-move-origin');
+    }
+    if (!dragging) return;
+    moveEvent.preventDefault();
+    ghost.style.left = `${moveEvent.clientX - grabX}px`;
+    ghost.style.top = `${moveEvent.clientY - grabY}px`;
+    const under = document.elementFromPoint(moveEvent.clientX, moveEvent.clientY);
+    const over = under?.closest?.('.beds-parcel') || null;
+    const candidate = over && over !== originParcel ? over : null;
+    if (candidate !== targetParcel) {
+      if (activeTarget) activeTarget.classList.remove('is-bed-drop-target');
+      targetParcel = candidate;
+      activeTarget = targetParcel;
+      if (activeTarget) activeTarget.classList.add('is-bed-drop-target');
+    }
+  };
+  const onUp = () => {
+    const dropParcel = targetParcel;
+    const wasDragging = dragging;
+    cleanup();
+    if (!wasDragging) return;
+    mapClickSuppressionUntil = performance.now() + 600;
+    if (dropParcel?.dataset.parcelId) moveBedWithUndo(bedId, dropParcel.dataset.parcelId);
+  };
+  const onCancel = () => {
+    cleanup();
+  };
+
+  event.preventDefault();
+  event.stopPropagation();
+  try {
+    handle.setPointerCapture(pointerId);
+  } catch {
+    // Algunos navegadores antiguos no implementan la captura de puntero.
+  }
+  window.addEventListener('pointermove', onMove, { passive: false });
+  window.addEventListener('pointerup', onUp);
+  window.addEventListener('pointercancel', onCancel);
+  window.addEventListener('blur', onCancel);
 }
 
 function startMapPlantingDrag(event, chip) {
