@@ -68,6 +68,7 @@ import {
   bedCoverKindLabel,
   bedCoverOverlap,
   bedCoversForSeason,
+  compareParcelMapPosition,
   computeDates,
   costCategoryLabel,
   eventsBetween,
@@ -575,13 +576,18 @@ function wireMapInteractions() {
     });
   }
   const board = document.querySelector('.map-board');
-  if (!board) return;
-  board.querySelectorAll('[data-map-drag-parcel]').forEach((handle) => {
-    handle.addEventListener('pointerdown', (event) => startMapParcelDrag(event, handle, board));
+  document.querySelectorAll('[data-map-reorder-parcel]').forEach((handle) => {
+    handle.addEventListener('pointerdown', (event) => startBedsParcelReorderDrag(event, handle));
+    handle.addEventListener('keydown', moveBedsParcelByKeyboard);
   });
-  board.querySelectorAll('[data-map-drag-planting]').forEach((chip) => {
-    chip.addEventListener('pointerdown', (event) => startMapPlantingDrag(event, chip));
-  });
+  if (board) {
+    board.querySelectorAll('[data-map-drag-parcel]').forEach((handle) => {
+      handle.addEventListener('pointerdown', (event) => startMapParcelDrag(event, handle, board));
+    });
+    board.querySelectorAll('[data-map-drag-planting]').forEach((chip) => {
+      chip.addEventListener('pointerdown', (event) => startMapPlantingDrag(event, chip));
+    });
+  }
   const viewport = document.querySelector('.map-viewport');
   if (viewport) {
     viewport.addEventListener('click', handleMapSurfaceClick);
@@ -1111,6 +1117,124 @@ function startMapParcelDrag(event, handle, board) {
   window.addEventListener('pointerup', onUp);
   window.addEventListener('pointercancel', onCancel);
   window.addEventListener('blur', onCancel);
+}
+
+function startBedsParcelReorderDrag(event, handle) {
+  if (event.pointerType === 'mouse' && event.button !== 0) return;
+  const card = handle.closest('.beds-parcel');
+  if (!card) return;
+  const parcelId = card.dataset.parcelId;
+  const startX = event.clientX;
+  const startY = event.clientY;
+  const pointerId = event.pointerId;
+  const initialRect = card.getBoundingClientRect();
+  const grabX = startX - initialRect.left;
+  const grabY = startY - initialRect.top;
+  let dragging = false;
+  let ghost = null;
+  let targetCard = null;
+  let activeTarget = null;
+
+  const clearTarget = () => {
+    if (activeTarget) {
+      activeTarget.classList.remove('is-reorder-target');
+      activeTarget = null;
+    }
+    targetCard = null;
+  };
+  const cleanup = () => {
+    clearTarget();
+    card.classList.remove('is-reorder-origin');
+    if (ghost) {
+      ghost.remove();
+      ghost = null;
+    }
+    window.removeEventListener('pointermove', onMove);
+    window.removeEventListener('pointerup', onUp);
+    window.removeEventListener('pointercancel', onCancel);
+    window.removeEventListener('blur', onCancel);
+    try {
+      handle.releasePointerCapture(pointerId);
+    } catch {
+      // La captura ya se ha liberado.
+    }
+  };
+  const onMove = (moveEvent) => {
+    const dx = moveEvent.clientX - startX;
+    const dy = moveEvent.clientY - startY;
+    if (!dragging && Math.hypot(dx, dy) > 6) {
+      dragging = true;
+      ghost = card.cloneNode(true);
+      ghost.classList.add('beds-parcel-ghost');
+      ghost.classList.remove('is-reorder-origin', 'is-reorder-target');
+      ghost.removeAttribute('data-parcel-id');
+      ghost.removeAttribute('data-map-reorder-parcel');
+      ghost.setAttribute('aria-hidden', 'true');
+      ghost.inert = true;
+      ghost.style.width = `${initialRect.width}px`;
+      ghost.style.height = `${initialRect.height}px`;
+      document.body.appendChild(ghost);
+      card.classList.add('is-reorder-origin');
+    }
+    if (!dragging) return;
+    moveEvent.preventDefault();
+    ghost.style.left = `${moveEvent.clientX - grabX}px`;
+    ghost.style.top = `${moveEvent.clientY - grabY}px`;
+    const under = document.elementFromPoint(moveEvent.clientX, moveEvent.clientY);
+    const over = under?.closest?.('.beds-parcel') || null;
+    const candidate = over && over !== card ? over : null;
+    if (candidate !== targetCard) {
+      if (activeTarget) activeTarget.classList.remove('is-reorder-target');
+      targetCard = candidate;
+      activeTarget = targetCard;
+      if (activeTarget) activeTarget.classList.add('is-reorder-target');
+    }
+  };
+  const onUp = () => {
+    const dropTarget = targetCard;
+    const wasDragging = dragging;
+    cleanup();
+    if (!wasDragging) return;
+    mapClickSuppressionUntil = performance.now() + 450;
+    if (!dropTarget) return;
+    actions.reorderMapParcel(parcelId, dropTarget.dataset.parcelId);
+  };
+  const onCancel = () => {
+    cleanup();
+  };
+
+  event.preventDefault();
+  event.stopPropagation();
+  try {
+    handle.setPointerCapture(pointerId);
+  } catch {
+    // Algunos navegadores antiguos no implementan la captura de puntero.
+  }
+  window.addEventListener('pointermove', onMove, { passive: false });
+  window.addEventListener('pointerup', onUp);
+  window.addEventListener('pointercancel', onCancel);
+  window.addEventListener('blur', onCancel);
+}
+
+function moveBedsParcelByKeyboard(event) {
+  const direction = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[event.key];
+  if (!direction) return;
+  const handle = event.currentTarget;
+  const card = handle.closest('.beds-parcel');
+  if (!card) return;
+  event.preventDefault();
+  const state = getState();
+  const ordered = state.parcels.slice().sort(compareParcelMapPosition);
+  const index = ordered.findIndex((parcel) => parcel.id === card.dataset.parcelId);
+  const target = ordered[index + direction];
+  if (!target) return;
+  const movedId = card.dataset.parcelId;
+  if (!actions.reorderMapParcel(movedId, target.id)) return;
+  requestAnimationFrame(() => {
+    const next = [...document.querySelectorAll('[data-map-reorder-parcel]')]
+      .find((button) => button.closest('.beds-parcel')?.dataset.parcelId === movedId);
+    next?.focus();
+  });
 }
 
 function startMapPlantingDrag(event, chip) {

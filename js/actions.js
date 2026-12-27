@@ -2,6 +2,7 @@ import { getState, replaceState, resetToInitial, update as storeUpdate } from '.
 import {
   allTasks,
   autoTaskId,
+  compareParcelMapPosition,
   computeDates,
   costCategoryLabel,
   costReport,
@@ -223,6 +224,29 @@ export function autoLayoutMap() {
       parcel.mapY = position.y;
     });
     return state.parcels.length;
+  });
+}
+
+/**
+ * Reordena las parcelas en Bancales manteniendo los huecos del tablero.
+ * La parcela arrastrada pasa al hueco de la destino; las intermedias se
+ * desplazan una posición. Así Tarjetas y Bancales siguen el mismo orden.
+ */
+export function reorderMapParcel(parcelId, targetId) {
+  return update((state) => {
+    if (!parcelId || !targetId || parcelId === targetId) return false;
+    const ordered = state.parcels.slice().sort(compareParcelMapPosition);
+    const from = ordered.findIndex((parcel) => parcel.id === parcelId);
+    const to = ordered.findIndex((parcel) => parcel.id === targetId);
+    if (from < 0 || to < 0) return false;
+    const slots = ordered.map((parcel) => ({ mapX: parcel.mapX, mapY: parcel.mapY }));
+    const [moved] = ordered.splice(from, 1);
+    ordered.splice(to, 0, moved);
+    ordered.forEach((parcel, index) => {
+      parcel.mapX = slots[index].mapX;
+      parcel.mapY = slots[index].mapY;
+    });
+    return true;
   });
 }
 

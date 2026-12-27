@@ -153,6 +153,13 @@ export function defaultParcelMapPosition(index = 0) {
   };
 }
 
+/** Orden de lectura del tablero: primero por filas (arriba) y luego por columnas (izquierda). */
+export function compareParcelMapPosition(a, b) {
+  const yDifference = (Number(a?.mapY) || 0) - (Number(b?.mapY) || 0);
+  if (yDifference) return yDifference;
+  return (Number(a?.mapX) || 0) - (Number(b?.mapX) || 0);
+}
+
 export function plantingLabel(state, planting) {
   if (!planting) return '';
   const crop = getCrop(state, planting.cropId);
