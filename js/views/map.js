@@ -427,7 +427,7 @@ function parcelCard(state, parcel, preparedBeds, season, mode = 'cards', maxBedL
 
 function estimatedParcelHeight(state, parcel, mode = 'cards', bedCount = null) {
   const beds = bedCount ?? state.beds.filter((bed) => bed.parcelId === parcel.id).length;
-  return mode === 'plan' ? 150 + beds * 170 : 140 + beds * 86;
+  return mode === 'plan' ? 150 + beds * 170 : 200 + beds * 120;
 }
 
 function mapBedOccupancy(bed, bedPlantings) {
