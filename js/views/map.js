@@ -10,6 +10,7 @@ import {
   allTasks,
   bedCoverKindLabel,
   bedCoversForSeason,
+  compareParcelMapPosition,
   getCrop,
   getParcel,
   getVariety,
@@ -766,7 +767,10 @@ function bancalLineCount(bed, bedPlantings) {
 }
 
 function bedsViewHtml(state, mapData) {
-  const parcelsHtml = mapData.parcels.map(({ parcel, beds }) => {
+  const parcelsHtml = mapData.parcels
+    .slice()
+    .sort((a, b) => compareParcelMapPosition(a.parcel, b.parcel))
+    .map(({ parcel, beds }) => {
     const plantingCount = beds.reduce((total, item) => total + item.bedPlantings.length, 0);
     const bedsHtml = beds.map(({ bed, bedPlantings }) => {
       const lineCount = bancalLineCount(bed, bedPlantings);
@@ -833,6 +837,7 @@ function bedsViewHtml(state, mapData) {
     return `
       <section class="beds-parcel" data-parcel-id="${esc(parcel.id)}" style="--parcel-color:${esc(parcel.color || '#4f8a5b')}">
         <header class="beds-parcel-head">
+          <button type="button" class="map-drag-handle beds-drag-handle" data-map-reorder-parcel aria-label="${esc(t('map.moveParcelAria', { name: parcel.name || t('map.parcelFallback') }))}" title="${esc(t('map.dragParcelTitle'))}">${icon('grip', 16)}</button>
           <span class="beds-parcel-dot" aria-hidden="true"></span>
           <div>
             <h3>${esc(parcel.name || t('map.parcelFallback'))}</h3>
@@ -959,7 +964,8 @@ export function renderMap(state, ui = {}) {
           <button type="button" class="map-mode-btn ${mode === 'beds' ? 'is-active' : ''}" data-action="set-map-mode" data-mode="beds" aria-pressed="${mode === 'beds'}">${esc(t('map.mode.beds'))}</button>
         </div>
         <div class="map-legend">
-          ${bedsMode ? `<span>${icon('sprout', 14)} ${esc(t('map.beds.legend'))}</span>` : `
+          ${bedsMode ? `<span>${icon('sprout', 14)} ${esc(t('map.beds.legend'))}</span>
+          <span>${icon('grip', 14)} ${esc(t('map.legend.dragParcel'))}</span>` : `
           <span>${icon('grip', 14)} ${esc(t('map.legend.dragParcel'))}</span>
           <span>${icon('sprout', 14)} ${esc(t('map.legend.dragPlanting'))}</span>
           `}
