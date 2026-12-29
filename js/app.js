@@ -3128,6 +3128,25 @@ function openHarvestModal(harvestId = null) {
     || state.plantings.find((planting) => planting.id === plantingId)?.bedId
     || state.beds[0]?.id
     || '';
+  const plantingSelectHtml = `<select id="hf-planting" name="plantingId" required>
+            ${harvestPlantingOptions(state, plantings, plantingId)}
+          </select>`;
+  const harvestBedOptions = state.beds
+    .slice()
+    .sort((a, b) => {
+      const parcelA = getParcel(state, a.parcelId)?.name || '';
+      const parcelB = getParcel(state, b.parcelId)?.name || '';
+      return parcelA.localeCompare(parcelB, 'es') || String(a.name || '').localeCompare(String(b.name || ''), 'es');
+    })
+    .map((bed) => {
+      const bedName = bed.name || t('map.bedFallback');
+      const parcel = getParcel(state, bed.parcelId);
+      return `<label class="harvest-bed-option">
+        <input type="checkbox" name="harvestBedIds" value="${esc(bed.id)}" ${bed.id === harvestBedId ? 'checked' : ''}>
+        <span><strong>${esc(bedName)}</strong>${parcel?.name ? `<small>${esc(parcel.name)}</small>` : ''}</span>
+      </label>`;
+    })
+    .join('');
 
   openModal(formModal({
     form: 'harvest',
@@ -3136,12 +3155,11 @@ function openHarvestModal(harvestId = null) {
     subtitle: t('harvest.form.subtitle'),
     body: `
       <input type="hidden" name="id" value="${esc(existing?.id || '')}">
+      ${existing ? `
       <div class="form-grid form-grid-2">
         <label class="field">
           <span>${esc(t('ui.label.sowing'))}</span>
-          <select id="hf-planting" name="plantingId" required>
-            ${harvestPlantingOptions(state, plantings, plantingId)}
-          </select>
+          ${plantingSelectHtml}
         </label>
         <label class="field">
           <span>${esc(t('harvest.bedLabel'))}</span>
@@ -3151,13 +3169,24 @@ function openHarvestModal(harvestId = null) {
           <small class="hint">${esc(t('harvest.bedHint'))}</small>
         </label>
       </div>
+      ` : `
+      <label class="field">
+        <span>${esc(t('ui.label.sowing'))}</span>
+        ${plantingSelectHtml}
+      </label>
+      <fieldset class="field harvest-bed-field">
+        <legend>${esc(t('harvest.bedsLabel'))}</legend>
+        <div class="harvest-bed-options" id="hf-beds">${harvestBedOptions}</div>
+        <small class="hint">${esc(t('harvest.bedsHint'))}</small>
+      </fieldset>
+      `}
       <div class="form-grid form-grid-3">
         <label class="field">
           <span>${esc(t('ui.label.harvestDate'))}</span>
           <input id="hf-date" type="date" name="date" value="${esc(date)}" required>
         </label>
         <label class="field">
-          <span>${esc(t('ui.label.quantity'))}</span>
+          <span id="hf-quantity-label">${esc(t('ui.label.quantity'))}</span>
           <input id="hf-quantity" type="number" name="quantity" value="${esc(quantity)}" min="0.01" step="0.01" required>
         </label>
         <label class="field">
@@ -3167,6 +3196,7 @@ function openHarvestModal(harvestId = null) {
           </select>
         </label>
       </div>
+      ${existing ? '' : '<div class="harvest-allocations" id="hf-allocations" hidden></div>'}
       <div class="form-grid form-grid-2">
         <label class="field">
           <span>${esc(t('ui.label.qualityOptional'))}</span>
@@ -3201,9 +3231,14 @@ function wireHarvestForm() {
   const form = modalRoot.querySelector('form[data-form="harvest"]');
   if (!form) return;
   const plantingSelect = form.querySelector('#hf-planting');
-  const bedSelect = form.querySelector('#hf-bed');
   const dateInput = form.querySelector('#hf-date');
   const hiddenId = form.querySelector('input[name="id"]');
+  const newHarvest = !hiddenId.value;
+  const bedSelect = form.querySelector('#hf-bed');
+  const bedChecks = newHarvest ? [...form.querySelectorAll('input[name="harvestBedIds"]')] : [];
+  const allocationsBox = form.querySelector('#hf-allocations');
+  const quantityInput = form.querySelector('#hf-quantity');
+  const quantityLabel = form.querySelector('#hf-quantity-label');
   const preview = form.querySelector('#hf-preview');
   const unitSelect = form.querySelector('#hf-unit');
   const priceLabel = form.querySelector('#hf-price-label');
@@ -3215,6 +3250,60 @@ function wireHarvestForm() {
     priceLabel.textContent = unit && unit.toKg != null
       ? t('harvest.pricePerKg')
       : t('harvest.pricePerUnit');
+    if (allocationsBox) {
+      allocationsBox.querySelectorAll('.hf-bed-unit').forEach((label) => {
+        label.textContent = harvestUnitLabel(unitSelect.value);
+      });
+    }
+  }
+
+  function checkedHarvestBedIds() {
+    return bedChecks.filter((input) => input.checked).map((input) => input.value);
+  }
+
+  function harvestBedOptionLabel(bedId) {
+    const bed = state.beds.find((item) => item.id === bedId);
+    if (!bed) return t('map.bedFallback');
+    const parcel = getParcel(state, bed.parcelId);
+    return [bed.name || t('map.bedFallback'), parcel?.name].filter(Boolean).join(' · ');
+  }
+
+  function splitHarvestQuantity(total, count) {
+    const cents = Math.max(0, Math.round((Number(total) || 0) * 100));
+    if (!count || cents <= 0) return Array.from({ length: count }, () => '');
+    const base = Math.floor(cents / count);
+    const remainder = cents - base * count;
+    return Array.from({ length: count }, (_, index) => (
+      (base + (index >= count - remainder ? 1 : 0)) / 100
+    ).toFixed(2));
+  }
+
+  function renderAllocations(values = null) {
+    if (!newHarvest || !allocationsBox) return;
+    const ids = checkedHarvestBedIds();
+    const multiple = ids.length > 1;
+    if (quantityLabel) quantityLabel.textContent = multiple ? t('harvest.totalQuantity') : t('ui.label.quantity');
+    if (!multiple) {
+      allocationsBox.hidden = true;
+      allocationsBox.innerHTML = '';
+      return;
+    }
+    const amounts = values || ids.map(() => '');
+    allocationsBox.hidden = false;
+    allocationsBox.innerHTML = `
+      <p class="hint">${esc(t('harvest.splitHint'))}</p>
+      <div class="harvest-allocation-list">
+        ${ids.map((id, index) => `
+          <label class="harvest-allocation-row">
+            <span class="harvest-allocation-bed">${esc(harvestBedOptionLabel(id))}</span>
+            <span class="harvest-allocation-qty">
+              <input type="number" class="hf-bed-qty" data-bed-id="${esc(id)}" value="${esc(amounts[index] ?? '')}" min="0.01" step="0.01" required aria-label="${esc(`${t('ui.label.quantity')} · ${harvestBedOptionLabel(id)}`)}">
+              <span class="hf-bed-unit">${esc(harvestUnitLabel(unitSelect.value))}</span>
+            </span>
+          </label>
+        `).join('')}
+      </div>
+    `;
   }
 
   function updatePreview() {
@@ -3251,9 +3340,39 @@ function wireHarvestForm() {
 
   plantingSelect.addEventListener('change', () => {
     const planting = state.plantings.find((item) => item.id === plantingSelect.value);
-    if (planting && bedSelect && state.beds.some((bed) => bed.id === planting.bedId)) bedSelect.value = planting.bedId;
+    if (newHarvest) {
+      bedChecks.forEach((input) => { input.checked = input.value === planting?.bedId; });
+      renderAllocations();
+    } else if (planting && bedSelect && state.beds.some((bed) => bed.id === planting.bedId)) {
+      bedSelect.value = planting.bedId;
+    }
     updatePreview();
   });
+  if (newHarvest) {
+    bedChecks.forEach((input) => input.addEventListener('change', () => {
+      const previous = {};
+      allocationsBox?.querySelectorAll('.hf-bed-qty').forEach((amountInput) => {
+        previous[amountInput.dataset.bedId] = amountInput.value;
+      });
+      const ids = checkedHarvestBedIds();
+      if (ids.length > 1) renderAllocations(splitHarvestQuantity(quantityInput.value, ids.length));
+      else {
+        if (ids.length === 1 && previous[ids[0]] !== undefined) quantityInput.value = previous[ids[0]];
+        renderAllocations();
+      }
+      updatePreview();
+    }));
+    quantityInput.addEventListener('input', () => {
+      if (checkedHarvestBedIds().length > 1) renderAllocations(splitHarvestQuantity(quantityInput.value, checkedHarvestBedIds().length));
+    });
+    allocationsBox?.addEventListener('input', (event) => {
+      if (!event.target.classList.contains('hf-bed-qty')) return;
+      const total = [...allocationsBox.querySelectorAll('.hf-bed-qty')]
+        .reduce((sum, input) => sum + (Number(input.value) || 0), 0);
+      quantityInput.value = total > 0 ? String(Math.round(total * 100) / 100) : '';
+    });
+    renderAllocations();
+  }
   dateInput.addEventListener('input', updatePreview);
   form.addEventListener('change', (event) => {
     if (event.target.id === 'hf-planting') return;
@@ -6208,6 +6327,7 @@ document.addEventListener('submit', (event) => {
   const data = Object.fromEntries(formData.entries());
   if (type === 'planting') data.itineraryIds = formData.getAll('itineraryIds').map(String);
   if (type === 'itinerary-apply') data.plantingIds = formData.getAll('plantingIds').map(String);
+  if (type === 'harvest') data.harvestBedIds = formData.getAll('harvestBedIds').map(String);
   try {
     if (type === 'map-plan') {
       saveMapPlanForm(form).catch((error) => formError(form, error.message));
@@ -6608,7 +6728,17 @@ document.addEventListener('submit', (event) => {
       if (data.id) {
         actions.saveHarvest(payload, data.id);
         showToast(t('toast.auto83'));
+      } else if (data.harvestBedIds.length > 1) {
+        const bedInputs = [...form.querySelectorAll('.hf-bed-qty')];
+        const allocations = data.harvestBedIds.map((bedId) => ({
+          bedId,
+          quantity: toNum(bedInputs.find((input) => input.dataset.bedId === bedId)?.value),
+        }));
+        actions.saveHarvests(payload, allocations);
+        showToast(t('toast.harvestMultiSaved', { count: allocations.length }));
       } else {
+        if (!data.harvestBedIds.length) throw new Error(t('errors.harvestBedsRequired'));
+        payload.bedId = data.harvestBedIds[0];
         actions.saveHarvest(payload);
         showToast(t('toast.auto84'));
       }

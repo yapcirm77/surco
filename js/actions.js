@@ -1346,6 +1346,76 @@ export function deleteHarvest(id) {
   });
 }
 
+/**
+ * Registra una cosecha repartida entre varios bancales.
+ * Crea un registro histórico por bancal, con su cantidad y minutos de trabajo,
+ * todos enlazados por harvestGroupId. La suma de kilos y minutos coincide con
+ * la cantidad total indicada; los informes por bancal reciben solo su parte.
+ */
+export function saveHarvests(input, allocations) {
+  return update((state) => {
+    const planting = state.plantings.find((item) => item.id === input.plantingId);
+    if (!planting) throw new Error(t('errors.harvestPlantingRequired'));
+    if (!input.date) throw new Error(t('errors.harvestDateRequired'));
+    if (!HARVEST_UNITS.some((unit) => unit.id === input.unit)) {
+      throw new Error(t('errors.harvestUnitRequired'));
+    }
+    const quality = String(input.quality || '').trim();
+    if (quality && !HARVEST_QUALITIES.includes(quality)) {
+      throw new Error(t('errors.harvestQualityInvalid'));
+    }
+    if (!Array.isArray(allocations) || allocations.length === 0) {
+      throw new Error(t('errors.harvestBedsRequired'));
+    }
+    const seen = new Set();
+    const shares = allocations.map((allocation) => {
+      const bedId = String(allocation?.bedId || '');
+      if (!state.beds.some((bed) => bed.id === bedId)) throw new Error(t('errors.harvestBedRequired'));
+      if (seen.has(bedId)) throw new Error(t('errors.harvestBedsDuplicate'));
+      seen.add(bedId);
+      const quantity = Number(allocation?.quantity);
+      if (!Number.isFinite(quantity) || quantity <= 0) throw new Error(t('errors.harvestQuantityPositive'));
+      return { bedId, quantity };
+    });
+    const totalQuantity = shares.reduce((total, share) => total + share.quantity, 0);
+    const totalMinutes = Math.max(0, Math.round(Number(input.workMinutes) || 0));
+    // Reparte minutos con mayor resto para no perder ni inventar minutos.
+    const exactMinutes = shares.map((share) => totalMinutes * share.quantity / totalQuantity);
+    const minutes = exactMinutes.map((value) => Math.floor(value));
+    let pendingMinutes = totalMinutes - minutes.reduce((total, value) => total + value, 0);
+    const remainderOrder = exactMinutes
+      .map((value, index) => ({ index, fraction: value - Math.floor(value) }))
+      .sort((a, b) => b.fraction - a.fraction || a.index - b.index);
+    for (const entry of remainderOrder) {
+      if (pendingMinutes <= 0) break;
+      minutes[entry.index] += 1;
+      pendingMinutes -= 1;
+    }
+    const groupId = uid('harvestgroup');
+    const createdAt = new Date().toISOString();
+    const price = input.price === null || input.price === undefined || input.price === ''
+      ? null
+      : Math.max(0, Number(input.price) || 0);
+    const records = shares.map((share, index) => ({
+      id: uid('harvest'),
+      harvestGroupId: groupId,
+      plantingId: planting.id,
+      bedId: share.bedId,
+      date: input.date,
+      quantity: share.quantity,
+      unit: input.unit,
+      price,
+      quality,
+      workMinutes: minutes[index],
+      notes: String(input.notes || ''),
+      createdAt,
+    }));
+    state.harvests = state.harvests || [];
+    state.harvests.push(...records);
+    return records;
+  });
+}
+
 export function importHuertoMercadilloSales(text) {
   const parsed = parseHuertoMercadilloBackup(text);
   return update((state) => {
