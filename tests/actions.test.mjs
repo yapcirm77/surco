@@ -1255,3 +1255,42 @@ test('reordenar parcelas desde Bancales conserva los huecos y sincroniza el orde
   assert.equal(actions.reorderMapParcel(created[0].id, 'parcel-inexistente'), false);
   assert.deepEqual(mapOrder(), ['A', 'B', 'D', 'C']);
 });
+
+test('registrar una cosecha en varios bancales reparte cantidad y minutos con su bancal histórico', () => {
+  const { parcel, bed: first } = addBasicFarm();
+  const second = actions.addBed({ parcelId: parcel.id, name: 'Bancal 2', lengthM: 8, widthM: 1.2, notes: '' });
+  const planting = actions.savePlanting({
+    cropId: 'tomate', bedId: first.id, season: 2030, sowDate: '2030-02-20', lengthM: 8,
+    rows: 2, daysNursery: 45, daysToHarvest: 65, harvestDays: 90, notes: '',
+  });
+  const created = actions.saveHarvests({
+    plantingId: planting.id, date: '2030-06-15', unit: 'kg', price: 2, quality: 'Buena', workMinutes: 30,
+    notes: 'Recolección repartida',
+  }, [
+    { bedId: first.id, quantity: 3 },
+    { bedId: second.id, quantity: 2 },
+  ]);
+  assert.equal(created.length, 2);
+  assert.ok(created[0].harvestGroupId);
+  assert.equal(created[0].harvestGroupId, created[1].harvestGroupId);
+  assert.deepEqual(created.map((item) => item.bedId), [first.id, second.id]);
+  assert.deepEqual(created.map((item) => item.quantity), [3, 2]);
+  assert.deepEqual(created.map((item) => item.workMinutes), [18, 12]);
+  assert.equal(created.reduce((sum, item) => sum + item.quantity, 0), 5);
+  assert.equal(created.reduce((sum, item) => sum + item.workMinutes, 0), 30);
+  const state = store.getState();
+  assert.equal(state.harvests.length, 2);
+  const report = model.harvestReport(state, { season: 2030 });
+  assert.equal(report.totals.kg, 5);
+  assert.equal(report.totals.count, 2);
+  assert.deepEqual(report.records.map((item) => item.bed.name).sort(), ['Bancal 1', 'Bancal 2']);
+  const profit = model.profitReport(state, 2030);
+  assert.equal(profit.byBed.find((item) => item.bed.id === first.id).revenue, 6);
+  assert.equal(profit.byBed.find((item) => item.bed.id === second.id).revenue, 4);
+  assert.throws(() => actions.saveHarvests({
+    plantingId: planting.id, date: '2030-06-15', unit: 'kg', workMinutes: 10,
+  }, [{ bedId: first.id, quantity: 1 }, { bedId: first.id, quantity: 2 }]), /dos veces/);
+  assert.throws(() => actions.saveHarvests({
+    plantingId: planting.id, date: '2030-06-15', unit: 'kg', workMinutes: 10,
+  }, [{ bedId: first.id, quantity: 1 }, { bedId: second.id, quantity: 0 }]), /mayor que cero/);
+});
