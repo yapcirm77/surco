@@ -34,11 +34,20 @@ test('todos los recursos precacheados por el service worker existen', () => {
   const paths = [...match[1].matchAll(/'([^']+)'/g)].map((entry) => entry[1]);
   assert.ok(paths.includes('./index.html'));
   assert.ok(paths.includes('./js/app.js'));
-  assert.ok(paths.includes('./css/styles.css'));
+  assert.ok(paths.some((path) => path.startsWith('./css/styles.css?v=')));
   for (const asset of paths) {
     if (asset === './') continue;
-    assert.ok(existsSync(resolve(root, asset)), `Falta el recurso ${asset}`);
+    assert.ok(existsSync(resolve(root, asset.split('?')[0])), `Falta el recurso ${asset}`);
   }
+});
+
+test('la hoja de estilos versionada coincide en el documento y en el precache para saltar cachés antiguas', () => {
+  const html = read('index.html');
+  const sw = read('sw.js');
+  const href = /<link rel="stylesheet" href="([^"]+)">/.exec(html)?.[1];
+  assert.ok(href, 'No se encontró la hoja de estilos en index.html');
+  assert.match(href, /^css\/styles\.css\?v=.+$/);
+  assert.ok(sw.includes(`'./${href}'`), 'El service worker debe precachear la misma URL versionada');
 });
 
 test('el documento y el registro de la aplicación apuntan al manifest y al service worker', () => {
