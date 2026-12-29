@@ -3583,10 +3583,10 @@ img {
   top: 28px;
   z-index: 2;
   height: 18px;
-  border: 1px solid #5f8067;
-  border: 1px solid color-mix(in srgb, var(--crop-color, #4f8a5b) 68%, #36533f);
-  background: #bad3b3;
-  background: color-mix(in srgb, var(--crop-color, #4f8a5b) 62%, white);
+  border: 1px solid #567a62;
+  border-left: 4px solid var(--crop-color, #4f8a5b);
+  border-radius: 6px;
+  background: #bed6b2;
   box-sizing: border-box;
 }
 
@@ -3681,7 +3681,7 @@ img {
 
 .legend-growth {
   border: 1px solid #5f8067;
-  background: #bad3b3;
+  background: #bed6b2;
 }
 
 .legend-harvest {
