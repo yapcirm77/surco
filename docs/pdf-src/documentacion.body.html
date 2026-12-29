@@ -251,8 +251,9 @@
   <h2>El plan como cronograma</h2>
   <figure>
     <img src="captures/desktop-plan-timeline.png" alt="Cronograma anual del plan de cultivos de Surco">
-    <figcaption><strong>Cronograma de la temporada.</strong> Cada fila es una siembra; la línea discontinua representa el semillero, la barra clara el crecimiento y la barra sólida la ventana de cosecha. Las barras se recortan al año de la temporada.</figcaption>
+    <figcaption><strong>Cronograma de la temporada.</strong> Cada fila es una siembra; la franja rayada representa el semillero, la barra tenue el crecimiento y la barra sólida la ventana de cosecha. Las barras se recortan al año de la temporada.</figcaption>
   </figure>
+  <p>Las tres fases del cronograma (<code>.tl-nursery</code>, <code>.tl-growth</code> y <code>.tl-harvest</code>) se dibujan como bandas de 18 px en la misma pista, con separación por color, trama y borde. El crecimiento usa <code>color-mix()</code> para teñirse con el color del cultivo, pero declara primero un fondo verde y un borde oscuros opacos: si una versión de Safari no admite <code>color-mix()</code>, la franja sigue siendo visible. El semillero ya no es una línea de 3 px, sino una banda completa rayada con borde propio.</p>
 
   <p>El plan incorpora herramientas de temporada: selección y edición por lotes (mover a bancal, cambiar temporada, desplazar fechas y eliminar), exportación CSV del plan filtrado, impresión o PDF con una tabla limpia y duplicado completo de la temporada. En el duplicado se copian las siembras, sus observaciones y sus itinerarios; no se copian las notas del cuaderno, ni cosechas, labores o costes.</p>
   <figure>
