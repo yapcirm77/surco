@@ -50,6 +50,16 @@ test('la hoja de estilos versionada coincide en el documento y en el precache pa
   assert.ok(sw.includes(`'./${href}'`), 'El service worker debe precachear la misma URL versionada');
 });
 
+test('la franja de crecimiento usa un relleno sólido compatible con Safari en iPad', () => {
+  const styles = read('css/styles.css');
+  const block = /\.tl-growth\s*\{([^}]+)\}/.exec(styles)?.[1] || '';
+  assert.ok(block, 'No se encontró la regla .tl-growth');
+  assert.ok(!block.includes('color-mix'), 'El crecimiento no debe depender de color-mix()');
+  assert.match(block, /height:\s*18px/);
+  assert.match(block, /background:\s*#[0-9a-f]{6}/i);
+  assert.match(block, /border-left:\s*4px solid var\(--crop-color/);
+});
+
 test('el documento y el registro de la aplicación apuntan al manifest y al service worker', () => {
   const html = read('index.html');
   assert.ok(html.includes('rel="manifest"'));
