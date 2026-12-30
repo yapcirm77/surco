@@ -5,9 +5,10 @@
 
 **Surco** is an installable web app (PWA) in Spanish and English for planning a garden or a small vegetable farm. It brings together plots and beds, structures, field map, catalogue and varieties, plantings and successions, tasks and workload, nurseries and seeds, harvests, Huerto Mercadillo sales, costs and profitability, reports and season analytics, weather, notebook, supplies, irrigation and drip hydraulic design, crop health and purchasing. It works offline, stores data on the device and can sync it securely with **Surco Cloud** or optional WebDAV.
 
-**Status:** actively evolving project. Released version: **Surco 1.11.4**.
+**Status:** actively evolving project. Released version: **Surco 1.11.5**.
 
 **Latest update (December 2026):**
+- **Free segment with metres only (1.11.5):** the Plan bar shows only the free metres, for example “12 m”; the footer and tooltip keep “Libre 12 m de línea”. Horizontal padding of the free segment is reduced so it fits even in narrow bars.
 - **Legible free segment (1.11.4):** in Plan view, the free gap of a narrow bar shows a compact label such as “Libre 12 m” and keeps “Libre 12 m de línea” in the footer and tooltip. Text is clamped to two lines to avoid clipping; occupancy and measurements do not change.
 - **Mixed bed by rows (1.11.3):** with **Bed rows** set, occupancy adds the intercropped lengths per row and caps each row at the bed length; without rows it keeps the longest-planting calculation. The bed and planting details show rows and occupied lines. Example: 3 rows of 12 m with Broccoli and Cauliflower at 6 m each on rows 2-3 give 24 of 36 row-m (67 %) and leave row 1 free.
 - **Map · Plan (1.11.2):** plot cards with many beds reflow vertically without overlapping and the board grows with them; the view now fits to a readable width. The bed details list all plantings in the season, mark those not active on the reference date and let you open them; occupancy and plan rows still use only the plantings active on that date. Includes a browser regression test with 9 plots and 4 beds per plot on desktop and iPad.
@@ -183,7 +184,7 @@ It is inspired by the philosophy of **QROP** and **Brinjel**, free tools created
 - [**Inventory and translation plan into English**](docs/i18n/PLAN-TRADUCCION-EN.md): count of the interface, catalog and documentation texts, and proposed phases to add English.
 - [**Comparison with Excel rotations**](docs/COMPARACION-ROTACION-EXCEL.md): contrast of the files, frames, families, nurseries, green fertilisers and associations of the Rincón book with the Surco catalog.
 
-PDFs include cover, index with page numbers, bookmarks and numbering, and are updated to version 1.11.4. The HTML/CSS sources used to generate them are in `docs/pdf-src/`.
+PDFs include cover, index with page numbers, bookmarks and numbering, and are updated to version 1.11.5. The HTML/CSS sources used to generate them are in `docs/pdf-src/`.
 
 ## Start the application
 

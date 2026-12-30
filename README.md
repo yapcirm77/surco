@@ -4,9 +4,10 @@
 
 **Surco** es una aplicación web instalable (PWA), en español e inglés, para planificar un huerto o una pequeña finca de hortalizas. Reúne parcelas y bancales, estructuras, mapa de campo, catálogo y variedades, siembras y sucesiones, tareas y carga laboral, semilleros y semillas, cosechas, ventas de Huerto Mercadillo, costes y rentabilidad, informe y analítica de temporada, clima, cuaderno, insumos, riego y diseño hidráulico de goteo, sanidad vegetal y compras. Funciona sin conexión, guarda los datos en el dispositivo y puede sincronizarlos de forma cifrada con **Nube Surco** o WebDAV opcional.
 
-**Estado:** proyecto en evolución continua. Versión publicada: **Surco 1.11.4**.
+**Estado:** proyecto en evolución continua. Versión publicada: **Surco 1.11.5**.
 
 **Última actualización (diciembre de 2026):**
+- **Tramo libre con solo metros (1.11.5):** dentro de la barra del Plano se muestran solo los metros libres, por ejemplo «12 m»; el pie y el tooltip conservan «Libre 12 m de línea». Se reduce el relleno horizontal del tramo para que quepa incluso en barras estrechas.
 - **Tramo libre legible (1.11.4):** en Plano, el hueco libre de una barra estrecha muestra una etiqueta compacta como «Libre 12 m» y conserva «Libre 12 m de línea» en el pie y el tooltip. El texto se limita a dos líneas para evitar cortes; la ocupación y las medidas no cambian.
 - **Cama mixta por líneas (1.11.3):** con **Líneas de la cama** indicadas, la ocupación suma por línea los largos de los cultivos intercalados y limita cada línea al largo de la cama; sin líneas mantiene el cálculo por la siembra más larga. La ficha del bancal y la de la siembra muestran filas y líneas ocupadas. Ejemplo: 3 líneas de 12 m con Brócoli y Coliflor de 6 m cada uno en las líneas 2-3 dan 24 de 36 m de línea (67 %) y dejan libre la línea 1.
 - **Mapa · Plano (1.11.2):** las fichas de parcela con muchos bancales se refluyen en vertical sin solaparse y el tablero crece con ellas; el ajuste de la vista pasa a ser al ancho legible. La ficha del bancal lista todas las siembras de la temporada, marca las que no están activas en la fecha de referencia y permite abrirlas; la ocupación y los tramos siguen usando solo las siembras activas en esa fecha. Incluye una prueba de regresión de navegador con 9 parcelas y 4 bancales por parcela en escritorio e iPad.
@@ -184,7 +185,7 @@ Está inspirada en la filosofía de **QROP** y **Brinjel**, herramientas libres 
 - [**Inventario y plan de traducción al inglés**](docs/i18n/PLAN-TRADUCCION-EN.md): recuento de los textos de la interfaz, el catálogo y la documentación, y fases propuestas para añadir inglés.
 - [**Comparación con el Excel de rotaciones**](docs/COMPARACION-ROTACION-EXCEL.md): contraste de las fichas, marcos, familias, semilleros, abonos verdes y asociaciones del libro del Rincón con el catálogo de Surco.
 
-Los PDF incluyen portada, índice con números de página, marcadores y numeración, y están actualizados a la versión 1.11.4. Las fuentes HTML/CSS usadas para generarlos están en `docs/pdf-src/`.
+Los PDF incluyen portada, índice con números de página, marcadores y numeración, y están actualizados a la versión 1.11.5. Las fuentes HTML/CSS usadas para generarlos están en `docs/pdf-src/`.
 
 ## Arrancar la aplicación
 
