@@ -1,6 +1,6 @@
 {
   "name": "surco",
-  "version": "1.11.5",
+  "version": "1.11.6",
   "private": true,
   "description": "Surco — PWA de planificación de cultivos",
   "type": "module",

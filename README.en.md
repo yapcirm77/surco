@@ -5,9 +5,10 @@
 
 **Surco** is an installable web app (PWA) in Spanish and English for planning a garden or a small vegetable farm. It brings together plots and beds, structures, field map, catalogue and varieties, plantings and successions, tasks and workload, nurseries and seeds, harvests, Huerto Mercadillo sales, costs and profitability, reports and season analytics, weather, notebook, supplies, irrigation and drip hydraulic design, crop health and purchasing. It works offline, stores data on the device and can sync it securely with **Surco Cloud** or optional WebDAV.
 
-**Status:** actively evolving project. Released version: **Surco 1.11.5**.
+**Status:** actively evolving project. Released version: **Surco 1.11.6**.
 
 **Latest update (December 2026):**
+- **Documentation revision 1.11.6:** the “What's new in this update” callout in the Spanish and English manuals is updated with the features of the 1.11 line, the chapter and section counts are corrected, and all four PDFs are rebuilt. There are no functional changes from 1.11.5.
 - **Free segment with metres only (1.11.5):** the Plan bar shows only the free metres, for example “12 m”; the footer and tooltip keep “Libre 12 m de línea”. Horizontal padding of the free segment is reduced so it fits even in narrow bars.
 - **Legible free segment (1.11.4):** in Plan view, the free gap of a narrow bar shows a compact label such as “Libre 12 m” and keeps “Libre 12 m de línea” in the footer and tooltip. Text is clamped to two lines to avoid clipping; occupancy and measurements do not change.
 - **Mixed bed by rows (1.11.3):** with **Bed rows** set, occupancy adds the intercropped lengths per row and caps each row at the bed length; without rows it keeps the longest-planting calculation. The bed and planting details show rows and occupied lines. Example: 3 rows of 12 m with Broccoli and Cauliflower at 6 m each on rows 2-3 give 24 of 36 row-m (67 %) and leave row 1 free.
@@ -180,11 +181,11 @@ It is inspired by the philosophy of **QROP** and **Brinjel**, free tools created
 ## PDF Documentation
 
 - [**Technical documentation (English)**](docs/Surco-Technical-Documentation-EN.pdf): what Surco is for, models from which it is inspired, functionalities, architecture, data model, quality, limitations and references.
-- [**User Manual (English)**](docs/Surco-User-Manual-EN.pdf): practical step-by-step guide, from the welcome and start wizard to sowing, seeds and seedlings with recorded nursery and stock, repeatable tasks, itineraries, harvests, labour and costs, profitability, season report, local climate, soil agronomy, batch editing, exports, season duplication, automatic copies, WebDAV synchronization, notebook with photos in IndexedDB and keyboard shortcuts.
+- [**User Manual (English)**](docs/Surco-User-Manual-EN.pdf): practical step-by-step guide, from the welcome and start wizard to sowing, the field map, irrigation and drip hydraulic design, seeds and seedlings with recorded nursery and stock, repeatable tasks, itineraries, harvests, labour and costs, profitability, season report, local climate, soil agronomy, batch editing, exports, season duplication, automatic copies, WebDAV synchronization, notebook with photos in IndexedDB and keyboard shortcuts.
 - [**Inventory and translation plan into English**](docs/i18n/PLAN-TRADUCCION-EN.md): count of the interface, catalog and documentation texts, and proposed phases to add English.
 - [**Comparison with Excel rotations**](docs/COMPARACION-ROTACION-EXCEL.md): contrast of the files, frames, families, nurseries, green fertilisers and associations of the Rincón book with the Surco catalog.
 
-PDFs include cover, index with page numbers, bookmarks and numbering, and are updated to version 1.11.5. The HTML/CSS sources used to generate them are in `docs/pdf-src/`.
+PDFs include cover, index with page numbers, bookmarks and numbering, and are updated to version 1.11.6. The HTML/CSS sources used to generate them are in `docs/pdf-src/`.
 
 ## Start the application
 
