@@ -8,12 +8,12 @@
 <body class="doc">
 
   <section class="toc-section">
-    <p class="kicker">Documentación · v1.10.0</p>
+    <p class="kicker">Documentación · v1.11.1</p>
     <h1 class="toc-heading no-toc">Contenido</h1>
     <p class="toc-intro">Surco es un planificador de cultivos en forma de aplicación web instalable (PWA). Esta documentación explica para qué sirve, en qué modelos se inspira, cómo está construido y qué limitaciones tiene esta versión.</p>
     <div class="toc" id="toc"></div>
     <div class="quick-facts">
-      <div><span>Entrega</span><strong>Surco 1.10.0 · PWA offline</strong></div>
+      <div><span>Entrega</span><strong>Surco 1.11.1 · PWA offline</strong></div>
   <div><span>Interfaz</span><strong>21 secciones · escritorio y móvil</strong></div>
   <div><span>Catálogo</span><strong>60 cultivos y 21 variedades de ejemplo</strong></div>
       <div><span>Calidad</span><strong>120 pruebas unitarias + pruebas de navegador</strong></div>
@@ -141,7 +141,7 @@
 
   <h2>Comparación de las tres herramientas</h2>
   <table class="table table-comparison table-compact">
-    <caption>Datos de QROP y Brinjel consultados en sus webs y repositorios en diciembre de 2026.</caption>
+    <caption>Datos de QROP 0.4.6, Brinjel y Surco 1.11.1 consultados en diciembre de 2026.</caption>
     <thead>
       <tr>
         <th></th>
@@ -153,13 +153,15 @@
     <tbody>
       <tr><td>Tipo</td><td>Aplicación de escritorio</td><td>Web (SaaS o autoalojada)</td><td>PWA instalable</td></tr>
       <tr><td>Coste</td><td>Gratuita</td><td>Suscripción con prueba gratuita, o autoalojamiento</td><td>Gratuita y local</td></tr>
-      <tr><td>Plataforma</td><td>Windows, macOS, GNU/Linux</td><td>Navegador (escritorio y móvil)</td><td>Navegador (escritorio y móvil)</td></tr>
-      <tr><td>Idioma</td><td>Francés</td><td>Francés y traducciones comunitarias</td><td>Español</td></tr>
+      <tr><td>Plataforma</td><td>Escritorio (Windows, macOS, GNU/Linux); APK Android experimental en 0.4.6</td><td>Navegador (escritorio y móvil)</td><td>Navegador (escritorio, iPad y móvil)</td></tr>
+      <tr><td>Idioma</td><td>Francés y español (0.4.6); documentación principalmente en francés</td><td>Francés y traducciones comunitarias</td><td>Español e inglés, incluidos manuales</td></tr>
       <tr><td>Licencia</td><td>GPLv3</td><td>AGPLv3</td><td>Código original; licencia MIT</td></tr>
-      <tr><td>Estado</td><td>Sin mantenimiento desde 2023</td><td>Activo</td><td>Versión 1.10.0 (esta entrega)</td></tr>
-      <tr><td>Enfoque</td><td>Planificación, tareas, rotaciones, cuaderno, cosechas</td><td>Planificación, tareas, asoleamiento, notas, cosechas, gráficos</td><td>Planificación, mapa de campo, calendario, tareas, itinerarios, rotaciones, semillas, plantones, cosechas, costes, edición por lotes, exportaciones y cuaderno</td></tr>
+      <tr><td>Estado</td><td>Última versión estable 0.4.6 (2021); últimos commits de código en 2022 y traducciones en 2023; sucesor: Brinjel</td><td>Activo</td><td>Versión 1.11.1 (esta entrega), en desarrollo activo</td></tr>
+      <tr><td>Enfoque</td><td>Planificación por series, tareas semanales, parcelario jerárquico, rotaciones, cuaderno, cosechas, semillas y plantones, ingresos previstos y CSV</td><td>Planificación, tareas, asoleamiento, notas, cosechas y gráficos</td><td>Planificación, mapas, tareas, itinerarios, rotaciones, semillas y semilleros, cosechas, costes y rentabilidad, ventas, clima, inventario, riego y diseño de goteo, cuaderno, copias y sincronización</td></tr>
     </tbody>
   </table>
+
+  <p><strong>Lectura de la comparación.</strong> QROP conserva ventajas concretas en el núcleo de horticultura de mercado: la jerarquía libre de ubicaciones, la importación de planes de cultivo por CSV, los métodos y herramientas de cada tarea y el proveedor de semillas por especie. Surco está más orientado a un huerto familiar o una pequeña finca: cubre más áreas de gestión, funciona en el navegador y en iPad, está documentado en español e inglés y se mantiene activamente. QROP es la inspiración histórica; su sucesor activo es Brinjel.</p>
 
   <div class="callout accent">
     <div class="callout-title">Independencia y créditos</div>
@@ -202,8 +204,10 @@
     </tbody>
   </table>
 
-  <h2>Incorporaciones de la evolución 1.10.0</h2>
+  <h2>Incorporaciones de las evoluciones 1.10.0 a 1.11.1</h2>
   <ul>
+    <li><strong>Riego y diseño hidráulico de goteo (1.11.0):</strong> nueva pestaña en Riego con líneas de goteros por bancal, separación, caudal opcional, cálculo de goteros y litros por hora, resumen y detalle por línea. El Mapa incorpora el modo Riego, con las parcelas diseñadas primero y una impresión paginada que no corta los esquemas.</li>
+    <li><strong>Revisión documental 1.11.1:</strong> se actualizó la comparación con QROP (incluida su traducción al español en 0.4.6), las portadas y cabeceras de los PDF y las referencias de versión y pruebas.</li>
     <li><strong>Sucesiones:</strong> <code>createSuccession()</code> crea repeticiones con intervalo y bancal de destino, conserva variedad, medidas, líneas e itinerarios, recalcula fechas y enlaza origen y copias con <code>successionId</code>/<code>successionIndex</code>. Se pueden ampliar, quitar con el botón × y los grupos huérfanos se limpian al borrar o normalizar.</li>
     <li><strong>Series potentes:</strong> duplicado en bloque, copias seleccionadas, arrastre individual o de bloque con <code>reorderPlantingsBlock()</code>, orden manual <code>planOrder</code> persistente y compartido por cronograma, tabla y tarjetas.</li>
     <li><strong>Carga semanal:</strong> equipo en <code>state.workers</code> con capacidad, estimaciones en <code>taskWorkload</code>, valores por defecto en <code>taskDefaults</code>, previsión de cuatro semanas, arrastre de tareas y comparativa de horas previstas frente a labores y cosecha registradas.</li>
@@ -211,10 +215,10 @@
     <li><strong>Analítica:</strong> <code>seasonComparison()</code> y <code>seasonPlanVsActual()</code> alimentan la comparativa entre temporadas, rendimiento/ingresos/tareas/horas previstos frente a reales, gráficos mensuales y exportación CSV.</li>
     <li><strong>Insumos, riego, sanidad y compras:</strong> colecciones <code>supplies</code>, <code>irrigations</code>, <code>scouting</code> y <code>purchases</code>, con altas, edición, borrado, búsqueda, filtros, avisos por stock/caducidad y sincronización. Las compras incluyen presupuesto y sugerencias desde stock bajo.</li>
     <li><strong>Cuaderno:</strong> <code>bedId</code>, <code>taskId</code> y etiqueta de tarea se guardan con la nota; la búsqueda y el visor ampliado muestran todos los vínculos.</li>
-    <li><strong>Mapa y navegación:</strong> orientación corregida también para cama mixta, sentidos renombrados, cuatro vistas, más módulos en la navegación e iconos distinguibles; Mapa está en la barra inferior fija de tablet.</li>
+    <li><strong>Mapa y navegación:</strong> orientación corregida también para cama mixta, sentidos renombrados, cinco vistas incluida Riego, más módulos en la navegación e iconos distinguibles; Mapa está en la barra inferior fija de tablet.</li>
     <li><strong>Nube Surco:</strong> Worker <code>surco-sync</code> con Cloudflare KV y endpoints <code>/api/state</code>, <code>/api/download</code> y <code>/api/upload</code>. El cliente genera códigos <code>SURCO-…</code>, cifra con AES-GCM, fusiona por entidad y usa revisión optimista con reintentos. WebDAV sigue disponible como proveedor alternativo.</li>
     <li><strong>Permisos:</strong> <code>state.settings.accessMode</code> admite <code>editor</code> y <code>viewer</code>; un envoltorio de <code>update()</code> bloquea mutaciones en consulta, mientras <code>setAccessMode()</code> permite volver a edición. Es un control local, no autenticación de servidor.</li>
-    <li>Las nuevas colecciones y objetos están en <code>SYNC_COLLECTIONS</code>/<code>SYNC_OBJECTS</code>. Los 127 tests unitarios validan el modelo base; las pruebas de navegador específicas cubren carga, sucesiones, estructuras, analítica, inventario, riego, sanidad, compras, vínculos de fotos, modo consulta y Nube Surco entre dos dispositivos.</li>
+    <li>Las nuevas colecciones y objetos están en <code>SYNC_COLLECTIONS</code>/<code>SYNC_OBJECTS</code>. Los 139 tests unitarios validan el modelo base, incluido el cálculo, la normalización y la persistencia del diseño hidráulico; las pruebas de navegador específicas cubren carga, sucesiones, estructuras, analítica, inventario, riego, sanidad, compras, vínculos de fotos, modo consulta y Nube Surco entre dos dispositivos.</li>
   </ul>
 
   <h2>Arranque guiado</h2>
@@ -253,7 +257,7 @@
     <img src="captures/desktop-plan-timeline.png" alt="Cronograma anual del plan de cultivos de Surco">
     <figcaption><strong>Cronograma de la temporada.</strong> Cada fila es una siembra; la franja rayada representa el semillero, la barra tenue el crecimiento y la barra sólida la ventana de cosecha. Las barras se recortan al año de la temporada.</figcaption>
   </figure>
-  <p>Las tres fases del cronograma (<code>.tl-nursery</code>, <code>.tl-growth</code> y <code>.tl-harvest</code>) se dibujan como bandas de 18 px en la misma pista, con separación por color, trama y borde. El crecimiento usa un relleno verde sólido (<code>#bed6b2</code>) y un borde izquierdo de 4 px con <code>var(--crop-color)</code>; no depende de <code>color-mix()</code>. Esto es importante en iPad: una declaración con <code>color-mix()</code> y una variable de color podía quedar inválida en tiempo de cálculo y sustituir el fondo de reserva por transparente, haciendo desaparecer la franja aunque en PC se viera bien. El semillero es una banda completa rayada con borde propio. Para evitar que un iPad con una copia antigua del service worker siga mostrando la hoja de estilos anterior, <code>index.html</code> enlaza <code>css/styles.css?v=1.10.0-2-56</code> y <code>sw.js</code> precachea exactamente esa URL versionada; una petición con nueva versión no coincide con la caché anterior y se descarga de la red.</p>
+  <p>Las tres fases del cronograma (<code>.tl-nursery</code>, <code>.tl-growth</code> y <code>.tl-harvest</code>) se dibujan como bandas de 18 px en la misma pista, con separación por color, trama y borde. El crecimiento usa un relleno verde sólido (<code>#bed6b2</code>) y un borde izquierdo de 4 px con <code>var(--crop-color)</code>; no depende de <code>color-mix()</code>. Esto es importante en iPad: una declaración con <code>color-mix()</code> y una variable de color podía quedar inválida en tiempo de cálculo y sustituir el fondo de reserva por transparente, haciendo desaparecer la franja aunque en PC se viera bien. El semillero es una banda completa rayada con borde propio. Para evitar que un iPad con una copia antigua del service worker siga mostrando la hoja de estilos anterior, <code>index.html</code> enlaza <code>css/styles.css?v=1.11.1-docs-1</code> y <code>sw.js</code> precachea exactamente esa URL versionada; una petición con nueva versión no coincide con la caché anterior y se descarga de la red.</p>
 
   <p>El plan incorpora herramientas de temporada: selección y edición por lotes (mover a bancal, cambiar temporada, desplazar fechas y eliminar), exportación CSV del plan filtrado, impresión o PDF con una tabla limpia y duplicado completo de la temporada. En el duplicado se copian las siembras, sus observaciones y sus itinerarios; no se copian las notas del cuaderno, ni cosechas, labores o costes.</p>
   <figure>
@@ -385,7 +389,7 @@
     <li><strong>Preferencia local:</strong> el idioma es propio de cada navegador o app instalada. No se incluye en las copias JSON ni en la sincronización WebDAV, no se detecta automáticamente el idioma del sistema y no se comparte entre dispositivos. En iPad, una app instalada y una pestaña de Safari tienen almacenamiento separado.</li>
   </ul>
   <p>Para añadir un texto nuevo se añade la misma clave a los dos catálogos y se usa <code>t()</code>, <code>tn()</code> o <code>tc()</code>. Las claves de plural llevan el par <code>.one</code>/<code>.other</code>. Las llamadas estáticas deben escribirse completas —o con plantilla literal cuando la clave sea dinámica— para que la prueba de claves pueda encontrarlas; no conviene concatenar el prefijo con <code>+</code>. Al publicar hay que actualizar la caché del service worker.</p>
-  <p>La prueba <code>tests/i18n.test.mjs</code> comprueba igualdad de claves, marcadores, plurales, interpolación, claves inexistentes y llamadas estáticas. La suite completa suma 126 pruebas. La edición inglesa de los PDFs se revisó como texto independiente, pero sus capturas siguen siendo de la interfaz española y se advierte expresamente en la introducción.</p>
+  <p>La prueba <code>tests/i18n.test.mjs</code> comprueba igualdad de claves, marcadores, plurales, interpolación, claves inexistentes y llamadas estáticas. La suite completa suma 139 pruebas. La edición inglesa de los PDFs se revisó como texto independiente, pero sus capturas siguen siendo de la interfaz española y se advierte expresamente en la introducción.</p>
 
   <h2>Organización del código</h2>
   <table class="table table-compact">
@@ -575,7 +579,7 @@
       </tr>
     </thead>
     <tbody>
-<tr><td><strong>Pruebas unitarias</strong></td><td>Utilidades, CSV, fechas, métricas, semillas y bandejas, stock de semillas, semilleros reales, descansos, abonos verdes, asociaciones, asoleamiento, registro y conversión de cosechas, precios de venta, ingresos, margen y rentabilidad, importación de precios CSV, importación de ventas de Huerto Mercadillo, puente local, reconciliación de ventas anuladas, mano de obra y costes, edición por lotes, duplicado de temporada, tareas recurrentes, posposición, exportación `.ics`, cifrado AES-GCM, fusión de estados, lápidas de borrado, seguimiento de cambios, perfil climático, cálculo de heladas, alertas, ventanas de cultivo, itinerarios, notas, fotos en IndexedDB, mapa y posiciones, rotaciones, tareas, altas/bajas en cascada, copias JSON, catálogo, migración de asociaciones del Rincón e iconos ilustrados propios, alta por lotes y copia de bancales, manifest y recursos precacheados; internacionalización: catálogos paralelos, marcadores, plurales y claves estáticas.</td><td>127 de 127 correctas</td></tr>
+<tr><td><strong>Pruebas unitarias</strong></td><td>Utilidades, CSV, fechas, métricas, semillas y bandejas, stock de semillas, semilleros reales, descansos, abonos verdes, asociaciones, asoleamiento, registro y conversión de cosechas, precios de venta, ingresos, margen y rentabilidad, importación de precios CSV, importación de ventas de Huerto Mercadillo, puente local, reconciliación de ventas anuladas, mano de obra y costes, edición por lotes, duplicado de temporada, tareas recurrentes, posposición, exportación `.ics`, cifrado AES-GCM, fusión de estados, lápidas de borrado, seguimiento de cambios, perfil climático, cálculo de heladas, alertas, ventanas de cultivo, itinerarios, notas, fotos en IndexedDB, mapa y posiciones, rotaciones, tareas, diseño hidráulico de goteo, normalización y persistencia de su configuración, altas/bajas en cascada, copias JSON, catálogo, migración de asociaciones del Rincón e iconos ilustrados propios, alta por lotes y copia de bancales, manifest y recursos precacheados; internacionalización: catálogos paralelos, marcadores, plurales y claves estáticas.</td><td>139 de 139 correctas</td></tr>
       <tr><td><strong>Pruebas DOM (jsdom)</strong></td><td>Navegación por las 21 secciones, alta de parcela/bancal, siembra, tarea, tarea repetida, posposición y filtros, variedad, cultivo, agronomía y atajos de teclado, ajustes, sincronización WebDAV, clima, calendario, stock y semillero real, cosechas con precio, labor, gasto, informe de temporada, edición por lotes, duplicado de temporada, itinerarios, cuaderno, mapa y exportación.</td><td>25 de 25 flujos correctos</td></tr>
       <tr><td><strong>Pruebas end-to-end</strong></td><td>Chrome real: bienvenida y arranque desde cero, carga sin errores de consola, alta de siembra, tarea repetida, cosecha con precio, agronomía y atajos de teclado, itinerario, nota con foto persistida en IndexedDB tras recargar, arrastre de siembras y parcelas en el mapa, registro, edición y borrado de labores y costes, edición por lotes, exportación CSV de plan/cosechas/costes, impresión de plan, costes e informe, duplicado de temporada, exportación JSON, copias automáticas, stock y semillero real, rentabilidad, histórico de cosechas, vistas móviles a 390 px sin desbordamiento y arrastre táctil en el mapa. Comprobaciones específicas: alta de 60 bancales iguales, copia de bancal, plegado de la lista de bancales, actualización de la longitud al cambiar de bancal, catálogo con Cúrcuma y Achicoria y botón Actualizar app. También se comprobó la importación de ventas de Huerto Mercadillo, la asignación de productos a cultivos, su suma en el informe de temporada, la sincronización WebDAV entre dos dispositivos con fusión y propagación de un borrado, la barra inferior con <strong>Más</strong> y los formularios en hoja inferior, la configuración de clima manual y con Open-Meteo, y la conexión local con Huerto Mercadillo con actualización y anulación de ventas.</td><td>Correctas</td></tr>
       <tr><td><strong>Sin conexión</strong></td><td>Service worker activo y recarga completa de la aplicación con la red desactivada.</td><td>Correcta</td></tr>
@@ -586,7 +590,7 @@
   <p>La comprobación de instalabilidad se realizó primero en un contexto de incógnito y después en un perfil persistente para descartar el error <code>in-incognito</code>, propio de los contextos anónimos. En el perfil persistente no aparecieron errores de instalabilidad y el botón de instalación se mostró correctamente.</p>
 
   <h1 id="s7" class="section-title" data-toc-num="7" data-toc-title="Limitaciones y próximos pasos"><span class="section-num">7</span> Limitaciones y próximos pasos</h1>
-  <p class="lead">Surco 1.10.0 es un MVP de planificación, seguimiento, cuaderno básico y control de costes. Cubre el ciclo de planificar, visualizar, organizar tareas e itinerarios, preparar compras y semilleros reales, planificar descansos y abonos verdes, revisar asociaciones y asoleamiento, registrar cosechas, horas y gastos, estimar ingresos y margen, imprimir un informe de temporada, anotar observaciones con fotos, exportar o duplicar temporadas y guardar copias locales, pero no pretende ser un cuaderno de campo completo ni un sustituto del asesoramiento agronómico.</p>
+  <p class="lead">Surco 1.11.1 es un MVP de planificación, seguimiento, cuaderno básico y control de costes. Cubre el ciclo de planificar, visualizar, organizar tareas e itinerarios, preparar compras y semilleros reales, planificar descansos y abonos verdes, revisar asociaciones y asoleamiento, registrar cosechas, horas y gastos, estimar ingresos y margen, imprimir un informe de temporada, anotar observaciones con fotos, exportar o duplicar temporadas y guardar copias locales, pero no pretende ser un cuaderno de campo completo ni un sustituto del asesoramiento agronómico.</p>
 
   <h2>Qué no incluye esta versión</h2>
   <ul>
@@ -597,7 +601,8 @@
     <li><strong>Ajustes de semillas por variedad o por siembra:</strong> los parámetros de semillas y semillero son del cultivo; no se pueden variar por variedad ni por siembra concreta.</li>
     <li><strong>Unidades no ponderales:</strong> las cosechas en unidades, manojos o litros se registran, pero no se convierten a kilos ni se comparan con el rendimiento estimado.</li>
 <li><strong>Integración con Huerto Mercadillo:</strong> hay una conexión local opcional en el mismo dispositivo y navegador, además de la copia JSON. La conexión local no viaja entre dispositivos, no importa clientes completos, caja ni PIN, y no sustituye a la sincronización WebDAV de Surco. Las facturas que nunca se importaron por el puente no se reconcilian automáticamente; se pueden importar por JSON. La asignación de productos a cultivos es automática cuando el nombre coincide y se puede corregir a mano.</li>
-    <li><strong>Mapa:</strong> dispone de vistas Plano, Tarjetas, Real y Bancales, zoom, encaje de foto y contornos; no es un SIG topográfico ni calcula superficies reales a partir de la foto.</li>
+    <li><strong>Mapa:</strong> dispone de vistas Plano, Tarjetas, Real, Bancales y Riego, zoom, encaje de foto y contornos; no es un SIG topográfico ni calcula superficies reales a partir de la foto.</li>
+    <li><strong>Riego y diseño hidráulico:</strong> el diseño de goteo estima goteros y caudal a partir de la longitud del bancal, la separación y el caudal por gotero; no calcula presiones, pérdidas de carga, diámetros de tubería ni sectorización, y no sustituye las indicaciones del fabricante.</li>
     <li><strong>Cuentas y multiusuario:</strong> no hay cuentas ni edición simultánea en tiempo real. Nube Surco permite fusionar dispositivos mediante código y frase, con bloqueo optimista por revisión; WebDAV sigue disponible. El modo consulta es un bloqueo local y no permisos de servidor. La fusión es por entidad y no registra quién cambió cada campo.</li>
     <li><strong>Copias automáticas locales:</strong> se guardan en IndexedDB del navegador; si se borran los datos del navegador o se pierde el dispositivo, también se pierden. La copia JSON exportada sigue siendo la copia fuera del dispositivo.</li>
     <li><strong>Horas reales:</strong> las tareas tienen horas estimadas o propias y se comparan con labores y cosecha registradas, pero estas no guardan la persona que las realizó; no hay intervalos ni dependencias entre tareas.</li>
@@ -646,7 +651,7 @@
   </ul>
 
   <h2>Sobre esta documentación</h2>
-  <p>Surco 1.10.0 se ha desarrollado como una PWA independiente, con código original y licencia MIT. La documentación y el manual de usuario se entregan como archivos PDF separados. El código, la licencia, los iconos, las pruebas y las instrucciones de uso están en la carpeta <code>surco</code> del proyecto.</p>
+  <p>Surco 1.11.1 se ha desarrollado como una PWA independiente, con código original y licencia MIT. La documentación y el manual de usuario se entregan como archivos PDF separados. El código, la licencia, los iconos, las pruebas y las instrucciones de uso están en la carpeta <code>surco</code> del proyecto.</p>
   <p>QROP y Brinjel pertenecen a sus autores y se mantienen como proyectos libres; Surco no está afiliada a ellos. Las menciones a sus funcionalidades se basan en su documentación pública y se ofrecen como contexto, no como descripción contractual de esos productos.</p>
 
 </body>
