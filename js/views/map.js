@@ -277,6 +277,7 @@ function buildMapViewData(state, seasonPlantingsList, season, filters) {
       beds.push({
         bed,
         bedPlantings,
+        seasonPlantings: visibleSeasonPlantings,
         bedCovers: filters.showCovers ? covers.filter((cover) => cover.bedId === bed.id) : [],
         agronomy,
       });
@@ -493,20 +494,28 @@ function mapInspectorClose() {
   return `<button type="button" class="icon-btn" data-action="map-close-inspector" aria-label="${esc(t('map.inspector.close'))}" title="${esc(t('map.inspector.close'))}">${icon('x', 16)}</button>`;
 }
 
-function mapBedInspector(state, bed, parcel, bedPlantings, season, agronomy = null) {
+function mapBedInspector(state, bed, parcel, bedPlantings, season, agronomy = null, seasonPlantings = bedPlantings) {
   const occupancy = mapBedOccupancy(bed, bedPlantings);
   const bedName = bed.name || t('map.bedFallback');
   const parcelName = parcel?.name || t('map.parcelFallback');
-  const rows = bedPlantings.map((planting) => {
+  const activeIds = new Set(bedPlantings.map((planting) => planting.id));
+  const orderedSeason = seasonPlantings.slice().sort((a, b) => (
+    String(mapPlantingStart(a) || '').localeCompare(String(mapPlantingStart(b) || ''))
+    || String(a.id).localeCompare(String(b.id))
+  ));
+  const inactiveCount = orderedSeason.filter((planting) => !activeIds.has(planting.id)).length;
+  const rows = orderedSeason.map((planting) => {
     const crop = getCrop(state, planting.cropId);
     if (!crop) return '';
     const variety = getVariety(state, planting.varietyId);
     const harvest = planting.harvestStart ? formatDate(planting.harvestStart) : '—';
+    const active = activeIds.has(planting.id);
     return `
-      <button type="button" class="map-inspector-crop" data-action="map-select-planting" data-id="${esc(planting.id)}">
+      <button type="button" class="map-inspector-crop ${active ? '' : 'is-inactive'}" data-action="map-select-planting" data-id="${esc(planting.id)}">
         <span class="map-inspector-swatch" style="background:${esc(crop.color || '#4f8a5b')}"></span>
         <span class="map-inspector-crop-copy">
           <span class="name">${esc(crop.name)}${variety ? ` · ${esc(variety.name)}` : ''}</span>
+          ${active ? '' : `<span class="map-inspector-crop-status">${esc(t('map.inspector.plantingInactive'))}</span>`}
           <span class="detail">${formatNumber(planting.lengthM, 1)} m · ${esc(t('map.inspector.harvest', { date: harvest }))}</span>
         </span>
         <span class="map-inspector-chevron" aria-hidden="true">${icon('chevronRight', 14)}</span>
@@ -527,6 +536,10 @@ function mapBedInspector(state, bed, parcel, bedPlantings, season, agronomy = nu
       ${bed.mapMixed ? `<p class="map-mixed-note">${esc(t('map.inspector.mixedNote'))}</p>` : ''}
       ${mapInspectorMetrics(bed, occupancy)}
       ${mapAgronomySummaryHtml(agronomy)}
+      ${orderedSeason.length ? `
+        <p class="map-inspector-section-title">${esc(t('map.inspector.seasonPlantings', { count: orderedSeason.length }))}</p>
+        ${inactiveCount ? `<p class="map-inspector-season-note">${esc(t('map.inspector.seasonPlantingsHint'))}</p>` : ''}
+      ` : ''}
       <div class="map-inspector-list">
         ${rows || `<p class="map-inspector-empty">${esc(t('map.inspector.noCrops', { season }))}</p>`}
       </div>
@@ -929,8 +942,8 @@ export function renderMap(state, ui = {}) {
   let selectedPlanting = null;
   if (rawSelection?.type === 'planting') {
     selectedEntry = mapData.parcels.flatMap(({ parcel, beds }) => beds.map((entry) => ({ ...entry, parcel })))
-      .find((entry) => entry.bedPlantings.some((planting) => planting.id === rawSelection.id)) || null;
-    selectedPlanting = selectedEntry ? selectedEntry.bedPlantings.find((planting) => planting.id === rawSelection.id) || null : null;
+      .find((entry) => entry.seasonPlantings.some((planting) => planting.id === rawSelection.id)) || null;
+    selectedPlanting = selectedEntry ? selectedEntry.seasonPlantings.find((planting) => planting.id === rawSelection.id) || null : null;
   } else if (rawSelection?.type === 'bed') {
     selectedEntry = mapData.parcels.flatMap(({ parcel, beds }) => beds.map((entry) => ({ ...entry, parcel })))
       .find((entry) => entry.bed.id === rawSelection.id) || null;
@@ -941,7 +954,7 @@ export function renderMap(state, ui = {}) {
   const inspectorHtml = hydraulicMode ? '' : (selectedEntry
     ? (selectedPlanting
       ? mapPlantingInspector(state, selectedPlanting, selectedEntry.bed, selectedEntry.parcel, season)
-      : mapBedInspector(state, selectedEntry.bed, selectedEntry.parcel, selectedEntry.bedPlantings, season, selectedEntry.agronomy))
+      : mapBedInspector(state, selectedEntry.bed, selectedEntry.parcel, selectedEntry.bedPlantings, season, selectedEntry.agronomy, selectedEntry.seasonPlantings))
     : '');
   const hasParcels = allParcels.length > 0;
   const mapHeight = Math.max(
