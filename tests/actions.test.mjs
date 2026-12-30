@@ -356,12 +356,15 @@ test('el catálogo guarda los parámetros de semillas', () => {
     name: 'Cultivo semilla', family: 'Otras', icon: '🌱', color: '#4f8a5b',
     daysNursery: 0, daysToHarvest: 50, harvestDays: 20, spacingCm: 20, rowSpacingCm: 30, yieldKgM2: 1,
     seedsPerGram: 123.4, seedsPerHole: 2, seedExtraPct: 15, trayCells: 104, nurseryLossPct: 12, notes: '',
+    water: { initial: 2.5, development: 3.2, mid: 4, late: 3.2 },
   });
   assert.equal(crop.seedsPerGram, 123.4);
   assert.equal(crop.seedsPerHole, 2);
   assert.equal(crop.seedExtraPct, 15);
   assert.equal(crop.trayCells, 104);
   assert.equal(crop.nurseryLossPct, 12);
+  assert.equal(crop.water.mid, 4);
+  assert.equal(crop.water.initial, 2.5);
 });
 
 test('duplicar una siembra crea un registro nuevo', () => {
@@ -1306,6 +1309,8 @@ test('guardar, sanear y eliminar el diseño hidráulico de goteo de un bancal', 
       { spacingCm: 33, flowLh: 2 },
       { spacingCm: 50, flowLh: 2 },
     ],
+    efficiency: 0.85,
+    localFactor: 1.15,
   });
   assert.equal(design.type, 'drip');
   assert.equal(design.lines.length, 4);
@@ -1313,6 +1318,8 @@ test('guardar, sanear y eliminar el diseño hidráulico de goteo de un bancal', 
   const state = store.getState();
   const saved = state.beds.find((item) => item.id === bed.id);
   assert.equal(saved.hydraulic.lines[0].spacingCm, 33);
+  assert.equal(saved.hydraulic.efficiency, 0.85);
+  assert.equal(saved.hydraulic.localFactor, 1.15);
   assert.equal(model.bedHydraulicSummary(saved).totalFlowLh, 176);
   assert.equal(state.irrigations.length, 0);
 

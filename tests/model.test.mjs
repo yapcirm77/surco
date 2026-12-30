@@ -10,6 +10,7 @@ import {
   bedCoverOverlap,
   bedCoversForSeason,
   bedHydraulicSummary,
+  bedWaterEstimate,
   buildSeedPlan,
   buildSeedLists,
   compareParcelMapPosition,
@@ -30,9 +31,11 @@ import {
   itineraryTaskDueDate,
   itineraryUsage,
   nurseryReport,
+  normalizeWaterProfile,
   plantingLabel,
   plantingHarvestTotals,
   plantingMetrics,
+  plantingWaterStage,
   profitReport,
   rotationConflict,
   seedNeeds,
@@ -622,6 +625,157 @@ test('el resumen hidráulico calcula goteros y caudal con mezcla de separaciones
   assert.equal(partial.allFlowsKnown, false);
   assert.equal(partial.totalFlowLh, 144);
   assert.equal(bedHydraulicSummary({ ...bed, hydraulic: null }).configured, false);
+});
+
+test('estimación hídrica: litros y tiempo de un cultivo en un bancal', () => {
+  const state = blankState();
+  const dates = computeDates({
+    sowDate: '2030-01-01', daysNursery: 0, daysToHarvest: 60, harvestDays: 30,
+  });
+  state.beds = [{
+    id: 'b1', parcelId: 'p1', name: 'Bancal 1', lengthM: 10, widthM: 1,
+    mapLines: 1, mapMixed: false,
+    hydraulic: {
+      type: 'drip',
+      lines: [{ id: 'l1', spacingCm: 100, flowLh: 10 }],
+      efficiency: 0.9,
+      localFactor: 1,
+    },
+  }];
+  state.crops.push({
+    id: 'prueba-agua', name: 'Cultivo de prueba',
+    water: { initial: 4, development: 4, mid: 4, late: 4 },
+  });
+  const planting = {
+    id: 'pl1', bedId: 'b1', cropId: 'prueba-agua', season: 2030,
+    sowDate: '2030-01-01', startType: 'direct', daysNursery: 0,
+    daysToHarvest: 60, harvestDays: 30, lengthM: 10, rows: 1, lineNumbers: [1],
+    ...dates,
+  };
+  state.plantings = [planting];
+  const estimate = bedWaterEstimate(state, 'b1', '2030-02-20');
+
+  assert.equal(estimate.hasData, true);
+  assert.equal(estimate.bedArea, 10);
+  assert.equal(estimate.plantedArea, 10);
+  assert.equal(estimate.flowLh, 100);
+  assert.equal(estimate.efficiency, 0.9);
+  assert.equal(estimate.crops.length, 1);
+  assert.equal(estimate.crops[0].areaM2, 10);
+  assert.equal(estimate.crops[0].needMmDay, 4);
+  assert.equal(estimate.crops[0].litersDay, 40);
+  assert.equal(estimate.totalLitersDay, 40);
+  assert.equal(estimate.maxNeedMmDay, 4);
+  assert.ok(Math.abs(estimate.maxMinutesDay - 26.6667) < 0.01);
+  assert.equal(estimate.averageMinutesDay, estimate.maxMinutesDay);
+  assert.equal(estimate.hasMixedCrops, false);
+
+  assert.equal(plantingWaterStage(planting, '2030-01-10'), 'initial');
+  assert.equal(plantingWaterStage(planting, '2030-02-10'), 'development');
+  assert.equal(plantingWaterStage(planting, '2030-02-20'), 'mid');
+  assert.equal(plantingWaterStage(planting, '2030-03-15'), 'late');
+  assert.equal(plantingWaterStage(planting, '2029-12-31'), null);
+  assert.equal(plantingWaterStage(planting, '2030-04-02'), null);
+});
+
+test('estimación hídrica: reparto por líneas y tiempo conjunto en cama mixta', () => {
+  const state = blankState();
+  const dates = computeDates({
+    sowDate: '2030-01-01', daysNursery: 0, daysToHarvest: 60, harvestDays: 30,
+  });
+  state.beds = [{
+    id: 'b1', parcelId: 'p1', name: 'Bancal mixto', lengthM: 12, widthM: 1,
+    mapLines: 3, mapMixed: true,
+    hydraulic: {
+      type: 'drip',
+      lines: [
+        { id: 'l1', spacingCm: 100, flowLh: 1 },
+        { id: 'l2', spacingCm: 100, flowLh: 1 },
+        { id: 'l3', spacingCm: 100, flowLh: 1 },
+      ],
+      efficiency: 1,
+      localFactor: 1,
+    },
+  }];
+  state.crops.push(
+    { id: 'cultivo-a', name: 'Cultivo A', water: { initial: 3, development: 3, mid: 3, late: 3 } },
+    { id: 'cultivo-b', name: 'Cultivo B', water: { initial: 4, development: 4, mid: 4, late: 4 } },
+  );
+  const base = {
+    bedId: 'b1', season: 2030, sowDate: '2030-01-01', startType: 'direct',
+    daysNursery: 0, daysToHarvest: 60, harvestDays: 30, lengthM: 6, rows: 2,
+    lineNumbers: [2, 3], ...dates,
+  };
+  state.plantings = [
+    { ...base, id: 'pa', cropId: 'cultivo-a' },
+    { ...base, id: 'pb', cropId: 'cultivo-b' },
+  ];
+  const estimate = bedWaterEstimate(state, 'b1', '2030-02-20');
+  const a = estimate.crops.find((crop) => crop.cropId === 'cultivo-a');
+  const b = estimate.crops.find((crop) => crop.cropId === 'cultivo-b');
+
+  assert.equal(estimate.bedArea, 12);
+  assert.equal(estimate.plantedArea, 8);
+  assert.equal(a.areaM2, 4);
+  assert.equal(b.areaM2, 4);
+  assert.equal(a.litersDay, 12);
+  assert.equal(b.litersDay, 16);
+  assert.equal(estimate.totalLitersDay, 28);
+  assert.equal(estimate.maxNeedMmDay, 4);
+  assert.equal(estimate.maxLitersDay, 48);
+  assert.equal(estimate.flowLh, 36);
+  assert.ok(Math.abs(estimate.averageMinutesDay - 46.6667) < 0.01);
+  assert.ok(Math.abs(estimate.maxMinutesDay - 80) < 0.01);
+  assert.equal(estimate.hasMixedCrops, true);
+  assert.equal(estimate.hasFreeArea, true);
+});
+
+test('estimación hídrica: sin caudal no calcula tiempo y sin perfil no inventa datos', () => {
+  const state = blankState();
+  const dates = computeDates({
+    sowDate: '2030-01-01', daysNursery: 0, daysToHarvest: 60, harvestDays: 30,
+  });
+  state.beds = [{
+    id: 'b1', parcelId: 'p1', name: 'Bancal 1', lengthM: 10, widthM: 1,
+    mapLines: 1, mapMixed: false,
+    hydraulic: {
+      type: 'drip',
+      lines: [{ id: 'l1', spacingCm: 100, flowLh: null }],
+      efficiency: 0.9,
+      localFactor: 1.1,
+    },
+  }];
+  state.crops.push({
+    id: 'prueba-agua', name: 'Cultivo de prueba',
+    water: { initial: 4, development: 4, mid: 4, late: 4 },
+  });
+  state.plantings = [{
+    id: 'pl1', bedId: 'b1', cropId: 'prueba-agua', season: 2030,
+    sowDate: '2030-01-01', startType: 'direct', daysNursery: 0,
+    daysToHarvest: 60, harvestDays: 30, lengthM: 10, rows: 1, lineNumbers: [1],
+    ...dates,
+  }];
+  const withoutFlow = bedWaterEstimate(state, 'b1', '2030-02-20');
+  assert.equal(withoutFlow.hasData, true);
+  assert.equal(withoutFlow.allFlowsKnown, false);
+  assert.equal(withoutFlow.canComputeTime, false);
+  assert.equal(withoutFlow.maxMinutesDay, null);
+  assert.equal(withoutFlow.maxNeedMmDay, 4.4);
+
+  state.crops.find((crop) => crop.id === 'prueba-agua').water = null;
+  const withoutProfile = bedWaterEstimate(state, 'b1', '2030-02-20');
+  assert.equal(withoutProfile.hasData, false);
+  assert.equal(withoutProfile.totalLitersDay, null);
+  assert.equal(withoutProfile.incompleteCrops, 1);
+});
+
+test('normalizar el perfil hídrico admite decimales con coma y deja vacíos como nulos', () => {
+  assert.deepEqual(
+    normalizeWaterProfile({ initial: '2,5', development: null, mid: '4', late: '' }),
+    { initial: 2.5, development: null, mid: 4, late: null },
+  );
+  assert.equal(normalizeWaterProfile({ initial: '', development: null, mid: '', late: '' }), null);
+  assert.equal(normalizeWaterProfile(null), null);
 });
 
 test('normalizar estado conserva el diseño hidráulico válido y descarta líneas corruptas', () => {

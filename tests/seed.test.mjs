@@ -44,6 +44,18 @@ test('cada cultivo tiene un icono ilustrado propio y disponible', () => {
   }
 });
 
+test('cada cultivo del catálogo tiene un perfil hídrico por fases', () => {
+  for (const crop of BUILTIN_CROPS) {
+    assert.ok(crop.water, `falta el perfil hídrico de ${crop.id}`);
+    for (const stage of ['initial', 'development', 'mid', 'late']) {
+      assert.ok(
+        Number.isFinite(crop.water[stage]) && crop.water[stage] > 0,
+        `${crop.id}: falta la necesidad de la fase ${stage}`,
+      );
+    }
+  }
+});
+
 test('el catálogo incorpora los cultivos hortícolas del catálogo de fotos', () => {
   const ids = [
     'alcachofa', 'alquejenje', 'apio-nabo', 'batata', 'berros', 'caigua', 'canonigos',
