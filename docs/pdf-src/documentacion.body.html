@@ -8,12 +8,12 @@
 <body class="doc">
 
   <section class="toc-section">
-    <p class="kicker">Documentación · v1.11.5</p>
+    <p class="kicker">Documentación · v1.11.6</p>
     <h1 class="toc-heading no-toc">Contenido</h1>
     <p class="toc-intro">Surco es un planificador de cultivos en forma de aplicación web instalable (PWA). Esta documentación explica para qué sirve, en qué modelos se inspira, cómo está construido y qué limitaciones tiene esta versión.</p>
     <div class="toc" id="toc"></div>
     <div class="quick-facts">
-      <div><span>Entrega</span><strong>Surco 1.11.5 · PWA offline</strong></div>
+      <div><span>Entrega</span><strong>Surco 1.11.6 · PWA offline</strong></div>
   <div><span>Interfaz</span><strong>21 secciones · escritorio y móvil</strong></div>
   <div><span>Catálogo</span><strong>60 cultivos y 21 variedades de ejemplo</strong></div>
       <div><span>Calidad</span><strong>120 pruebas unitarias + pruebas de navegador</strong></div>
@@ -141,7 +141,7 @@
 
   <h2>Comparación de las tres herramientas</h2>
   <table class="table table-comparison table-compact">
-    <caption>Datos de QROP 0.4.6, Brinjel y Surco 1.11.5 consultados en diciembre de 2026.</caption>
+    <caption>Datos de QROP 0.4.6, Brinjel y Surco 1.11.6 consultados en diciembre de 2026.</caption>
     <thead>
       <tr>
         <th></th>
@@ -156,7 +156,7 @@
       <tr><td>Plataforma</td><td>Escritorio (Windows, macOS, GNU/Linux); APK Android experimental en 0.4.6</td><td>Navegador (escritorio y móvil)</td><td>Navegador (escritorio, iPad y móvil)</td></tr>
       <tr><td>Idioma</td><td>Francés y español (0.4.6); documentación principalmente en francés</td><td>Francés y traducciones comunitarias</td><td>Español e inglés, incluidos manuales</td></tr>
       <tr><td>Licencia</td><td>GPLv3</td><td>AGPLv3</td><td>Código original; licencia MIT</td></tr>
-      <tr><td>Estado</td><td>Última versión estable 0.4.6 (2021); últimos commits de código en 2022 y traducciones en 2023; sucesor: Brinjel</td><td>Activo</td><td>Versión 1.11.5 (esta entrega), en desarrollo activo</td></tr>
+      <tr><td>Estado</td><td>Última versión estable 0.4.6 (2021); últimos commits de código en 2022 y traducciones en 2023; sucesor: Brinjel</td><td>Activo</td><td>Versión 1.11.6 (esta entrega), en desarrollo activo</td></tr>
       <tr><td>Enfoque</td><td>Planificación por series, tareas semanales, parcelario jerárquico, rotaciones, cuaderno, cosechas, semillas y plantones, ingresos previstos y CSV</td><td>Planificación, tareas, asoleamiento, notas, cosechas y gráficos</td><td>Planificación, mapas, tareas, itinerarios, rotaciones, semillas y semilleros, cosechas, costes y rentabilidad, ventas, clima, inventario, riego y diseño de goteo, cuaderno, copias y sincronización</td></tr>
     </tbody>
   </table>
@@ -204,7 +204,7 @@
     </tbody>
   </table>
 
-  <h2>Incorporaciones de las evoluciones 1.10.0 a 1.11.5</h2>
+  <h2>Incorporaciones de las evoluciones 1.10.0 a 1.11.6</h2>
   <ul>
     <li><strong>Riego y diseño hidráulico de goteo (1.11.0):</strong> nueva pestaña en Riego con líneas de goteros por bancal, separación, caudal opcional, cálculo de goteros y litros por hora, resumen y detalle por línea. El Mapa incorpora el modo Riego, con las parcelas diseñadas primero y una impresión paginada que no corta los esquemas.</li>
     <li><strong>Revisión documental 1.11.1:</strong> se actualizó la comparación con QROP (incluida su traducción al español en 0.4.6), las portadas y cabeceras de los PDF y las referencias de versión y pruebas.</li>
@@ -212,6 +212,7 @@
     <li><strong>Cama mixta por líneas (1.11.3):</strong> con <code>mapLines</code> indicado, la ocupación suma por línea los largos de los cultivos intercalados y limita cada línea al largo de la cama; sin líneas mantiene el cálculo por la siembra más larga. La ficha del bancal y la de la siembra muestran filas y líneas ocupadas. Ejemplo de 3 líneas de 12 m con dos cultivos de 6 m en las líneas 2-3: 24 de 36 m de línea (67 %) y línea 1 libre.</li>
     <li><strong>Tramo libre legible (1.11.4):</strong> en Plano, el hueco libre muestra una etiqueta compacta como «Libre 12 m» dentro de la barra; el pie y el tooltip conservan «Libre 12 m de línea». El texto se limita a dos líneas para evitar cortes en barras estrechas.</li>
     <li><strong>Etiqueta del tramo libre con solo metros (1.11.5):</strong> dentro de la barra se muestran los metros libres, por ejemplo «12 m»; el pie y el tooltip conservan «Libre 12 m de línea». El relleno horizontal del tramo libre se reduce para ganar espacio.</li>
+    <li><strong>Revisión documental 1.11.6:</strong> se actualiza el recuadro «Novedades de esta actualización» del Manual de usuario en español e inglés con las funciones de la línea 1.11: riego y diseño hidráulico de goteo, Plano sin solapes, cama mixta por líneas y tramo libre legible. Se corrigen la portada y los datos de cabecera a 17 capítulos y 21 secciones, y se regeneran los cuatro PDF. No hay cambios funcionales en la aplicación.</li>
     <li><strong>Sucesiones:</strong> <code>createSuccession()</code> crea repeticiones con intervalo y bancal de destino, conserva variedad, medidas, líneas e itinerarios, recalcula fechas y enlaza origen y copias con <code>successionId</code>/<code>successionIndex</code>. Se pueden ampliar, quitar con el botón × y los grupos huérfanos se limpian al borrar o normalizar.</li>
     <li><strong>Series potentes:</strong> duplicado en bloque, copias seleccionadas, arrastre individual o de bloque con <code>reorderPlantingsBlock()</code>, orden manual <code>planOrder</code> persistente y compartido por cronograma, tabla y tarjetas.</li>
     <li><strong>Carga semanal:</strong> equipo en <code>state.workers</code> con capacidad, estimaciones en <code>taskWorkload</code>, valores por defecto en <code>taskDefaults</code>, previsión de cuatro semanas, arrastre de tareas y comparativa de horas previstas frente a labores y cosecha registradas.</li>
@@ -595,7 +596,7 @@
   <p>La comprobación de instalabilidad se realizó primero en un contexto de incógnito y después en un perfil persistente para descartar el error <code>in-incognito</code>, propio de los contextos anónimos. En el perfil persistente no aparecieron errores de instalabilidad y el botón de instalación se mostró correctamente.</p>
 
   <h1 id="s7" class="section-title" data-toc-num="7" data-toc-title="Limitaciones y próximos pasos"><span class="section-num">7</span> Limitaciones y próximos pasos</h1>
-  <p class="lead">Surco 1.11.5 es un MVP de planificación, seguimiento, cuaderno básico y control de costes. Cubre el ciclo de planificar, visualizar, organizar tareas e itinerarios, preparar compras y semilleros reales, planificar descansos y abonos verdes, revisar asociaciones y asoleamiento, registrar cosechas, horas y gastos, estimar ingresos y margen, imprimir un informe de temporada, anotar observaciones con fotos, exportar o duplicar temporadas y guardar copias locales, pero no pretende ser un cuaderno de campo completo ni un sustituto del asesoramiento agronómico.</p>
+  <p class="lead">Surco 1.11.6 es un MVP de planificación, seguimiento, cuaderno básico y control de costes. Cubre el ciclo de planificar, visualizar, organizar tareas e itinerarios, preparar compras y semilleros reales, planificar descansos y abonos verdes, revisar asociaciones y asoleamiento, registrar cosechas, horas y gastos, estimar ingresos y margen, imprimir un informe de temporada, anotar observaciones con fotos, exportar o duplicar temporadas y guardar copias locales, pero no pretende ser un cuaderno de campo completo ni un sustituto del asesoramiento agronómico.</p>
 
   <h2>Qué no incluye esta versión</h2>
   <ul>
@@ -656,7 +657,7 @@
   </ul>
 
   <h2>Sobre esta documentación</h2>
-  <p>Surco 1.11.5 se ha desarrollado como una PWA independiente, con código original y licencia MIT. La documentación y el manual de usuario se entregan como archivos PDF separados. El código, la licencia, los iconos, las pruebas y las instrucciones de uso están en la carpeta <code>surco</code> del proyecto.</p>
+  <p>Surco 1.11.6 se ha desarrollado como una PWA independiente, con código original y licencia MIT. La documentación y el manual de usuario se entregan como archivos PDF separados. El código, la licencia, los iconos, las pruebas y las instrucciones de uso están en la carpeta <code>surco</code> del proyecto.</p>
   <p>QROP y Brinjel pertenecen a sus autores y se mantienen como proyectos libres; Surco no está afiliada a ellos. Las menciones a sus funcionalidades se basan en su documentación pública y se ofrecen como contexto, no como descripción contractual de esos productos.</p>
 
 </body>

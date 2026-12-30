@@ -8,12 +8,12 @@
 <body class="doc">
 
   <section class="toc-section">
-    <p class="kicker">Manual de usuario · v1.11.5</p>
+    <p class="kicker">Manual de usuario · v1.11.6</p>
     <h1 class="toc-heading no-toc">Contenido</h1>
-  <p class="toc-intro">Esta guía explica paso a paso cómo usar Surco: bienvenida y asistente de inicio, siembras, mapa, semillero real, stock de semillas, itinerarios, cosechas, ventas de Huerto Mercadillo, costes, rentabilidad, informe de temporada, descanso y abonos verdes, asociaciones, asoleamiento, cuaderno con fotos en IndexedDB, atajos de teclado, tareas repetibles, copias automáticas y sincronización opcional. Las capturas usan el huerto de ejemplo (temporada 2027).</p>
+  <p class="toc-intro">Esta guía explica paso a paso cómo usar Surco: bienvenida y asistente de inicio, siembras, mapa, riego y diseño hidráulico de goteo, semillero real, stock de semillas, itinerarios, cosechas, ventas de Huerto Mercadillo, costes, rentabilidad, informe de temporada, descanso y abonos verdes, asociaciones, asoleamiento, cuaderno con fotos en IndexedDB, atajos de teclado, tareas repetibles, copias automáticas y sincronización opcional. Las capturas usan el huerto de ejemplo (temporada 2027).</p>
     <div class="toc" id="toc"></div>
     <div class="quick-facts">
-      <div><span>Recorrido</span><strong>17 capítulos prácticos · 18 secciones</strong></div>
+      <div><span>Recorrido</span><strong>17 capítulos prácticos · 21 secciones</strong></div>
       <div><span>Interfaz</span><strong>Escritorio y móvil</strong></div>
       <div><span>Datos</span><strong>Locales · copia JSON · nube opcional</strong></div>
       <div><span>Requisitos</span><strong>Navegador actualizado · Node 18+ para servir en local</strong></div>
@@ -22,21 +22,12 @@
     </div>
     <div class="callout">
       <div class="callout-title">Novedades de esta actualización</div>
+      <p>Surco <strong>1.11.6</strong> es una revisión documental: actualiza este manual y los PDF, sin cambios en el funcionamiento de la aplicación. Recoge las novedades de la línea 1.11:</p>
       <ul>
-        <li><strong>Espárrago en el catálogo:</strong> nueva ficha perenne con calendario, marco de plantación, rendimiento y notas de cultivo por garras o semilla.</li>
-        <li><strong>Conexión local con Huerto Mercadillo:</strong> Surco recibe las facturas simplificadas y las facturas normales y los productos del mismo dispositivo sin exportar JSON, y actualiza o retira las ventas anuladas.</li>
-        <li><strong>Mapa de campo:</strong> botón <strong>Nueva parcela</strong>, eliminación de parcelas desde su cabecera y limpieza completa de bancales y siembras.</li>
-        <li><strong>Formulario de siembra en iPad:</strong> pulsar <strong>Intro</strong> en Filas o en otro campo numérico ya no cierra la ficha; puedes seguir editando.</li>
-        <li><strong>Arrastre en el mapa:</strong> mover siembras con dedo o cursor en iPad es más fiable; si el navegador pierde la captura del puntero, el indicador de arrastre se limpia igualmente al soltar.</li>
-        <li><strong>Clima local:</strong> heladas, previsión de siete días y ventanas de cultivo con Open-Meteo o con datos manuales.</li>
-        <li><strong>Nube compartida opcional:</strong> Nube Surco con código y frase de cifrado, o WebDAV si prefieres tu propio servidor, entre varios dispositivos o personas. Incluye fusión por entidad, propagación de borrados y sincronización automática cada cinco minutos.</li>
-        <li><strong>PWA móvil más pulida:</strong> barra inferior con <strong>Más</strong>, formularios en hoja inferior, áreas seguras de iPhone/iPad, controles táctiles más grandes y campos de 16 px.</li>
-        <li>Nueva sección <strong>Ventas</strong> para recibir ventas por conexión local o importar la copia JSON de Huerto Mercadillo, asignar productos a cultivos y variedades y consultar las facturas importadas.</li>
-        <li>Las ventas se suman a los ingresos del <strong>Informe de temporada</strong>, con un bloque propio por cultivo y producto.</li>
-        <li>60 cultivos con iconos ilustrados propios y 21 variedades, incluidas <strong>Lollo rosa</strong>, <strong>Escarola</strong> y <strong>Borraja</strong>.</li>
-        <li>5 asociaciones de cultivo de ejemplo con comentario y lista plegable; el agricultor puede añadir, editar o eliminar las suyas.</li>
-        <li>Alta de bancales por lotes, copia de bancal y lista de bancales plegable por parcela.</li>
-        <li>Botón <strong>Actualizar app</strong> y migración automática del catálogo y de los iconos.</li>
+        <li><strong>Riego · diseño hidráulico de goteo (1.11.0):</strong> la sección Riego incorpora la pestaña <strong>Diseño hidráulico</strong>. Por bancal puedes definir de 1 a 100 líneas de goteros, su separación y el caudal opcional, y consultar los goteros y litros por hora totales y línea a línea. El Mapa añade el modo <strong>Riego</strong> y una impresión paginada; el diseño es independiente de los riegos registrados y no calcula presiones ni pérdidas de carga.</li>
+        <li><strong>Mapa · Plano sin solapes (1.11.2):</strong> las fichas de parcela con varios bancales se refluyen sin taparse y el tablero crece; <strong>Ajustar ancho</strong> mantiene la legibilidad. La ficha del bancal muestra todas las siembras de la temporada, marca las no activas en la fecha de referencia y permite abrirlas; la ocupación y los tramos siguen usando solo las activas.</li>
+        <li><strong>Cama mixta por líneas (1.11.3):</strong> con <strong>Líneas de la cama</strong> indicadas, la ocupación suma por línea los largos intercalados sin superar el largo de la cama; sin líneas usa la siembra más larga. Las fichas muestran filas y líneas, por ejemplo «6 m · 2 filas · Líneas 2-3». En una cama de 12 m con 3 líneas, dos cultivos de 6 m en las líneas 2-3 ocupan 24 de 36 m de línea (67 %) y dejan libre la línea 1.</li>
+        <li><strong>Tramo libre más legible (1.11.4 y 1.11.5):</strong> dentro de la barra del Plano se muestran solo los metros libres, por ejemplo «12 m»; el pie y el tooltip conservan «Libre 12 m de línea». El relleno del tramo se reduce y el texto se limita a dos líneas para evitar cortes en barras estrechas; los cálculos no cambian.</li>
       </ul>
     </div>
   </section>

@@ -8,13 +8,13 @@
 <body class="doc">
 
   <section class="toc-section">
-    <p class="kicker">User Manual · v1.11.5</p>
+    <p class="kicker">User Manual · v1.11.6</p>
     <h1 class="toc-heading no-toc">Contents</h1>
-  <p class="toc-intro">This guide explains step by step how to use Surco: welcome and start wizard, sowing, map, real nursery, seed stock, itineraries, harvests, Huerto Mercadillo sales, costs, profitability, season report, rest and green manures, associations, sunlight, notebook with photos in IndexedDB, keyboard shortcuts, repeatable tasks, automatic copies and optional synchronization. Captures use the example orchard (2027 season).</p>
+  <p class="toc-intro">This guide explains step by step how to use Surco: welcome and start wizard, sowing, map, irrigation and drip hydraulic design, real nursery, seed stock, itineraries, harvests, Huerto Mercadillo sales, costs, profitability, season report, rest and green manures, associations, sunlight, notebook with photos in IndexedDB, keyboard shortcuts, repeatable tasks, automatic copies and optional synchronization. Captures use the example orchard (2027 season).</p>
     <p class="hint">Screenshots show the Spanish interface; the English interface uses the same layout and terminology.</p>
     <div class="toc" id="toc"></div>
     <div class="quick-facts">
-      <div><span>Tour</span><strong>17 practical chapters · 18 sections</strong></div>
+      <div><span>Tour</span><strong>17 practical chapters · 21 sections</strong></div>
       <div><span>Interface</span><strong>Desktop and mobile</strong></div>
       <div><span>Data</span><strong>Local · JSON copy · cloud optional</strong></div>
       <div><span>Requirements</span><strong>Updated browser · Node 18+ to serve locally</strong></div>
@@ -23,21 +23,12 @@
     </div>
     <div class="callout">
       <div class="callout-title">What's new in this update</div>
+      <p>Surco <strong>1.11.6</strong> is a documentation revision: it updates this manual and the PDFs without changing how the application works. It brings together the new features in the 1.11 line:</p>
       <ul>
-        <li><strong>Asparagus in the catalogue:</strong> new perennial entry with schedule, planting frame, yield and notes for growing from crowns or seed.</li>
-        <li><strong>Local connection with Huerto Mercadillo:</strong> Surco receives simplified invoices and normal invoices and products from the same device without exporting JSON, and updates or withdraws voided sales.</li>
-        <li><strong>Field map:</strong> button <strong>New plot</strong>, elimination of plots from their head and complete cleaning of beds and crops.</li>
-        <li><strong>Planting form on iPad:</strong> press <strong>Intro</strong> in Rows or in another numerical field it no longer closes the tab; you can continue editing.</li>
-        <li><strong>Drag on the map:</strong> moving crops with a finger or cursor on iPad is more reliable; If the browser loses pointer capture, the drag indicator is still cleared on release.</li>
-        <li><strong>Local climate:</strong> frost, seven-day forecast and cultivation windows with Open-Meteo or manual data.</li>
-        <li><strong>Optional shared cloud:</strong> Surco Cloud with a code and encryption passphrase, or WebDAV if you prefer your own server, across devices or people. Includes entity merging, deletion propagation and automatic sync every five minutes.</li>
-        <li><strong>Most Polished Mobile PWA:</strong> bottom bar with <strong>More</strong>, bottom sheet forms, iPhone/iPad safe areas, larger touch controls and 16 px fields.</li>
-        <li>New section <strong>Sales</strong> to receive sales via local connection or import the JSON copy of Huerto Mercadillo, assign products to crops and varieties and consult imported invoices.</li>
-        <li>Sales are added to the income of the <strong>season report</strong>, with its own block per crop and product.</li>
-        <li>60 crops with their own illustrated icons and 21 varieties, including <strong>pink lollo</strong>, <strong>Endive</strong> and <strong>borage</strong>.</li>
-        <li>5 example crop associations with comment and collapsible list; the farmer can add, edit or delete his own.</li>
-        <li>Registration of beds by batch, copy of bed and folding list of beds by plot.</li>
-        <li>Button <strong>Update app</strong> and automatic migration of the catalog and icons.</li>
+        <li><strong>Irrigation · drip hydraulic design (1.11.0):</strong> the Irrigation section includes the <strong>Hydraulic design</strong> tab. For each bed you can define 1 to 100 drip lines, their spacing and optional flow, and see total and line-by-line emitter counts and litres per hour. The Map adds an <strong>Irrigation</strong> mode and paginated printing; the design is independent of recorded irrigations and does not calculate pressure or friction losses.</li>
+        <li><strong>Map · Plan without overlaps (1.11.2):</strong> plot cards with several beds reflow without covering one another and the board grows; <strong>Fit width</strong> keeps the board legible. Bed details list every planting in the season, mark those not active on the reference date and let you open them; occupancy and segments continue to use only active plantings.</li>
+        <li><strong>Mixed bed by rows (1.11.3):</strong> when <strong>Bed rows</strong> are set, occupancy adds intercropped lengths row by row without exceeding the bed length; without rows it uses the longest planting. Details show rows and lines, for example “6 m · 2 rows · Rows 2-3”. On a 12 m bed with 3 rows, two 6 m crops on rows 2-3 occupy 24 of 36 row-m (67 %) and leave row 1 free.</li>
+        <li><strong>Easier-to-read free segment (1.11.4 and 1.11.5):</strong> inside the Plan bar only the free metres are shown, for example “12 m”; the footer and tooltip keep “Libre 12 m de línea”. The segment padding is reduced and text is limited to two lines to avoid clipping in narrow bars; calculations do not change.</li>
       </ul>
     </div>
   </section>
