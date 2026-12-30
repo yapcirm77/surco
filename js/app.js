@@ -18,6 +18,7 @@ import {
   SUPPLY_CATEGORIES,
   SUPPLY_UNITS,
   IRRIGATION_METHODS,
+  MAP_BOARD_MIN_HEIGHT,
   SCOUTING_TYPES,
   SCOUTING_SEVERITIES,
   SCOUTING_STATUSES,
@@ -786,7 +787,55 @@ function setMapFilter(name, value) {
   saveMapFilters(filters);
 }
 
+/**
+ * Refluye las fichas de parcela en vertical cuando su contenido crece.
+ * Las posiciones guardadas se respetan si no hay solape; si dos fichas se
+ * pisan, la inferior baja solo lo necesario. El tablero crece con ellas para
+ * que ninguna quede cortada. Se usa en Plano y Tarjetas; Real y las vistas de
+ * tarjetas ordenadas no tienen fichas absolutas y la función no hace nada.
+ */
+function layoutMapCards(board) {
+  const cards = [...board.querySelectorAll('.map-parcel')];
+  if (!cards.length) return;
+  const gap = 20;
+  const ordered = cards.slice().sort((a, b) => (
+    (Number(a.dataset.mapY) || 0) - (Number(b.dataset.mapY) || 0)
+    || (Number(a.dataset.mapX) || 0) - (Number(b.dataset.mapX) || 0)
+  ));
+  const placed = [];
+  let bottom = 0;
+
+  for (const card of ordered) {
+    const width = card.offsetWidth;
+    const height = card.offsetHeight;
+    if (!width || !height) continue;
+    let x = Math.max(0, Number(card.dataset.mapX) || 0);
+    let y = Math.max(0, Number(card.dataset.mapY) || 0);
+    let checked = 0;
+    while (checked < placed.length) {
+      const other = placed[checked];
+      const overlapsX = x < other.x + other.width && x + width > other.x;
+      const overlapsY = y < other.y + other.height && y + height > other.y;
+      if (overlapsX && overlapsY) {
+        y = other.y + other.height + gap;
+        checked = 0;
+        continue;
+      }
+      checked += 1;
+    }
+    card.style.left = `${x}px`;
+    card.style.top = `${y}px`;
+    card.dataset.mapX = String(x);
+    card.dataset.mapY = String(y);
+    placed.push({ x, y, width, height });
+    bottom = Math.max(bottom, y + height);
+  }
+
+  board.style.height = `${Math.max(MAP_BOARD_MIN_HEIGHT, Math.ceil(bottom + 40))}px`;
+}
+
 function wireMapViewport(viewport, board) {
+  if (board) layoutMapCards(board);
   const zoomLabel = document.querySelector('[data-map-zoom-value]');
   const zoomInButton = document.querySelector('[data-map-zoom-in]');
   const zoomOutButton = document.querySelector('[data-map-zoom-out]');
@@ -860,12 +909,14 @@ function wireMapViewport(viewport, board) {
     const height = viewport.clientHeight;
     if (!width || !height) return;
     const pad = clamp(Math.min(width, height) * 0.03, 16, 28);
-    view.zoom = clamp(Math.min(
-      (width - pad * 2) / board.offsetWidth,
-      (height - pad * 2) / board.offsetHeight,
-    ), MAP_ZOOM_MIN, MAP_ZOOM_MAX);
+    // Ajustar al ancho mantiene las fichas legibles aunque haya muchas filas.
+    // Si el tablero no cabe a lo alto, empieza arriba y se recorre con paneo.
+    view.zoom = clamp((width - pad * 2) / board.offsetWidth, MAP_ZOOM_MIN, MAP_ZOOM_MAX);
     view.panX = (width - board.offsetWidth * view.zoom) / 2;
-    view.panY = (height - board.offsetHeight * view.zoom) / 2;
+    const scaledHeight = board.offsetHeight * view.zoom;
+    view.panY = scaledHeight <= height - pad * 2
+      ? (height - scaledHeight) / 2
+      : pad;
     constrain();
     apply();
     schedulePersist();
