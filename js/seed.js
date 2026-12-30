@@ -21,7 +21,15 @@ import {
   SUN_EXPOSURES,
   TASK_RECURRENCES,
 } from './constants.js';
-import { allTasks, computeDates, defaultParcelMapPosition, plantingLabel } from './model.js';
+import {
+  allTasks,
+  computeDates,
+  defaultParcelMapPosition,
+  normalizeDripEfficiency,
+  normalizeIrrigationFactor,
+  normalizeWaterProfile,
+  plantingLabel,
+} from './model.js';
 import { normalizeSale, normalizeSaleMappings } from './sales.js';
 import { normalizeClimate } from './climate.js';
 import { addDays, todayISO, uid } from './utils.js';
@@ -467,6 +475,34 @@ const BASE_SUN_NEEDS = {
   borraja: 'partial',
 };
 
+// Valores orientativos de ETc en pleno desarrollo (mm/día), pensados para una
+// demanda climática media. Son solo un punto de partida editable por el
+// agricultor; no sustituyen el ajuste local ni una recomendación agronómica.
+const BASE_WATER_PEAK_MM_DAY = {
+  tomate: 5.2, lechuga: 4.5, zanahoria: 4.5, cebolla: 4.2, ajo: 3.6,
+  pimiento: 4.5, berenjena: 4.6, calabacin: 4.8, pepino: 4.5, judia: 4.8,
+  guisante: 4.5, espinaca: 4.2, acelga: 4.4, rabano: 3.6, remolacha: 4.2,
+  patata: 5.0, brocoli: 4.7, col: 4.7, coliflor: 4.7, calabaza: 4.8,
+  maiz: 5.4, fresa: 4.5, puerro: 4.2, apio: 4.7, perejil: 4.2,
+  cilantro: 4.2, albahaca: 4.4, girasol: 5.0, alcachofa: 4.6, alquejenje: 4.4,
+  'apio-nabo': 4.4, batata: 4.8, berros: 4.5, caigua: 4.4, canonigos: 4.0,
+  cebolleta: 3.8, cebollino: 3.6, chayota: 4.4, 'col-bruselas': 4.7, 'col-china': 4.5,
+  colinabo: 4.2, habas: 4.8, hinojo: 4.2, jengibre: 4.2, melon: 5.0,
+  mizuna: 4.0, nabo: 4.0, okra: 4.5, 'pak-choi': 4.2, pastinaca: 4.2,
+  ruibarbo: 4.2, sandia: 5.2, tatsoi: 4.0, yuca: 3.8, pina: 3.8,
+  curcuma: 4.2, achicoria: 4.2, escarola: 4.2, borraja: 4.0, esparrago: 4.2,
+};
+
+const roundWater = (value) => Math.round(value * 10) / 10;
+const BASE_WATER_PROFILES = Object.fromEntries(
+  Object.entries(BASE_WATER_PEAK_MM_DAY).map(([id, peak]) => [id, {
+    initial: roundWater(peak * 0.55),
+    development: roundWater(peak * 0.8),
+    mid: roundWater(peak),
+    late: roundWater(peak * 0.8),
+  }]),
+);
+
 function withSeedProfile(crop) {
   return {
     ...DEFAULT_SEED_PROFILE,
@@ -475,6 +511,7 @@ function withSeedProfile(crop) {
     ...(BASE_SALE_PRICES[crop.id] != null ? { salePrice: BASE_SALE_PRICES[crop.id] } : {}),
     sunNeed: BASE_SUN_NEEDS[crop.id] || 'full',
     ...crop,
+    water: crop.water === undefined ? clone(BASE_WATER_PROFILES[crop.id] || null) : normalizeWaterProfile(crop.water),
   };
 }
 
@@ -1093,6 +1130,8 @@ function normalizeHydraulicDesign(value) {
   return {
     type: 'drip',
     lines,
+    efficiency: normalizeDripEfficiency(value.efficiency),
+    localFactor: normalizeIrrigationFactor(value.localFactor),
     updatedAt: typeof value.updatedAt === 'string' ? value.updatedAt : '',
   };
 }

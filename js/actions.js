@@ -15,6 +15,9 @@ import {
   harvestIncome,
   harvestReport,
   harvestUnitLabel,
+  normalizeDripEfficiency,
+  normalizeIrrigationFactor,
+  normalizeWaterProfile,
   plantingLabel,
   plantingMetrics,
   seasonComparison,
@@ -476,6 +479,7 @@ export function saveBedHydraulic(bedId, input) {
   return update((state) => {
     const bed = state.beds.find((item) => item.id === bedId);
     if (!bed) throw new Error(t('errors.bedRequired'));
+    const current = bed.hydraulic || {};
     const rawLines = Array.isArray(input?.lines) ? input.lines : [];
     if (rawLines.length < 1 || rawLines.length > 100) throw new Error(t('errors.hydraulicLinesRequired'));
     if (input?.type && input.type !== 'drip') throw new Error(t('errors.hydraulicType'));
@@ -496,7 +500,13 @@ export function saveBedHydraulic(bedId, input) {
       usedIds.add(id);
       return { id, spacingCm: Math.round(spacingCm * 100) / 100, flowLh };
     });
-    bed.hydraulic = { type: 'drip', lines, updatedAt: new Date().toISOString() };
+    bed.hydraulic = {
+      type: 'drip',
+      lines,
+      efficiency: normalizeDripEfficiency(input?.efficiency ?? current.efficiency),
+      localFactor: normalizeIrrigationFactor(input?.localFactor ?? current.localFactor),
+      updatedAt: new Date().toISOString(),
+    };
     return bed.hydraulic;
   });
 }
@@ -589,6 +599,7 @@ function cropPayload(data, current = {}) {
     trayCells: Math.max(0, Math.round(Number(data.trayCells ?? current.trayCells ?? 40))),
     nurseryLossPct: Math.min(95, Math.max(0, Number(data.nurseryLossPct ?? current.nurseryLossPct ?? 10))),
     notes: data.notes ?? current.notes ?? '',
+    water: data.water !== undefined ? normalizeWaterProfile(data.water) : (current.water ?? null),
   };
 }
 

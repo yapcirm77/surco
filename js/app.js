@@ -73,6 +73,8 @@ import {
   compareParcelMapPosition,
   computeDates,
   costCategoryLabel,
+  DEFAULT_DRIP_EFFICIENCY,
+  DEFAULT_IRRIGATION_FACTOR,
   eventsBetween,
   getBed,
   getCrop,
@@ -2390,7 +2392,7 @@ function openCropModal(cropId = null) {
   const defaults = crop || {
     name: '', family: t('catalog.crop.otherFamily'), icon: '🌱', color: '#4f8a5b',
     daysNursery: 0, daysToHarvest: 60, harvestDays: 30, spacingCm: 30, rowSpacingCm: 40, yieldKgM2: 1, salePrice: 0, sunNeed: 'full', notes: '',
-    seedsPerGram: 0, seedsPerHole: 1, seedExtraPct: 10, trayCells: 40, nurseryLossPct: 10,
+    seedsPerGram: 0, seedsPerHole: 1, seedExtraPct: 10, trayCells: 40, nurseryLossPct: 10, water: null,
   };
   openModal(formModal({
     form: 'crop',
@@ -2423,7 +2425,7 @@ function openCropModal(cropId = null) {
           <input name="color" type="color" value="${safeColor(defaults.color, '#4f8a5b')}">
         </label>
       </div>
-      <div class="form-grid form-grid-3">
+      <div class="form-grid form-grid-2">
         <label class="field">
           <span>${esc(t('ui.label.daysNursery'))}</span>
           <input name="daysNursery" type="number" value="${esc(defaults.daysNursery)}" min="0" step="1" required>
@@ -2466,6 +2468,26 @@ function openCropModal(cropId = null) {
         </select>
         <small class="hint">${esc(t('forms.crop.sunHint'))}</small>
       </label>
+      <p class="form-section-title">${esc(t('forms.crop.waterTitle'))}</p>
+      <p class="hint">${esc(t('forms.crop.waterHint'))}</p>
+      <div class="form-grid form-grid-3">
+        <label class="field">
+          <span>${esc(t('forms.crop.waterInitial'))}</span>
+          <input name="waterInitial" type="number" value="${esc(defaults.water?.initial ?? '')}" min="0" max="30" step="0.1" inputmode="decimal">
+        </label>
+        <label class="field">
+          <span>${esc(t('forms.crop.waterDevelopment'))}</span>
+          <input name="waterDevelopment" type="number" value="${esc(defaults.water?.development ?? '')}" min="0" max="30" step="0.1" inputmode="decimal">
+        </label>
+        <label class="field">
+          <span>${esc(t('forms.crop.waterMid'))}</span>
+          <input name="waterMid" type="number" value="${esc(defaults.water?.mid ?? '')}" min="0" max="30" step="0.1" inputmode="decimal">
+        </label>
+        <label class="field">
+          <span>${esc(t('forms.crop.waterLate'))}</span>
+          <input name="waterLate" type="number" value="${esc(defaults.water?.late ?? '')}" min="0" max="30" step="0.1" inputmode="decimal">
+        </label>
+      </div>
       <p class="form-section-title">${esc(t('forms.crop.seedsTitle'))}</p>
       <div class="form-grid form-grid-3">
         <label class="field">
@@ -3759,6 +3781,8 @@ function openBedHydraulicModal(bedId) {
   const parcel = getParcel(state, bed.parcelId);
   const existingLines = Array.isArray(bed.hydraulic?.lines) ? bed.hydraulic.lines : [];
   const rows = existingLines.length ? existingLines : [{ id: '', spacingCm: '', flowLh: null }];
+  const efficiencyPct = Math.round((bed.hydraulic?.efficiency ?? DEFAULT_DRIP_EFFICIENCY) * 100);
+  const localFactorPct = Math.round((bed.hydraulic?.localFactor ?? DEFAULT_IRRIGATION_FACTOR) * 100);
   const name = bed.name || t('map.bedFallback');
   openModal(formModal({
     form: 'hydraulic',
@@ -3785,6 +3809,19 @@ function openBedHydraulicModal(bedId) {
         </div>
       </div>
       <p class="hint" id="hy-preview"></p>
+      <p class="form-section-title">${esc(t('hydraulic.settingsTitle'))}</p>
+      <div class="form-grid form-grid-2">
+        <label class="field">
+          <span>${esc(t('hydraulic.efficiencyPct'))}</span>
+          <input name="efficiencyPct" type="number" value="${esc(efficiencyPct)}" min="30" max="100" step="1" required>
+          <small class="hint">${esc(t('hydraulic.efficiencyHint'))}</small>
+        </label>
+        <label class="field">
+          <span>${esc(t('hydraulic.localFactorPct'))}</span>
+          <input name="localFactorPct" type="number" value="${esc(localFactorPct)}" min="50" max="200" step="5" required>
+          <small class="hint">${esc(t('hydraulic.localFactorHint'))}</small>
+        </label>
+      </div>
       <p class="hint">${esc(t('hydraulic.formHint'))}</p>
     `,
     submitLabel: existingLines.length ? t('hydraulic.save') : t('hydraulic.create'),
@@ -6745,7 +6782,12 @@ document.addEventListener('submit', (event) => {
         spacingCm: toNum(row.querySelector('.hy-spacing')?.value),
         flowLh: row.querySelector('.hy-flow')?.value === '' ? null : toNum(row.querySelector('.hy-flow')?.value),
       }));
-      actions.saveBedHydraulic(data.id, { type: 'drip', lines });
+      actions.saveBedHydraulic(data.id, {
+        type: 'drip',
+        lines,
+        efficiency: toNum(data.efficiencyPct, 90) / 100,
+        localFactor: toNum(data.localFactorPct, 100) / 100,
+      });
       ui.irrigation.tab = 'design';
       showToast(t('toast.hydraulicSaved'));
       closeModal();
@@ -6865,6 +6907,12 @@ document.addEventListener('submit', (event) => {
         trayCells: toNum(data.trayCells),
         nurseryLossPct: toNum(data.nurseryLossPct),
         notes: data.notes,
+        water: {
+          initial: data.waterInitial,
+          development: data.waterDevelopment,
+          mid: data.waterMid,
+          late: data.waterLate,
+        },
       };
       if (data.id) {
         actions.updateCrop(data.id, payload);

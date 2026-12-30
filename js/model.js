@@ -15,7 +15,7 @@ import {
   START_TYPES,
   SUN_EXPOSURE_LABELS,
 } from './constants.js';
-import { addDays, normalizeText, todayISO, sum } from './utils.js';
+import { addDays, diffDays, normalizeText, todayISO, sum } from './utils.js';
 import { hasTranslation, t, tn } from './i18n.js';
 import { salesReport } from './sales.js';
 
@@ -148,6 +148,223 @@ export function bedCoversForSeason(state, season) {
  * el número de goteros, el caudal y las agrupaciones se recalculan siempre
  * desde la longitud del bancal y las líneas configuradas.
  */
+export const WATER_STAGE_KEYS = ['initial', 'development', 'mid', 'late'];
+export const DEFAULT_DRIP_EFFICIENCY = 0.9;
+export const DEFAULT_IRRIGATION_FACTOR = 1;
+
+export function normalizeDripEfficiency(value, fallback = DEFAULT_DRIP_EFFICIENCY) {
+  if (value === null || value === undefined || value === '') return fallback;
+  const number = Number(value);
+  if (!Number.isFinite(number)) return fallback;
+  return Math.min(1, Math.max(0.3, number));
+}
+
+export function normalizeIrrigationFactor(value, fallback = DEFAULT_IRRIGATION_FACTOR) {
+  if (value === null || value === undefined || value === '') return fallback;
+  const number = Number(value);
+  if (!Number.isFinite(number)) return fallback;
+  return Math.min(2, Math.max(0.5, number));
+}
+
+export function normalizeWaterProfile(value) {
+  if (!value || typeof value !== 'object') return null;
+  const profile = {};
+  let hasAny = false;
+  for (const key of WATER_STAGE_KEYS) {
+    const raw = value[key];
+    if (raw === null || raw === undefined || raw === '') {
+      profile[key] = null;
+      continue;
+    }
+    const number = Number(String(raw).replace(',', '.'));
+    if (!Number.isFinite(number) || number < 0 || number > 30) {
+      profile[key] = null;
+      continue;
+    }
+    profile[key] = Math.round(number * 10) / 10;
+    hasAny = true;
+  }
+  return hasAny ? profile : null;
+}
+
+function plantingWaterStart(planting) {
+  return planting?.startType === 'self' && planting.transplantDate ? planting.transplantDate : planting?.sowDate;
+}
+
+function plantingWaterEnd(planting) {
+  return planting?.harvestEnd || planting?.harvestStart || plantingWaterStart(planting);
+}
+
+export function plantingWaterStage(planting, date = todayISO()) {
+  const start = plantingWaterStart(planting);
+  const end = plantingWaterEnd(planting);
+  if (!start || !end || date < start || date > end) return null;
+  const total = diffDays(start, end);
+  if (total <= 0) return 'mid';
+  const progress = Math.min(1, Math.max(0, diffDays(start, date) / total));
+  if (progress < 0.2) return 'initial';
+  if (progress < 0.45) return 'development';
+  if (progress < 0.8) return 'mid';
+  return 'late';
+}
+
+function plantingWaterLines(planting) {
+  const explicit = Array.isArray(planting?.lineNumbers)
+    ? [...new Set(planting.lineNumbers
+      .map((item) => Math.round(Number(item)))
+      .filter((item) => Number.isInteger(item) && item >= 1 && item <= 200))]
+      .sort((a, b) => a - b)
+    : [];
+  if (explicit.length) return explicit;
+  const rows = Math.max(1, Math.round(Number(planting?.rows) || 1));
+  const start = Math.max(1, Math.round(Number(planting?.lineStart) || 1));
+  return Array.from({ length: rows }, (_, index) => start + index).filter((line) => line <= 200);
+}
+
+function bedWaterAreas(bed, activePlantings) {
+  const length = Math.max(0, Number(bed?.lengthM) || 0);
+  const width = Math.max(0, Number(bed?.widthM) || 0);
+  const bedArea = length * width;
+  const lineCount = Math.max(0, Math.round(Number(bed?.mapLines) || 0));
+  const areas = new Map();
+  if (bedArea <= 0) return { bedArea, plantedArea: 0, areas, resolved: false };
+
+  if (lineCount > 0) {
+    const lineArea = bedArea / lineCount;
+    const byLine = new Map();
+    for (const planting of activePlantings) {
+      const meters = Math.max(0, Number(planting.lengthM) || 0);
+      if (!meters) continue;
+      for (const line of plantingWaterLines(planting)) {
+        if (line < 1 || line > lineCount) continue;
+        if (!byLine.has(line)) byLine.set(line, []);
+        byLine.get(line).push({ id: planting.id, meters });
+      }
+    }
+    for (const entries of byLine.values()) {
+      const totalMeters = entries.reduce((total, entry) => total + entry.meters, 0);
+      if (!totalMeters) continue;
+      for (const entry of entries) {
+        const share = lineArea * (entry.meters / totalMeters);
+        areas.set(entry.id, (areas.get(entry.id) || 0) + share);
+      }
+    }
+    const plantedArea = [...areas.values()].reduce((total, area) => total + area, 0);
+    return { bedArea, plantedArea, areas, resolved: true };
+  }
+
+  if (activePlantings.length === 1) {
+    const meters = Math.max(0, Number(activePlantings[0].lengthM) || 0);
+    const area = bedArea * Math.min(1, meters / length);
+    areas.set(activePlantings[0].id, area);
+    return { bedArea, plantedArea: area, areas, resolved: true };
+  }
+
+  const totalMeters = activePlantings.reduce((total, planting) => total + Math.max(0, Number(planting.lengthM) || 0), 0);
+  if (!bed.mapMixed && totalMeters > 0 && totalMeters <= length + 0.0001) {
+    for (const planting of activePlantings) {
+      const meters = Math.max(0, Number(planting.lengthM) || 0);
+      if (meters > 0) areas.set(planting.id, bedArea * (meters / length));
+    }
+    const plantedArea = [...areas.values()].reduce((total, area) => total + area, 0);
+    return { bedArea, plantedArea, areas, resolved: true };
+  }
+
+  return { bedArea, plantedArea: 0, areas, resolved: false };
+}
+
+export function bedWaterEstimate(state, bedId, date = todayISO()) {
+  const bed = state?.beds?.find((item) => item.id === bedId) || (bedId && typeof bedId === 'object' ? bedId : null);
+  if (!bed) return null;
+  const summary = bedHydraulicSummary(bed);
+  const activePlantings = (state?.plantings || []).filter((planting) => {
+    if (planting.bedId !== bed.id) return false;
+    const start = plantingWaterStart(planting);
+    const end = plantingWaterEnd(planting);
+    return Boolean(start && end && start <= date && date <= end);
+  });
+  const areaInfo = bedWaterAreas(bed, activePlantings);
+  const groups = new Map();
+
+  for (const planting of activePlantings) {
+    const crop = (state.crops || []).find((item) => item.id === planting.cropId);
+    const areaM2 = areaInfo.areas.get(planting.id) || 0;
+    const stageKey = plantingWaterStage(planting, date);
+    const rawNeed = stageKey && crop?.water ? crop.water[stageKey] : null;
+    const hasProfile = rawNeed !== null && rawNeed !== undefined && rawNeed !== '' && Number.isFinite(Number(rawNeed));
+    const needMmDay = hasProfile ? Number(rawNeed) * summary.localFactor : null;
+    const hasArea = areaM2 > 0;
+    const key = planting.cropId || crop?.id || planting.id;
+    if (!groups.has(key)) groups.set(key, { cropId: crop?.id || planting.cropId || key, cropName: crop?.name || planting.cropId || '—', entries: [] });
+    groups.get(key).entries.push({
+      plantingId: planting.id,
+      stageKey,
+      areaM2,
+      needMmDay,
+      litersDay: needMmDay != null && hasArea ? needMmDay * areaM2 : null,
+      hasData: hasProfile && hasArea,
+    });
+  }
+
+  const crops = [...groups.values()].map((group) => {
+    const areaM2 = group.entries.reduce((total, entry) => total + (entry.areaM2 || 0), 0);
+    const complete = group.entries.length > 0 && group.entries.every((entry) => entry.hasData);
+    const litersDay = complete ? group.entries.reduce((total, entry) => total + (entry.litersDay || 0), 0) : null;
+    const stages = new Set(group.entries.map((entry) => entry.stageKey).filter(Boolean));
+    return {
+      cropId: group.cropId,
+      cropName: group.cropName,
+      areaM2,
+      needMmDay: complete && areaM2 > 0 ? litersDay / areaM2 : null,
+      litersDay,
+      hasData: complete,
+      stageKey: stages.size === 1 ? [...stages][0] : null,
+      plantingCount: group.entries.length,
+    };
+  });
+
+  const cropsWithData = crops.filter((crop) => crop.hasData);
+  const areaWithData = cropsWithData.reduce((total, crop) => total + crop.areaM2, 0);
+  const totalLitersDay = cropsWithData.length
+    ? cropsWithData.reduce((total, crop) => total + (crop.litersDay || 0), 0)
+    : null;
+  const maxCrop = cropsWithData.reduce((best, crop) => (!best || crop.needMmDay > best.needMmDay ? crop : best), null);
+  const maxNeedMmDay = maxCrop?.needMmDay ?? null;
+  const hasData = cropsWithData.length > 0;
+  const hasFlow = summary.configured && summary.allFlowsKnown && summary.totalFlowLh > 0;
+  const minutes = (liters, flow, efficiency) => (liters == null || !flow || !efficiency ? null : liters / (flow * efficiency) * 60);
+  const maxLitersDay = maxNeedMmDay != null && areaInfo.bedArea > 0 ? maxNeedMmDay * areaInfo.bedArea : null;
+
+  return {
+    date,
+    bedArea: areaInfo.bedArea,
+    plantedArea: areaInfo.plantedArea,
+    lineCount: summary.lineCount,
+    flowLh: summary.totalFlowLh,
+    configured: summary.configured,
+    allFlowsKnown: summary.allFlowsKnown,
+    efficiency: summary.efficiency,
+    localFactor: summary.localFactor,
+    crops,
+    hasActiveCrops: crops.length > 0,
+    hasData,
+    hasMixedCrops: crops.length > 1,
+    hasFreeArea: areaInfo.resolved && areaInfo.bedArea > 0 && areaInfo.plantedArea < areaInfo.bedArea - 0.01,
+    areaResolved: areaInfo.resolved,
+    missingLines: !areaInfo.resolved,
+    incompleteCrops: crops.filter((crop) => !crop.hasData).length,
+    totalLitersDay,
+    averageCropNeedMmDay: hasData && areaWithData > 0 ? totalLitersDay / areaWithData : null,
+    averageBedNeedMmDay: hasData && areaInfo.bedArea > 0 ? totalLitersDay / areaInfo.bedArea : null,
+    maxNeedMmDay,
+    maxCropName: maxCrop?.cropName || null,
+    maxLitersDay,
+    averageMinutesDay: minutes(totalLitersDay, summary.totalFlowLh, summary.efficiency),
+    maxMinutesDay: minutes(maxLitersDay, summary.totalFlowLh, summary.efficiency),
+    canComputeTime: hasFlow && hasData,
+  };
+}
+
 export function bedHydraulicSummary(bed) {
   const lengthCm = Math.max(0, Number(bed?.lengthM) || 0) * 100;
   const sourceLines = Array.isArray(bed?.hydraulic?.lines) ? bed.hydraulic.lines : [];
@@ -180,6 +397,8 @@ export function bedHydraulicSummary(bed) {
     flowKnownCount: flowLines.length,
     allFlowsKnown: lines.length > 0 && flowLines.length === lines.length,
     totalFlowLh: flowLines.reduce((total, line) => total + line.flowPerLine, 0),
+    efficiency: normalizeDripEfficiency(bed?.hydraulic?.efficiency),
+    localFactor: normalizeIrrigationFactor(bed?.hydraulic?.localFactor),
   };
 }
 
