@@ -8,7 +8,7 @@
 <body class="doc">
 
   <section class="toc-section">
-    <p class="kicker">Manual de usuario · v1.11.7</p>
+    <p class="kicker">Manual de usuario · v1.12.0</p>
     <h1 class="toc-heading no-toc">Contenido</h1>
   <p class="toc-intro">Esta guía explica paso a paso cómo usar Surco: bienvenida y asistente de inicio, siembras, mapa, riego y diseño hidráulico de goteo, semillero real, stock de semillas, itinerarios, cosechas, ventas de Huerto Mercadillo, costes, rentabilidad, informe de temporada, descanso y abonos verdes, asociaciones, asoleamiento, cuaderno con fotos en IndexedDB, atajos de teclado, tareas repetibles, copias automáticas y sincronización opcional. Las capturas usan el huerto de ejemplo (temporada 2027).</p>
     <div class="toc" id="toc"></div>
@@ -22,8 +22,9 @@
     </div>
     <div class="callout">
       <div class="callout-title">Novedades de esta actualización</div>
-      <p>Surco <strong>1.11.7</strong> es una revisión documental: actualiza este manual y los PDF, sin cambios en el funcionamiento de la aplicación. En esta edición, Riego pasa a ser el capítulo 14. También se corrige la numeración de páginas del índice en inglés. Recoge las novedades de la línea 1.11:</p>
+      <p>Surco <strong>1.12.0</strong> añade la estimación orientativa de la necesidad diaria de riego por cultivo y bancal. Recoge también las novedades de la línea 1.11:</p>
       <ul>
+        <li><strong>Necesidad diaria de riego (1.12.0):</strong> Riego → Diseño hidráulico estima el agua diaria de cada cultivo y el tiempo de riego del bancal. Tiene en cuenta la superficie ocupada, la fase del cultivo, el caudal, la eficiencia y un ajuste local; en camas mixtas desglosa el consumo por cultivo y avisa de que el tiempo conjunto cubre al más exigente. Las necesidades son orientativas y se editan en la ficha de cada cultivo.</li>
         <li><strong>Riego · diseño hidráulico de goteo (1.11.0):</strong> la sección Riego incorpora la pestaña <strong>Diseño hidráulico</strong>. Por bancal puedes definir de 1 a 100 líneas de goteros, su separación y el caudal opcional, y consultar los goteros y litros por hora totales y línea a línea. El Mapa añade el modo <strong>Riego</strong> y una impresión paginada; el diseño es independiente de los riegos registrados y no calcula presiones ni pérdidas de carga.</li>
         <li><strong>Mapa · Plano sin solapes (1.11.2):</strong> las fichas de parcela con varios bancales se refluyen sin taparse y el tablero crece; <strong>Ajustar ancho</strong> mantiene la legibilidad. La ficha del bancal muestra todas las siembras de la temporada, marca las no activas en la fecha de referencia y permite abrirlas; la ocupación y los tramos siguen usando solo las activas.</li>
         <li><strong>Cama mixta por líneas (1.11.3):</strong> con <strong>Líneas de la cama</strong> indicadas, la ocupación suma por línea los largos intercalados sin superar el largo de la cama; sin líneas usa la siembra más larga. Las fichas muestran filas y líneas, por ejemplo «6 m · 2 filas · Líneas 2-3». En una cama de 12 m con 3 líneas, dos cultivos de 6 m en las líneas 2-3 ocupan 24 de 36 m de línea (67 %) y dejan libre la línea 1.</li>
@@ -317,6 +318,7 @@
       <tr><td><strong>Reserva de semillas</strong></td><td>Porcentaje extra que se añade a la cantidad calculada para compensar fallos de germinación o de manejo.</td></tr>
       <tr><td><strong>Celdas por bandeja</strong></td><td>Número de alvéolos de la bandeja de semillero que se utiliza. Sirve para calcular cuántas bandejas preparar.</td></tr>
       <tr><td><strong>Pérdida en semillero</strong></td><td>Porcentaje estimado de plántulas que no llegan al trasplante. Se usa para calcular cuántas plantas hay que iniciar.</td></tr>
+      <tr><td><strong>Necesidades de riego</strong></td><td>Cuatro valores orientativos en mm/día para inicio, desarrollo, pleno crecimiento y final y cosecha. Se usan para estimar el agua diaria y el tiempo de riego de cada bancal.</td></tr>
       <tr><td><strong>Familia</strong></td><td>Familia botánica. Es la base de los avisos de rotación.</td></tr>
     </tbody>
   </table>
@@ -325,7 +327,7 @@
   <ol>
     <li>En <strong>Catálogo</strong>, usa la búsqueda o el filtro por familia para encontrar un cultivo.</li>
     <li>Pulsa el icono de lápiz para editarlo o <strong>Nuevo cultivo</strong> para añadir uno.</li>
-    <li>Rellena nombre, familia, icono (un emoji de respaldo), color y, si quieres, los días, marcos, rendimiento, datos de semillas y notas. Los cultivos del catálogo usan iconos ilustrados propios; el emoji se usa en listas y como respaldo.</li>
+    <li>Rellena nombre, familia, icono (un emoji de respaldo), color y, si quieres, los días, marcos, rendimiento, necesidades de riego, datos de semillas y notas. Los cultivos del catálogo usan iconos ilustrados propios; el emoji se usa en listas y como respaldo.</li>
     <li>Guarda. Los cambios se aplican a las siembras nuevas; las siembras ya creadas conservan sus propios días y medidas.</li>
   </ol>
   <p>Al actualizar Surco, los cultivos nuevos del catálogo se añaden automáticamente a tu huerto sin sobrescribir los que hayas editado; los iconos antiguos se actualizan a iconos compatibles. En esta versión se han añadido <strong>Cúrcuma</strong> y <strong>Achicoria</strong>. Surco no permite crear dos cultivos con el mismo nombre.</p>
@@ -342,6 +344,7 @@
   <p>Los parámetros de <strong>Semillas y semillero</strong> se editan en el mismo formulario del cultivo. Sus valores son orientativos: pueden variar mucho entre variedades y condiciones de cultivo, así que ajústalos a tu experiencia.</p>
   <p>En el mismo formulario puedes indicar un <strong>precio de venta orientativo</strong> (€/kg). Se usa para estimar ingresos cuando una cosecha en kg o g no tiene un precio propio; el precio real de cada recolección se anota en Cosechas.</p>
   <p>También puedes indicar la <strong>necesidad de sol</strong> del cultivo. Surco la compara con el asoleamiento del bancal al planificar una siembra y avisa si no encaja.</p>
+  <p>En <strong>Necesidades de riego</strong> puedes indicar cuatro valores orientativos en mm/día: inicio, desarrollo, pleno crecimiento y final y cosecha. Surco los usa para estimar el agua diaria y el tiempo de riego de cada bancal. Son editables y pueden quedar vacíos; los valores de partida son solo un punto de referencia.</p>
   <figure>
     <img src="captures/desktop-crop-seeds.png" alt="Formulario de cultivo con los datos de semillas y semillero">
     <figcaption><strong>Datos de semillas.</strong> Semillas por gramo, semillas por golpe, reserva, celdas por bandeja y pérdida de semillero alimentan las listas de compra y de semilleros.</figcaption>
@@ -853,7 +856,7 @@
 </figure>
 
   <h1 id="s14" class="section-title page-break" data-toc-num="14" data-toc-title="Riego: diseño hidráulico, historial y consumo"><span class="section-num">14</span> Riego: diseño hidráulico, historial y consumo</h1>
-  <p class="lead">La sección <strong>Riego</strong> tiene dos pestañas: <strong>Registros</strong>, para los riegos ya realizados, y <strong>Diseño hidráulico</strong>, para describir la instalación de goteo que hay en cada bancal. El diseño es una ficha técnica independiente de la temporada y no sustituye al historial de riegos.</p>
+  <p class="lead">La sección <strong>Riego</strong> tiene dos pestañas: <strong>Registros</strong>, para los riegos ya realizados, y <strong>Diseño hidráulico</strong>, para describir la instalación de goteo que hay en cada bancal. El diseño es una ficha técnica independiente de la temporada y no sustituye al historial de riegos. También sirve para estimar la necesidad diaria de los cultivos y el tiempo de riego de cada bancal.</p>
   <h2>Diseño hidráulico de goteo</h2>
   <ol>
     <li>Abre <strong>Riego → Diseño hidráulico</strong>. Cada bancal muestra un esquema de sus líneas o el botón <strong>Configurar goteo</strong>.</li>
@@ -867,6 +870,16 @@
   <figure>
     <img src="captures/desktop-hydraulic-design.png" alt="Diseño hidráulico de goteo de un bancal con tres líneas cada 33 cm y una cada 50 cm">
     <figcaption><strong>Riego · Diseño hidráulico.</strong> Cuatro líneas en un bancal de 8 m: tres a 33 cm y una a 50 cm, con caudal de 2 L/h por gotero. El resumen calcula 88 goteros y 176 L/h.</figcaption>
+  </figure>
+  <h2>Necesidad diaria estimada</h2>
+  <p>En <strong>Riego → Diseño hidráulico</strong>, cada bancal muestra una estimación del agua que necesitan sus cultivos activos hoy. El bloque indica la superficie ocupada por cada cultivo, su necesidad en mm/día y sus litros al día, además del agua diaria total y el tiempo de riego.</p>
+  <p>La estimación usa la fase actual del cultivo y su perfil de necesidad. Las cuatro fases (inicio, desarrollo, pleno crecimiento y final y cosecha) se editan en la ficha del cultivo, en <strong>Catálogo</strong>. Pulsa el nombre del cultivo en la tabla para abrir su ficha. El <strong>caudal</strong> sale del diseño de goteo; la <strong>eficiencia</strong> y el <strong>ajuste local</strong> se editan con el lápiz del diseño. El ajuste local corrige por clima, suelo o acolchado: 100 % usa la necesidad de referencia.</p>
+  <p><strong>Cálculo.</strong> Agua diaria = necesidad (mm/día) × superficie (m²). Tiempo de riego = agua diaria × 60 / (caudal L/h × eficiencia).</p>
+  <p>En una cama mixta, la superficie de cada cultivo se reparte entre los cultivos que comparten sus líneas. El desglose por cultivo es informativo. Si todos comparten un circuito, el tiempo conjunto se calcula para cubrir el cultivo más exigente; el tiempo medio de referencia es solo una orientación. Si hay líneas sin cultivo, el tiempo conjunto riega también esa superficie cuando se abren todas las líneas. Para dar tiempos distintos a cultivos con necesidades diferentes harían falta líneas o sectores independientes, que el diseño hidráulico actual no modela.</p>
+  <p>La estimación es orientativa: no calcula presión real, uniformidad de emisión, lluvia ni pérdidas. Los valores de necesidad son un punto de partida editable, no una recomendación agronómica cerrada. Si falta caudal en alguna línea, Surco muestra el agua necesaria pero no calcula el tiempo; si falta el perfil de un cultivo, lo indica y el total queda incompleto. El bloque no crea registros de riego.</p>
+  <figure>
+    <img src="captures/desktop-water-needs.png" alt="Necesidad diaria estimada de lechuga y col en un bancal mixto con tres líneas de goteo">
+    <figcaption><strong>Riego · Necesidad diaria.</strong> Bancal mixto de 12 m² con lechuga y col en las líneas 2-3. El desglose muestra 18 y 18,8 L/día; el tiempo conjunto cubre la col (35 min) y el tiempo medio de referencia es 23 min.</figcaption>
   </figure>
   <h2>Mapa de riego</h2>
   <p>En <strong>Mapa</strong>, el modo <strong>Riego</strong> muestra el diseño de goteo de todos los bancales. Las parcelas con diseño aparecen primero. Cada bancal con goteo se dibuja con sus líneas y puntos, etiquetas de separación, leyenda y resumen de goteros y caudal; los que no tienen diseño indican <strong>Sin diseño de goteo</strong>. Esta vista es de consulta: la configuración se edita en Riego. <strong>Imprimir mapa</strong> genera una hoja de riego con los diseños y las camas sin configurar; los esquemas y el texto se reparten en varias páginas si hace falta.</p>

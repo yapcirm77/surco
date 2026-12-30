@@ -8,7 +8,7 @@
 <body class="doc">
 
   <section class="toc-section">
-    <p class="kicker">User Manual · v1.11.7</p>
+    <p class="kicker">User Manual · v1.12.0</p>
     <h1 class="toc-heading no-toc">Contents</h1>
   <p class="toc-intro">This guide explains step by step how to use Surco: welcome and start wizard, sowing, map, irrigation and drip hydraulic design, real nursery, seed stock, itineraries, harvests, Huerto Mercadillo sales, costs, profitability, season report, rest and green manures, associations, sunlight, notebook with photos in IndexedDB, keyboard shortcuts, repeatable tasks, automatic copies and optional synchronization. Captures use the example orchard (2027 season).</p>
     <p class="hint">Screenshots show the Spanish interface; the English interface uses the same layout and terminology.</p>
@@ -23,8 +23,9 @@
     </div>
     <div class="callout">
       <div class="callout-title">What's new in this update</div>
-      <p>Surco <strong>1.11.7</strong> is a documentation revision: it updates this manual and the PDFs without changing how the application works. In this edition, Irrigation becomes chapter 14. The English table of contents page numbers are also corrected. It brings together the new features in the 1.11 line:</p>
+      <p>Surco <strong>1.12.0</strong> adds an indicative estimate of daily irrigation needs per crop and bed. It also brings together the new features in the 1.11 line:</p>
       <ul>
+        <li><strong>Daily irrigation need (1.12.0):</strong> Irrigation → Hydraulic design estimates each crop's daily water and the bed's irrigation time. It uses occupied area, crop stage, flow, efficiency and a local adjustment; in mixed beds it breaks consumption down by crop and warns that joint time covers the most demanding crop. Needs are indicative and are edited in the crop form.</li>
         <li><strong>Irrigation · drip hydraulic design (1.11.0):</strong> the Irrigation section includes the <strong>Hydraulic design</strong> tab. For each bed you can define 1 to 100 drip lines, their spacing and optional flow, and see total and line-by-line emitter counts and litres per hour. The Map adds an <strong>Irrigation</strong> mode and paginated printing; the design is independent of recorded irrigations and does not calculate pressure or friction losses.</li>
         <li><strong>Map · Plan without overlaps (1.11.2):</strong> plot cards with several beds reflow without covering one another and the board grows; <strong>Fit width</strong> keeps the board legible. Bed details list every planting in the season, mark those not active on the reference date and let you open them; occupancy and segments continue to use only active plantings.</li>
         <li><strong>Mixed bed by rows (1.11.3):</strong> when <strong>Bed rows</strong> are set, occupancy adds intercropped lengths row by row without exceeding the bed length; without rows it uses the longest planting. Details show rows and lines, for example “6 m · 2 rows · Rows 2-3”. On a 12 m bed with 3 rows, two 6 m crops on rows 2-3 occupy 24 of 36 row-m (67 %) and leave row 1 free.</li>
@@ -318,6 +319,7 @@
       <tr><td><strong>Seed reserve</strong></td><td>Extra percentage added to the calculated amount to compensate for germination or management errors.</td></tr>
       <tr><td><strong>Cells per tray</strong></td><td>Number of cells in the seedling tray used. It is used to calculate how many trays to prepare.</td></tr>
       <tr><td><strong>Loss in nursery</strong></td><td>Estimated percentage of seedlings that do not make it to transplant. It is used to calculate how many plants to start.</td></tr>
+      <tr><td><strong>Irrigation needs</strong></td><td>Four indicative values in mm/day for establishment, development, mid-season and late season and harvest. They are used to estimate daily water and irrigation time for each bed.</td></tr>
       <tr><td><strong>Family</strong></td><td>botanical family. It is the basis of rotation notices.</td></tr>
     </tbody>
   </table>
@@ -326,7 +328,7 @@
   <ol>
     <li>In <strong>Catalog</strong>, use the search or filter by family to find a crop.</li>
     <li>Press the pencil icon to edit it or <strong>New crop</strong> to add one.</li>
-    <li>Fill in name, family, icon (a backup emoji), color and, if you want, the days, frames, performance, seed data and notes. The crops in the catalog use their own illustrated icons; emoji is used in lists and as a backup.</li>
+    <li>Fill in name, family, icon (a backup emoji), color and, if you want, the days, frames, performance, irrigation needs, seed data and notes. The crops in the catalog use their own illustrated icons; emoji is used in lists and as a backup.</li>
     <li>Save. The changes apply to new plantings; The crops already created retain their own days and measurements.</li>
   </ol>
   <p>When you update Surco, new crops from the catalog are automatically added to your garden without overwriting the ones you have edited; Old icons are updated to compatible icons. In this version have been added <strong>Turmeric</strong> and <strong>Chicory</strong>. Surco does not allow creating two crops with the same name.</p>
@@ -343,6 +345,7 @@
   <p>The parameters of <strong>Seeds and nursery</strong> They are edited in the same crop form. Their values ​​are indicative: they can vary greatly between varieties and growing conditions, so adjust them to your experience.</p>
   <p>In the same form you can indicate a <strong>indicative sales price</strong> (€/kg). It is used to estimate income when a crop in kg or g does not have its own price; the actual price of each harvest is noted in Harvests.</p>
   <p>You can also indicate the <strong>need for sun</strong> of the crop. Surco compares it with the sun exposure of the bed when planning a sowing and warns if it does not fit.</p>
+  <p>Under <strong>Irrigation needs</strong> you can enter four indicative values in mm/day: establishment, development, mid-season and late season and harvest. Surco uses them to estimate daily water and irrigation time for each bed. They are editable and may be left empty; the starting values are only a reference point.</p>
   <figure>
     <img src="captures/desktop-crop-seeds.png" alt="Cultivation form with seed and nursery data">
     <figcaption><strong>Seed data.</strong> Seeds per gram, seeds per hole, reserve, cells per tray and nursery loss feed the purchase and nursery lists.</figcaption>
@@ -854,7 +857,7 @@
 </figure>
 
   <h1 id="s14" class="section-title page-break" data-toc-num="14" data-toc-title="Irrigation: hydraulic design, history and consumption"><span class="section-num">14</span> Irrigation: hydraulic design, history and consumption</h1>
-  <p class="lead">The <strong>Irrigation</strong> section has two tabs: <strong>Records</strong> for completed irrigations and <strong>Hydraulic design</strong> to describe the drip installation in each bed. The design is a technical sheet independent of the season and does not replace the irrigation history.</p>
+  <p class="lead">The <strong>Irrigation</strong> section has two tabs: <strong>Records</strong> for completed irrigations and <strong>Hydraulic design</strong> to describe the drip installation in each bed. The design is a technical sheet independent of the season and does not replace the irrigation history. It is also used to estimate each crop's daily water need and the bed's irrigation time.</p>
   <h2>Drip hydraulic design</h2>
   <ol>
     <li>Open <strong>Irrigation → Hydraulic design</strong>. Each bed shows a schematic of its lines or a <strong>Set up drip</strong> button.</li>
@@ -868,6 +871,16 @@
   <figure>
     <img src="captures/desktop-hydraulic-design.png" alt="Drip hydraulic design of a bed with three lines at 33 cm and one at 50 cm">
     <figcaption><strong>Irrigation · Hydraulic design.</strong> Four lines in an 8 m bed: three at 33 cm and one at 50 cm, with 2 L/h per emitter. The summary calculates 88 emitters and 176 L/h.</figcaption>
+  </figure>
+  <h2>Estimated daily irrigation need</h2>
+  <p>In <strong>Irrigation → Hydraulic design</strong>, each bed shows an estimate of the water its active crops need today. The block shows the area occupied by each crop, its need in mm/day and its litres per day, as well as total daily water and irrigation time.</p>
+  <p>The estimate uses the crop's current stage and its need profile. The four stages (establishment, development, mid-season and late season and harvest) are edited in the crop form, in <strong>Catalog</strong>. Tap the crop name in the table to open its form. <strong>Flow</strong> comes from the drip design; <strong>efficiency</strong> and <strong>local adjustment</strong> are edited with the drip design pencil. Local adjustment corrects for climate, soil or mulch: 100 % uses the reference need.</p>
+  <p><strong>Calculation.</strong> Daily water = need (mm/day) × area (m²). Irrigation time = daily water × 60 / (flow L/h × efficiency).</p>
+  <p>In a mixed bed, each crop's area is shared among the crops using its rows. The per-crop breakdown is informative. If all crops share one circuit, joint time is calculated to cover the most demanding crop; the average reference time is only a guide. If there are rows without a crop, joint time also waters that area when all lines are open. Giving different times to crops with different needs would require independent lines or zones, which the current hydraulic design does not model.</p>
+  <p>The estimate is indicative: it does not calculate actual pressure, emission uniformity, rainfall or losses. Need values are an editable starting point, not a closed agronomic recommendation. If a line lacks flow, Surco shows the required water but does not calculate time; if a crop lacks a profile, it flags this and the total is incomplete. The block does not create irrigation records.</p>
+  <figure>
+    <img src="captures/desktop-water-needs.png" alt="Estimated daily water need for lettuce and cabbage in a mixed bed with three drip lines">
+    <figcaption><strong>Irrigation · Daily need.</strong> 12 m² mixed bed with lettuce and cabbage on rows 2-3. The breakdown shows 18 and 18.8 L/day; joint time covers cabbage (35 min) and the average reference time is 23 min.</figcaption>
   </figure>
   <h2>Irrigation map</h2>
   <p>In <strong>Map</strong>, the <strong>Irrigation</strong> mode shows the drip design of every bed. Plots with a design come first. Each bed with drip is drawn with its lines and dots, spacing labels, legend and emitter/flow summary; beds without one say <strong>No drip design</strong>. This view is read-only: setup is edited in Irrigation. <strong>Print map</strong> generates an irrigation sheet with configured and unconfigured beds; drawings and text flow across multiple pages when needed.</p>
