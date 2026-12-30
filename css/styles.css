@@ -2943,6 +2943,9 @@ img {
 }
 
 .plan-seg-empty .plan-seg-name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   font-size: 9.5px;
   font-weight: 600;
   white-space: normal;
