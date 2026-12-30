@@ -8,13 +8,13 @@
 <body class="doc">
 
   <section class="toc-section">
-    <p class="kicker">Documentation · v1.11.4</p>
+    <p class="kicker">Documentation · v1.11.5</p>
     <h1 class="toc-heading no-toc">Contents</h1>
     <p class="toc-intro">Surco is a crop planner in the form of an installable web application (PWA). This documentation explains what it is for, what models it is inspired by, how it is built and what limitations this version has.</p>
     <p class="hint">Screenshots show the Spanish interface; the English interface uses the same layout and terminology.</p>
     <div class="toc" id="toc"></div>
     <div class="quick-facts">
-      <div><span>Delivery</span><strong>Surco 1.11.4 · Offline PWA</strong></div>
+      <div><span>Delivery</span><strong>Surco 1.11.5 · Offline PWA</strong></div>
   <div><span>Interface</span><strong>21 sections · desktop and mobile</strong></div>
   <div><span>Catalog</span><strong>60 crops and 21 example varieties</strong></div>
       <div><span>Quality</span><strong>120 unit tests + browser tests</strong></div>
@@ -142,7 +142,7 @@
 
   <h2>Comparison of the three tools</h2>
   <table class="table table-comparison table-compact">
-    <caption>Data from QROP 0.4.6, Brinjel and Surco 1.11.4 consulted in December 2026.</caption>
+    <caption>Data from QROP 0.4.6, Brinjel and Surco 1.11.5 consulted in December 2026.</caption>
     <thead>
       <tr>
         <th></th>
@@ -157,7 +157,7 @@
       <tr><td>Platform</td><td>Desktop (Windows, macOS, GNU/Linux); experimental Android APK in 0.4.6</td><td>Browser (desktop and mobile)</td><td>Browser (desktop, iPad and mobile)</td></tr>
       <tr><td>Language</td><td>French and Spanish (0.4.6); documentation mainly in French</td><td>French and community translations</td><td>Spanish and English, manuals included</td></tr>
       <tr><td>License</td><td>GPLv3</td><td>AGPLv3</td><td>Original code; MIT license</td></tr>
-      <tr><td>Status</td><td>Latest stable release 0.4.6 (2021); last code commits in 2022 and translations in 2023; successor: Brinjel</td><td>Active</td><td>Version 1.11.4 (this release), under active development</td></tr>
+      <tr><td>Status</td><td>Latest stable release 0.4.6 (2021); last code commits in 2022 and translations in 2023; successor: Brinjel</td><td>Active</td><td>Version 1.11.5 (this release), under active development</td></tr>
       <tr><td>Focus</td><td>Planning by series, weekly tasks, hierarchical field layout, rotations, notebook, harvests, seeds and seedlings, projected revenue and CSV</td><td>Planning, tasks, sunlight, notes, harvests and charts</td><td>Planning, maps, tasks, itineraries, rotations, seeds and nurseries, harvests, costs and profitability, sales, weather, inventory, irrigation and drip design, notebook, backups and sync</td></tr>
     </tbody>
   </table>
@@ -205,13 +205,14 @@
     </tbody>
   </table>
 
-  <h2>Additions in the 1.10.0–1.11.4 evolutions</h2>
+  <h2>Additions in the 1.10.0–1.11.5 evolutions</h2>
   <ul>
     <li><strong>Irrigation and drip hydraulic design (1.11.0):</strong> a new tab in Irrigation with drip lines per bed, spacing, optional flow, emitter and litre-per-hour calculations, summary and per-line detail. The Map adds an Irrigation mode, with designed plots first and paginated printing that keeps diagrams intact.</li>
     <li><strong>Documentation revision 1.11.1:</strong> updated the QROP comparison (including its Spanish translation in 0.4.6), PDF covers and headers, and version and test references.</li>
     <li><strong>Map in Plan view (1.11.2):</strong> plot cards reflow vertically as their beds grow, without overlapping, and the board becomes taller; the view now fits to a readable width. The bed details list all plantings in the season, mark those not active on the reference date and let you open them. Occupancy and plan rows still use only the plantings active on that date.</li>
     <li><strong>Mixed bed by rows (1.11.3):</strong> with <code>mapLines</code> set, occupancy adds the intercropped lengths per row and caps each row at the bed length; without rows it keeps the longest-planting calculation. The bed and planting details show rows and occupied lines. Example: 3 rows of 12 m with two 6 m crops on rows 2-3 give 24 of 36 row-m (67 %) and row 1 is free.</li>
     <li><strong>Legible free segment (1.11.4):</strong> in Plan, the free gap shows a compact label such as “Libre 12 m” inside the bar; the footer and tooltip keep “Libre 12 m de línea”. Text is clamped to two lines to avoid clipping in narrow bars.</li>
+    <li><strong>Free segment label with metres only (1.11.5):</strong> inside the bar the free metres are shown, for example “12 m”; the footer and tooltip keep “Libre 12 m de línea”. Horizontal padding of the free segment is reduced to gain space.</li>
     <li><strong>Successions:</strong> <code>createSuccession()</code> creates repetitions with interval and destination bed, keeps variety, dimensions, rows and itineraries, recalculates dates and links origin and copies through <code>successionId</code>/<code>successionIndex</code>. They can be extended, removed with × and orphan groups are cleaned on deletion or normalisation.</li>
     <li><strong>Powerful series:</strong> block duplication, selected copies, individual or block drag with <code>reorderPlantingsBlock()</code>, persistent <code>planOrder</code> shared by timeline, table and cards.</li>
     <li><strong>Weekly workload:</strong> team in <code>state.workers</code> with capacity, estimates in <code>taskWorkload</code>, defaults in <code>taskDefaults</code>, four-week forecast, task drag and planned hours versus logged labour and harvest time.</li>
@@ -586,7 +587,7 @@
     <tbody>
 <tr><td><strong>Unit tests</strong></td><td>Utilities, CSV, dates, metrics, seeds and trays, seed stock, real nurseries, rest periods, green manures, associations, sun exposure, crop registration and conversion, sales prices, income, margin and profitability, CSV price import, Huerto Mercadillo sales import, local bridge, canceled sales reconciliation, labor and costs, batch editing, season duplicate, recurring tasks, postponement, `.ics` export, encryption AES-GCM, state fusion, deletion tombstones, change tracking, climate profile, frost calculation, alerts, cultivation windows, itineraries, notes, photos in IndexedDB, map and positions, rotations, tasks, drip hydraulic design, normalization and persistence of its configuration, cascading registrations/deletions, JSON copies, catalog, migration of Rincón associations and own illustrated icons, batch registration and copy of beds, manifest and pre-cached resources; internationalization: catalogue parity, placeholders, plurals and static keys.</td><td>139 out of 139 correct</td></tr>
       <tr><td><strong>DOM tests (jsdom)</strong></td><td>Navigation through the 21 sections, plot/bed registration, sowing, task, repeated task, postponement and filters, variety, cultivation, agronomy and keyboard shortcuts, settings, WebDAV synchronization, weather, calendar, stock and real nursery, crops with price, labor, expense, season report, batch editing, season duplicate, itineraries, notebook, map and export.</td><td>25 out of 25 correct flows</td></tr>
-      <tr><td><strong>End-to-end testing</strong></td><td>Real Chrome: welcome and start from scratch, loading without console errors, registration of sowing, repeated task, harvest with price, agronomy and keyboard shortcuts, itinerary, note with photo persisted in IndexedDB after reloading, dragging of sowing and plots on the map, registration, editing and deleting of tasks and costs, batch editing, CSV export of plan/crops/costs, printing of plan, costs and report, season duplicate, JSON export, automatic copies, stock and real nursery, profitability, harvest history, mobile views at 390 px without overflow and touch drag on the map. Specific checks: registration of 60 identical beds, copy of the bed, folding the list of beds, updating the length when changing beds, catalog with Turmeric and Chicory and Update app button. The import of Huerto Mercadillo sales, the assignment of products to crops, their sum in the season report, WebDAV synchronization between two devices with fusion and propagation of a deletion, the bottom bar with <strong>More</strong> and the forms on the bottom page, the manual climate configuration and with Open-Meteo, the local connection with Huerto Mercadillo with updating and cancellation of sales, and the Plan map with 9 plots and 4 beds per plot on desktop and iPad: no overlaps, complete board, width fit and bed details with active and inactive plantings. A mixed bed with 3 rows of 12 m and two 6 m crops on rows 2-3 was also verified: 24 of 36 row-m (67 %), row 1 free, and that rows and lines are shown in the bed and planting details; the free gap of a 4-row bar with 12 m free shows complete “Libre 12 m” while keeping “Libre 12 m de línea” in the footer and tooltip.</td><td>Correct</td></tr>
+      <tr><td><strong>End-to-end testing</strong></td><td>Real Chrome: welcome and start from scratch, loading without console errors, registration of sowing, repeated task, harvest with price, agronomy and keyboard shortcuts, itinerary, note with photo persisted in IndexedDB after reloading, dragging of sowing and plots on the map, registration, editing and deleting of tasks and costs, batch editing, CSV export of plan/crops/costs, printing of plan, costs and report, season duplicate, JSON export, automatic copies, stock and real nursery, profitability, harvest history, mobile views at 390 px without overflow and touch drag on the map. Specific checks: registration of 60 identical beds, copy of the bed, folding the list of beds, updating the length when changing beds, catalog with Turmeric and Chicory and Update app button. The import of Huerto Mercadillo sales, the assignment of products to crops, their sum in the season report, WebDAV synchronization between two devices with fusion and propagation of a deletion, the bottom bar with <strong>More</strong> and the forms on the bottom page, the manual climate configuration and with Open-Meteo, the local connection with Huerto Mercadillo with updating and cancellation of sales, and the Plan map with 9 plots and 4 beds per plot on desktop and iPad: no overlaps, complete board, width fit and bed details with active and inactive plantings. A mixed bed with 3 rows of 12 m and two 6 m crops on rows 2-3 was also verified: 24 of 36 row-m (67 %), row 1 free, and that rows and lines are shown in the bed and planting details; the free gap of a 4-row bar with 12 m free shows the free metres (“12 m”) while keeping “Libre 12 m de línea” in the footer and tooltip.</td><td>Correct</td></tr>
       <tr><td><strong>Offline</strong></td><td>Service worker active and complete application reload with network disabled.</td><td>Correct</td></tr>
       <tr><td><strong>PWA installability</strong></td><td>Manifest without errors, icons 192/512/maskable, service worker controlling the page and capturing the event <code>beforeinstallprompt</code> in a persistent profile.</td><td>Correct</td></tr>
     </tbody>
@@ -595,7 +596,7 @@
   <p>The installability check was performed first in an incognito context and then in a persistent profile to rule out the error <code>in-incognito</code>, typical of anonymous contexts. No installability errors appeared in the persistent profile and the install button was displayed correctly.</p>
 
   <h1 id="s7" class="section-title" data-toc-num="7" data-toc-title="Limitations and next steps"><span class="section-num">7</span> Limitations and next steps</h1>
-  <p class="lead">Surco 1.11.4 is an MVP for planning, tracking, basic notebook and cost control. It covers the cycle of planning, visualizing, organizing tasks and itineraries, preparing actual purchases and nurseries, planning rest periods and green manures, reviewing associations and sunlight, recording crops, hours and expenses, estimating income and margin, printing a season report, recording observations with photos, exporting or duplicating seasons and saving local copies, but is not intended to be a complete field notebook or a substitute for agronomic advice.</p>
+  <p class="lead">Surco 1.11.5 is an MVP for planning, tracking, basic notebook and cost control. It covers the cycle of planning, visualizing, organizing tasks and itineraries, preparing actual purchases and nurseries, planning rest periods and green manures, reviewing associations and sunlight, recording crops, hours and expenses, estimating income and margin, printing a season report, recording observations with photos, exporting or duplicating seasons and saving local copies, but is not intended to be a complete field notebook or a substitute for agronomic advice.</p>
 
   <h2>What this version does not include</h2>
   <ul>
@@ -656,7 +657,7 @@
   </ul>
 
   <h2>About this documentation</h2>
-  <p>Surco 1.11.4 has been developed as an independent PWA, with original code and MIT license. Documentation and user manual are delivered as separate PDF files. The code, license, icons, tests and instructions for use are in the folder <code>surco</code> of the project.</p>
+  <p>Surco 1.11.5 has been developed as an independent PWA, with original code and MIT license. Documentation and user manual are delivered as separate PDF files. The code, license, icons, tests and instructions for use are in the folder <code>surco</code> of the project.</p>
   <p>QROP and Brinjel belong to their authors and remain free projects; Surco is not affiliated with them. References to their functionality are based on their public documentation and are provided for context, not as a contractual description of those products.</p>
 
 </body>
