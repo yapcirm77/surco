@@ -68,6 +68,7 @@ import {
   bedCoverKindLabel,
   bedCoverOverlap,
   bedCoversForSeason,
+  bedHydraulicSummary,
   compareParcelMapPosition,
   computeDates,
   costCategoryLabel,
@@ -218,7 +219,7 @@ const ui = {
   harvests: { query: '', season: 'current' },
   sales: { query: '', season: 'current' },
   inventory: { query: '', category: 'all', alert: 'all' },
-  irrigation: { query: '', parcelId: 'all', method: 'all' },
+  irrigation: { query: '', parcelId: 'all', method: 'all', tab: 'records' },
   scouting: { query: '', parcelId: 'all', type: 'all', status: 'all' },
   purchases: { query: '', category: 'all', status: 'all', priority: 'all' },
   notes: { query: '', photo: 'all' },
@@ -726,7 +727,7 @@ function saveMapMode(mode) {
     if (typeof current !== 'object' || Array.isArray(current)) current = {};
     localStorage.setItem(MAP_VIEW_PREFS_KEY, JSON.stringify({
       ...current,
-      mode: mode === 'plan' ? 'plan' : mode === 'real' ? 'real' : mode === 'beds' ? 'beds' : 'cards',
+    mode: mode === 'plan' ? 'plan' : mode === 'real' ? 'real' : mode === 'beds' ? 'beds' : mode === 'hydraulic' ? 'hydraulic' : 'cards',
     }));
   } catch {
     // Sin almacenamiento, el modo sigue funcionando en memoria.
@@ -3682,6 +3683,128 @@ function openIrrigationModal(irrigationId = null) {
   }));
 }
 
+function hydraulicLineEditRowHtml(line = {}, index = 1) {
+  return `<div class="hydraulic-line-edit-row" data-line-id="${esc(line.id || '')}">
+    <span class="hydraulic-line-edit-number" aria-hidden="true">${index}</span>
+    <label class="field">
+      <span class="sr-only">${esc(t('hydraulic.spacing'))}</span>
+      <input class="hy-spacing" type="number" inputmode="decimal" min="0.1" max="2000" step="0.1" value="${esc(line.spacingCm ?? '')}" placeholder="33" required autocomplete="off" aria-label="${esc(t('hydraulic.spacingAria', { line: index }))}">
+    </label>
+    <label class="field">
+      <span class="sr-only">${esc(t('hydraulic.flowPerEmitter'))}</span>
+      <input class="hy-flow" type="number" inputmode="decimal" min="0.01" max="1000" step="0.01" value="${esc(line.flowLh ?? '')}" placeholder="${esc(t('forms.optional'))}" autocomplete="off" aria-label="${esc(t('hydraulic.flowAria', { line: index }))}">
+    </label>
+    <button type="button" class="icon-btn danger hydraulic-line-remove" data-hydraulic-remove-line title="${esc(t('hydraulic.removeLine'))}" aria-label="${esc(t('hydraulic.removeLineAria', { line: index }))}">${icon('trash', 15)}</button>
+  </div>`;
+}
+
+function openBedHydraulicModal(bedId) {
+  const state = getState();
+  const bed = state.beds.find((item) => item.id === bedId);
+  if (!bed) {
+    showToast(t('errors.bedRequired'), 'danger');
+    return;
+  }
+  const parcel = getParcel(state, bed.parcelId);
+  const existingLines = Array.isArray(bed.hydraulic?.lines) ? bed.hydraulic.lines : [];
+  const rows = existingLines.length ? existingLines : [{ id: '', spacingCm: '', flowLh: null }];
+  const name = bed.name || t('map.bedFallback');
+  openModal(formModal({
+    form: 'hydraulic',
+    eyebrow: t('hydraulic.eyebrow'),
+    title: existingLines.length ? t('hydraulic.editTitle') : t('hydraulic.createTitle'),
+    subtitle: t('hydraulic.formSubtitle', {
+      bed: name,
+      parcel: parcel?.name || t('map.parcelFallback'),
+      size: `${formatNumber(Number(bed.lengthM) || 0, 1)} × ${formatNumber(Number(bed.widthM) || 0, 1)} m`,
+    }),
+    body: `
+      <input type="hidden" name="id" value="${esc(bed.id)}">
+      <div class="hydraulic-line-editor">
+        <div class="hydraulic-line-edit-head" aria-hidden="true">
+          <span>${esc(t('hydraulic.line'))}</span>
+          <span>${esc(t('hydraulic.spacingCm'))}</span>
+          <span>${esc(t('hydraulic.flowLhShort'))}</span>
+          <span></span>
+        </div>
+        <div id="hy-lines">${rows.map((line, index) => hydraulicLineEditRowHtml(line, index + 1)).join('')}</div>
+        <div class="hydraulic-line-tools">
+          <button type="button" class="btn btn-soft btn-sm" id="hy-add-line">${icon('plus', 14)} ${esc(t('hydraulic.addLine'))}</button>
+          <button type="button" class="btn btn-soft btn-sm" id="hy-duplicate-line">${icon('copy', 14)} ${esc(t('hydraulic.duplicateLine'))}</button>
+        </div>
+      </div>
+      <p class="hint" id="hy-preview"></p>
+      <p class="hint">${esc(t('hydraulic.formHint'))}</p>
+    `,
+    submitLabel: existingLines.length ? t('hydraulic.save') : t('hydraulic.create'),
+  }));
+  wireBedHydraulicForm();
+}
+
+function wireBedHydraulicForm() {
+  const form = modalRoot.querySelector('form[data-form="hydraulic"]');
+  if (!form) return;
+  const bedId = form.querySelector('input[name="id"]').value;
+  const state = getState();
+  const bed = state.beds.find((item) => item.id === bedId);
+  const linesRoot = form.querySelector('#hy-lines');
+  const preview = form.querySelector('#hy-preview');
+  if (!bed || !linesRoot || !preview) return;
+
+  const currentRows = () => [...linesRoot.querySelectorAll('.hydraulic-line-edit-row')];
+  const readRow = (row) => ({
+    spacingCm: row.querySelector('.hy-spacing').value,
+    flowLh: row.querySelector('.hy-flow').value,
+  });
+  const updatePreview = () => {
+    const rows = currentRows();
+    rows.forEach((row, index) => {
+      const number = row.querySelector('.hydraulic-line-edit-number');
+      if (number) number.textContent = String(index + 1);
+      const remove = row.querySelector('[data-hydraulic-remove-line]');
+      if (remove) remove.disabled = rows.length <= 1;
+    });
+    const validLines = rows.map(readRow).filter((line) => Number(line.spacingCm) > 0);
+    if (!validLines.length) {
+      preview.textContent = t('hydraulic.previewEmpty');
+      return;
+    }
+    const summary = bedHydraulicSummary({ ...bed, hydraulic: { type: 'drip', lines: validLines } });
+    const parts = [tc('units.dripline', summary.lineCount), tc('units.emitter', summary.totalEmitters)];
+    if (summary.flowKnownCount > 0) {
+      parts.push(`${summary.allFlowsKnown ? '' : `${t('hydraulic.partial')}: `}${formatNumber(summary.totalFlowLh, summary.totalFlowLh % 1 ? 1 : 0)} L/h`);
+    }
+    preview.textContent = `${t('hydraulic.preview')}: ${parts.join(' · ')}`;
+  };
+
+  form.addEventListener('input', (event) => {
+    if (event.target.classList.contains('hy-spacing') || event.target.classList.contains('hy-flow')) updatePreview();
+  });
+  linesRoot.addEventListener('click', (event) => {
+    const remove = event.target.closest('[data-hydraulic-remove-line]');
+    if (!remove) return;
+    const rows = currentRows();
+    if (rows.length <= 1) return;
+    remove.closest('.hydraulic-line-edit-row')?.remove();
+    updatePreview();
+  });
+  form.querySelector('#hy-add-line')?.addEventListener('click', () => {
+    const next = currentRows().length + 1;
+    linesRoot.insertAdjacentHTML('beforeend', hydraulicLineEditRowHtml({}, next));
+    updatePreview();
+    linesRoot.querySelector('.hydraulic-line-edit-row:last-child .hy-spacing')?.focus();
+  });
+  form.querySelector('#hy-duplicate-line')?.addEventListener('click', () => {
+    const rows = currentRows();
+    const last = rows[rows.length - 1];
+    const values = last ? readRow(last) : { spacingCm: '', flowLh: '' };
+    linesRoot.insertAdjacentHTML('beforeend', hydraulicLineEditRowHtml(values, rows.length + 1));
+    updatePreview();
+    linesRoot.querySelector('.hydraulic-line-edit-row:last-child .hy-spacing')?.focus();
+  });
+  updatePreview();
+}
+
 function openSupplyModal(supplyId = null) {
   const state = getState();
   const existing = supplyId ? (state.supplies || []).find((item) => item.id === supplyId) : null;
@@ -5352,6 +5475,10 @@ function handleAction(action, element, event) {
       ui.plan.view = element.dataset.view === 'list' ? 'list' : 'timeline';
       renderApp();
       return;
+    case 'set-irrigation-tab':
+      ui.irrigation.tab = element.dataset.tab === 'design' ? 'design' : 'records';
+      renderApp();
+      return;
     case 'toggle-plan-selection':
       ui.plan.selectionMode = !ui.plan.selectionMode;
       ui.plan.selected = [];
@@ -5646,6 +5773,23 @@ function handleAction(action, element, event) {
     case 'edit-irrigation':
       openIrrigationModal(element.dataset.id);
       return;
+    case 'edit-bed-hydraulic':
+      openBedHydraulicModal(element.dataset.id);
+      return;
+    case 'delete-bed-hydraulic': {
+      const bed = state.beds.find((item) => item.id === element.dataset.id);
+      if (!bed) return;
+      askConfirm({
+        title: t('confirm.hydraulic.title'),
+        message: t('confirm.hydraulic.message', { name: bed.name || t('map.bedFallback') }),
+        confirmLabel: t('confirm.hydraulic.title'),
+        onConfirm: () => {
+          actions.deleteBedHydraulic(bed.id);
+          showToast(t('toast.hydraulicDeleted'));
+        },
+      });
+      return;
+    }
     case 'delete-irrigation': {
       const entry = (state.irrigations || []).find((item) => item.id === element.dataset.id);
       if (!entry) return;
@@ -6538,6 +6682,21 @@ document.addEventListener('submit', (event) => {
         notes: data.notes,
       }, data.id || null);
       showToast(t(data.id ? 'toast.scoutingUpdated' : 'toast.scoutingAdded', { name: data.name }));
+      closeModal();
+      return;
+    }
+    if (type === 'hydraulic') {
+      if (!data.id) throw new Error(t('errors.bedRequired'));
+      const rows = [...form.querySelectorAll('.hydraulic-line-edit-row')];
+      if (!rows.length) throw new Error(t('errors.hydraulicLinesRequired'));
+      const lines = rows.map((row) => ({
+        id: row.dataset.lineId || '',
+        spacingCm: toNum(row.querySelector('.hy-spacing')?.value),
+        flowLh: row.querySelector('.hy-flow')?.value === '' ? null : toNum(row.querySelector('.hy-flow')?.value),
+      }));
+      actions.saveBedHydraulic(data.id, { type: 'drip', lines });
+      ui.irrigation.tab = 'design';
+      showToast(t('toast.hydraulicSaved'));
       closeModal();
       return;
     }

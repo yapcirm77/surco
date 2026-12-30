@@ -1073,6 +1073,30 @@ function normalizeManualTask(entry) {
   };
 }
 
+function normalizeHydraulicDesign(value) {
+  if (!value || typeof value !== 'object' || value.type !== 'drip' || !Array.isArray(value.lines)) return null;
+  const usedIds = new Set();
+  const lines = value.lines.slice(0, 100).map((line) => {
+    const spacingCm = Number(line?.spacingCm);
+    if (!Number.isFinite(spacingCm) || spacingCm <= 0 || spacingCm > 2000) return null;
+    const flowRaw = line?.flowLh;
+    const flowNumber = flowRaw === null || flowRaw === undefined || flowRaw === '' ? NaN : Number(flowRaw);
+    const flowLh = Number.isFinite(flowNumber) && flowNumber > 0 && flowNumber <= 1000
+      ? Math.round(flowNumber * 1000) / 1000
+      : null;
+    const requestedId = typeof line?.id === 'string' ? line.id : '';
+    const id = requestedId && !usedIds.has(requestedId) ? requestedId : uid('dripline');
+    usedIds.add(id);
+    return { id, spacingCm: Math.round(spacingCm * 100) / 100, flowLh };
+  }).filter(Boolean);
+  if (!lines.length) return null;
+  return {
+    type: 'drip',
+    lines,
+    updatedAt: typeof value.updatedAt === 'string' ? value.updatedAt : '',
+  };
+}
+
 export function normalizeState(input) {
   const base = createInitialState({ demo: false });
   if (!input || typeof input !== 'object') return base;
@@ -1197,6 +1221,7 @@ export function normalizeState(input) {
         mapLines: Number.isFinite(Number(bed?.mapLines)) && Number(bed.mapLines) > 0
           ? Math.min(200, Math.round(Number(bed.mapLines)))
           : null,
+        hydraulic: normalizeHydraulicDesign(bed?.hydraulic),
         locationType: ['open', 'tunnel', 'greenhouse'].includes(bed?.locationType) ? bed.locationType : 'open',
         structureName: ['tunnel', 'greenhouse'].includes(bed?.locationType) ? String(bed?.structureName || '').trim().slice(0, 60) : '',
         structureId: bed?.structureId ? String(bed.structureId) : null,

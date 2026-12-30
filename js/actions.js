@@ -472,6 +472,45 @@ export function updateBed(id, data) {
   });
 }
 
+export function saveBedHydraulic(bedId, input) {
+  return update((state) => {
+    const bed = state.beds.find((item) => item.id === bedId);
+    if (!bed) throw new Error(t('errors.bedRequired'));
+    const rawLines = Array.isArray(input?.lines) ? input.lines : [];
+    if (rawLines.length < 1 || rawLines.length > 100) throw new Error(t('errors.hydraulicLinesRequired'));
+    if (input?.type && input.type !== 'drip') throw new Error(t('errors.hydraulicType'));
+    const usedIds = new Set();
+    const lines = rawLines.map((raw) => {
+      const spacingCm = Number(raw?.spacingCm);
+      if (!Number.isFinite(spacingCm) || spacingCm < 0.1 || spacingCm > 2000) {
+        throw new Error(t('errors.hydraulicSpacing'));
+      }
+      let flowLh = null;
+      if (raw?.flowLh !== null && raw?.flowLh !== undefined && raw?.flowLh !== '') {
+        const flow = Number(raw.flowLh);
+        if (!Number.isFinite(flow) || flow <= 0 || flow > 1000) throw new Error(t('errors.hydraulicFlow'));
+        flowLh = Math.round(flow * 1000) / 1000;
+      }
+      const requestedId = typeof raw?.id === 'string' ? raw.id : '';
+      const id = requestedId && !usedIds.has(requestedId) ? requestedId : uid('dripline');
+      usedIds.add(id);
+      return { id, spacingCm: Math.round(spacingCm * 100) / 100, flowLh };
+    });
+    bed.hydraulic = { type: 'drip', lines, updatedAt: new Date().toISOString() };
+    return bed.hydraulic;
+  });
+}
+
+export function deleteBedHydraulic(bedId) {
+  return update((state) => {
+    const bed = state.beds.find((item) => item.id === bedId);
+    if (!bed) return false;
+    const hadDesign = Boolean(bed.hydraulic?.lines?.length);
+    delete bed.hydraulic;
+    return hadDesign;
+  });
+}
+
 export function deleteBed(id) {
   return update((state) => {
     const affectedPlantings = state.plantings.filter((planting) => planting.bedId === id);

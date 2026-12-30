@@ -143,6 +143,46 @@ export function bedCoversForSeason(state, season) {
   return (state.bedCovers || []).filter((cover) => Number(cover.season) === Number(season));
 }
 
+/**
+ * Resumen derivado del diseño de goteros de un bancal. No guarda cálculos:
+ * el número de goteros, el caudal y las agrupaciones se recalculan siempre
+ * desde la longitud del bancal y las líneas configuradas.
+ */
+export function bedHydraulicSummary(bed) {
+  const lengthCm = Math.max(0, Number(bed?.lengthM) || 0) * 100;
+  const sourceLines = Array.isArray(bed?.hydraulic?.lines) ? bed.hydraulic.lines : [];
+  const lines = sourceLines.map((line, index) => {
+    const spacingCm = Math.max(0, Number(line?.spacingCm) || 0);
+    const hasFlow = line?.flowLh !== null && line?.flowLh !== undefined && line?.flowLh !== '';
+    const flowLh = hasFlow && Number.isFinite(Number(line.flowLh)) ? Math.max(0, Number(line.flowLh)) : null;
+    const emitters = lengthCm > 0 && spacingCm > 0 ? Math.floor(lengthCm / spacingCm) : 0;
+    return {
+      index: index + 1,
+      id: line?.id || '',
+      spacingCm,
+      flowLh,
+      emitters,
+      flowPerLine: flowLh == null ? null : emitters * flowLh,
+    };
+  });
+  const groupMap = new Map();
+  for (const line of lines) {
+    if (!groupMap.has(line.spacingCm)) groupMap.set(line.spacingCm, { spacingCm: line.spacingCm, count: 0 });
+    groupMap.get(line.spacingCm).count += 1;
+  }
+  const flowLines = lines.filter((line) => line.flowPerLine != null);
+  return {
+    configured: lines.length > 0,
+    lineCount: lines.length,
+    lines,
+    groups: [...groupMap.values()].sort((a, b) => a.spacingCm - b.spacingCm),
+    totalEmitters: lines.reduce((total, line) => total + line.emitters, 0),
+    flowKnownCount: flowLines.length,
+    allFlowsKnown: lines.length > 0 && flowLines.length === lines.length,
+    totalFlowLh: flowLines.reduce((total, line) => total + line.flowPerLine, 0),
+  };
+}
+
 export function defaultParcelMapPosition(index = 0) {
   const safeIndex = Math.max(0, Math.round(Number(index) || 0));
   const column = safeIndex % MAP_GRID_COLUMNS;
