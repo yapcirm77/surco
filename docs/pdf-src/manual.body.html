@@ -8,7 +8,7 @@
 <body class="doc">
 
   <section class="toc-section">
-    <p class="kicker">Manual de usuario · v1.12.0</p>
+    <p class="kicker">Manual de usuario · v1.12.1</p>
     <h1 class="toc-heading no-toc">Contenido</h1>
   <p class="toc-intro">Esta guía explica paso a paso cómo usar Surco: bienvenida y asistente de inicio, siembras, mapa, riego y diseño hidráulico de goteo, semillero real, stock de semillas, itinerarios, cosechas, ventas de Huerto Mercadillo, costes, rentabilidad, informe de temporada, descanso y abonos verdes, asociaciones, asoleamiento, cuaderno con fotos en IndexedDB, atajos de teclado, tareas repetibles, copias automáticas y sincronización opcional. Las capturas usan el huerto de ejemplo (temporada 2027).</p>
     <div class="toc" id="toc"></div>
@@ -22,8 +22,9 @@
     </div>
     <div class="callout">
       <div class="callout-title">Novedades de esta actualización</div>
-      <p>Surco <strong>1.12.0</strong> añade la estimación orientativa de la necesidad diaria de riego por cultivo y bancal. Recoge también las novedades de la línea 1.11:</p>
+      <p>Surco <strong>1.12.1</strong> corrige la visibilidad del campo activo cuando se abre el teclado en iPad. Mantiene la estimación de necesidades diarias de riego de 1.12.0 y recoge también las novedades de la línea 1.11:</p>
       <ul>
+        <li><strong>Teclado en iPad (1.12.1):</strong> al abrir el teclado, los formularios se recolocan por encima y el campo activo se desplaza a la vista, incluidos los perfiles hídricos y los ajustes de eficiencia y ajuste local. En iPhone, la hoja inferior se mantiene sobre el teclado.</li>
         <li><strong>Necesidad diaria de riego (1.12.0):</strong> Riego → Diseño hidráulico estima el agua diaria de cada cultivo y el tiempo de riego del bancal. Tiene en cuenta la superficie ocupada, la fase del cultivo, el caudal, la eficiencia y un ajuste local; en camas mixtas desglosa el consumo por cultivo y avisa de que el tiempo conjunto cubre al más exigente. Las necesidades son orientativas y se editan en la ficha de cada cultivo.</li>
         <li><strong>Riego · diseño hidráulico de goteo (1.11.0):</strong> la sección Riego incorpora la pestaña <strong>Diseño hidráulico</strong>. Por bancal puedes definir de 1 a 100 líneas de goteros, su separación y el caudal opcional, y consultar los goteros y litros por hora totales y línea a línea. El Mapa añade el modo <strong>Riego</strong> y una impresión paginada; el diseño es independiente de los riegos registrados y no calcula presiones ni pérdidas de carga.</li>
         <li><strong>Mapa · Plano sin solapes (1.11.2):</strong> las fichas de parcela con varios bancales se refluyen sin taparse y el tablero crece; <strong>Ajustar ancho</strong> mantiene la legibilidad. La ficha del bancal muestra todas las siembras de la temporada, marca las no activas en la fecha de referencia y permite abrirlas; la ocupación y los tramos siguen usando solo las activas.</li>
@@ -388,7 +389,7 @@
 
   <h2>La vista previa</h2>
   <p>Mientras rellenas el formulario, la parte inferior muestra las fechas calculadas, las plantas, la superficie, el rendimiento estimado, las semillas o plantones necesarios y los avisos de rotación, asoleamiento, asociaciones y descansos. El tipo de inicio cambia la etiqueta de la fecha y el cálculo: una plántula hecha en casa muestra semillero y trasplante; una plántula comprada muestra la fecha de plantación. El ejemplo de la captura crea un tomate Cherry en el Bancal 2: como ese bancal tuvo pimiento (Solanáceas) en la temporada anterior, aparece un aviso.</p>
-  <p>En iPad, al editar un campo numérico como <strong>Filas</strong> y pulsar <strong>Intro</strong>, el formulario no se cierra: puedes seguir completando la ficha. Para guardar, usa el botón <strong>Añadir siembra</strong> o <strong>Guardar cambios</strong>.</p>
+  <p>En iPad, al editar un campo numérico como <strong>Filas</strong> y pulsar <strong>Intro</strong>, el formulario no se cierra: puedes seguir completando la ficha. Al abrir el teclado, el formulario se recoloca por encima y el campo activo se mantiene visible. Para guardar, usa el botón <strong>Añadir siembra</strong> o <strong>Guardar cambios</strong>.</p>
 
   <figure>
     <img src="captures/desktop-planting-modal.png" alt="Formulario de nueva siembra de Surco con tipo de inicio, semillas, vista previa y aviso de rotación">

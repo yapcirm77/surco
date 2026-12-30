@@ -8,13 +8,13 @@
 <body class="doc">
 
   <section class="toc-section">
-    <p class="kicker">Documentation · v1.12.0</p>
+    <p class="kicker">Documentation · v1.12.1</p>
     <h1 class="toc-heading no-toc">Contents</h1>
     <p class="toc-intro">Surco is a crop planner in the form of an installable web application (PWA). This documentation explains what it is for, what models it is inspired by, how it is built and what limitations this version has.</p>
     <p class="hint">Screenshots show the Spanish interface; the English interface uses the same layout and terminology.</p>
     <div class="toc" id="toc"></div>
     <div class="quick-facts">
-      <div><span>Delivery</span><strong>Surco 1.12.0 · Offline PWA</strong></div>
+      <div><span>Delivery</span><strong>Surco 1.12.1 · Offline PWA</strong></div>
   <div><span>Interface</span><strong>21 sections · desktop and mobile</strong></div>
   <div><span>Catalog</span><strong>60 crops and 21 example varieties</strong></div>
       <div><span>Quality</span><strong>144 unit tests + browser tests</strong></div>
@@ -143,7 +143,7 @@
 
   <h2>Comparison of the three tools</h2>
   <table class="table table-comparison table-compact">
-    <caption>Data from QROP 0.4.6, Brinjel and Surco 1.12.0 consulted in December 2026.</caption>
+    <caption>Data from QROP 0.4.6, Brinjel and Surco 1.12.1 consulted in December 2026.</caption>
     <thead>
       <tr>
         <th></th>
@@ -158,7 +158,7 @@
       <tr><td>Platform</td><td>Desktop (Windows, macOS, GNU/Linux); experimental Android APK in 0.4.6</td><td>Browser (desktop and mobile)</td><td>Browser (desktop, iPad and mobile)</td></tr>
       <tr><td>Language</td><td>French and Spanish (0.4.6); documentation mainly in French</td><td>French and community translations</td><td>Spanish and English, manuals included</td></tr>
       <tr><td>License</td><td>GPLv3</td><td>AGPLv3</td><td>Original code; MIT license</td></tr>
-      <tr><td>Status</td><td>Latest stable release 0.4.6 (2021); last code commits in 2022 and translations in 2023; successor: Brinjel</td><td>Active</td><td>Version 1.12.0 (this release), under active development</td></tr>
+      <tr><td>Status</td><td>Latest stable release 0.4.6 (2021); last code commits in 2022 and translations in 2023; successor: Brinjel</td><td>Active</td><td>Version 1.12.1 (this release), under active development</td></tr>
       <tr><td>Focus</td><td>Planning by series, weekly tasks, hierarchical field layout, rotations, notebook, harvests, seeds and seedlings, projected revenue and CSV</td><td>Planning, tasks, sunlight, notes, harvests and charts</td><td>Planning, maps, tasks, itineraries, rotations, seeds and nurseries, harvests, costs and profitability, sales, weather, inventory, irrigation and drip design, notebook, backups and sync</td></tr>
     </tbody>
   </table>
@@ -206,8 +206,9 @@
     </tbody>
   </table>
 
-  <h2>Additions in the 1.10.0–1.12.0 evolutions</h2>
+  <h2>Additions in the 1.10.0–1.12.1 evolutions</h2>
   <ul>
+    <li><strong>iPad keyboard fix (1.12.1):</strong> modals fit the visible area of <code>visualViewport</code> and the focused field scrolls above the keyboard. On iPhone the bottom sheet is kept. The browser regression <code>test-ipad-keyboard.mjs</code> is added; water-need calculations and the data model do not change.</li>
     <li><strong>Daily irrigation need (1.12.0):</strong> new indicative estimate per bed and crop based on crop stage, an editable need profile in mm/day, occupied area, flow, efficiency and a local adjustment. In mixed beds it allocates area among the crops sharing each row and shows joint time for the most demanding crop. It does not create irrigation records.</li>
     <li><strong>Irrigation and drip hydraulic design (1.11.0):</strong> a new tab in Irrigation with drip lines per bed, spacing, optional flow, emitter and litre-per-hour calculations, summary and per-line detail. The Map adds an Irrigation mode, with designed plots first and paginated printing that keeps diagrams intact.</li>
     <li><strong>Documentation revision 1.11.1:</strong> updated the QROP comparison (including its Spanish translation in 0.4.6), PDF covers and headers, and version and test references.</li>
@@ -440,6 +441,7 @@
   <h2>Photos, accessibility and keyboard</h2>
   <p>Notebook photos are saved in IndexedDB (<code>surco-photos</code>) and are loaded into an in-memory cache at boot. The state of <code>localStorage</code> just keep the <code>photoId</code>; JSON copies and synchronization do include images to make them portable. When you import or restore a copy, the photos are saved back to IndexedDB.</p>
   <p>The interface uses visible focus, <code>aria-current</code>, <code>aria-expanded</code>, dialogues with <code>aria-labelledby</code>, focus trapped and close with Escape. Respect <code>prefers-reduced-motion</code>. The main shortcuts are <code>?</code> for help, <code>Alt+1</code>–<code>Alt+6</code> for sections, <code>Alt+N</code> for new planting and <code>Alt+T</code> for new task; They are not activated while typing.</p>
+  <p>On iPad, modals fit the visible area of <code>visualViewport</code> when the keyboard appears and the focused field scrolls above the footer; on iPhone the bottom sheet is kept. This behaviour is checked with <code>test-ipad-keyboard.mjs</code> in portrait and landscape.</p>
   <figure>
     <img src="captures/desktop-keyboard-help.png" alt="Surco Keyboard Shortcuts Help">
     <figcaption><strong>Keyboard shortcuts.</strong> Help opens with <code>?</code> and documents navigation and creation shortcuts.</figcaption>
@@ -615,7 +617,7 @@
   <p>The installability check was performed first in an incognito context and then in a persistent profile to rule out the error <code>in-incognito</code>, typical of anonymous contexts. No installability errors appeared in the persistent profile and the install button was displayed correctly.</p>
 
   <h1 id="s7" class="section-title" data-toc-num="7" data-toc-title="Limitations and next steps"><span class="section-num">7</span> Limitations and next steps</h1>
-  <p class="lead">Surco 1.12.0 is an MVP for planning, tracking, basic notebook and cost control. It covers the cycle of planning, visualizing, organizing tasks and itineraries, preparing actual purchases and nurseries, planning rest periods and green manures, reviewing associations and sunlight, recording crops, hours and expenses, estimating income and margin, printing a season report, recording observations with photos, exporting or duplicating seasons and saving local copies, but is not intended to be a complete field notebook or a substitute for agronomic advice.</p>
+  <p class="lead">Surco 1.12.1 is an MVP for planning, tracking, basic notebook and cost control. It covers the cycle of planning, visualizing, organizing tasks and itineraries, preparing actual purchases and nurseries, planning rest periods and green manures, reviewing associations and sunlight, recording crops, hours and expenses, estimating income and margin, printing a season report, recording observations with photos, exporting or duplicating seasons and saving local copies, but is not intended to be a complete field notebook or a substitute for agronomic advice.</p>
 
   <h2>What this version does not include</h2>
   <ul>
@@ -678,7 +680,7 @@
   </ul>
 
   <h2>About this documentation</h2>
-  <p>Surco 1.12.0 has been developed as an independent PWA, with original code and MIT license. Documentation and user manual are delivered as separate PDF files. The code, license, icons, tests and instructions for use are in the folder <code>surco</code> of the project.</p>
+  <p>Surco 1.12.1 has been developed as an independent PWA, with original code and MIT license. Documentation and user manual are delivered as separate PDF files. The code, license, icons, tests and instructions for use are in the folder <code>surco</code> of the project.</p>
   <p>QROP and Brinjel belong to their authors and remain free projects; Surco is not affiliated with them. References to their functionality are based on their public documentation and are provided for context, not as a contractual description of those products.</p>
 
 </body>

@@ -8,7 +8,7 @@
 <body class="doc">
 
   <section class="toc-section">
-    <p class="kicker">User Manual · v1.12.0</p>
+    <p class="kicker">User Manual · v1.12.1</p>
     <h1 class="toc-heading no-toc">Contents</h1>
   <p class="toc-intro">This guide explains step by step how to use Surco: welcome and start wizard, sowing, map, irrigation and drip hydraulic design, real nursery, seed stock, itineraries, harvests, Huerto Mercadillo sales, costs, profitability, season report, rest and green manures, associations, sunlight, notebook with photos in IndexedDB, keyboard shortcuts, repeatable tasks, automatic copies and optional synchronization. Captures use the example orchard (2027 season).</p>
     <p class="hint">Screenshots show the Spanish interface; the English interface uses the same layout and terminology.</p>
@@ -23,8 +23,9 @@
     </div>
     <div class="callout">
       <div class="callout-title">What's new in this update</div>
-      <p>Surco <strong>1.12.0</strong> adds an indicative estimate of daily irrigation needs per crop and bed. It also brings together the new features in the 1.11 line:</p>
+      <p>Surco <strong>1.12.1</strong> fixes visibility of the active field when the keyboard opens on iPad. It retains the daily irrigation need estimates from 1.12.0 and also brings together the new features in the 1.11 line:</p>
       <ul>
+        <li><strong>iPad keyboard (1.12.1):</strong> when the keyboard opens, forms are repositioned above it and the active field scrolls into view, including water profiles and efficiency and local adjustment settings. On iPhone, the bottom sheet stays above the keyboard.</li>
         <li><strong>Daily irrigation need (1.12.0):</strong> Irrigation → Hydraulic design estimates each crop's daily water and the bed's irrigation time. It uses occupied area, crop stage, flow, efficiency and a local adjustment; in mixed beds it breaks consumption down by crop and warns that joint time covers the most demanding crop. Needs are indicative and are edited in the crop form.</li>
         <li><strong>Irrigation · drip hydraulic design (1.11.0):</strong> the Irrigation section includes the <strong>Hydraulic design</strong> tab. For each bed you can define 1 to 100 drip lines, their spacing and optional flow, and see total and line-by-line emitter counts and litres per hour. The Map adds an <strong>Irrigation</strong> mode and paginated printing; the design is independent of recorded irrigations and does not calculate pressure or friction losses.</li>
         <li><strong>Map · Plan without overlaps (1.11.2):</strong> plot cards with several beds reflow without covering one another and the board grows; <strong>Fit width</strong> keeps the board legible. Bed details list every planting in the season, mark those not active on the reference date and let you open them; occupancy and segments continue to use only active plantings.</li>
@@ -389,7 +390,7 @@
 
   <h2>The preview</h2>
   <p>While you fill out the form, the bottom part shows the calculated dates, the plants, the area, the estimated yield, the seeds or seedlings needed and the rotation, sun exposure, associations and rest notices. The type of start changes the date label and calculation: a home-grown seedling shows nursery and transplant; a purchased seedling shows the date of planting. The example in the screenshot creates a Cherry tomato in Bed 2: since that bed had peppers (Solanaceae) in the previous season, a notice appears.</p>
-  <p>On iPad, when editing a numeric field like <strong>Rows</strong> and press <strong>Intro</strong>, the form does not close: you can continue completing the form. To save, use the button <strong>Add planting</strong> or <strong>Save changes</strong>.</p>
+  <p>On iPad, when editing a numeric field like <strong>Rows</strong> and press <strong>Intro</strong>, the form does not close: you can continue completing the form. When the keyboard opens, the form is repositioned above it and the active field stays visible. To save, use the button <strong>Add planting</strong> or <strong>Save changes</strong>.</p>
 
   <figure>
     <img src="captures/desktop-planting-modal.png" alt="Surco new sowing form with start type, seeds, preview and rotation notice">
