@@ -6,6 +6,7 @@ import {
   MAP_ROW_HEIGHT,
 } from '../constants.js';
 import { t, tc, tn } from '../i18n.js';
+import { hydraulicMapHtml } from './hydraulics.js';
 import {
   allTasks,
   bedCoverKindLabel,
@@ -55,6 +56,7 @@ function readMapMode() {
     if (stored?.mode === 'plan') return 'plan';
     if (stored?.mode === 'real') return 'real';
     if (stored?.mode === 'beds') return 'beds';
+    if (stored?.mode === 'hydraulic') return 'hydraulic';
     return 'cards';
   } catch {
     return 'cards';
@@ -876,8 +878,30 @@ function bedsPrintHtml(state, mapData, season, referenceDate) {
   `;
 }
 
+function hydraulicPrintHtml(state, season, referenceDate) {
+  const farmName = state.settings.farmName || 'Surco';
+  const pageUrl = typeof location !== 'undefined' ? `${location.origin}${location.pathname}` : '';
+  return `
+    <section class="map-print map-print-hydraulic" aria-hidden="true">
+      <header class="map-print-head">
+        <div>
+          <p class="map-print-farm">${esc(farmName)}</p>
+          <h1>${esc(t('map.mode.hydraulic'))} · ${esc(t('map.title'))}</h1>
+        </div>
+        <p class="map-print-meta">${esc(t('hydraulic.printNote'))}</p>
+      </header>
+      <div class="map-print-beds-body hydraulic-print-body">${hydraulicMapHtml(state)}</div>
+      <footer class="map-print-foot">
+        <span>Surco · v${esc(APP_VERSION)}</span>
+        <span>${esc(pageUrl)}</span>
+      </footer>
+    </section>
+  `;
+}
+
 export function renderMap(state, ui = {}) {
   const mode = readMapMode();
+  const hydraulicMode = mode === 'hydraulic';
   const season = state.settings.season;
   const seasonPlantingsList = seasonPlantings(state, season);
   const allParcels = state.parcels;
@@ -892,6 +916,7 @@ export function renderMap(state, ui = {}) {
   const activeFilterCount = Object.keys(MAP_FILTER_DEFAULTS).filter((key) => filters[key] !== MAP_FILTER_DEFAULTS[key]).length;
   const layersOpen = Boolean(ui.map?.layersOpen);
   const mapData = buildMapViewData(state, seasonPlantingsList, season, filters);
+  const hydraulicHasContent = hydraulicMode && state.parcels.some((parcel) => state.beds.some((bed) => bed.parcelId === parcel.id));
   const referenceDate = mapData.referenceDate;
   const mapPlan = readMapPlan(state);
   const realMode = mode === 'real';
@@ -913,11 +938,11 @@ export function renderMap(state, ui = {}) {
   if (rawSelection && !selectedEntry && ui.map) ui.map.selection = null;
   const selectedBed = selectedEntry?.bed || null;
   const selection = selectedBed ? { bedId: selectedBed.id, plantingId: selectedPlanting?.id || '' } : null;
-  const inspectorHtml = selectedEntry
+  const inspectorHtml = hydraulicMode ? '' : (selectedEntry
     ? (selectedPlanting
       ? mapPlantingInspector(state, selectedPlanting, selectedEntry.bed, selectedEntry.parcel, season)
       : mapBedInspector(state, selectedEntry.bed, selectedEntry.parcel, selectedEntry.bedPlantings, season, selectedEntry.agronomy))
-    : '';
+    : '');
   const hasParcels = allParcels.length > 0;
   const mapHeight = Math.max(
     MAP_BOARD_MIN_HEIGHT,
@@ -930,7 +955,7 @@ export function renderMap(state, ui = {}) {
   const pageActions = hasParcels
     ? `
       <div class="page-actions">
-        ${bedsMode ? `
+        ${(bedsMode || hydraulicMode) ? `
         <button type="button" class="btn btn-soft" data-action="print-map">${icon('print', 16)} ${esc(t('map.print.action'))}</button>
         ` : `
         <button type="button" class="btn btn-soft" data-action="auto-layout-map">${icon('refresh', 16)} ${esc(t('map.reorganize'))}</button>
@@ -953,7 +978,7 @@ export function renderMap(state, ui = {}) {
       <div>
         <p class="eyebrow">${esc(t('map.eyebrow'))}</p>
         <h2>${esc(t('map.title'))}</h2>
-        <p class="page-sub">${esc(t('map.subtitle', { season }))}</p>
+        <p class="page-sub">${esc(t(hydraulicMode ? 'hydraulic.mapSubtitle' : 'map.subtitle', { season }))}</p>
       </div>
       ${pageActions}
     </section>
@@ -965,9 +990,10 @@ export function renderMap(state, ui = {}) {
           <button type="button" class="map-mode-btn ${mode === 'cards' ? 'is-active' : ''}" data-action="set-map-mode" data-mode="cards" aria-pressed="${mode === 'cards'}">${esc(t('map.mode.cards'))}</button>
           <button type="button" class="map-mode-btn ${mode === 'real' ? 'is-active' : ''}" data-action="set-map-mode" data-mode="real" aria-pressed="${mode === 'real'}">${esc(t('map.mode.real'))}</button>
           <button type="button" class="map-mode-btn ${mode === 'beds' ? 'is-active' : ''}" data-action="set-map-mode" data-mode="beds" aria-pressed="${mode === 'beds'}">${esc(t('map.mode.beds'))}</button>
+          <button type="button" class="map-mode-btn ${mode === 'hydraulic' ? 'is-active' : ''}" data-action="set-map-mode" data-mode="hydraulic" aria-pressed="${mode === 'hydraulic'}">${esc(t('map.mode.hydraulic'))}</button>
         </div>
         <div class="map-legend">
-          ${bedsMode ? `<span>${icon('sprout', 14)} ${esc(t('map.beds.legend'))}</span>
+          ${hydraulicMode ? `<span>${icon('water', 14)} ${esc(t('hydraulic.mapLegendHint'))}</span>` : bedsMode ? `<span>${icon('sprout', 14)} ${esc(t('map.beds.legend'))}</span>
           <span>${icon('grip', 14)} ${esc(t('map.beds.dragHint'))}</span>` : `
           <span>${icon('grip', 14)} ${esc(t('map.legend.dragParcel'))}</span>
           <span>${icon('sprout', 14)} ${esc(t('map.legend.dragPlanting'))}</span>
@@ -976,8 +1002,8 @@ export function renderMap(state, ui = {}) {
           <span class="map-date-chip">${icon('clock', 14)} ${esc(t('map.date.viewing', { date: formatDate(referenceDate, { year: true }) }))}</span>
         </div>
         <div class="map-view-controls">
-          <button type="button" class="map-layers-toggle ${layersOpen ? 'is-open' : ''} ${activeFilterCount ? 'is-active' : ''}" data-action="toggle-map-layers" aria-expanded="${layersOpen}" aria-controls="map-layers-panel">${icon('layers', 15)} ${esc(t('map.layers.toggle'))}${activeFilterCount ? `<span class="map-layers-count">${activeFilterCount}</span>` : ''}</button>
-          ${bedsMode ? '' : `
+          ${hydraulicMode ? '' : `<button type="button" class="map-layers-toggle ${layersOpen ? 'is-open' : ''} ${activeFilterCount ? 'is-active' : ''}" data-action="toggle-map-layers" aria-expanded="${layersOpen}" aria-controls="map-layers-panel">${icon('layers', 15)} ${esc(t('map.layers.toggle'))}${activeFilterCount ? `<span class="map-layers-count">${activeFilterCount}</span>` : ''}</button>`}
+          ${(bedsMode || hydraulicMode) ? '' : `
           <span class="map-legend-note">${esc(t('map.legend.save'))}</span>
           <div class="map-zoom" role="group" aria-label="${esc(t('map.zoom.aria'))}">
             <button type="button" class="map-zoom-btn" data-map-zoom-out aria-label="${esc(t('map.zoom.out'))}" title="${esc(t('map.zoom.out'))}">${icon('minus', 16)}</button>
@@ -988,7 +1014,7 @@ export function renderMap(state, ui = {}) {
           `}
         </div>
       </div>
-      ${layersOpen ? mapLayersPanel(state, filters, activeFilterCount, referenceDate) : ''}
+      ${layersOpen && !hydraulicMode ? mapLayersPanel(state, filters, activeFilterCount, referenceDate) : ''}
       ${realMode && mapPlan.photo ? `
         <div class="map-real-tools">
           <span class="map-real-tools-label">${icon('image', 15)} ${esc(t('map.real.toolsLabel'))} · ${formatNumber(mapPlan.bgScale * 100, 0)} % · ${formatNumber(mapPlan.bgRotate, 0)}°</span>
@@ -1014,9 +1040,9 @@ export function renderMap(state, ui = {}) {
           </div>
         </div>
       ` : ''}
-      ${mapData.parcels.length ? (bedsMode ? `
-        <div class="map-workspace beds-workspace ${inspectorHtml ? 'has-inspector' : ''}">
-          ${bedsViewHtml(state, mapData)}
+      ${(hydraulicMode ? hydraulicHasContent : mapData.parcels.length) ? ((bedsMode || hydraulicMode) ? `
+        <div class="map-workspace beds-workspace ${hydraulicMode ? 'hydraulic-workspace' : ''} ${inspectorHtml ? 'has-inspector' : ''}">
+          ${hydraulicMode ? hydraulicMapHtml(state) : bedsViewHtml(state, mapData)}
           ${inspectorHtml}
         </div>
         ${inspectorHtml ? `<button type="button" class="map-inspector-backdrop" data-action="map-close-inspector" aria-label="${esc(t('map.inspector.close'))}" tabindex="-1"></button>` : ''}
@@ -1045,7 +1071,7 @@ export function renderMap(state, ui = {}) {
           </div>
         </section>
       `}
-      ${bedsMode ? bedsPrintHtml(state, mapData, season, referenceDate) : mapPrintHtml(state, mapData.parcels, season, mode, maxBedLength)}
+      ${bedsMode ? bedsPrintHtml(state, mapData, season, referenceDate) : hydraulicMode ? hydraulicPrintHtml(state, season, referenceDate) : mapPrintHtml(state, mapData.parcels, season, mode, maxBedLength)}
     ` : `
       <section class="empty-state card">
         <div class="empty-icon">${icon('map', 34)}</div>

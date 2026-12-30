@@ -1,4 +1,5 @@
 import { t, tc } from '../i18n.js';
+import { irrigationTabsHtml, renderHydraulicDesignPage } from './hydraulics.js';
 import {
   esc,
   formatDate,
@@ -9,6 +10,7 @@ import {
 } from '../utils.js';
 
 export function renderIrrigation(state, ui) {
+  if (ui.irrigation?.tab === 'design') return renderHydraulicDesignPage(state, ui);
   const all = state.irrigations || [];
   const query = normalizeText(ui.irrigation?.query || '');
   const parcelId = ui.irrigation?.parcelId || 'all';
@@ -43,6 +45,7 @@ export function renderIrrigation(state, ui) {
         <button class="btn btn-primary" data-action="new-irrigation">${icon('plus', 16)} ${esc(t('irrigation.new'))}</button>
       </div>
     </section>
+    ${irrigationTabsHtml('records')}
     <div class="stat-grid irrigation-stats">
       ${summary.map((item) => `<article class="stat-card ${item.tone}">
         <div class="stat-icon">${icon(item.iconName, 20)}</div>
