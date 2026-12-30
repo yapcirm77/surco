@@ -1294,3 +1294,39 @@ test('registrar una cosecha en varios bancales reparte cantidad y minutos con su
     plantingId: planting.id, date: '2030-06-15', unit: 'kg', workMinutes: 10,
   }, [{ bedId: first.id, quantity: 1 }, { bedId: second.id, quantity: 0 }]), /mayor que cero/);
 });
+
+test('guardar, sanear y eliminar el diseño hidráulico de goteo de un bancal', () => {
+  const { bed } = addBasicFarm();
+  actions.updateBed(bed.id, { ...bed, lengthM: 8, widthM: 1.2 });
+  const design = actions.saveBedHydraulic(bed.id, {
+    type: 'drip',
+    lines: [
+      { spacingCm: 33, flowLh: 2 },
+      { spacingCm: 33, flowLh: 2 },
+      { spacingCm: 33, flowLh: 2 },
+      { spacingCm: 50, flowLh: 2 },
+    ],
+  });
+  assert.equal(design.type, 'drip');
+  assert.equal(design.lines.length, 4);
+  assert.ok(design.lines.every((line) => line.id));
+  const state = store.getState();
+  const saved = state.beds.find((item) => item.id === bed.id);
+  assert.equal(saved.hydraulic.lines[0].spacingCm, 33);
+  assert.equal(model.bedHydraulicSummary(saved).totalFlowLh, 176);
+  assert.equal(state.irrigations.length, 0);
+
+  // El caudal vacío se guarda como desconocido, no como cero ni como error.
+  const partial = actions.saveBedHydraulic(bed.id, {
+    type: 'drip', lines: [{ id: design.lines[3].id, spacingCm: 50, flowLh: '' }],
+  });
+  assert.equal(partial.lines[0].flowLh, null);
+  assert.equal(partial.lines[0].id, design.lines[3].id);
+
+  assert.throws(() => actions.saveBedHydraulic(bed.id, { lines: [] }), /entre 1 y 100/);
+  assert.throws(() => actions.saveBedHydraulic(bed.id, { lines: [{ spacingCm: 0 }] }), /separación/);
+  assert.throws(() => actions.saveBedHydraulic(bed.id, { lines: [{ spacingCm: 33, flowLh: 0 }] }), /caudal/);
+  assert.equal(actions.deleteBedHydraulic(bed.id), true);
+  assert.equal(store.getState().beds.find((item) => item.id === bed.id).hydraulic, undefined);
+  assert.equal(actions.deleteBedHydraulic(bed.id), false);
+});

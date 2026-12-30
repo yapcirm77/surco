@@ -9,6 +9,7 @@ import {
   bedCoverKindLabel,
   bedCoverOverlap,
   bedCoversForSeason,
+  bedHydraulicSummary,
   buildSeedPlan,
   buildSeedLists,
   compareParcelMapPosition,
@@ -590,4 +591,63 @@ test('descanso y abono verde se solapan con una siembra', () => {
   const overlap = bedCoverOverlap(state, planting);
   assert.ok(overlap);
   assert.equal(overlap.species, 'Veza');
+});
+
+test('el resumen hidráulico calcula goteros y caudal con mezcla de separaciones', () => {
+  const bed = {
+    id: 'b1', name: 'Bancal mixto', parcelId: 'p1', lengthM: 8, widthM: 1.2,
+    hydraulic: {
+      type: 'drip',
+      lines: [
+        { id: 'l1', spacingCm: 33, flowLh: 2 },
+        { id: 'l2', spacingCm: 33, flowLh: 2 },
+        { id: 'l3', spacingCm: 33, flowLh: 2 },
+        { id: 'l4', spacingCm: 50, flowLh: 2 },
+      ],
+    },
+  };
+  const summary = bedHydraulicSummary(bed);
+  assert.equal(summary.configured, true);
+  assert.equal(summary.lineCount, 4);
+  assert.deepEqual(summary.lines.map((line) => line.emitters), [24, 24, 24, 16]);
+  assert.deepEqual(summary.lines.map((line) => line.flowPerLine), [48, 48, 48, 32]);
+  assert.equal(summary.totalEmitters, 88);
+  assert.equal(summary.totalFlowLh, 176);
+  assert.equal(summary.allFlowsKnown, true);
+  assert.deepEqual(summary.groups, [{ spacingCm: 33, count: 3 }, { spacingCm: 50, count: 1 }]);
+
+  bed.hydraulic.lines[3].flowLh = null;
+  const partial = bedHydraulicSummary(bed);
+  assert.equal(partial.flowKnownCount, 3);
+  assert.equal(partial.allFlowsKnown, false);
+  assert.equal(partial.totalFlowLh, 144);
+  assert.equal(bedHydraulicSummary({ ...bed, hydraulic: null }).configured, false);
+});
+
+test('normalizar estado conserva el diseño hidráulico válido y descarta líneas corruptas', () => {
+  const imported = {
+    settings: { farmName: 'Mi huerto', season: 2030 },
+    parcels: [{ id: 'p1', name: 'Parcela 1', color: '#4f8a5b', mapX: 60, mapY: 60 }],
+    beds: [{
+      id: 'b1', parcelId: 'p1', name: 'Bancal 1', lengthM: 8, widthM: 1.2,
+      hydraulic: {
+        type: 'drip',
+        lines: [
+          { spacingCm: '33', flowLh: '2' },
+          { spacingCm: 50, flowLh: '' },
+          { spacingCm: 0, flowLh: 2 },
+          { spacingCm: 25, flowLh: -1 },
+        ],
+      },
+    }],
+  };
+  const state = normalizeState(imported);
+  const lines = state.beds[0].hydraulic.lines;
+  assert.equal(lines.length, 3);
+  assert.equal(lines[0].spacingCm, 33);
+  assert.equal(lines[0].flowLh, 2);
+  assert.equal(lines[1].spacingCm, 50);
+  assert.equal(lines[1].flowLh, null);
+  assert.equal(lines[2].flowLh, null);
+  assert.equal(bedHydraulicSummary(state.beds[0]).totalEmitters, 24 + 16 + 32);
 });
