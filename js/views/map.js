@@ -208,6 +208,31 @@ function mapPlantingStart(planting) {
   return planting.startType === 'self' && planting.transplantDate ? planting.transplantDate : planting.sowDate;
 }
 
+function mapPlantingLines(planting) {
+  const explicit = Array.isArray(planting?.lineNumbers)
+    ? [...new Set(planting.lineNumbers
+      .map((item) => Math.round(Number(item)))
+      .filter((item) => Number.isInteger(item) && item >= 1 && item <= 200))]
+      .sort((a, b) => a - b)
+    : [];
+  if (explicit.length) return explicit;
+  const rows = Math.max(1, Math.round(Number(planting?.rows) || 1));
+  const start = Math.max(1, Math.round(Number(planting?.lineStart) || 1));
+  return Array.from({ length: rows }, (_, index) => start + index).filter((line) => line <= 200);
+}
+
+function formatLineNumbers(lines) {
+  const sorted = [...new Set(lines)].sort((a, b) => a - b);
+  const parts = [];
+  for (let index = 0; index < sorted.length;) {
+    let end = index;
+    while (end + 1 < sorted.length && sorted[end + 1] === sorted[end] + 1) end += 1;
+    parts.push(end === index ? String(sorted[index]) : `${sorted[index]}-${sorted[end]}`);
+    index = end + 1;
+  }
+  return parts.join(', ');
+}
+
 function mapPlantingEnd(planting) {
   return planting.harvestEnd || planting.harvestStart || mapPlantingStart(planting);
 }
@@ -356,7 +381,11 @@ function planBedHtml(state, bed, bedPlantings, bedCovers, bedName, maxBedLength,
       </div>
       <div class="plan-bed-foot ${overflow > 0 ? 'is-overflow' : ''}">
         <span>${esc(usedLabel)}</span>
-        <strong>${overflow > 0.0001 ? esc(t('map.plan.overflow', { amount: overflowText })) : mixed ? esc(t('map.plan.mixed')) : esc(t('map.plan.free', { amount: freeText }))}</strong>
+        <strong>${overflow > 0.0001
+          ? esc(t('map.plan.overflow', { amount: overflowText }))
+          : mixed
+            ? esc(`${t('map.plan.mixed')}${free > 0.0001 ? ` · ${t('map.plan.free', { amount: freeText })}` : ''}`)
+            : esc(t('map.plan.free', { amount: freeText }))}</strong>
       </div>
     </div>
   `;
@@ -379,7 +408,7 @@ function parcelCard(state, parcel, preparedBeds, season, mode = 'cards', maxBedL
           <div class="map-bed-head">
             <div>
               <strong>${esc(bedName)}</strong>
-              <span class="muted">${formatNumber(bed.lengthM, 1)} × ${formatNumber(bed.widthM, 1)} m · ${icon('sun', 11)} ${esc(sunExposureLabel(bed.sunExposure))}${Number(bed.mapLines) > 0 && !bed.mapMixed ? ` · ${esc(t('map.plan.lineBadge', { count: Number(bed.mapLines) }))}` : ''}</span>
+              <span class="muted">${formatNumber(bed.lengthM, 1)} × ${formatNumber(bed.widthM, 1)} m · ${icon('sun', 11)} ${esc(sunExposureLabel(bed.sunExposure))}${Number(bed.mapLines) > 0 ? ` · ${esc(t('map.plan.lineBadge', { count: Number(bed.mapLines) }))}` : ''}</span>
               ${bed.mapMixed ? `<span class="map-mixed-badge">${esc(t('map.plan.mixed'))}</span>` : ''}
               ${bedCovers.length ? `<span class="map-bed-cover">${esc(bedCovers.map((cover) => `${bedCoverKindLabel(cover.kind)}${cover.species ? `: ${cover.species}` : ''}`).join(' · '))}</span>` : ''}
             </div>
@@ -439,10 +468,26 @@ function mapBedOccupancy(bed, bedPlantings) {
   const lengths = bedPlantings.map((planting) => Math.max(0, Number(planting.lengthM) || 0));
   const mixed = Boolean(bed.mapMixed);
   const lineCount = Math.round(Number(bed.mapLines) || 0);
-  const lineMode = !mixed && lineCount > 0;
+  const lineMode = lineCount > 0;
+  const mixedLineMode = mixed && lineMode;
   let used = 0;
   let capacity = length;
-  if (mixed) {
+  if (mixedLineMode) {
+    // En cama mixta los cultivos se intercalan en las mismas líneas. Cada
+    // línea cuenta la suma de sus tramos, pero nunca más que su longitud;
+    // así 6 m + 6 m cubren 12 m y 12 m + 12 m no generan un exceso falso.
+    const coverage = new Map();
+    bedPlantings.forEach((planting) => {
+      const meters = Math.max(0, Number(planting.lengthM) || 0);
+      if (!meters) return;
+      mapPlantingLines(planting).forEach((line) => {
+        if (line < 1 || line > lineCount) return;
+        coverage.set(line, (coverage.get(line) || 0) + meters);
+      });
+    });
+    used = [...coverage.values()].reduce((total, meters) => total + Math.min(length, meters), 0);
+    capacity = length * lineCount;
+  } else if (mixed) {
     used = Math.max(0, ...lengths);
   } else if (lineMode) {
     used = bedPlantings.reduce((total, planting) => (
@@ -461,6 +506,7 @@ function mapBedOccupancy(bed, bedPlantings) {
     percent: Math.min(100, Math.round(used / capacity * 100)),
     lineMode,
     lineCount,
+    mixedLineMode,
   };
 }
 
@@ -486,7 +532,7 @@ function mapInspectorMetrics(bed, occupancy) {
         <span style="width:${occupancy.percent}%"></span>
       </div>
     </div>
-    ${occupancy.lineMode ? `<p class="map-line-note">${esc(t('map.inspector.lineModeNote', { count: occupancy.lineCount }))}</p>` : ''}
+    ${occupancy.lineMode && !occupancy.mixedLineMode ? `<p class="map-line-note">${esc(t('map.inspector.lineModeNote', { count: occupancy.lineCount }))}</p>` : ''}
   `;
 }
 
@@ -510,13 +556,16 @@ function mapBedInspector(state, bed, parcel, bedPlantings, season, agronomy = nu
     const variety = getVariety(state, planting.varietyId);
     const harvest = planting.harvestStart ? formatDate(planting.harvestStart) : '—';
     const active = activeIds.has(planting.id);
+    const rows = Math.max(1, Math.round(Number(planting.rows) || 1));
+    const lines = mapPlantingLines(planting);
+    const lineText = lines.length ? ` · ${t('map.inspector.linesLabel')} ${formatLineNumbers(lines)}` : '';
     return `
       <button type="button" class="map-inspector-crop ${active ? '' : 'is-inactive'}" data-action="map-select-planting" data-id="${esc(planting.id)}">
         <span class="map-inspector-swatch" style="background:${esc(crop.color || '#4f8a5b')}"></span>
         <span class="map-inspector-crop-copy">
           <span class="name">${esc(crop.name)}${variety ? ` · ${esc(variety.name)}` : ''}</span>
           ${active ? '' : `<span class="map-inspector-crop-status">${esc(t('map.inspector.plantingInactive'))}</span>`}
-          <span class="detail">${formatNumber(planting.lengthM, 1)} m · ${esc(t('map.inspector.harvest', { date: harvest }))}</span>
+          <span class="detail">${formatNumber(planting.lengthM, 1)} m · ${esc(tc('units.row', rows))}${esc(lineText)} · ${esc(t('map.inspector.harvest', { date: harvest }))}</span>
         </span>
         <span class="map-inspector-chevron" aria-hidden="true">${icon('chevronRight', 14)}</span>
       </button>
@@ -533,7 +582,7 @@ function mapBedInspector(state, bed, parcel, bedPlantings, season, agronomy = nu
         ${mapInspectorClose()}
       </div>
       <p class="map-inspector-sub">${esc(parcelName)} · ${formatNumber(bed.lengthM, 1)} × ${formatNumber(bed.widthM, 1)} m · ${esc(sunExposureLabel(bed.sunExposure))}</p>
-      ${bed.mapMixed ? `<p class="map-mixed-note">${esc(t('map.inspector.mixedNote'))}</p>` : ''}
+      ${bed.mapMixed ? `<p class="map-mixed-note">${esc(t(occupancy.mixedLineMode ? 'map.inspector.mixedLineNote' : 'map.inspector.mixedNote'))}</p>` : ''}
       ${mapInspectorMetrics(bed, occupancy)}
       ${mapAgronomySummaryHtml(agronomy)}
       ${orderedSeason.length ? `
@@ -562,6 +611,9 @@ function mapPlantingInspector(state, planting, bed, parcel, season) {
   const bedName = bed.name || t('map.bedFallback');
   const parcelName = parcel?.name || t('map.parcelFallback');
   const harvest = planting.harvestStart ? formatDate(planting.harvestStart, { year: true }) : '—';
+  const rows = Math.max(1, Math.round(Number(planting.rows) || 1));
+  const lines = mapPlantingLines(planting);
+  const lineText = lines.length ? ` · ${t('map.inspector.linesLabel')} ${formatLineNumbers(lines)} · ${tc('units.row', rows)}` : '';
   return `
     <aside class="map-inspector" aria-label="${esc(t('map.inspector.aria'))}">
       <div class="map-inspector-head">
@@ -582,7 +634,7 @@ function mapPlantingInspector(state, planting, bed, parcel, season) {
           <strong>${esc(harvest)}</strong>
         </div>
       </div>
-      <p class="map-inspector-sown">${esc(t('map.inspector.sown', { date: formatDate(planting.sowDate, { year: true }) }))}</p>
+      <p class="map-inspector-sown">${esc(t('map.inspector.sown', { date: formatDate(planting.sowDate, { year: true }) }))}${esc(lineText)}</p>
       <div class="map-inspector-actions">
         <button type="button" class="btn btn-primary" data-action="edit-planting" data-id="${esc(planting.id)}">${icon('edit', 15)} ${esc(t('map.inspector.editPlanting'))}</button>
         <div class="map-inspector-row">
