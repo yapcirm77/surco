@@ -324,6 +324,7 @@ function planBedHtml(state, bed, bedPlantings, bedCovers, bedName, maxBedLength,
   const usedText = `${formatNumber(used, 1)}${unit}`;
   const totalText = `${formatNumber(capacity, 1)}${unit}`;
   const freeText = `${formatNumber(free, 1)}${unit}`;
+  const freeShortText = `${formatNumber(free, 1)} m`;
   const overflowText = `${formatNumber(overflow, 1)}${unit}`;
   const usedLabel = lineMode
     ? t('map.plan.usedLines', { used: formatNumber(used, 1), total: formatNumber(capacity, 1) })
@@ -354,7 +355,8 @@ function planBedHtml(state, bed, bedPlantings, bedCovers, bedName, maxBedLength,
   if (!bedPlantings.length) {
     segments = `<span class="plan-seg plan-seg-empty"${mixed ? '' : ' style="flex:0 0 100%"'}><span class="plan-seg-name">${esc(t('map.plan.emptyBed'))}</span></span>`;
   } else if (free > 0.0001) {
-    segments += `<span class="plan-seg plan-seg-empty"${mixed ? '' : ` style="flex:0 0 ${(free / basis * 100).toFixed(2)}%"`}><span class="plan-seg-name">${esc(t('map.plan.free', { amount: freeText }))}</span></span>`;
+    const freeFullLabel = t('map.plan.free', { amount: freeText });
+    segments += `<span class="plan-seg plan-seg-empty"${mixed ? '' : ` style="flex:0 0 ${(free / basis * 100).toFixed(2)}%"`} title="${esc(freeFullLabel)}" aria-label="${esc(freeFullLabel)}"><span class="plan-seg-name">${esc(t('map.plan.free', { amount: freeShortText }))}</span></span>`;
   }
 
   return `
