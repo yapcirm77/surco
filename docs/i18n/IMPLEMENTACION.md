@@ -1,7 +1,7 @@
 # Estado de la traducción al inglés
 
 **Fecha:** 30/12/2026
-**Versión:** 1.11.5
+**Versión:** 1.11.6
 **Estado:** traducción completada de interfaz, catálogo y documentación.
 
 ## Hecho
@@ -38,12 +38,13 @@
 - **Catálogo**: nombres de 59 cultivos, familias, variedades y notas de cultivo traducidos para la interfaz.
 - **Documentación**: `README.en.md`, manual de usuario en inglés y documentación técnica en inglés, con fuentes HTML y PDFs.
 - Fechas relativas, nombres de meses y días, números e importes usan el locales del idioma activo.
-- El service worker precachea los catálogos (incluido el nuevo módulo `js/views/hydraulics.js`) y usa la caché `surco-v1.11.5-libre2-1`. La hoja de estilos se enlaza como `css/styles.css?v=1.11.5-libre2-1` y se precachea con esa misma URL versionada para que un iPad con el service worker anterior no siga sirviendo el CSS viejo.
+- El service worker precachea los catálogos (incluido el nuevo módulo `js/views/hydraulics.js`) y usa la caché `surco-v1.11.6-manual-1`. La hoja de estilos se enlaza como `css/styles.css?v=1.11.6-manual-1` y se precachea con esa misma URL versionada para que un iPad con el service worker anterior no siga sirviendo el CSS viejo.
 - La revisión 1.11.1 corrige la comparación con QROP en la documentación técnica, actualiza portadas y referencias de versión y mantiene sin cambios la interfaz y las traducciones de 1.11.0.
 - La revisión 1.11.2 corrige el mapa Plano (reflujo de fichas sin solapes, ajuste al ancho y ficha de bancal con todas las siembras de la temporada) y añade los textos `map.inspector.plantingInactive`, `map.inspector.seasonPlantings` y `map.inspector.seasonPlantingsHint`, además de cambiar `map.zoom.fit` a «Ajustar ancho»/«Fit width».
 - La revisión 1.11.3 corrige la ocupación de la cama mixta por líneas y añade `map.inspector.linesLabel` y `map.inspector.mixedLineNote`; actualiza las ayudas de Líneas de la cama y Cama mixta.
 - La revisión 1.11.4 acorta la etiqueta del hueco libre dentro de la barra del Plano, conserva el texto completo en pie/tooltip y limita el texto a dos líneas.
 - La revisión 1.11.5 deja dentro de la barra solo los metros libres («12 m»), reduce el relleno del tramo y mantiene el texto completo en pie/tooltip.
+- La revisión 1.11.6 es documental: actualiza el recuadro de novedades del manual en español e inglés, corrige los recuentos de capítulos y secciones y regenera los cuatro PDF. No cambia la interfaz, las traducciones ni el comportamiento de la aplicación.
 - Pruebas de catálogos, marcadores, plurales y llamadas `t()`/`tn()`/`tc()`.
 
 ## Verificación
