@@ -1,7 +1,7 @@
 # Estado de la traducción al inglés
 
-**Fecha:** 19/12/2026  
-**Versión:** 1.10.0  
+**Fecha:** 30/12/2026
+**Versión:** 1.11.0
 **Estado:** traducción completada de interfaz, catálogo y documentación.
 
 ## Hecho
@@ -25,6 +25,7 @@
 - **Cosechas**: históricos, calidad, unidades, rendimiento, ingresos, tiempo y gráficos.
 - **Ventas**: conexión local con Huerto Mercadillo, importación, productos, historial y resumen.
 - **Cuaderno**: notas, fotos, filtros, vínculos con siembras y avisos.
+- **Riego**: pestañas Registros y Diseño hidráulico, editor de líneas de goteros, vista previa, resumen, detalle por línea, leyendas y textos del modo Riego del Mapa y de su impresión.
 - **Informe de temporada**: resumen, rentabilidad, gráficos, plan, cosechas, ventas, costes y notas.
 - **Ajustes**: finca, instalación, copias de seguridad, WebDAV, almacenamiento, zona de peligro y créditos.
 - **Avisos y validaciones**: errores de `actions.js` y `app.js`, toasts de acciones, importaciones, copias, clima y Huerto Mercadillo.
@@ -37,12 +38,12 @@
 - **Catálogo**: nombres de 59 cultivos, familias, variedades y notas de cultivo traducidos para la interfaz.
 - **Documentación**: `README.en.md`, manual de usuario en inglés y documentación técnica en inglés, con fuentes HTML y PDFs.
 - Fechas relativas, nombres de meses y días, números e importes usan el locales del idioma activo.
-- El service worker precachea los catálogos y usa la caché `surco-v1.10.0-map-2-57`. La hoja de estilos se enlaza como `css/styles.css?v=1.10.0-2-56` y se precachea con esa misma URL versionada para que un iPad con el service worker anterior no siga sirviendo el CSS viejo.
+- El service worker precachea los catálogos (incluido el nuevo módulo `js/views/hydraulics.js`) y usa la caché `surco-v1.11.0-riego-1`. La hoja de estilos se enlaza como `css/styles.css?v=1.11.0-riego-1` y se precachea con esa misma URL versionada para que un iPad con el service worker anterior no siga sirviendo el CSS viejo.
 - Pruebas de catálogos, marcadores, plurales y llamadas `t()`/`tn()`/`tc()`.
 
 ## Verificación
 
-- Suite de Surco: **126 pruebas, 126 correctas**.
+- Suite de Surco: **139 pruebas, 139 correctas**.
 - Prueba en navegador: cambio de idioma, persistencia tras recargar, Resumen, Plan y Tareas en inglés, sin errores de consola.
 
 ## Pendiente
