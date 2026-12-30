@@ -8,13 +8,13 @@
 <body class="doc">
 
   <section class="toc-section">
-    <p class="kicker">User Manual · v1.11.6</p>
+    <p class="kicker">User Manual · v1.11.7</p>
     <h1 class="toc-heading no-toc">Contents</h1>
   <p class="toc-intro">This guide explains step by step how to use Surco: welcome and start wizard, sowing, map, irrigation and drip hydraulic design, real nursery, seed stock, itineraries, harvests, Huerto Mercadillo sales, costs, profitability, season report, rest and green manures, associations, sunlight, notebook with photos in IndexedDB, keyboard shortcuts, repeatable tasks, automatic copies and optional synchronization. Captures use the example orchard (2027 season).</p>
     <p class="hint">Screenshots show the Spanish interface; the English interface uses the same layout and terminology.</p>
     <div class="toc" id="toc"></div>
     <div class="quick-facts">
-      <div><span>Tour</span><strong>17 practical chapters · 21 sections</strong></div>
+      <div><span>Tour</span><strong>18 practical chapters · 21 sections</strong></div>
       <div><span>Interface</span><strong>Desktop and mobile</strong></div>
       <div><span>Data</span><strong>Local · JSON copy · cloud optional</strong></div>
       <div><span>Requirements</span><strong>Updated browser · Node 18+ to serve locally</strong></div>
@@ -23,7 +23,7 @@
     </div>
     <div class="callout">
       <div class="callout-title">What's new in this update</div>
-      <p>Surco <strong>1.11.6</strong> is a documentation revision: it updates this manual and the PDFs without changing how the application works. It brings together the new features in the 1.11 line:</p>
+      <p>Surco <strong>1.11.7</strong> is a documentation revision: it updates this manual and the PDFs without changing how the application works. In this edition, Irrigation becomes chapter 14. The English table of contents page numbers are also corrected. It brings together the new features in the 1.11 line:</p>
       <ul>
         <li><strong>Irrigation · drip hydraulic design (1.11.0):</strong> the Irrigation section includes the <strong>Hydraulic design</strong> tab. For each bed you can define 1 to 100 drip lines, their spacing and optional flow, and see total and line-by-line emitter counts and litres per hour. The Map adds an <strong>Irrigation</strong> mode and paginated printing; the design is independent of recorded irrigations and does not calculate pressure or friction losses.</li>
         <li><strong>Map · Plan without overlaps (1.11.2):</strong> plot cards with several beds reflow without covering one another and the board grows; <strong>Fit width</strong> keeps the board legible. Bed details list every planting in the season, mark those not active on the reference date and let you open them; occupancy and segments continue to use only active plantings.</li>
@@ -831,8 +831,30 @@
 <figcaption><strong>Supplies and stock.</strong> Stock, minimum, expiry dates, supplier and estimated value.</figcaption>
 </figure>
 
-  <h2>Irrigation: hydraulic design, history and consumption</h2>
-  <p>The <strong>Irrigation</strong> section has two tabs: <strong>Records</strong> for completed irrigations and <strong>Hydraulic design</strong> to describe the drip installation in each bed. The design is a technical sheet independent of the season and does not replace the irrigation history.</p>
+
+  <h2>Pests and diseases</h2>
+  <p>The <strong>Pests and diseases</strong> section records crop health observations with date, plot, optional bed, type, name, severity, status and notes. Types include pest, disease, weed, beneficial fauna or another observation. Severity can be low, medium or high, and follow-up moves through open, being treated or resolved.</p>
+  <p>The summary shows open cases, high severity, those being treated and resolved cases. You can search by name, notes or bed and filter by type, status and plot. Each observation can be edited or deleted with confirmation and is kept in backups, exports and synchronisation.</p>
+
+
+<figure>
+<img src="captures/desktop-scouting.png" alt="Pests and diseases with severity, status and follow-up notes">
+<figcaption><strong>Pests and diseases.</strong> Observations with severity, status and follow-up notes.</figcaption>
+</figure>
+
+  <h2>Purchase planning</h2>
+  <p>The <strong>Purchase planning</strong> section lets you record seeds, seedlings, supplies, tools or other materials to buy. Each purchase stores name, category, quantity, unit, supplier, estimated unit price, deadline, priority, status and notes. Statuses are pending, ordered, received and cancelled; priorities are low, normal and high.</p>
+  <p>The summary shows pending purchases, high priority, ordered items and the estimated budget of active purchases. The table can be searched and filtered by category, status and priority. If supplies are low or out of stock, a suggestion appears with the recommended quantity to restock to twice the minimum; the <strong>Add to purchases</strong> button opens a pre-filled purchase with name, category, unit, supplier and cost.</p>
+  <p>Purchases can be edited and deleted with confirmation and are included in backups, exports and synchronisation.</p>
+
+
+<figure>
+<img src="captures/desktop-purchases.png" alt="Purchase planning with priorities, status and budget">
+<figcaption><strong>Purchase planning.</strong> Priorities, status, budget and low-stock suggestions.</figcaption>
+</figure>
+
+  <h1 id="s14" class="section-title page-break" data-toc-num="14" data-toc-title="Irrigation: hydraulic design, history and consumption"><span class="section-num">14</span> Irrigation: hydraulic design, history and consumption</h1>
+  <p class="lead">The <strong>Irrigation</strong> section has two tabs: <strong>Records</strong> for completed irrigations and <strong>Hydraulic design</strong> to describe the drip installation in each bed. The design is a technical sheet independent of the season and does not replace the irrigation history.</p>
   <h2>Drip hydraulic design</h2>
   <ol>
     <li>Open <strong>Irrigation → Hydraulic design</strong>. Each bed shows a schematic of its lines or a <strong>Set up drip</strong> button.</li>
@@ -864,28 +886,7 @@
 <figcaption><strong>Irrigation.</strong> History with method, duration, litres and accumulated consumption.</figcaption>
 </figure>
 
-  <h2>Pests and diseases</h2>
-  <p>The <strong>Pests and diseases</strong> section records crop health observations with date, plot, optional bed, type, name, severity, status and notes. Types include pest, disease, weed, beneficial fauna or another observation. Severity can be low, medium or high, and follow-up moves through open, being treated or resolved.</p>
-  <p>The summary shows open cases, high severity, those being treated and resolved cases. You can search by name, notes or bed and filter by type, status and plot. Each observation can be edited or deleted with confirmation and is kept in backups, exports and synchronisation.</p>
-
-
-<figure>
-<img src="captures/desktop-scouting.png" alt="Pests and diseases with severity, status and follow-up notes">
-<figcaption><strong>Pests and diseases.</strong> Observations with severity, status and follow-up notes.</figcaption>
-</figure>
-
-  <h2>Purchase planning</h2>
-  <p>The <strong>Purchase planning</strong> section lets you record seeds, seedlings, supplies, tools or other materials to buy. Each purchase stores name, category, quantity, unit, supplier, estimated unit price, deadline, priority, status and notes. Statuses are pending, ordered, received and cancelled; priorities are low, normal and high.</p>
-  <p>The summary shows pending purchases, high priority, ordered items and the estimated budget of active purchases. The table can be searched and filtered by category, status and priority. If supplies are low or out of stock, a suggestion appears with the recommended quantity to restock to twice the minimum; the <strong>Add to purchases</strong> button opens a pre-filled purchase with name, category, unit, supplier and cost.</p>
-  <p>Purchases can be edited and deleted with confirmation and are included in backups, exports and synchronisation.</p>
-
-
-<figure>
-<img src="captures/desktop-purchases.png" alt="Purchase planning with priorities, status and budget">
-<figcaption><strong>Purchase planning.</strong> Priorities, status, budget and low-stock suggestions.</figcaption>
-</figure>
-
-  <h1 id="s14" class="section-title" data-toc-num="14" data-toc-title="Notebook, photos and notes"><span class="section-num">14</span> Notebook, photos and notes</h1>
+  <h1 id="s15" class="section-title" data-toc-num="15" data-toc-title="Notebook, photos and notes"><span class="section-num">15</span> Notebook, photos and notes</h1>
   <p class="lead">The notebook collects dated notes and optional photos. It is used to write down what you observe in the garden, an incident, a treatment or the result of a work, and to keep the image next to the note.</p>
 
   <h2>What does each note store?</h2>
@@ -931,7 +932,7 @@
   <p>In a note’s form, in addition to the related planting, you can choose a <strong>related bed</strong> and a <strong>related task</strong>. The note and its photo show all links on the card and in the enlarged viewer. You can combine planting, bed and task or use only one; options can be removed while editing without losing the photo.</p>
   <p>Notebook search also finds notes by the linked bed or task name. Links are stored with the note, included in the JSON backup and kept after reload; if a particular task changes or disappears, the last saved label is kept.</p>
 
-  <h1 id="s15" class="section-title" data-toc-num="15" data-toc-title="Local climate"><span class="section-num">15</span> Local climate</h1>
+  <h1 id="s16" class="section-title" data-toc-num="16" data-toc-title="Local climate"><span class="section-num">16</span> Local climate</h1>
   <p class="lead">The Climate section adapts Surco to the frost, forecast and season in your area. Surco does not change your sowing on its own: it shows you indicative windows and notifies you when a date is left out.</p>
 
   <h2>What data do you use</h2>
@@ -975,7 +976,7 @@
     <figcaption><strong>Notice on planting.</strong> Surco warns if the date falls outside the climatic window, but allows it to continue.</figcaption>
   </figure>
 
-  <h1 id="s16" class="section-title" data-toc-num="16" data-toc-title="Settings, data and backups"><span class="section-num">16</span> Settings, data and backups</h1>
+  <h1 id="s17" class="section-title" data-toc-num="17" data-toc-title="Settings, data and backups"><span class="section-num">17</span> Settings, data and backups</h1>
   <p class="lead">The Settings section brings together the configuration of the garden, the installation of the app and the management of your data. Surco saves automatic local copies and allows you to export a JSON copy; You can optionally share an encrypted copy with your own WebDAV server.</p>
 
   <h2>Your garden</h2>
@@ -1043,7 +1044,7 @@
 <p><strong>Settings → About</strong> includes the link to the Community inbox, also available at <code>https://huertomercadillo.es/soporte/</code>. Use it to report bugs, ask questions, suggest improvements or flag errors in the crop catalogue data for Surco and Huerto Mercadillo.</p>
 <p>No account is needed. Email is optional and you can attach one screenshot. After sending a report you will receive a tracking code in the form <code>SB-YYYYMMDD-XXXXXXXX</code> to check whether it is received, under review, in development or resolved. Do not include passwords or personal data about customers or your holding.</p>
 
-<h1 id="s17" class="section-title" data-toc-num="17" data-toc-title="Troubleshooting and good practices"><span class="section-num">17</span> Troubleshooting and good practices</h1>
+<h1 id="s18" class="section-title" data-toc-num="18" data-toc-title="Troubleshooting and good practices"><span class="section-num">18</span> Troubleshooting and good practices</h1>
   <p class="lead">Most problems come from how the application is served or from misunderstandings about where data is stored. This section includes the most frequently asked questions and some recommendations for use.</p>
 
   <h2>Good practices</h2>

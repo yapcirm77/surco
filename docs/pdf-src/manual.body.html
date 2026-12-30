@@ -8,12 +8,12 @@
 <body class="doc">
 
   <section class="toc-section">
-    <p class="kicker">Manual de usuario · v1.11.6</p>
+    <p class="kicker">Manual de usuario · v1.11.7</p>
     <h1 class="toc-heading no-toc">Contenido</h1>
   <p class="toc-intro">Esta guía explica paso a paso cómo usar Surco: bienvenida y asistente de inicio, siembras, mapa, riego y diseño hidráulico de goteo, semillero real, stock de semillas, itinerarios, cosechas, ventas de Huerto Mercadillo, costes, rentabilidad, informe de temporada, descanso y abonos verdes, asociaciones, asoleamiento, cuaderno con fotos en IndexedDB, atajos de teclado, tareas repetibles, copias automáticas y sincronización opcional. Las capturas usan el huerto de ejemplo (temporada 2027).</p>
     <div class="toc" id="toc"></div>
     <div class="quick-facts">
-      <div><span>Recorrido</span><strong>17 capítulos prácticos · 21 secciones</strong></div>
+      <div><span>Recorrido</span><strong>18 capítulos prácticos · 21 secciones</strong></div>
       <div><span>Interfaz</span><strong>Escritorio y móvil</strong></div>
       <div><span>Datos</span><strong>Locales · copia JSON · nube opcional</strong></div>
       <div><span>Requisitos</span><strong>Navegador actualizado · Node 18+ para servir en local</strong></div>
@@ -22,7 +22,7 @@
     </div>
     <div class="callout">
       <div class="callout-title">Novedades de esta actualización</div>
-      <p>Surco <strong>1.11.6</strong> es una revisión documental: actualiza este manual y los PDF, sin cambios en el funcionamiento de la aplicación. Recoge las novedades de la línea 1.11:</p>
+      <p>Surco <strong>1.11.7</strong> es una revisión documental: actualiza este manual y los PDF, sin cambios en el funcionamiento de la aplicación. En esta edición, Riego pasa a ser el capítulo 14. También se corrige la numeración de páginas del índice en inglés. Recoge las novedades de la línea 1.11:</p>
       <ul>
         <li><strong>Riego · diseño hidráulico de goteo (1.11.0):</strong> la sección Riego incorpora la pestaña <strong>Diseño hidráulico</strong>. Por bancal puedes definir de 1 a 100 líneas de goteros, su separación y el caudal opcional, y consultar los goteros y litros por hora totales y línea a línea. El Mapa añade el modo <strong>Riego</strong> y una impresión paginada; el diseño es independiente de los riegos registrados y no calcula presiones ni pérdidas de carga.</li>
         <li><strong>Mapa · Plano sin solapes (1.11.2):</strong> las fichas de parcela con varios bancales se refluyen sin taparse y el tablero crece; <strong>Ajustar ancho</strong> mantiene la legibilidad. La ficha del bancal muestra todas las siembras de la temporada, marca las no activas en la fecha de referencia y permite abrirlas; la ocupación y los tramos siguen usando solo las activas.</li>
@@ -830,8 +830,30 @@
 <figcaption><strong>Insumos y existencias.</strong> Stock, mínimo, caducidades, proveedor y valor estimado.</figcaption>
 </figure>
 
-  <h2>Riego: diseño hidráulico, historial y consumo</h2>
-  <p>La sección <strong>Riego</strong> tiene dos pestañas: <strong>Registros</strong>, para los riegos ya realizados, y <strong>Diseño hidráulico</strong>, para describir la instalación de goteo que hay en cada bancal. El diseño es una ficha técnica independiente de la temporada y no sustituye al historial de riegos.</p>
+
+  <h2>Plagas y enfermedades</h2>
+  <p>La sección <strong>Plagas y enfermedades</strong> registra observaciones fitosanitarias con fecha, parcela, bancal opcional, tipo, nombre, gravedad, estado y notas. Los tipos son plaga, enfermedad, mala hierba, fauna beneficiosa u otra observación. La gravedad puede ser baja, media o alta, y el seguimiento pasa por abierto, en tratamiento o resuelto.</p>
+  <p>El resumen muestra los casos abiertos, la gravedad alta, los que están en tratamiento y los resueltos. Puedes buscar por nombre, notas o bancal y filtrar por tipo, estado y parcela. Cada observación se edita o elimina con confirmación y se conserva en copias, exportación y sincronización.</p>
+
+
+<figure>
+<img src="captures/desktop-scouting.png" alt="Plagas y enfermedades con gravedad, estado y notas de seguimiento">
+<figcaption><strong>Plagas y enfermedades.</strong> Observaciones con gravedad, estado y notas de seguimiento.</figcaption>
+</figure>
+
+  <h2>Planificación de compras</h2>
+  <p>La sección <strong>Planificación de compras</strong> permite anotar semillas, plantones, insumos, herramientas u otros materiales pendientes de comprar. Cada compra guarda nombre, categoría, cantidad, unidad, proveedor, precio estimado por unidad, fecha límite, prioridad, estado y notas. Los estados son pendiente, pedido, recibido y cancelado; las prioridades son baja, normal y alta.</p>
+  <p>El resumen muestra compras pendientes, prioridad alta, pedidas y el presupuesto previsto de las compras activas. La tabla se puede buscar y filtrar por categoría, estado y prioridad. Si hay insumos con stock bajo o agotado, aparece una sugerencia con la cantidad recomendada para reponer hasta el doble del mínimo; el botón <strong>Añadir a compras</strong> abre una compra precargada con nombre, categoría, unidad, proveedor y coste.</p>
+  <p>Las compras se editan y eliminan con confirmación y se incluyen en copias, exportación y sincronización.</p>
+
+
+<figure>
+<img src="captures/desktop-purchases.png" alt="Planificación de compras con prioridades, estado y presupuesto">
+<figcaption><strong>Planificación de compras.</strong> Prioridades, estado, presupuesto y sugerencias por stock bajo.</figcaption>
+</figure>
+
+  <h1 id="s14" class="section-title page-break" data-toc-num="14" data-toc-title="Riego: diseño hidráulico, historial y consumo"><span class="section-num">14</span> Riego: diseño hidráulico, historial y consumo</h1>
+  <p class="lead">La sección <strong>Riego</strong> tiene dos pestañas: <strong>Registros</strong>, para los riegos ya realizados, y <strong>Diseño hidráulico</strong>, para describir la instalación de goteo que hay en cada bancal. El diseño es una ficha técnica independiente de la temporada y no sustituye al historial de riegos.</p>
   <h2>Diseño hidráulico de goteo</h2>
   <ol>
     <li>Abre <strong>Riego → Diseño hidráulico</strong>. Cada bancal muestra un esquema de sus líneas o el botón <strong>Configurar goteo</strong>.</li>
@@ -863,28 +885,7 @@
 <figcaption><strong>Riego.</strong> Historial con método, duración, litros y consumo acumulado.</figcaption>
 </figure>
 
-  <h2>Plagas y enfermedades</h2>
-  <p>La sección <strong>Plagas y enfermedades</strong> registra observaciones fitosanitarias con fecha, parcela, bancal opcional, tipo, nombre, gravedad, estado y notas. Los tipos son plaga, enfermedad, mala hierba, fauna beneficiosa u otra observación. La gravedad puede ser baja, media o alta, y el seguimiento pasa por abierto, en tratamiento o resuelto.</p>
-  <p>El resumen muestra los casos abiertos, la gravedad alta, los que están en tratamiento y los resueltos. Puedes buscar por nombre, notas o bancal y filtrar por tipo, estado y parcela. Cada observación se edita o elimina con confirmación y se conserva en copias, exportación y sincronización.</p>
-
-
-<figure>
-<img src="captures/desktop-scouting.png" alt="Plagas y enfermedades con gravedad, estado y notas de seguimiento">
-<figcaption><strong>Plagas y enfermedades.</strong> Observaciones con gravedad, estado y notas de seguimiento.</figcaption>
-</figure>
-
-  <h2>Planificación de compras</h2>
-  <p>La sección <strong>Planificación de compras</strong> permite anotar semillas, plantones, insumos, herramientas u otros materiales pendientes de comprar. Cada compra guarda nombre, categoría, cantidad, unidad, proveedor, precio estimado por unidad, fecha límite, prioridad, estado y notas. Los estados son pendiente, pedido, recibido y cancelado; las prioridades son baja, normal y alta.</p>
-  <p>El resumen muestra compras pendientes, prioridad alta, pedidas y el presupuesto previsto de las compras activas. La tabla se puede buscar y filtrar por categoría, estado y prioridad. Si hay insumos con stock bajo o agotado, aparece una sugerencia con la cantidad recomendada para reponer hasta el doble del mínimo; el botón <strong>Añadir a compras</strong> abre una compra precargada con nombre, categoría, unidad, proveedor y coste.</p>
-  <p>Las compras se editan y eliminan con confirmación y se incluyen en copias, exportación y sincronización.</p>
-
-
-<figure>
-<img src="captures/desktop-purchases.png" alt="Planificación de compras con prioridades, estado y presupuesto">
-<figcaption><strong>Planificación de compras.</strong> Prioridades, estado, presupuesto y sugerencias por stock bajo.</figcaption>
-</figure>
-
-  <h1 id="s14" class="section-title" data-toc-num="14" data-toc-title="Cuaderno, fotos y notas"><span class="section-num">14</span> Cuaderno, fotos y notas</h1>
+  <h1 id="s15" class="section-title" data-toc-num="15" data-toc-title="Cuaderno, fotos y notas"><span class="section-num">15</span> Cuaderno, fotos y notas</h1>
   <p class="lead">El cuaderno reúne notas fechadas y fotos opcionales. Sirve para anotar lo que observas en el huerto, una incidencia, un tratamiento o el resultado de una labor, y para conservar la imagen junto al apunte.</p>
 
   <h2>Qué guarda cada nota</h2>
@@ -930,7 +931,7 @@
   <p>En el formulario de una nota, además de la siembra relacionada, puedes elegir un <strong>bancal relacionado</strong> y una <strong>tarea relacionada</strong>. La nota y su foto muestran todos los vínculos en la tarjeta y en el visor ampliado. Puedes combinar siembra, bancal y tarea o usar solo uno de ellos; las opciones se pueden quitar al editar sin perder la foto.</p>
   <p>La búsqueda del cuaderno también encuentra notas por el nombre del bancal o de la tarea vinculada. Los vínculos se guardan con la nota, entran en la copia JSON y se conservan al recargar; si una tarea concreta cambia o desaparece, se mantiene la última etiqueta guardada.</p>
 
-  <h1 id="s15" class="section-title" data-toc-num="15" data-toc-title="Clima local"><span class="section-num">15</span> Clima local</h1>
+  <h1 id="s16" class="section-title" data-toc-num="16" data-toc-title="Clima local"><span class="section-num">16</span> Clima local</h1>
   <p class="lead">La sección Clima adapta Surco a las heladas, la previsión y la temporada de tu zona. Surco no cambia tus siembras por su cuenta: te enseña ventanas orientativas y te avisa cuando una fecha queda fuera.</p>
 
   <h2>Qué datos usa</h2>
@@ -974,7 +975,7 @@
     <figcaption><strong>Aviso en la siembra.</strong> Surco avisa si la fecha queda fuera de la ventana climática, pero deja continuar.</figcaption>
   </figure>
 
-  <h1 id="s16" class="section-title" data-toc-num="16" data-toc-title="Ajustes, datos y copias de seguridad"><span class="section-num">16</span> Ajustes, datos y copias de seguridad</h1>
+  <h1 id="s17" class="section-title" data-toc-num="17" data-toc-title="Ajustes, datos y copias de seguridad"><span class="section-num">17</span> Ajustes, datos y copias de seguridad</h1>
   <p class="lead">La sección de Ajustes reúne la configuración del huerto, la instalación de la app y la gestión de tus datos. Surco guarda copias automáticas locales y permite exportar una copia JSON; opcionalmente puedes compartir una copia cifrada con tu propio servidor WebDAV.</p>
 
   <h2>Tu huerto</h2>
@@ -1042,7 +1043,7 @@
 <p>En <strong>Ajustes → Acerca de</strong> tienes el enlace «Buzón de la comunidad», también disponible en <code>https://huertomercadillo.es/soporte/</code>. Sirve para avisar de fallos, resolver dudas, proponer mejoras o señalar errores en los datos del catálogo de Surco y Huerto Mercadillo.</p>
 <p>No hace falta crear una cuenta. El correo es opcional y puedes adjuntar una captura de pantalla. Al enviar un aviso recibirás un código de seguimiento con el formato <code>SB-AAAAMMDD-XXXXXXXX</code> para consultar si está recibido, en estudio, en desarrollo o resuelto. No incluyas contraseñas ni datos personales de clientes o de tu explotación.</p>
 
-<h1 id="s17" class="section-title" data-toc-num="17" data-toc-title="Solución de problemas y buenas prácticas"><span class="section-num">17</span> Solución de problemas y buenas prácticas</h1>
+<h1 id="s18" class="section-title" data-toc-num="18" data-toc-title="Solución de problemas y buenas prácticas"><span class="section-num">18</span> Solución de problemas y buenas prácticas</h1>
   <p class="lead">La mayoría de los problemas vienen de cómo se sirve la aplicación o de malentendidos sobre dónde se guardan los datos. Esta sección recoge las consultas más frecuentes y algunas recomendaciones de uso.</p>
 
   <h2>Buenas prácticas</h2>

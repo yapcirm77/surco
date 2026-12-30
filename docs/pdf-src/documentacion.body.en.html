@@ -8,13 +8,13 @@
 <body class="doc">
 
   <section class="toc-section">
-    <p class="kicker">Documentation · v1.11.6</p>
+    <p class="kicker">Documentation · v1.11.7</p>
     <h1 class="toc-heading no-toc">Contents</h1>
     <p class="toc-intro">Surco is a crop planner in the form of an installable web application (PWA). This documentation explains what it is for, what models it is inspired by, how it is built and what limitations this version has.</p>
     <p class="hint">Screenshots show the Spanish interface; the English interface uses the same layout and terminology.</p>
     <div class="toc" id="toc"></div>
     <div class="quick-facts">
-      <div><span>Delivery</span><strong>Surco 1.11.6 · Offline PWA</strong></div>
+      <div><span>Delivery</span><strong>Surco 1.11.7 · Offline PWA</strong></div>
   <div><span>Interface</span><strong>21 sections · desktop and mobile</strong></div>
   <div><span>Catalog</span><strong>60 crops and 21 example varieties</strong></div>
       <div><span>Quality</span><strong>120 unit tests + browser tests</strong></div>
@@ -142,7 +142,7 @@
 
   <h2>Comparison of the three tools</h2>
   <table class="table table-comparison table-compact">
-    <caption>Data from QROP 0.4.6, Brinjel and Surco 1.11.6 consulted in December 2026.</caption>
+    <caption>Data from QROP 0.4.6, Brinjel and Surco 1.11.7 consulted in December 2026.</caption>
     <thead>
       <tr>
         <th></th>
@@ -157,7 +157,7 @@
       <tr><td>Platform</td><td>Desktop (Windows, macOS, GNU/Linux); experimental Android APK in 0.4.6</td><td>Browser (desktop and mobile)</td><td>Browser (desktop, iPad and mobile)</td></tr>
       <tr><td>Language</td><td>French and Spanish (0.4.6); documentation mainly in French</td><td>French and community translations</td><td>Spanish and English, manuals included</td></tr>
       <tr><td>License</td><td>GPLv3</td><td>AGPLv3</td><td>Original code; MIT license</td></tr>
-      <tr><td>Status</td><td>Latest stable release 0.4.6 (2021); last code commits in 2022 and translations in 2023; successor: Brinjel</td><td>Active</td><td>Version 1.11.6 (this release), under active development</td></tr>
+      <tr><td>Status</td><td>Latest stable release 0.4.6 (2021); last code commits in 2022 and translations in 2023; successor: Brinjel</td><td>Active</td><td>Version 1.11.7 (this release), under active development</td></tr>
       <tr><td>Focus</td><td>Planning by series, weekly tasks, hierarchical field layout, rotations, notebook, harvests, seeds and seedlings, projected revenue and CSV</td><td>Planning, tasks, sunlight, notes, harvests and charts</td><td>Planning, maps, tasks, itineraries, rotations, seeds and nurseries, harvests, costs and profitability, sales, weather, inventory, irrigation and drip design, notebook, backups and sync</td></tr>
     </tbody>
   </table>
@@ -205,7 +205,7 @@
     </tbody>
   </table>
 
-  <h2>Additions in the 1.10.0–1.11.6 evolutions</h2>
+  <h2>Additions in the 1.10.0–1.11.7 evolutions</h2>
   <ul>
     <li><strong>Irrigation and drip hydraulic design (1.11.0):</strong> a new tab in Irrigation with drip lines per bed, spacing, optional flow, emitter and litre-per-hour calculations, summary and per-line detail. The Map adds an Irrigation mode, with designed plots first and paginated printing that keeps diagrams intact.</li>
     <li><strong>Documentation revision 1.11.1:</strong> updated the QROP comparison (including its Spanish translation in 0.4.6), PDF covers and headers, and version and test references.</li>
@@ -214,6 +214,7 @@
     <li><strong>Legible free segment (1.11.4):</strong> in Plan, the free gap shows a compact label such as “Libre 12 m” inside the bar; the footer and tooltip keep “Libre 12 m de línea”. Text is clamped to two lines to avoid clipping in narrow bars.</li>
     <li><strong>Free segment label with metres only (1.11.5):</strong> inside the bar the free metres are shown, for example “12 m”; the footer and tooltip keep “Libre 12 m de línea”. Horizontal padding of the free segment is reduced to gain space.</li>
     <li><strong>Documentation revision 1.11.6:</strong> the “What's new in this update” callout in the Spanish and English user manuals is updated with the features of the 1.11 line: irrigation and drip hydraulic design, the overlap-free Plan, mixed beds by rows and the legible free segment. The cover and header counts are corrected to 17 chapters and 21 sections, and all four PDFs are rebuilt. There are no functional changes to the application.</li>
+    <li><strong>Documentation revision 1.11.7:</strong> the User Manual is reorganized to give <strong>Irrigation</strong> a dedicated chapter, chapter 14, covering drip hydraulic design, the irrigation map and records; Notebook, Climate, Settings and Troubleshooting become chapters 15 to 18. Covers, headers and counts are updated to 18 chapters and 21 sections, the page numbers in the English documentation contents are corrected, and all four PDFs are rebuilt. There are no functional changes to the application.</li>
     <li><strong>Successions:</strong> <code>createSuccession()</code> creates repetitions with interval and destination bed, keeps variety, dimensions, rows and itineraries, recalculates dates and links origin and copies through <code>successionId</code>/<code>successionIndex</code>. They can be extended, removed with × and orphan groups are cleaned on deletion or normalisation.</li>
     <li><strong>Powerful series:</strong> block duplication, selected copies, individual or block drag with <code>reorderPlantingsBlock()</code>, persistent <code>planOrder</code> shared by timeline, table and cards.</li>
     <li><strong>Weekly workload:</strong> team in <code>state.workers</code> with capacity, estimates in <code>taskWorkload</code>, defaults in <code>taskDefaults</code>, four-week forecast, task drag and planned hours versus logged labour and harvest time.</li>
@@ -597,7 +598,7 @@
   <p>The installability check was performed first in an incognito context and then in a persistent profile to rule out the error <code>in-incognito</code>, typical of anonymous contexts. No installability errors appeared in the persistent profile and the install button was displayed correctly.</p>
 
   <h1 id="s7" class="section-title" data-toc-num="7" data-toc-title="Limitations and next steps"><span class="section-num">7</span> Limitations and next steps</h1>
-  <p class="lead">Surco 1.11.6 is an MVP for planning, tracking, basic notebook and cost control. It covers the cycle of planning, visualizing, organizing tasks and itineraries, preparing actual purchases and nurseries, planning rest periods and green manures, reviewing associations and sunlight, recording crops, hours and expenses, estimating income and margin, printing a season report, recording observations with photos, exporting or duplicating seasons and saving local copies, but is not intended to be a complete field notebook or a substitute for agronomic advice.</p>
+  <p class="lead">Surco 1.11.7 is an MVP for planning, tracking, basic notebook and cost control. It covers the cycle of planning, visualizing, organizing tasks and itineraries, preparing actual purchases and nurseries, planning rest periods and green manures, reviewing associations and sunlight, recording crops, hours and expenses, estimating income and margin, printing a season report, recording observations with photos, exporting or duplicating seasons and saving local copies, but is not intended to be a complete field notebook or a substitute for agronomic advice.</p>
 
   <h2>What this version does not include</h2>
   <ul>
@@ -658,7 +659,7 @@
   </ul>
 
   <h2>About this documentation</h2>
-  <p>Surco 1.11.6 has been developed as an independent PWA, with original code and MIT license. Documentation and user manual are delivered as separate PDF files. The code, license, icons, tests and instructions for use are in the folder <code>surco</code> of the project.</p>
+  <p>Surco 1.11.7 has been developed as an independent PWA, with original code and MIT license. Documentation and user manual are delivered as separate PDF files. The code, license, icons, tests and instructions for use are in the folder <code>surco</code> of the project.</p>
   <p>QROP and Brinjel belong to their authors and remain free projects; Surco is not affiliated with them. References to their functionality are based on their public documentation and are provided for context, not as a contractual description of those products.</p>
 
 </body>
