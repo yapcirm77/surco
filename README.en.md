@@ -5,9 +5,10 @@
 
 **Surco** is an installable web app (PWA) in Spanish and English for planning a garden or a small vegetable farm. It brings together plots and beds, structures, field map, catalogue and varieties, plantings and successions, tasks and workload, nurseries and seeds, harvests, Huerto Mercadillo sales, costs and profitability, reports and season analytics, weather, notebook, supplies, irrigation and drip hydraulic design, crop health and purchasing. It works offline, stores data on the device and can sync it securely with **Surco Cloud** or optional WebDAV.
 
-**Status:** actively evolving project. Released version: **Surco 1.12.1**.
+**Status:** actively evolving project. Released version: **Surco 1.13.0**.
 
 **Latest update (December 2026):**
+- **Daily need with ET0 and rain (1.13.0):** Irrigation → Hydraulic design uses forecast ET0 and rain from Open-Meteo. Need is ET0 × Kc × local adjustment − effective rain; Kc is edited by stage in the crop form and rain use in the drip design. Without ET0 or Kc the manual profile in mm/day is used. The panel shows ET0, forecast and effective rain, Kc and manual fallback warnings, and Climate shows the ET0 column.
 - **iPad keyboard (1.12.1):** forms move above the keyboard and the active field stays visible; on iPhone the bottom sheet is kept. The 1.12.0 water-need calculation does not change.
 - **Daily irrigation need (1.12.0):** Irrigation → Hydraulic design estimates each crop's daily water and the bed's irrigation time from crop stage, occupied area, flow, efficiency and a local adjustment. In mixed beds it allocates area among crops sharing rows and shows joint time for the most demanding crop. Needs are edited in the crop form.
 - **Documentation revision 1.11.7:** the User Manual now has a dedicated Irrigation chapter (chapter 14) covering hydraulic design, the irrigation map and records; the following chapters are renumbered up to 18. Covers, headers and all four PDFs are updated; the page numbers in the English contents are also corrected. There are no functional changes.
@@ -188,7 +189,7 @@ It is inspired by the philosophy of **QROP** and **Brinjel**, free tools created
 - [**Inventory and translation plan into English**](docs/i18n/PLAN-TRADUCCION-EN.md): count of the interface, catalog and documentation texts, and proposed phases to add English.
 - [**Comparison with Excel rotations**](docs/COMPARACION-ROTACION-EXCEL.md): contrast of the files, frames, families, nurseries, green fertilisers and associations of the Rincón book with the Surco catalog.
 
-PDFs include cover, index with page numbers, bookmarks and numbering, and are updated to version 1.12.1. The HTML/CSS sources used to generate them are in `docs/pdf-src/`.
+PDFs include cover, index with page numbers, bookmarks and numbering, and are updated to version 1.13.0. The HTML/CSS sources used to generate them are in `docs/pdf-src/`.
 
 ## Start the application
 
@@ -365,10 +366,10 @@ The tests cover:
 - AES-GCM encryption, state merging, erase tombstones and change tracking;
 - climate profile, frost dates from daily temperatures, alerts and cultivation windows;
 - example status, status normalization and migration of the extended catalog;
-- crop water profiles, daily need estimates and area allocation in mixed beds;
+- crop water profiles and Kc, daily need estimates with ET0, Kc and effective rain and area allocation in mixed beds;
 - validity of the manifest, icons and resources pre-cached by the service worker.
 
-Result of the verification carried out: **144 tests, 144 correct**.
+Result of the verification carried out: **151 tests, 151 correct**.
 
 ### Browser testing
 
@@ -391,13 +392,14 @@ In `surco-test-tools` there are verification scripts with **Playwright** and **j
 - plan: batch selection and editing, CSV export, seasonal printing and duplication;
 - crops: CSV export; costs: CSV export and printing;
 - calendar day modal;
-- manual weather, configuration with Open-Meteo, seven-day forecast and warning in the sowing form;
+- manual weather, configuration with Open-Meteo, seven-day forecast with ET0 and warning in the sowing form;
 - settings saving and rotation notice;
 - copy export;
 - automatic local copy and restore;
 - WebDAV synchronization between two devices with merging of changes and propagation of a delete;
 - local connection with Huerto Mercadillo in the same browser: import, update and withdrawal of canceled sales;
 - daily irrigation need estimates: per-crop calculation, row allocation in mixed beds, joint time and profile and settings fields in the forms;
+- daily need with ET0 and rain: ET0 × Kc − effective rain calculation, editable Kc, rain use and manual fallback;
 - iPad keyboard: the modal fits the visible area, the focused field stays above the keyboard and the mode clears on close;
 - mobile layout without horizontal overflow, bottom bar with **More** and forms on bottom sheet;
 - service worker active and **offline reload**;
