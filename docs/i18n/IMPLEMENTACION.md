@@ -1,7 +1,7 @@
 # Estado de la traducción al inglés
 
 **Fecha:** 30/12/2026
-**Versión:** 1.11.0
+**Versión:** 1.11.1
 **Estado:** traducción completada de interfaz, catálogo y documentación.
 
 ## Hecho
@@ -38,7 +38,8 @@
 - **Catálogo**: nombres de 59 cultivos, familias, variedades y notas de cultivo traducidos para la interfaz.
 - **Documentación**: `README.en.md`, manual de usuario en inglés y documentación técnica en inglés, con fuentes HTML y PDFs.
 - Fechas relativas, nombres de meses y días, números e importes usan el locales del idioma activo.
-- El service worker precachea los catálogos (incluido el nuevo módulo `js/views/hydraulics.js`) y usa la caché `surco-v1.11.0-riego-1`. La hoja de estilos se enlaza como `css/styles.css?v=1.11.0-riego-1` y se precachea con esa misma URL versionada para que un iPad con el service worker anterior no siga sirviendo el CSS viejo.
+- El service worker precachea los catálogos (incluido el nuevo módulo `js/views/hydraulics.js`) y usa la caché `surco-v1.11.1-docs-1`. La hoja de estilos se enlaza como `css/styles.css?v=1.11.1-docs-1` y se precachea con esa misma URL versionada para que un iPad con el service worker anterior no siga sirviendo el CSS viejo.
+- La revisión 1.11.1 corrige la comparación con QROP en la documentación técnica, actualiza portadas y referencias de versión y mantiene sin cambios la interfaz y las traducciones de 1.11.0.
 - Pruebas de catálogos, marcadores, plurales y llamadas `t()`/`tn()`/`tc()`.
 
 ## Verificación
