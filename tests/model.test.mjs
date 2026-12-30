@@ -31,6 +31,8 @@ import {
   itineraryTaskDueDate,
   itineraryUsage,
   nurseryReport,
+  normalizeEffectiveRainFactor,
+  normalizeKcProfile,
   normalizeWaterProfile,
   plantingLabel,
   plantingHarvestTotals,
@@ -776,6 +778,179 @@ test('normalizar el perfil hídrico admite decimales con coma y deja vacíos com
   );
   assert.equal(normalizeWaterProfile({ initial: '', development: null, mid: '', late: '' }), null);
   assert.equal(normalizeWaterProfile(null), null);
+});
+
+test('estimación hídrica con ET0, Kc y lluvia efectiva', () => {
+  const state = blankState();
+  const dates = computeDates({
+    sowDate: '2030-01-01', daysNursery: 0, daysToHarvest: 60, harvestDays: 30,
+  });
+  state.climate = {
+    ...state.climate,
+    provider: 'open-meteo',
+    forecast: [{ date: '2030-02-20', tMin: 10, tMax: 24, precipitation: 2, wind: 5, et0: 5 }],
+  };
+  state.beds = [{
+    id: 'b1', parcelId: 'p1', name: 'Bancal 1', lengthM: 10, widthM: 1,
+    mapLines: 1, mapMixed: false,
+    hydraulic: {
+      type: 'drip',
+      lines: [{ id: 'l1', spacingCm: 100, flowLh: 10 }],
+      efficiency: 0.9,
+      localFactor: 1,
+      rainFactor: 0.8,
+    },
+  }];
+  state.crops.push({
+    id: 'prueba-et0', name: 'Cultivo ET0',
+    water: { initial: 6, development: 6, mid: 6, late: 6 },
+    kc: { initial: 0.8, development: 0.9, mid: 1, late: 0.9 },
+  });
+  state.plantings = [{
+    id: 'pl1', bedId: 'b1', cropId: 'prueba-et0', season: 2030,
+    sowDate: '2030-01-01', startType: 'direct', daysNursery: 0,
+    daysToHarvest: 60, harvestDays: 30, lengthM: 10, rows: 1, lineNumbers: [1],
+    ...dates,
+  }];
+  const estimate = bedWaterEstimate(state, 'b1', '2030-02-20');
+  const crop = estimate.crops[0];
+
+  assert.equal(estimate.weather.et0, 5);
+  assert.equal(estimate.weather.precipitationMm, 2);
+  assert.equal(estimate.weather.effectiveRainMm, 1.6);
+  assert.equal(estimate.weather.rainFactor, 0.8);
+  assert.equal(estimate.rainFactor, 0.8);
+  assert.equal(estimate.usesEt0, true);
+  assert.equal(estimate.usesManual, false);
+  assert.equal(crop.source, 'et0');
+  assert.equal(crop.kc, 1);
+  assert.equal(crop.needMmDay, 3.4);
+  assert.equal(crop.litersDay, 34);
+  assert.equal(estimate.totalLitersDay, 34);
+  assert.ok(Math.abs(estimate.maxMinutesDay - 22.6667) < 0.01);
+});
+
+test('el ajuste local se aplica antes de la lluvia y la lluvia puede cubrir la demanda', () => {
+  const state = blankState();
+  const dates = computeDates({
+    sowDate: '2030-01-01', daysNursery: 0, daysToHarvest: 60, harvestDays: 30,
+  });
+  state.climate = {
+    ...state.climate,
+    forecast: [{ date: '2030-02-20', precipitation: 2, et0: 5 }],
+  };
+  state.beds = [{
+    id: 'b1', parcelId: 'p1', name: 'Bancal 1', lengthM: 10, widthM: 1,
+    mapLines: 1, mapMixed: false,
+    hydraulic: {
+      type: 'drip', lines: [{ id: 'l1', spacingCm: 100, flowLh: 10 }],
+      efficiency: 0.9, localFactor: 1.2, rainFactor: 0.8,
+    },
+  }];
+  state.crops.push({
+    id: 'prueba-et0', name: 'Cultivo ET0',
+    water: { initial: 6, development: 6, mid: 6, late: 6 },
+    kc: { initial: 0.8, development: 0.9, mid: 1, late: 0.9 },
+  });
+  state.plantings = [{
+    id: 'pl1', bedId: 'b1', cropId: 'prueba-et0', season: 2030,
+    sowDate: '2030-01-01', startType: 'direct', daysNursery: 0,
+    daysToHarvest: 60, harvestDays: 30, lengthM: 10, rows: 1, lineNumbers: [1],
+    ...dates,
+  }];
+  const adjusted = bedWaterEstimate(state, 'b1', '2030-02-20').crops[0];
+  assert.equal(adjusted.needMmDay, 4.4);
+  assert.equal(adjusted.needMmDay, Math.max(0, 5 * 1 * 1.2 - 2 * 0.8));
+
+  state.climate.forecast = [{ date: '2030-02-20', precipitation: 20, et0: 5 }];
+  state.beds[0].hydraulic.rainFactor = 0.5;
+  const covered = bedWaterEstimate(state, 'b1', '2030-02-20');
+  assert.equal(covered.crops[0].needMmDay, 0);
+  assert.equal(covered.crops[0].litersDay, 0);
+  assert.equal(covered.totalLitersDay, 0);
+});
+
+test('sin ET0 o sin Kc se usa el perfil manual como respaldo', () => {
+  const state = blankState();
+  const dates = computeDates({
+    sowDate: '2030-01-01', daysNursery: 0, daysToHarvest: 60, harvestDays: 30,
+  });
+  state.climate = {
+    ...state.climate,
+    forecast: [{ date: '2030-02-20', precipitation: 2, et0: null }],
+  };
+  state.beds = [{
+    id: 'b1', parcelId: 'p1', name: 'Bancal 1', lengthM: 10, widthM: 1,
+    mapLines: 1, mapMixed: false,
+    hydraulic: {
+      type: 'drip', lines: [{ id: 'l1', spacingCm: 100, flowLh: 10 }],
+      efficiency: 0.9, localFactor: 1, rainFactor: 0.8,
+    },
+  }];
+  state.crops.push({
+    id: 'prueba-et0', name: 'Cultivo ET0',
+    water: { initial: 6, development: 6, mid: 6, late: 6 },
+    kc: { initial: 0.8, development: 0.9, mid: 1, late: 0.9 },
+  });
+  state.plantings = [{
+    id: 'pl1', bedId: 'b1', cropId: 'prueba-et0', season: 2030,
+    sowDate: '2030-01-01', startType: 'direct', daysNursery: 0,
+    daysToHarvest: 60, harvestDays: 30, lengthM: 10, rows: 1, lineNumbers: [1],
+    ...dates,
+  }];
+  const withoutEt0 = bedWaterEstimate(state, 'b1', '2030-02-20');
+  assert.equal(withoutEt0.weather.et0, null);
+  assert.equal(withoutEt0.usesEt0, false);
+  assert.equal(withoutEt0.usesManual, true);
+  assert.equal(withoutEt0.crops[0].source, 'manual');
+  assert.equal(withoutEt0.crops[0].needMmDay, 6);
+
+  state.climate.forecast = [{ date: '2030-02-20', precipitation: 2, et0: 5 }];
+  state.crops.find((crop) => crop.id === 'prueba-et0').kc = null;
+  const withoutKc = bedWaterEstimate(state, 'b1', '2030-02-20');
+  assert.equal(withoutKc.weather.et0, 5);
+  assert.equal(withoutKc.usesEt0, false);
+  assert.equal(withoutKc.usesManual, true);
+  assert.equal(withoutKc.crops[0].source, 'manual');
+  assert.equal(withoutKc.crops[0].needMmDay, 6);
+});
+
+test('normalizar Kc y el aprovechamiento de lluvia', () => {
+  assert.deepEqual(
+    normalizeKcProfile({ initial: '0,85', development: null, mid: '1.05', late: '' }),
+    { initial: 0.85, development: null, mid: 1.05, late: null },
+  );
+  assert.equal(normalizeKcProfile({ initial: '4' }), null);
+  assert.equal(normalizeKcProfile(null), null);
+  assert.equal(normalizeEffectiveRainFactor(0.8), 0.8);
+  assert.equal(normalizeEffectiveRainFactor(''), 0.8);
+  assert.equal(normalizeEffectiveRainFactor(2), 1);
+  assert.equal(normalizeEffectiveRainFactor(-1), 0);
+});
+
+test('normalizar estado completa Kc y aprovechamiento de lluvia sin tocar los perfiles manuales', () => {
+  const base = blankState();
+  const normalized = normalizeState({
+    settings: { ...base.settings },
+    parcels: base.parcels,
+    beds: [{
+      id: 'b1', parcelId: 'p1', name: 'Bancal 1', lengthM: 8, widthM: 1.2,
+      hydraulic: {
+        type: 'drip', lines: [{ id: 'l1', spacingCm: 33, flowLh: 2 }],
+        efficiency: 0.9, localFactor: 1,
+      },
+    }],
+    crops: [
+      { id: 'tomate', name: 'Tomate', water: { initial: 4, development: 4, mid: 4, late: 4 } },
+      { id: 'cultivo-propio', name: 'Cultivo propio', water: { initial: 2, development: 2, mid: 2, late: 2 } },
+    ],
+  });
+  const tomato = normalized.crops.find((crop) => crop.id === 'tomate');
+  const custom = normalized.crops.find((crop) => crop.id === 'cultivo-propio');
+  assert.equal(tomato.water.mid, 4);
+  assert.equal(tomato.kc.mid, 1.04);
+  assert.equal(custom.kc, null);
+  assert.equal(normalized.beds[0].hydraulic.rainFactor, 0.8);
 });
 
 test('normalizar estado conserva el diseño hidráulico válido y descarta líneas corruptas', () => {

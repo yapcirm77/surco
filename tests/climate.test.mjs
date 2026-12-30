@@ -4,7 +4,9 @@ import assert from 'node:assert/strict';
 const {
   cropClimateWindows,
   cropFrostSensitivity,
+  fetchForecast,
   forecastAlerts,
+  forecastWaterForDate,
   frostDatesFromDaily,
   normalizeClimate,
   plantingClimateAdvice,
@@ -95,4 +97,58 @@ test('las ventanas de cultivo respetan la sensibilidad a heladas', () => {
     season: 2027,
   }, tomato, climate);
   assert.equal(inWindowTomato.warnings.length, 0);
+});
+
+test('la ET0 se normaliza en la previsión y se consulta solo para su fecha', () => {
+  const climate = normalizeClimate({
+    provider: 'open-meteo',
+    forecast: [
+      { date: '2027-03-10', tMin: 10, tMax: 25, precipitation: 3.4, et0: 4.8, wind: 12 },
+      { date: '2027-03-11', tMin: 10, tMax: 25, precipitation: 0 },
+    ],
+  });
+  assert.equal(climate.forecast[0].et0, 4.8);
+  assert.equal(climate.forecast[1].et0, null);
+  const today = forecastWaterForDate(climate, '2027-03-10');
+  assert.equal(today.et0, 4.8);
+  assert.equal(today.precipitationMm, 3.4);
+  assert.equal(today.provider, 'open-meteo');
+  const missing = forecastWaterForDate(climate, '2027-03-20');
+  assert.equal(missing.et0, null);
+  assert.equal(missing.precipitationMm, null);
+  const negative = forecastWaterForDate(
+    normalizeClimate({ forecast: [{ date: '2027-03-12', et0: -1, precipitation: -3 }] }),
+    '2027-03-12',
+  );
+  assert.equal(negative.et0, null);
+  assert.equal(negative.precipitationMm, null);
+});
+
+test('la previsión diaria pide la ET0 a Open-Meteo', async () => {
+  const originalFetch = globalThis.fetch;
+  let requested = '';
+  globalThis.fetch = async (url) => {
+    requested = String(url);
+    return {
+      ok: true,
+      json: async () => ({
+        daily: {
+          time: ['2027-03-10'],
+          temperature_2m_min: [10],
+          temperature_2m_max: [25],
+          precipitation_sum: [3],
+          wind_speed_10m_max: [12],
+          et0_fao_evapotranspiration: [4.8],
+        },
+      }),
+    };
+  };
+  try {
+    const forecast = await fetchForecast(39.9, -16.6);
+    assert.match(requested, /et0_fao_evapotranspiration/);
+    assert.equal(forecast[0].et0, 4.8);
+    assert.equal(forecast[0].precipitation, 3);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
 });
