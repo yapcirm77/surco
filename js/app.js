@@ -156,6 +156,63 @@ function isAppleTouchDevice() {
   return navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
 }
 
+const KEYBOARD_MIN_INSET = 80;
+
+function isEditableField(element) {
+  if (!element) return false;
+  if (element.isContentEditable) return true;
+  if (element.tagName === 'TEXTAREA') return true;
+  if (element.tagName !== 'INPUT') return false;
+  return !['checkbox', 'radio', 'button', 'submit', 'reset', 'file', 'color', 'range']
+    .includes(String(element.type || 'text').toLowerCase());
+}
+
+function keepModalFieldVisible(field) {
+  const modal = field?.closest?.('#modal-root .modal');
+  if (!field || !modal) return;
+  const modalRect = modal.getBoundingClientRect();
+  const fieldRect = field.getBoundingClientRect();
+  const header = modal.querySelector('.modal-head');
+  const footer = modal.querySelector('.modal-foot');
+  const topLimit = modalRect.top + (header?.getBoundingClientRect().height || 0) + 12;
+  const bottomLimit = modalRect.bottom - (footer?.getBoundingClientRect().height || 0) - 12;
+  if (fieldRect.bottom > bottomLimit) modal.scrollTop += fieldRect.bottom - bottomLimit;
+  else if (fieldRect.top < topLimit) modal.scrollTop -= topLimit - fieldRect.top;
+}
+
+function syncKeyboardInset() {
+  const viewport = window.visualViewport;
+  const active = document.activeElement;
+  const inModal = Boolean(active?.closest?.('#modal-root .modal'));
+  const editing = inModal && isEditableField(active);
+  const rawInset = isAppleTouchDevice() && editing && viewport
+    ? Math.max(0, window.innerHeight - viewport.height)
+    : 0;
+  const inset = rawInset >= KEYBOARD_MIN_INSET ? rawInset : 0;
+  document.documentElement.style.setProperty('--keyboard-inset', `${inset}px`);
+  document.body.classList.toggle('keyboard-open', inset > 0);
+  if (editing && isAppleTouchDevice()) {
+    requestAnimationFrame(() => keepModalFieldVisible(active));
+    window.setTimeout(() => keepModalFieldVisible(active), 280);
+  }
+}
+
+window.visualViewport?.addEventListener('resize', syncKeyboardInset);
+window.visualViewport?.addEventListener('scroll', syncKeyboardInset);
+window.addEventListener('resize', syncKeyboardInset);
+window.addEventListener('orientationchange', () => window.setTimeout(syncKeyboardInset, 250));
+document.addEventListener('focusin', (event) => {
+  if (!event.target?.closest?.('#modal-root .modal')) return;
+  syncKeyboardInset();
+  window.setTimeout(syncKeyboardInset, 80);
+  window.setTimeout(syncKeyboardInset, 320);
+});
+document.addEventListener('focusout', (event) => {
+  if (!event.target?.closest?.('#modal-root .modal')) return;
+  window.setTimeout(syncKeyboardInset, 0);
+  window.setTimeout(syncKeyboardInset, 320);
+});
+
 const ROUTES = [
   { id: 'resumen', icon: 'home', render: renderDashboard, bottom: true },
   { id: 'plan', icon: 'sprout', render: renderPlan, bottom: true },
@@ -1615,6 +1672,7 @@ function openModal(html) {
   } catch {
     modal.focus();
   }
+  requestAnimationFrame(syncKeyboardInset);
 }
 
 function closeModal() {
@@ -1624,6 +1682,7 @@ function closeModal() {
   modalRoot.innerHTML = '';
   document.body.classList.remove('modal-open');
   app.removeAttribute('inert');
+  syncKeyboardInset();
   pendingConfirm = null;
   const target = lastFocusedElement;
   lastFocusedElement = null;
