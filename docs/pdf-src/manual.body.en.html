@@ -8,7 +8,7 @@
 <body class="doc">
 
   <section class="toc-section">
-    <p class="kicker">User Manual · v1.12.1</p>
+    <p class="kicker">User Manual · v1.13.0</p>
     <h1 class="toc-heading no-toc">Contents</h1>
   <p class="toc-intro">This guide explains step by step how to use Surco: welcome and start wizard, sowing, map, irrigation and drip hydraulic design, real nursery, seed stock, itineraries, harvests, Huerto Mercadillo sales, costs, profitability, season report, rest and green manures, associations, sunlight, notebook with photos in IndexedDB, keyboard shortcuts, repeatable tasks, automatic copies and optional synchronization. Captures use the example orchard (2027 season).</p>
     <p class="hint">Screenshots show the Spanish interface; the English interface uses the same layout and terminology.</p>
@@ -23,8 +23,9 @@
     </div>
     <div class="callout">
       <div class="callout-title">What's new in this update</div>
-      <p>Surco <strong>1.12.1</strong> fixes visibility of the active field when the keyboard opens on iPad. It retains the daily irrigation need estimates from 1.12.0 and also brings together the new features in the 1.11 line:</p>
+      <p>Surco <strong>1.13.0</strong> calculates the daily irrigation need from forecast ET0 and rain, each crop's Kc and the rain-use factor. It retains the iPad keyboard fix from 1.12.1 and the 1.12.0 estimate, and also brings together the new features in the 1.11 line:</p>
       <ul>
+        <li><strong>Daily need with ET0 and rain (1.13.0):</strong> Irrigation → Hydraulic design uses today's forecast ET0 and rain to estimate daily water. Need is ET0 × Kc × local adjustment − effective rain, with Kc editable by stage in the crop form and rain use in the drip design. If ET0 or Kc is missing, the manual profile in mm/day is used. The panel shows ET0, forecast and effective rain, and warns about the manual fallback.</li>
         <li><strong>iPad keyboard (1.12.1):</strong> when the keyboard opens, forms are repositioned above it and the active field scrolls into view, including water profiles and efficiency and local adjustment settings. On iPhone, the bottom sheet stays above the keyboard.</li>
         <li><strong>Daily irrigation need (1.12.0):</strong> Irrigation → Hydraulic design estimates each crop's daily water and the bed's irrigation time. It uses occupied area, crop stage, flow, efficiency and a local adjustment; in mixed beds it breaks consumption down by crop and warns that joint time covers the most demanding crop. Needs are indicative and are edited in the crop form.</li>
         <li><strong>Irrigation · drip hydraulic design (1.11.0):</strong> the Irrigation section includes the <strong>Hydraulic design</strong> tab. For each bed you can define 1 to 100 drip lines, their spacing and optional flow, and see total and line-by-line emitter counts and litres per hour. The Map adds an <strong>Irrigation</strong> mode and paginated printing; the design is independent of recorded irrigations and does not calculate pressure or friction losses.</li>
@@ -320,7 +321,7 @@
       <tr><td><strong>Seed reserve</strong></td><td>Extra percentage added to the calculated amount to compensate for germination or management errors.</td></tr>
       <tr><td><strong>Cells per tray</strong></td><td>Number of cells in the seedling tray used. It is used to calculate how many trays to prepare.</td></tr>
       <tr><td><strong>Loss in nursery</strong></td><td>Estimated percentage of seedlings that do not make it to transplant. It is used to calculate how many plants to start.</td></tr>
-      <tr><td><strong>Irrigation needs</strong></td><td>Four indicative values in mm/day for establishment, development, mid-season and late season and harvest. They are used to estimate daily water and irrigation time for each bed.</td></tr>
+      <tr><td><strong>Irrigation needs</strong></td><td>An indicative Kc by stage for use with forecast ET0 and a manual profile in mm/day when ET0 or Kc is missing. Both are editable and used to estimate daily water and irrigation time for each bed.</td></tr>
       <tr><td><strong>Family</strong></td><td>botanical family. It is the basis of rotation notices.</td></tr>
     </tbody>
   </table>
@@ -346,7 +347,7 @@
   <p>The parameters of <strong>Seeds and nursery</strong> They are edited in the same crop form. Their values ​​are indicative: they can vary greatly between varieties and growing conditions, so adjust them to your experience.</p>
   <p>In the same form you can indicate a <strong>indicative sales price</strong> (€/kg). It is used to estimate income when a crop in kg or g does not have its own price; the actual price of each harvest is noted in Harvests.</p>
   <p>You can also indicate the <strong>need for sun</strong> of the crop. Surco compares it with the sun exposure of the bed when planning a sowing and warns if it does not fit.</p>
-  <p>Under <strong>Irrigation needs</strong> you can enter four indicative values in mm/day: establishment, development, mid-season and late season and harvest. Surco uses them to estimate daily water and irrigation time for each bed. They are editable and may be left empty; the starting values are only a reference point.</p>
+  <p>Under <strong>Irrigation needs</strong> there are two groups of four indicative values: <strong>Kc by stage</strong> (establishment, development, mid-season and late season and harvest) and a <strong>manual profile in mm/day</strong>. With forecast ET0 and a Kc, daily need is ET0 × Kc × local adjustment − effective rain; without ET0 or Kc, the manual profile is used. All are editable and may be left empty; the starting values are only a reference point.</p>
   <figure>
     <img src="captures/desktop-crop-seeds.png" alt="Cultivation form with seed and nursery data">
     <figcaption><strong>Seed data.</strong> Seeds per gram, seeds per hole, reserve, cells per tray and nursery loss feed the purchase and nursery lists.</figcaption>
@@ -874,14 +875,18 @@
     <figcaption><strong>Irrigation · Hydraulic design.</strong> Four lines in an 8 m bed: three at 33 cm and one at 50 cm, with 2 L/h per emitter. The summary calculates 88 emitters and 176 L/h.</figcaption>
   </figure>
   <h2>Estimated daily irrigation need</h2>
-  <p>In <strong>Irrigation → Hydraulic design</strong>, each bed shows an estimate of the water its active crops need today. The block shows the area occupied by each crop, its need in mm/day and its litres per day, as well as total daily water and irrigation time.</p>
-  <p>The estimate uses the crop's current stage and its need profile. The four stages (establishment, development, mid-season and late season and harvest) are edited in the crop form, in <strong>Catalog</strong>. Tap the crop name in the table to open its form. <strong>Flow</strong> comes from the drip design; <strong>efficiency</strong> and <strong>local adjustment</strong> are edited with the drip design pencil. Local adjustment corrects for climate, soil or mulch: 100 % uses the reference need.</p>
-  <p><strong>Calculation.</strong> Daily water = need (mm/day) × area (m²). Irrigation time = daily water × 60 / (flow L/h × efficiency).</p>
+  <p>In <strong>Irrigation → Hydraulic design</strong>, each bed shows an estimate of the water its active crops need today. The block shows the area occupied by each crop, its Kc when used, the need in mm/day, litres per day, total daily water and irrigation time. It also shows today's forecast ET0 and rain and how much rain is deducted.</p>
+  <p>The estimate uses the crop's current stage. In <strong>Catalog</strong>, the crop form stores a <strong>Kc</strong> by stage and a <strong>manual profile</strong> in mm/day. If ET0 is forecast for today and the crop has a Kc, ET0 × Kc × local adjustment − effective rain is used; if ET0 or Kc is missing, the manual profile is used. <strong>Flow</strong> comes from the drip design; <strong>efficiency</strong>, <strong>local adjustment</strong> and <strong>rain use</strong> are edited with the drip design pencil. Rain use is the share of forecast rain that is deducted; 80 % by default.</p>
+  <p><strong>Calculation.</strong> Need = ET0 × Kc × local adjustment − effective rain (minimum 0). Daily water = need (mm/day) × area (m²). Irrigation time = daily water × 60 / (flow L/h × efficiency).</p>
   <p>In a mixed bed, each crop's area is shared among the crops using its rows. The per-crop breakdown is informative. If all crops share one circuit, joint time is calculated to cover the most demanding crop; the average reference time is only a guide. If there are rows without a crop, joint time also waters that area when all lines are open. Giving different times to crops with different needs would require independent lines or zones, which the current hydraulic design does not model.</p>
-  <p>The estimate is indicative: it does not calculate actual pressure, emission uniformity, rainfall or losses. Need values are an editable starting point, not a closed agronomic recommendation. If a line lacks flow, Surco shows the required water but does not calculate time; if a crop lacks a profile, it flags this and the total is incomplete. The block does not create irrigation records.</p>
+  <p>The estimate is indicative and depends on today's forecast: it does not use observed rain, soil water storage or an irrigation schedule, and it does not calculate actual pressure, emission uniformity or losses. Kc and the manual profile are an editable starting point, not a closed agronomic recommendation. If there is no ET0 for today, Surco indicates that it uses the manual profile; if a line lacks flow, it shows the required water but does not calculate time; if both profile and Kc are missing, it flags this and the total is incomplete. The block does not create irrigation records.</p>
   <figure>
     <img src="captures/desktop-water-needs.png" alt="Estimated daily water need for lettuce and cabbage in a mixed bed with three drip lines">
     <figcaption><strong>Irrigation · Daily need.</strong> 12 m² mixed bed with lettuce and cabbage on rows 2-3. The breakdown shows 18 and 18.8 L/day; joint time covers cabbage (35 min) and the average reference time is 23 min.</figcaption>
+  </figure>
+  <figure>
+    <img src="captures/desktop-water-et0.png" alt="Estimated daily water need with ET0, Kc and rain in a bed">
+    <figcaption><strong>Irrigation · ET0 and rain.</strong> Example with ET0 5 mm/day, Kc 1 and forecast rain 2 mm at 80 % use: 3.4 mm/day, 34 L/day and 23 min of daily irrigation.</figcaption>
   </figure>
   <h2>Irrigation map</h2>
   <p>In <strong>Map</strong>, the <strong>Irrigation</strong> mode shows the drip design of every bed. Plots with a design come first. Each bed with drip is drawn with its lines and dots, spacing labels, legend and emitter/flow summary; beds without one say <strong>No drip design</strong>. This view is read-only: setup is edited in Irrigation. <strong>Print map</strong> generates an irrigation sheet with configured and unconfigured beds; drawings and text flow across multiple pages when needed.</p>
@@ -889,7 +894,7 @@
     <img src="captures/desktop-hydraulic-map.png" alt="Surco Irrigation map mode with one bed's drip schematic">
     <figcaption><strong>Map · Irrigation.</strong> The drip schematic reuses the bed design. Dots represent emitters; each spacing has its colour and label.</figcaption>
   </figure>
-  <p><strong>Calculation limits.</strong> Surco does not calculate pressure, friction loss, pipe diameters, filters, valves or sectors. The estimate assumes the line spans the entered bed length without gaps and uses nominal emitter flow. For a full hydraulic calculation follow manufacturer data and the actual installation. The design is stored inside the bed, travels in backups and sync and is deleted with the bed.</p>
+  <p><strong>Calculation limits.</strong> Surco does not calculate pressure, friction loss, pipe diameters, filters, valves or sectors. The daily need uses forecast ET0 and rain; the estimate assumes the line spans the entered bed length without gaps and uses nominal emitter flow. For a complete hydraulic calculation, follow the manufacturer's data and the actual installation. The design is stored inside the bed, travels in copies and synchronization and is deleted with the bed.</p>
   <h2>Irrigation records</h2>
   <p>The <strong>Records</strong> tab notes each irrigation with its date, plot, optional bed, method, duration in minutes, water in litres and notes. An irrigation can cover the whole plot or a specific bed. Enter at least duration or litres; the amount may be estimated.</p>
   <p>The summary adds up the number of irrigations, total water, total time and average litres per irrigation. The table is sorted newest first and allows searching by notes or bed and filtering by plot and method: drip, sprinkler, hose, flood or other. Each record can be edited or deleted with confirmation and is included in backups, exports and synchronisation. Hydraulic design and records are independent: saving or deleting one does not change the other.</p>
@@ -950,7 +955,7 @@
   <p class="lead">The Climate section adapts Surco to the frost, forecast and season in your area. Surco does not change your sowing on its own: it shows you indicative windows and notifies you when a date is left out.</p>
 
   <h2>What data do you use</h2>
-  <p>You can set the weather in two ways: with <strong>Open-Meteo</strong>, which calculates frost with historical data and downloads a seven-day forecast, or by hand, typing in frost dates and season. The profile is saved in the garden and goes into JSON copies and sync.</p>
+  <p>You can set the weather in two ways: with <strong>Open-Meteo</strong>, which calculates frost with historical data and downloads a seven-day forecast with temperatures, rain and ET0, or by hand, typing in frost dates and season. The profile is saved in the garden and travels in JSON copies and synchronization.</p>
 
   <h2>Search a municipality with Open-Meteo</h2>
   <ol>
