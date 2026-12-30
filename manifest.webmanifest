@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Surco — Planificador de cultivos",
   "short_name": "Surco",
-  "description": "Planifica cultivos, rotaciones, tareas, cosechas, costes, ventas y clima local. Funciona sin conexión.",
+  "description": "Planifica cultivos, rotaciones, tareas, cosechas, costes, riego, diseño de goteo, ventas y clima local. Funciona sin conexión.",
   "lang": "es",
   "dir": "ltr",
   "start_url": "./",

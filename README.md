@@ -2,11 +2,12 @@
 
 **English:** [README.en.md](README.en.md)
 
-**Surco** es una aplicación web instalable (PWA), en español e inglés, para planificar un huerto o una pequeña finca de hortalizas. Reúne parcelas y bancales, estructuras, mapa de campo, catálogo y variedades, siembras y sucesiones, tareas y carga laboral, semilleros y semillas, cosechas, ventas de Huerto Mercadillo, costes y rentabilidad, informe y analítica de temporada, clima, cuaderno, insumos, riego, sanidad vegetal y compras. Funciona sin conexión, guarda los datos en el dispositivo y puede sincronizarlos de forma cifrada con **Nube Surco** o WebDAV opcional.
+**Surco** es una aplicación web instalable (PWA), en español e inglés, para planificar un huerto o una pequeña finca de hortalizas. Reúne parcelas y bancales, estructuras, mapa de campo, catálogo y variedades, siembras y sucesiones, tareas y carga laboral, semilleros y semillas, cosechas, ventas de Huerto Mercadillo, costes y rentabilidad, informe y analítica de temporada, clima, cuaderno, insumos, riego y diseño hidráulico de goteo, sanidad vegetal y compras. Funciona sin conexión, guarda los datos en el dispositivo y puede sincronizarlos de forma cifrada con **Nube Surco** o WebDAV opcional.
 
-**Estado:** proyecto en evolución continua. Versión publicada: **Surco 1.10.0**.
+**Estado:** proyecto en evolución continua. Versión publicada: **Surco 1.11.0**.
 
 **Última actualización (diciembre de 2026):**
+- **Riego · Diseño hidráulico de goteo:** la sección Riego separa **Registros** y **Diseño hidráulico**. Por cada bancal se definen una o varias líneas de goteros, con separación entre goteros (0,1–2000 cm) y caudal por gotero opcional (hasta 1000 L/h). Surco deriva los goteros por línea (longitud en cm ÷ separación, redondeado hacia abajo), el caudal por línea, el total de goteros y el caudal estimado, y dibuja un esquema proporcional del bancal con colores por separación. Ejemplo: en un bancal de 8 m, tres líneas cada 33 cm y una cada 50 cm, a 2 L/h por gotero, dan 88 goteros y 176 L/h. El diseño se guarda en el propio bancal, no crea registros de riego y se conserva en copias, exportación y sincronización. El **Mapa** incorpora el modo **Riego**, con las parcelas diseñadas primero, leyenda, totales y botón de imprimir; la impresión reparte los bancales en varias páginas sin cortar el esquema. Los diseños anteriores siguen siendo válidos y los datos guardados no necesitan migración manual.
 - **Nube Surco:** sincronización cifrada entre dispositivos con código y frase de cifrado, sin configurar servidores; fusión por entidad, revisión optimista y respaldo SJCL cuando WebCrypto no está disponible.
 - **Ventas de Huerto Mercadillo:** conexión local en el mismo navegador, entrega por portapapeles en iPad cuando las apps están aisladas, deduplicación de ventas por `sourceId` y sincronización de su estado entre dispositivos.
 - **Mapa:** vistas Plano, Tarjetas, Real y Bancales alineadas con Capas y filtros, zoom y capas agronómicas; Mapa está en la barra inferior fija de tablets. El tablero de Tarjetas y Plano se amplió a tres columnas de parcelas, con más separación vertical para evitar solapamientos y migración automática de la distribución antigua. La vista Bancales usa también tres columnas, respeta el orden de lectura de Tarjetas y permite reordenar parcelas arrastrando su asa o con las flechas del teclado y mover un bancal a otra parcela arrastrando el asa de su cabecera.
@@ -77,7 +78,7 @@ Está inspirada en la filosofía de **QROP** y **Brinjel**, herramientas libres 
 - **Nube Surco**: sincronización integrada con código y frase de cifrado, sin WebDAV; el Worker de Cloudflare guarda solo un bloque AES-GCM y la revisión, y Surco fusiona por entidad con sincronización manual o automática.
 - **Acceso y colaboración local**: modo consulta para bloquear cambios accidentales en equipos compartidos, con aviso visible, lectura, exportación e impresión disponibles; se guarda solo en el dispositivo.
 - **Insumos y existencias**: fertilizantes, fitosanitarios, sustratos y otros materiales con stock, stock mínimo, coste, proveedor, caducidad, avisos y filtros.
-- **Riego**: historial de riegos por fecha, parcela, bancal y método, con duración, litros, medias, búsqueda, filtros y avisos de consumo.
+- **Riego**: historial de riegos por fecha, parcela, bancal y método, con duración, litros, medias, búsqueda, filtros y avisos de consumo. La pestaña **Diseño hidráulico** permite configurar por bancal las líneas de goteros (separación y caudal), previsualizar goteros y caudal estimados, consultar el detalle por línea y ver el diseño en el modo **Riego** del Mapa y en su impresión. El diseño es independiente del historial: no se crean riegos automáticamente. Es una herramienta de esquema y estimación de goteros, no un cálculo hidráulico de presiones ni pérdidas de carga.
 - **Plagas y enfermedades**: observaciones de plagas, enfermedades, malas hierbas y fauna beneficiosa con gravedad, estado, seguimiento y filtros.
 - **Planificación de compras**: lista de semillas, plantones, insumos y materiales con cantidad, proveedor, precio, prioridad, estado, presupuesto y sugerencias automáticas por stock bajo.
 - **Calendario mensual** con semilleros, siembras, trasplantes, plantaciones, cosechas y tareas; filtros por parcela y tipo; detalle al pulsar un día.
@@ -179,7 +180,7 @@ Está inspirada en la filosofía de **QROP** y **Brinjel**, herramientas libres 
 - [**Inventario y plan de traducción al inglés**](docs/i18n/PLAN-TRADUCCION-EN.md): recuento de los textos de la interfaz, el catálogo y la documentación, y fases propuestas para añadir inglés.
 - [**Comparación con el Excel de rotaciones**](docs/COMPARACION-ROTACION-EXCEL.md): contraste de las fichas, marcos, familias, semilleros, abonos verdes y asociaciones del libro del Rincón con el catálogo de Surco.
 
-Los PDF incluyen portada, índice con números de página, marcadores y numeración, y están actualizados a la versión 1.10.0. Las fuentes HTML/CSS usadas para generarlos están en `docs/pdf-src/`.
+Los PDF incluyen portada, índice con números de página, marcadores y numeración, y están actualizados a la versión 1.11.0. Las fuentes HTML/CSS usadas para generarlos están en `docs/pdf-src/`.
 
 ## Arrancar la aplicación
 
