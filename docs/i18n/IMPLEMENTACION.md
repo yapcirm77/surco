@@ -1,7 +1,7 @@
 # Estado de la traducción al inglés
 
 **Fecha:** 30/12/2026
-**Versión:** 1.12.1
+**Versión:** 1.13.0
 **Estado:** traducción completada de interfaz, catálogo y documentación.
 
 ## Hecho
@@ -25,7 +25,7 @@
 - **Cosechas**: históricos, calidad, unidades, rendimiento, ingresos, tiempo y gráficos.
 - **Ventas**: conexión local con Huerto Mercadillo, importación, productos, historial y resumen.
 - **Cuaderno**: notas, fotos, filtros, vínculos con siembras y avisos.
-- **Riego**: pestañas Registros y Diseño hidráulico, editor de líneas de goteros, vista previa, resumen, detalle por línea, leyendas y textos del modo Riego del Mapa y de su impresión.
+- **Riego**: pestañas Registros y Diseño hidráulico, editor de líneas de goteros, vista previa, resumen, detalle por línea, leyendas y textos del modo Riego del Mapa y de su impresión. La estimación diaria usa ET0, Kc y lluvia prevista cuando hay clima, con el perfil manual como respaldo; el aprovechamiento de lluvia se edita en el diseño de goteo.
 - **Informe de temporada**: resumen, rentabilidad, gráficos, plan, cosechas, ventas, costes y notas.
 - **Ajustes**: finca, instalación, copias de seguridad, WebDAV, almacenamiento, zona de peligro y créditos.
 - **Avisos y validaciones**: errores de `actions.js` y `app.js`, toasts de acciones, importaciones, copias, clima y Huerto Mercadillo.
@@ -38,7 +38,7 @@
 - **Catálogo**: nombres de 59 cultivos, familias, variedades y notas de cultivo traducidos para la interfaz.
 - **Documentación**: `README.en.md`, manual de usuario en inglés y documentación técnica en inglés, con fuentes HTML y PDFs.
 - Fechas relativas, nombres de meses y días, números e importes usan el locales del idioma activo.
-- El service worker precachea los catálogos (incluido el nuevo módulo `js/views/hydraulics.js`) y usa la caché `surco-v1.12.1-ipad-1`. La hoja de estilos se enlaza como `css/styles.css?v=1.12.1-ipad-1` y se precachea con esa misma URL versionada para que un iPad con el service worker anterior no siga sirviendo el CSS viejo.
+- El service worker precachea los catálogos (incluido el nuevo módulo `js/views/hydraulics.js`) y usa la caché `surco-v1.13.0-et0-1`. La hoja de estilos se enlaza como `css/styles.css?v=1.13.0-et0-1` y se precachea con esa misma URL versionada para que un iPad con el service worker anterior no siga sirviendo el CSS viejo.
 - La revisión 1.11.1 corrige la comparación con QROP en la documentación técnica, actualiza portadas y referencias de versión y mantiene sin cambios la interfaz y las traducciones de 1.11.0.
 - La revisión 1.11.2 corrige el mapa Plano (reflujo de fichas sin solapes, ajuste al ancho y ficha de bancal con todas las siembras de la temporada) y añade los textos `map.inspector.plantingInactive`, `map.inspector.seasonPlantings` y `map.inspector.seasonPlantingsHint`, además de cambiar `map.zoom.fit` a «Ajustar ancho»/«Fit width».
 - La revisión 1.11.3 corrige la ocupación de la cama mixta por líneas y añade `map.inspector.linesLabel` y `map.inspector.mixedLineNote`; actualiza las ayudas de Líneas de la cama y Cama mixta.
@@ -48,11 +48,12 @@
 - La revisión 1.11.7 también es documental: reordena el manual para que Riego sea el capítulo 14, actualiza los capítulos siguientes, los recuentos y los PDF, y corrige la numeración de páginas del índice en inglés. No cambia la interfaz, las traducciones ni el comportamiento de la aplicación.
 - La versión 1.12.0 incorpora la estimación de necesidad diaria de riego: perfiles hídricos editables por cultivo y fase, ajuste local, eficiencia, reparto de superficie en camas mixtas y textos en español e inglés para el panel y los formularios.
 - La versión 1.12.1 corrige el teclado en iPad: limita el modal al área visible de `visualViewport`, desplaza el campo enfocado por encima del pie y mantiene la hoja inferior en iPhone. No cambia los textos ni el cálculo.
+- La versión 1.13.0 incorpora la estimación con ET0 y lluvia: añade `forecastWaterForDate()` en `js/climate.js`, los perfiles Kc y manual en la ficha del cultivo, el aprovechamiento de lluvia en el diseño de goteo, textos nuevos en español e inglés y la regresión `test-irrigation-et0.mjs`. Los campos nuevos son opcionales y el perfil manual actúa como respaldo.
 - Pruebas de catálogos, marcadores, plurales y llamadas `t()`/`tn()`/`tc()`.
 
 ## Verificación
 
-- Suite de Surco: **144 pruebas, 144 correctas**.
+- Suite de Surco: **151 pruebas, 151 correctas**.
 - Prueba en navegador: cambio de idioma, persistencia tras recargar, Resumen, Plan y Tareas en inglés, sin errores de consola.
 
 ## Pendiente
