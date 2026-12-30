@@ -21,6 +21,11 @@ function formatRain(value) {
   return `${Number(value).toFixed(1)} mm`;
 }
 
+function formatEt0(value) {
+  if (value == null) return '—';
+  return Number(value).toFixed(1);
+}
+
 function formatWind(value) {
   if (value == null) return '—';
   return `${Math.round(Number(value))} km/h`;
@@ -182,6 +187,7 @@ function forecastCard(climate) {
       <td>${formatTemperature(day.tMin)}</td>
       <td>${formatTemperature(day.tMax)}</td>
       <td>${formatRain(day.precipitation)}</td>
+      <td>${formatEt0(day.et0)}</td>
       <td>${formatWind(day.wind)}</td>
     </tr>
   `).join('');
@@ -196,7 +202,7 @@ function forecastCard(climate) {
       </div>
       <div class="table-wrap">
         <table class="table table-compact climate-forecast">
-          <thead><tr><th>${esc(t('climate.forecast.day'))}</th><th>${esc(t('climate.forecast.min'))}</th><th>${esc(t('climate.forecast.max'))}</th><th>${esc(t('climate.forecast.rain'))}</th><th>${esc(t('climate.forecast.wind'))}</th></tr></thead>
+          <thead><tr><th>${esc(t('climate.forecast.day'))}</th><th>${esc(t('climate.forecast.min'))}</th><th>${esc(t('climate.forecast.max'))}</th><th>${esc(t('climate.forecast.rain'))}</th><th>${esc(t('climate.forecast.et0'))}</th><th>${esc(t('climate.forecast.wind'))}</th></tr></thead>
           <tbody>${rows}</tbody>
         </table>
       </div>

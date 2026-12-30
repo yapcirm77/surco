@@ -139,16 +139,24 @@ function waterNeedHtml(state, bed) {
   else if (!estimate.allFlowsKnown) warnings.push(t('irrigation.need.missingFlow'));
   if (!estimate.hasData) warnings.push(t('irrigation.need.noData'));
   else if (estimate.incompleteCrops > 0) warnings.push(t('irrigation.need.missingProfiles'));
+  if (estimate.weather?.et0 != null && estimate.usesManual) warnings.push(t('irrigation.need.weatherPartial'));
+  if (estimate.usesEt0 && estimate.weather?.precipitationMm == null) warnings.push(t('irrigation.need.rainMissing'));
 
   const rows = estimate.crops.map((crop) => {
     const area = crop.areaM2 > 0 ? `${formatNumber(crop.areaM2, 1)} m²` : '—';
     const need = crop.hasData ? `${formatNumber(crop.needMmDay, 1)} ${t('irrigation.need.unitNeed')}` : t('irrigation.need.unknown');
     const liters = crop.hasData ? `${formatNumber(crop.litersDay, 1)} ${t('irrigation.need.unitLiters')}` : '—';
+    const method = crop.source === 'et0' && crop.kc != null
+      ? t('irrigation.need.kc', { kc: formatNumber(crop.kc, 2) })
+      : crop.source === 'manual'
+        ? t('irrigation.need.manualBadge')
+        : '';
     return `<tr>
       <td>
         <button type="button" class="link-btn water-need-crop" data-action="edit-crop" data-id="${esc(crop.cropId)}" title="${esc(t('irrigation.need.editCrop'))}" aria-label="${esc(t('irrigation.need.editCropAria', { crop: crop.cropName }))}">
           ${esc(crop.cropName)} ${icon('edit', 12)}
         </button>
+        ${method ? `<small class="water-need-crop-meta">${esc(method)}</small>` : ''}
       </td>
       <td>${esc(area)}</td>
       <td>${esc(need)}</td>
@@ -167,6 +175,17 @@ function waterNeedHtml(state, bed) {
       total: formatNumber(estimate.bedArea, 1),
     })
     : '';
+  const weather = estimate.weather;
+  const weatherMeta = weather?.et0 != null
+    ? weather.precipitationMm != null
+      ? t('irrigation.need.weatherMeta', {
+        et0: formatNumber(weather.et0, 1),
+        rain: formatNumber(weather.precipitationMm, 1),
+        effective: formatNumber(weather.effectiveRainMm ?? 0, 1),
+        factor: formatNumber(estimate.rainFactor * 100, 0),
+      })
+      : t('irrigation.need.weatherMetaNoRain', { et0: formatNumber(weather.et0, 1) })
+    : t('irrigation.need.weatherMissing');
 
   return `<section class="water-need">
     <header class="water-need-head">
@@ -176,6 +195,7 @@ function waterNeedHtml(state, bed) {
       </div>
     </header>
     <p class="water-need-meta">${esc(`${meta}${planted ? ` · ${planted}` : ''}`)}</p>
+    <p class="water-need-meta water-need-weather">${esc(weatherMeta)}</p>
     ${warnings.map((warning) => `<p class="water-need-warning">${esc(warning)}</p>`).join('')}
     ${estimate.areaResolved ? `<div class="table-wrap">
       <table class="table water-need-table">
@@ -208,6 +228,7 @@ function waterNeedHtml(state, bed) {
     <details class="water-need-details">
       <summary>${esc(t('irrigation.need.howTitle'))}</summary>
       <p>${esc(t('irrigation.need.howNeed'))}</p>
+      <p>${esc(t('irrigation.need.howWeather'))}</p>
       <p>${esc(t('irrigation.need.howTime'))}</p>
       <p>${esc(t('irrigation.need.howMixed'))}</p>
       <p>${esc(t('irrigation.need.howEdit'))}</p>
