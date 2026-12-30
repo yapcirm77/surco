@@ -8977,6 +8977,162 @@ tr.is-plan-drop-after,
   color: #1b747e;
 }
 
+.water-need {
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid #cbded8;
+  border-radius: 12px;
+  background: #f7fbf9;
+}
+
+.water-need-empty {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--ink-2);
+  font-size: 11.5px;
+}
+
+.water-need-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.water-need-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--green-800);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.water-need-title .ic {
+  color: #1b747e;
+}
+
+.water-need-sub {
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.4;
+}
+
+.water-need-meta {
+  margin: 8px 0 0;
+  color: var(--ink-2);
+  font-size: 10.5px;
+  line-height: 1.45;
+}
+
+.water-need-warning,
+.water-need-note {
+  margin: 8px 0 0;
+  padding: 7px 9px;
+  border-radius: 8px;
+  font-size: 10.5px;
+  line-height: 1.45;
+}
+
+.water-need-warning {
+  border: 1px solid #ead7a7;
+  background: #fff8e6;
+  color: #7a5714;
+}
+
+.water-need-note {
+  border: 1px solid #d7e5dd;
+  background: #eef7f2;
+  color: var(--ink-2);
+}
+
+.water-need-table {
+  min-width: 420px;
+  margin-top: 8px;
+  font-size: 11px;
+}
+
+.water-need-table th,
+.water-need-table td {
+  padding: 7px 8px;
+  white-space: nowrap;
+}
+
+.water-need-table th:first-child,
+.water-need-table td:first-child {
+  white-space: normal;
+}
+
+.water-need-crop {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 650;
+  text-align: left;
+}
+
+.water-need-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+  margin-top: 9px;
+}
+
+.water-need-result {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid #d7e5dd;
+  border-radius: 9px;
+  background: #fff;
+}
+
+.water-need-result span {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.35;
+}
+
+.water-need-result strong {
+  color: var(--green-800);
+  font-size: 15px;
+  line-height: 1.2;
+}
+
+.water-need-result small {
+  color: var(--ink-2);
+  font-size: 10px;
+  line-height: 1.35;
+}
+
+.water-need-result-secondary strong {
+  font-size: 13px;
+}
+
+.water-need-details {
+  margin-top: 9px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  color: var(--ink-2);
+  font-size: 10.5px;
+  line-height: 1.5;
+}
+
+.water-need-details summary {
+  color: var(--green-700);
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.water-need-details p {
+  margin: 6px 0 0;
+}
+
 .hydraulic-lines-details {
   margin-top: 10px;
   padding-top: 8px;
