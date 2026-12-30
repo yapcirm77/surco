@@ -838,9 +838,32 @@
 <figcaption><strong>Insumos y existencias.</strong> Stock, mínimo, caducidades, proveedor y valor estimado.</figcaption>
 </figure>
 
-  <h2>Riego: historial y consumo</h2>
-  <p>La sección <strong>Riego</strong> registra cada riego con su fecha, parcela, bancal opcional, método, duración en minutos, agua aplicada en litros y notas. Un riego puede ser de toda la parcela o de un bancal concreto. Indica al menos duración o litros; la cantidad puede ser estimada.</p>
-  <p>El resumen suma los riegos, el agua total, el tiempo total y la media de litros por riego. La tabla se ordena del más reciente al más antiguo y permite buscar por notas o bancal y filtrar por parcela y método: goteo, aspersión, manguera, inundación u otro. Cada registro se puede editar o eliminar con confirmación y se incluye en copias, exportación y sincronización.</p>
+  <h2>Riego: diseño hidráulico, historial y consumo</h2>
+  <p>La sección <strong>Riego</strong> tiene dos pestañas: <strong>Registros</strong>, para los riegos ya realizados, y <strong>Diseño hidráulico</strong>, para describir la instalación de goteo que hay en cada bancal. El diseño es una ficha técnica independiente de la temporada y no sustituye al historial de riegos.</p>
+  <h2>Diseño hidráulico de goteo</h2>
+  <ol>
+    <li>Abre <strong>Riego → Diseño hidráulico</strong>. Cada bancal muestra un esquema de sus líneas o el botón <strong>Configurar goteo</strong>.</li>
+    <li>Pulsa <strong>Configurar goteo</strong> o el lápiz de un diseño existente. El formulario indica el bancal, la parcela y sus medidas.</li>
+    <li>Escribe la <strong>separación entre goteros en cm</strong> de la primera línea. El <strong>caudal por gotero en L/h</strong> es opcional: sin él se dibuja el esquema, pero no se calculan litros.</li>
+    <li>Usa <strong>Duplicar última</strong> para crear líneas iguales o <strong>Añadir línea</strong> para una línea distinta. Cada línea es independiente: por ejemplo, tres líneas con separación de 33 cm y una cuarta con 50 cm.</li>
+    <li>La <strong>vista previa</strong> indica líneas, goteros estimados y caudal conocido mientras escribes. Pulsa <strong>Crear diseño</strong> o <strong>Guardar diseño</strong>.</li>
+  </ol>
+  <p><strong>Cálculos orientativos.</strong> Por defecto cada línea recorre el largo del bancal. Los goteros por línea son el largo en cm dividido entre la separación y redondeado hacia abajo; si hay caudal, el de la línea es goteros × caudal por gotero y el total del bancal es la suma de sus líneas. El resumen agrupa las líneas con la misma separación y muestra solo el caudal conocido si faltan datos. No se inventan goteros ni caudal: un caudal vacío queda como «no indicado».</p>
+  <p>El esquema usa un dibujo proporcional al largo y ancho del bancal: cada línea es una tira de color y cada punto es un gotero. La separación de 33 cm se dibuja más densa que la de 50 cm y la leyenda indica cuántas líneas hay de cada separación. Al desplegar <strong>Ver las líneas</strong> se consultan separación, caudal por gotero, goteros y caudal de cada línea. Los botones de lápiz y papelera permiten editar o eliminar el diseño; eliminar el diseño no borra los riegos registrados.</p>
+  <figure>
+    <img src="captures/desktop-hydraulic-design.png" alt="Diseño hidráulico de goteo de un bancal con tres líneas cada 33 cm y una cada 50 cm">
+    <figcaption><strong>Riego · Diseño hidráulico.</strong> Cuatro líneas en un bancal de 8 m: tres a 33 cm y una a 50 cm, con caudal de 2 L/h por gotero. El resumen calcula 88 goteros y 176 L/h.</figcaption>
+  </figure>
+  <h2>Mapa de riego</h2>
+  <p>En <strong>Mapa</strong>, el modo <strong>Riego</strong> muestra el diseño de goteo de todos los bancales. Las parcelas con diseño aparecen primero. Cada bancal con goteo se dibuja con sus líneas y puntos, etiquetas de separación, leyenda y resumen de goteros y caudal; los que no tienen diseño indican <strong>Sin diseño de goteo</strong>. Esta vista es de consulta: la configuración se edita en Riego. <strong>Imprimir mapa</strong> genera una hoja de riego con los diseños y las camas sin configurar; los esquemas y el texto se reparten en varias páginas si hace falta.</p>
+  <figure>
+    <img src="captures/desktop-hydraulic-map.png" alt="Vista Riego del mapa de Surco con el esquema de goteo de un bancal">
+    <figcaption><strong>Mapa · Riego.</strong> El esquema de goteo se reutiliza del diseño del bancal. Los puntos representan goteros; cada separación tiene su color y su etiqueta.</figcaption>
+  </figure>
+  <p><strong>Límites del cálculo.</strong> Surco no calcula presión, pérdidas de carga, diámetros de tubería, filtros, válvulas ni sectores. La estimación supone que la línea recorre el largo indicado del bancal sin tramos sin goteros y usa el caudal nominal del gotero. Para un cálculo hidráulico completo hay que seguir los datos del fabricante y la instalación real. El diseño se guarda dentro del bancal, viaja en copias y sincronización y se elimina con el bancal.</p>
+  <h2>Registros de riego</h2>
+  <p>La pestaña <strong>Registros</strong> anota cada riego con su fecha, parcela, bancal opcional, método, duración en minutos, agua aplicada en litros y notas. Un riego puede ser de toda la parcela o de un bancal concreto. Indica al menos duración o litros; la cantidad puede ser estimada.</p>
+  <p>El resumen suma los riegos, el agua total, el tiempo total y la media de litros por riego. La tabla se ordena del más reciente al más antiguo y permite buscar por notas o bancal y filtrar por parcela y método: goteo, aspersión, manguera, inundación u otro. Cada registro se puede editar o eliminar con confirmación y se incluye en copias, exportación y sincronización. El diseño hidráulico y los registros son independientes: guardar o borrar uno no modifica el otro.</p>
 
 
 <figure>

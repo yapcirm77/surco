@@ -839,9 +839,32 @@
 <figcaption><strong>Supplies and stock.</strong> Stock, minimum, expiry dates, supplier and estimated value.</figcaption>
 </figure>
 
-  <h2>Irrigation: history and consumption</h2>
-  <p>The <strong>Irrigation</strong> section records each irrigation with its date, plot, optional bed, method, duration in minutes, water applied in litres and notes. An irrigation can cover the whole plot or a specific bed. Enter at least duration or litres; the amount may be estimated.</p>
-  <p>The summary adds up the number of irrigations, total water, total time and average litres per irrigation. The table is sorted newest first and allows searching by notes or bed and filtering by plot and method: drip, sprinkler, hose, flood or other. Each record can be edited or deleted with confirmation and is included in backups, exports and synchronisation.</p>
+  <h2>Irrigation: hydraulic design, history and consumption</h2>
+  <p>The <strong>Irrigation</strong> section has two tabs: <strong>Records</strong> for completed irrigations and <strong>Hydraulic design</strong> to describe the drip installation in each bed. The design is a technical sheet independent of the season and does not replace the irrigation history.</p>
+  <h2>Drip hydraulic design</h2>
+  <ol>
+    <li>Open <strong>Irrigation → Hydraulic design</strong>. Each bed shows a schematic of its lines or a <strong>Set up drip</strong> button.</li>
+    <li>Press <strong>Set up drip</strong> or the pencil of an existing design. The form shows the bed, plot and measurements.</li>
+    <li>Enter the <strong>spacing between emitters in cm</strong> on the first line. <strong>Flow per emitter in L/h</strong> is optional: without it the schematic is drawn, but litres are not calculated.</li>
+    <li>Use <strong>Duplicate last</strong> for identical lines or <strong>Add line</strong> for a different one. Each line is independent: for example, three lines at 33 cm spacing and a fourth at 50 cm.</li>
+    <li>The <strong>preview</strong> shows lines, estimated emitters and known flow while you type. Press <strong>Create design</strong> or <strong>Save design</strong>.</li>
+  </ol>
+  <p><strong>Indicative calculations.</strong> By default each line runs along the bed length. Emitters per line equal bed length in cm divided by spacing, rounded down; when flow is present, line flow is emitters × flow per emitter and bed flow is the sum of its lines. The summary groups lines with the same spacing and shows only known flow when data is missing. No emitters or flow are invented: an empty flow stays “not specified”.</p>
+  <p>The schematic is proportional to bed length and width: each line is a coloured track and each dot is an emitter. Spacing of 33 cm is drawn denser than 50 cm, and the legend states how many lines share each spacing. Expanding <strong>View the lines</strong> shows spacing, flow per emitter, emitter count and total flow for each line. Pencil and bin buttons edit or delete the design; deleting the design does not delete irrigation records.</p>
+  <figure>
+    <img src="captures/desktop-hydraulic-design.png" alt="Drip hydraulic design of a bed with three lines at 33 cm and one at 50 cm">
+    <figcaption><strong>Irrigation · Hydraulic design.</strong> Four lines in an 8 m bed: three at 33 cm and one at 50 cm, with 2 L/h per emitter. The summary calculates 88 emitters and 176 L/h.</figcaption>
+  </figure>
+  <h2>Irrigation map</h2>
+  <p>In <strong>Map</strong>, the <strong>Irrigation</strong> mode shows the drip design of every bed. Plots with a design come first. Each bed with drip is drawn with its lines and dots, spacing labels, legend and emitter/flow summary; beds without one say <strong>No drip design</strong>. This view is read-only: setup is edited in Irrigation. <strong>Print map</strong> generates an irrigation sheet with configured and unconfigured beds; drawings and text flow across multiple pages when needed.</p>
+  <figure>
+    <img src="captures/desktop-hydraulic-map.png" alt="Surco Irrigation map mode with one bed's drip schematic">
+    <figcaption><strong>Map · Irrigation.</strong> The drip schematic reuses the bed design. Dots represent emitters; each spacing has its colour and label.</figcaption>
+  </figure>
+  <p><strong>Calculation limits.</strong> Surco does not calculate pressure, friction loss, pipe diameters, filters, valves or sectors. The estimate assumes the line spans the entered bed length without gaps and uses nominal emitter flow. For a full hydraulic calculation follow manufacturer data and the actual installation. The design is stored inside the bed, travels in backups and sync and is deleted with the bed.</p>
+  <h2>Irrigation records</h2>
+  <p>The <strong>Records</strong> tab notes each irrigation with its date, plot, optional bed, method, duration in minutes, water in litres and notes. An irrigation can cover the whole plot or a specific bed. Enter at least duration or litres; the amount may be estimated.</p>
+  <p>The summary adds up the number of irrigations, total water, total time and average litres per irrigation. The table is sorted newest first and allows searching by notes or bed and filtering by plot and method: drip, sprinkler, hose, flood or other. Each record can be edited or deleted with confirmation and is included in backups, exports and synchronisation. Hydraulic design and records are independent: saving or deleting one does not change the other.</p>
 
 
 <figure>
