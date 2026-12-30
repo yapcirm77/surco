@@ -5,9 +5,10 @@
 
 **Surco** is an installable web app (PWA) in Spanish and English for planning a garden or a small vegetable farm. It brings together plots and beds, structures, field map, catalogue and varieties, plantings and successions, tasks and workload, nurseries and seeds, harvests, Huerto Mercadillo sales, costs and profitability, reports and season analytics, weather, notebook, supplies, irrigation and drip hydraulic design, crop health and purchasing. It works offline, stores data on the device and can sync it securely with **Surco Cloud** or optional WebDAV.
 
-**Status:** actively evolving project. Released version: **Surco 1.11.7**.
+**Status:** actively evolving project. Released version: **Surco 1.12.0**.
 
 **Latest update (December 2026):**
+- **Daily irrigation need (1.12.0):** Irrigation → Hydraulic design estimates each crop's daily water and the bed's irrigation time from crop stage, occupied area, flow, efficiency and a local adjustment. In mixed beds it allocates area among crops sharing rows and shows joint time for the most demanding crop. Needs are edited in the crop form.
 - **Documentation revision 1.11.7:** the User Manual now has a dedicated Irrigation chapter (chapter 14) covering hydraulic design, the irrigation map and records; the following chapters are renumbered up to 18. Covers, headers and all four PDFs are updated; the page numbers in the English contents are also corrected. There are no functional changes.
 - **Documentation revision 1.11.6:** the “What's new in this update” callout in the Spanish and English manuals is updated with the features of the 1.11 line, the chapter and section counts are corrected, and all four PDFs are rebuilt. There are no functional changes from 1.11.5.
 - **Free segment with metres only (1.11.5):** the Plan bar shows only the free metres, for example “12 m”; the footer and tooltip keep “Libre 12 m de línea”. Horizontal padding of the free segment is reduced so it fits even in narrow bars.
@@ -86,7 +87,7 @@ It is inspired by the philosophy of **QROP** and **Brinjel**, free tools created
 - **Surco Cloud**: built-in synchronisation with a code and encryption passphrase, no WebDAV required; the Cloudflare Worker stores only an AES-GCM block and revision, and Surco merges per entity with manual or automatic sync.
 - **Local access and collaboration**: read-only mode to prevent accidental changes on shared devices, with visible notice while reading, exporting and printing remain available; stored only on this device.
 - **Supplies and stock**: fertilisers, plant protection products, substrates and other materials with stock, minimum stock, cost, supplier, expiry, alerts and filters.
-- **Irrigation**: log by date, plot, bed and method, with duration, litres, averages, search, filters and consumption insights. The **Hydraulic design** tab lets you configure drip lines per bed (spacing and flow), preview estimated emitters and flow, inspect the per-line detail and see the design in the Map's **Irrigation** mode and its printout. The design is independent of the log: it creates no irrigation records automatically. It is a layout and emitter-estimate tool, not a hydraulic calculation of pressure or head loss.
+- **Irrigation**: log by date, plot, bed and method, with duration, litres, averages, search, filters and consumption insights. The **Hydraulic design** tab lets you configure drip lines per bed (spacing and flow), preview estimated emitters and flow, inspect the per-line detail and see the design in the Map's **Irrigation** mode and its printout. The design is independent of the log: it creates no irrigation records automatically. It is a layout and emitter-estimate tool, not a hydraulic calculation of pressure or head loss. The **estimated daily water need** block adds daily water per crop and irrigation time from an editable profile, efficiency and a local adjustment; in mixed beds it allocates area by rows and shows joint time for the most demanding crop.
 - **Pests and diseases**: observations of pests, diseases, weeds and beneficial fauna with severity, status, follow-up and filters.
 - **Purchase planning**: seed, seedling, supply and material list with quantity, supplier, price, priority, status, budget and automatic low-stock suggestions.
 - **Monthly calendar** with nurseries, sowings, transplants, plantings, harvests and tasks; filters by plot and type; detail by pressing a day.
@@ -182,11 +183,11 @@ It is inspired by the philosophy of **QROP** and **Brinjel**, free tools created
 ## PDF Documentation
 
 - [**Technical documentation (English)**](docs/Surco-Technical-Documentation-EN.pdf): what Surco is for, models from which it is inspired, functionalities, architecture, data model, quality, limitations and references.
-- [**User Manual (English)**](docs/Surco-User-Manual-EN.pdf): practical step-by-step guide, from the welcome and start wizard to sowing, the field map, irrigation and drip hydraulic design, seeds and seedlings with recorded nursery and stock, repeatable tasks, itineraries, harvests, labour and costs, profitability, season report, local climate, soil agronomy, batch editing, exports, season duplication, automatic copies, WebDAV synchronization, notebook with photos in IndexedDB and keyboard shortcuts.
+- [**User Manual (English)**](docs/Surco-User-Manual-EN.pdf): practical step-by-step guide, from the welcome and start wizard to sowing, the field map, irrigation, drip hydraulic design and daily water-need estimates, seeds and seedlings with recorded nursery and stock, repeatable tasks, itineraries, harvests, labour and costs, profitability, season report, local climate, soil agronomy, batch editing, exports, season duplication, automatic copies, WebDAV synchronization, notebook with photos in IndexedDB and keyboard shortcuts.
 - [**Inventory and translation plan into English**](docs/i18n/PLAN-TRADUCCION-EN.md): count of the interface, catalog and documentation texts, and proposed phases to add English.
 - [**Comparison with Excel rotations**](docs/COMPARACION-ROTACION-EXCEL.md): contrast of the files, frames, families, nurseries, green fertilisers and associations of the Rincón book with the Surco catalog.
 
-PDFs include cover, index with page numbers, bookmarks and numbering, and are updated to version 1.11.7. The HTML/CSS sources used to generate them are in `docs/pdf-src/`.
+PDFs include cover, index with page numbers, bookmarks and numbering, and are updated to version 1.12.0. The HTML/CSS sources used to generate them are in `docs/pdf-src/`.
 
 ## Start the application
 
@@ -363,9 +364,10 @@ The tests cover:
 - AES-GCM encryption, state merging, erase tombstones and change tracking;
 - climate profile, frost dates from daily temperatures, alerts and cultivation windows;
 - example status, status normalization and migration of the extended catalog;
+- crop water profiles, daily need estimates and area allocation in mixed beds;
 - validity of the manifest, icons and resources pre-cached by the service worker.
 
-Result of the verification carried out: **120 tests, 120 correct**.
+Result of the verification carried out: **144 tests, 144 correct**.
 
 ### Browser testing
 
@@ -394,6 +396,7 @@ In `surco-test-tools` there are verification scripts with **Playwright** and **j
 - automatic local copy and restore;
 - WebDAV synchronization between two devices with merging of changes and propagation of a delete;
 - local connection with Huerto Mercadillo in the same browser: import, update and withdrawal of canceled sales;
+- daily irrigation need estimates: per-crop calculation, row allocation in mixed beds, joint time and profile and settings fields in the forms;
 - mobile layout without horizontal overflow, bottom bar with **More** and forms on bottom sheet;
 - service worker active and **offline reload**;
 - PWA installability: manifest without errors, service worker controlling the page and `beforeinstallprompt` captured in a persistent profile (Chrome headless reports `in-incognito` in temporary contexts, so the final check was done with persistent profile).

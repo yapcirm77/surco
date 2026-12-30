@@ -4,9 +4,10 @@
 
 **Surco** es una aplicación web instalable (PWA), en español e inglés, para planificar un huerto o una pequeña finca de hortalizas. Reúne parcelas y bancales, estructuras, mapa de campo, catálogo y variedades, siembras y sucesiones, tareas y carga laboral, semilleros y semillas, cosechas, ventas de Huerto Mercadillo, costes y rentabilidad, informe y analítica de temporada, clima, cuaderno, insumos, riego y diseño hidráulico de goteo, sanidad vegetal y compras. Funciona sin conexión, guarda los datos en el dispositivo y puede sincronizarlos de forma cifrada con **Nube Surco** o WebDAV opcional.
 
-**Estado:** proyecto en evolución continua. Versión publicada: **Surco 1.11.7**.
+**Estado:** proyecto en evolución continua. Versión publicada: **Surco 1.12.0**.
 
 **Última actualización (diciembre de 2026):**
+- **Necesidad diaria de riego (1.12.0):** Riego → Diseño hidráulico estima el agua diaria de cada cultivo y el tiempo de riego del bancal a partir de la fase del cultivo, la superficie ocupada, el caudal, la eficiencia y un ajuste local. En camas mixtas reparte la superficie entre los cultivos que comparten líneas y muestra el tiempo conjunto para el más exigente. Las necesidades se editan en la ficha de cada cultivo.
 - **Revisión documental 1.11.7:** el Manual de usuario dedica un capítulo propio a Riego (capítulo 14) con diseño hidráulico, mapa de riego y registros; los capítulos posteriores se renumeran hasta el 18. Se actualizan portadas, cabeceras y los cuatro PDF; también se corrige la numeración de páginas del índice en inglés. No hay cambios funcionales.
 - **Revisión documental 1.11.6:** se actualiza el recuadro «Novedades de esta actualización» del manual en español e inglés con las funciones de la línea 1.11, se corrigen los recuentos de capítulos y secciones y se regeneran los cuatro PDF. No hay cambios funcionales respecto a 1.11.5.
 - **Tramo libre con solo metros (1.11.5):** dentro de la barra del Plano se muestran solo los metros libres, por ejemplo «12 m»; el pie y el tooltip conservan «Libre 12 m de línea». Se reduce el relleno horizontal del tramo para que quepa incluso en barras estrechas.
@@ -85,7 +86,7 @@ Está inspirada en la filosofía de **QROP** y **Brinjel**, herramientas libres 
 - **Nube Surco**: sincronización integrada con código y frase de cifrado, sin WebDAV; el Worker de Cloudflare guarda solo un bloque AES-GCM y la revisión, y Surco fusiona por entidad con sincronización manual o automática.
 - **Acceso y colaboración local**: modo consulta para bloquear cambios accidentales en equipos compartidos, con aviso visible, lectura, exportación e impresión disponibles; se guarda solo en el dispositivo.
 - **Insumos y existencias**: fertilizantes, fitosanitarios, sustratos y otros materiales con stock, stock mínimo, coste, proveedor, caducidad, avisos y filtros.
-- **Riego**: historial de riegos por fecha, parcela, bancal y método, con duración, litros, medias, búsqueda, filtros y avisos de consumo. La pestaña **Diseño hidráulico** permite configurar por bancal las líneas de goteros (separación y caudal), previsualizar goteros y caudal estimados, consultar el detalle por línea y ver el diseño en el modo **Riego** del Mapa y en su impresión. El diseño es independiente del historial: no se crean riegos automáticamente. Es una herramienta de esquema y estimación de goteros, no un cálculo hidráulico de presiones ni pérdidas de carga.
+- **Riego**: historial de riegos por fecha, parcela, bancal y método, con duración, litros, medias, búsqueda, filtros y avisos de consumo. La pestaña **Diseño hidráulico** permite configurar por bancal las líneas de goteros (separación y caudal), previsualizar goteros y caudal estimados, consultar el detalle por línea y ver el diseño en el modo **Riego** del Mapa y en su impresión. El diseño es independiente del historial: no se crean riegos automáticamente. Es una herramienta de esquema y estimación de goteros, no un cálculo hidráulico de presiones ni pérdidas de carga. El bloque de **necesidad diaria estimada** añade el agua diaria por cultivo y el tiempo de riego con un perfil editable, la eficiencia y un ajuste local; en camas mixtas reparte la superficie por líneas y muestra el tiempo conjunto para el cultivo más exigente.
 - **Plagas y enfermedades**: observaciones de plagas, enfermedades, malas hierbas y fauna beneficiosa con gravedad, estado, seguimiento y filtros.
 - **Planificación de compras**: lista de semillas, plantones, insumos y materiales con cantidad, proveedor, precio, prioridad, estado, presupuesto y sugerencias automáticas por stock bajo.
 - **Calendario mensual** con semilleros, siembras, trasplantes, plantaciones, cosechas y tareas; filtros por parcela y tipo; detalle al pulsar un día.
@@ -181,13 +182,13 @@ Está inspirada en la filosofía de **QROP** y **Brinjel**, herramientas libres 
 ## Documentación en PDF
 
 - [**Documentación técnica**](docs/Surco-Documentacion.pdf): para qué sirve Surco, modelos en los que se inspira, funcionalidades, arquitectura, modelo de datos, calidad, limitaciones y referencias.
-- [**Manual de usuario**](docs/Surco-Manual-Usuario.pdf): guía práctica paso a paso, desde la bienvenida y el asistente de inicio hasta las siembras, el mapa de campo, el riego y el diseño hidráulico de goteo, las semillas y plantones con semillero real y stock, tareas repetibles, itinerarios, cosechas, mano de obra y costes, rentabilidad, informe de temporada, clima local, agronomía del suelo, edición por lotes, exportaciones, duplicado de temporada, copias automáticas, sincronización WebDAV, cuaderno con fotos en IndexedDB y atajos de teclado.
+- [**Manual de usuario**](docs/Surco-Manual-Usuario.pdf): guía práctica paso a paso, desde la bienvenida y el asistente de inicio hasta las siembras, el mapa de campo, el riego, el diseño hidráulico de goteo y la estimación de necesidades diarias, las semillas y plantones con semillero real y stock, tareas repetibles, itinerarios, cosechas, mano de obra y costes, rentabilidad, informe de temporada, clima local, agronomía del suelo, edición por lotes, exportaciones, duplicado de temporada, copias automáticas, sincronización WebDAV, cuaderno con fotos en IndexedDB y atajos de teclado.
 - [**User Manual (English)**](docs/Surco-User-Manual-EN.pdf): English translation of the practical step-by-step guide.
 - [**Technical Documentation (English)**](docs/Surco-Technical-Documentation-EN.pdf): English translation of the technical documentation.
 - [**Inventario y plan de traducción al inglés**](docs/i18n/PLAN-TRADUCCION-EN.md): recuento de los textos de la interfaz, el catálogo y la documentación, y fases propuestas para añadir inglés.
 - [**Comparación con el Excel de rotaciones**](docs/COMPARACION-ROTACION-EXCEL.md): contraste de las fichas, marcos, familias, semilleros, abonos verdes y asociaciones del libro del Rincón con el catálogo de Surco.
 
-Los PDF incluyen portada, índice con números de página, marcadores y numeración, y están actualizados a la versión 1.11.7. Las fuentes HTML/CSS usadas para generarlos están en `docs/pdf-src/`.
+Los PDF incluyen portada, índice con números de página, marcadores y numeración, y están actualizados a la versión 1.12.0. Las fuentes HTML/CSS usadas para generarlos están en `docs/pdf-src/`.
 
 ## Arrancar la aplicación
 
@@ -364,9 +365,10 @@ Las pruebas cubren:
 - cifrado AES-GCM, fusión de estados, lápidas de borrado y seguimiento de cambios;
 - perfil climático, fechas de helada a partir de temperaturas diarias, alertas y ventanas de cultivo;
 - estado de ejemplo, normalización del estado y migración del catálogo ampliado;
+- perfiles hídricos por cultivo, estimación de necesidades diarias y reparto de superficies en camas mixtas;
 - validez del manifest, iconos y recursos precacheados por el service worker.
 
-Resultado en la verificación realizada: **120 pruebas, 120 correctas**.
+Resultado en la verificación realizada: **144 pruebas, 144 correctas**.
 
 ### Pruebas de navegador
 
@@ -395,6 +397,7 @@ En `surco-test-tools` hay scripts de verificación con **Playwright** y **jsdom*
 - copia automática local y restauración;
 - sincronización WebDAV entre dos dispositivos con fusión de cambios y propagación de un borrado;
 - conexión local con Huerto Mercadillo en el mismo navegador: importación, actualización y retirada de ventas anuladas;
+- estimación de necesidades diarias de riego: cálculo por cultivo, reparto de líneas en cama mixta, tiempo conjunto y campos de perfil y ajustes en los formularios;
 - diseño móvil sin desbordamiento horizontal, barra inferior con **Más** y formularios en hoja inferior;
 - service worker activo y **recarga sin conexión**;
 - instalabilidad PWA: manifest sin errores, service worker controlando la página y `beforeinstallprompt` capturado en un perfil persistente (Chrome headless informa `in-incognito` en contextos temporales, por lo que la comprobación definitiva se hizo con perfil persistente).
