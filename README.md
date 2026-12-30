@@ -4,9 +4,10 @@
 
 **Surco** es una aplicación web instalable (PWA), en español e inglés, para planificar un huerto o una pequeña finca de hortalizas. Reúne parcelas y bancales, estructuras, mapa de campo, catálogo y variedades, siembras y sucesiones, tareas y carga laboral, semilleros y semillas, cosechas, ventas de Huerto Mercadillo, costes y rentabilidad, informe y analítica de temporada, clima, cuaderno, insumos, riego y diseño hidráulico de goteo, sanidad vegetal y compras. Funciona sin conexión, guarda los datos en el dispositivo y puede sincronizarlos de forma cifrada con **Nube Surco** o WebDAV opcional.
 
-**Estado:** proyecto en evolución continua. Versión publicada: **Surco 1.12.0**.
+**Estado:** proyecto en evolución continua. Versión publicada: **Surco 1.12.1**.
 
 **Última actualización (diciembre de 2026):**
+- **Teclado en iPad (1.12.1):** los formularios se recolocan por encima del teclado y el campo activo se mantiene visible; en iPhone se conserva la hoja inferior. No cambia el cálculo de necesidades de 1.12.0.
 - **Necesidad diaria de riego (1.12.0):** Riego → Diseño hidráulico estima el agua diaria de cada cultivo y el tiempo de riego del bancal a partir de la fase del cultivo, la superficie ocupada, el caudal, la eficiencia y un ajuste local. En camas mixtas reparte la superficie entre los cultivos que comparten líneas y muestra el tiempo conjunto para el más exigente. Las necesidades se editan en la ficha de cada cultivo.
 - **Revisión documental 1.11.7:** el Manual de usuario dedica un capítulo propio a Riego (capítulo 14) con diseño hidráulico, mapa de riego y registros; los capítulos posteriores se renumeran hasta el 18. Se actualizan portadas, cabeceras y los cuatro PDF; también se corrige la numeración de páginas del índice en inglés. No hay cambios funcionales.
 - **Revisión documental 1.11.6:** se actualiza el recuadro «Novedades de esta actualización» del manual en español e inglés con las funciones de la línea 1.11, se corrigen los recuentos de capítulos y secciones y se regeneran los cuatro PDF. No hay cambios funcionales respecto a 1.11.5.
@@ -188,7 +189,7 @@ Está inspirada en la filosofía de **QROP** y **Brinjel**, herramientas libres 
 - [**Inventario y plan de traducción al inglés**](docs/i18n/PLAN-TRADUCCION-EN.md): recuento de los textos de la interfaz, el catálogo y la documentación, y fases propuestas para añadir inglés.
 - [**Comparación con el Excel de rotaciones**](docs/COMPARACION-ROTACION-EXCEL.md): contraste de las fichas, marcos, familias, semilleros, abonos verdes y asociaciones del libro del Rincón con el catálogo de Surco.
 
-Los PDF incluyen portada, índice con números de página, marcadores y numeración, y están actualizados a la versión 1.12.0. Las fuentes HTML/CSS usadas para generarlos están en `docs/pdf-src/`.
+Los PDF incluyen portada, índice con números de página, marcadores y numeración, y están actualizados a la versión 1.12.1. Las fuentes HTML/CSS usadas para generarlos están en `docs/pdf-src/`.
 
 ## Arrancar la aplicación
 
@@ -398,6 +399,7 @@ En `surco-test-tools` hay scripts de verificación con **Playwright** y **jsdom*
 - sincronización WebDAV entre dos dispositivos con fusión de cambios y propagación de un borrado;
 - conexión local con Huerto Mercadillo en el mismo navegador: importación, actualización y retirada de ventas anuladas;
 - estimación de necesidades diarias de riego: cálculo por cultivo, reparto de líneas en cama mixta, tiempo conjunto y campos de perfil y ajustes en los formularios;
+- teclado en iPad: el modal se limita al área visible, el campo enfocado queda por encima del teclado y el modo se limpia al cerrar;
 - diseño móvil sin desbordamiento horizontal, barra inferior con **Más** y formularios en hoja inferior;
 - service worker activo y **recarga sin conexión**;
 - instalabilidad PWA: manifest sin errores, service worker controlando la página y `beforeinstallprompt` capturado en un perfil persistente (Chrome headless informa `in-incognito` en contextos temporales, por lo que la comprobación definitiva se hizo con perfil persistente).
