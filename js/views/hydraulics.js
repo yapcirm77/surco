@@ -1,6 +1,6 @@
-import { bedHydraulicSummary, compareParcelMapPosition } from '../model.js';
+import { bedHydraulicSummary, bedWaterEstimate, compareParcelMapPosition } from '../model.js';
 import { t, tc } from '../i18n.js';
-import { esc, formatNumber, icon } from '../utils.js';
+import { esc, formatDate, formatMinutes, formatNumber, icon, todayISO } from '../utils.js';
 
 export const DRIP_COLORS = ['#16899b', '#c27b28', '#658a3f', '#775a9e', '#a84f77'];
 
@@ -122,6 +122,100 @@ function hydraulicLineDetails(summary) {
   </details>`;
 }
 
+function waterNeedHtml(state, bed) {
+  const estimate = bedWaterEstimate(state, bed.id);
+  if (!estimate) return '';
+  if (!estimate.hasActiveCrops) {
+    if (!estimate.configured) return '';
+    return `<section class="water-need water-need-empty">
+      ${icon('water', 16)}
+      <span>${esc(t('irrigation.need.noActive'))}</span>
+    </section>`;
+  }
+
+  const warnings = [];
+  if (estimate.missingLines) warnings.push(t('irrigation.need.missingLines'));
+  if (!estimate.configured) warnings.push(t('irrigation.need.noDesign'));
+  else if (!estimate.allFlowsKnown) warnings.push(t('irrigation.need.missingFlow'));
+  if (!estimate.hasData) warnings.push(t('irrigation.need.noData'));
+  else if (estimate.incompleteCrops > 0) warnings.push(t('irrigation.need.missingProfiles'));
+
+  const rows = estimate.crops.map((crop) => {
+    const area = crop.areaM2 > 0 ? `${formatNumber(crop.areaM2, 1)} m²` : '—';
+    const need = crop.hasData ? `${formatNumber(crop.needMmDay, 1)} ${t('irrigation.need.unitNeed')}` : t('irrigation.need.unknown');
+    const liters = crop.hasData ? `${formatNumber(crop.litersDay, 1)} ${t('irrigation.need.unitLiters')}` : '—';
+    return `<tr>
+      <td>
+        <button type="button" class="link-btn water-need-crop" data-action="edit-crop" data-id="${esc(crop.cropId)}" title="${esc(t('irrigation.need.editCrop'))}" aria-label="${esc(t('irrigation.need.editCropAria', { crop: crop.cropName }))}">
+          ${esc(crop.cropName)} ${icon('edit', 12)}
+        </button>
+      </td>
+      <td>${esc(area)}</td>
+      <td>${esc(need)}</td>
+      <td>${esc(liters)}</td>
+    </tr>`;
+  }).join('');
+
+  const meta = t('irrigation.need.meta', {
+    flow: estimate.configured ? `${formatNumber(estimate.flowLh, 1)} L/h` : '—',
+    efficiency: formatNumber(estimate.efficiency * 100, 0),
+    factor: formatNumber(estimate.localFactor * 100, 0),
+  });
+  const planted = estimate.areaResolved
+    ? t('irrigation.need.plantedMeta', {
+      planted: formatNumber(estimate.plantedArea, 1),
+      total: formatNumber(estimate.bedArea, 1),
+    })
+    : '';
+
+  return `<section class="water-need">
+    <header class="water-need-head">
+      <div>
+        <strong class="water-need-title">${icon('water', 15)} ${esc(t('irrigation.need.title'))}</strong>
+        <p class="water-need-sub">${esc(t('irrigation.need.subtitle', { date: formatDate(todayISO(), { year: true }) }))}</p>
+      </div>
+    </header>
+    <p class="water-need-meta">${esc(`${meta}${planted ? ` · ${planted}` : ''}`)}</p>
+    ${warnings.map((warning) => `<p class="water-need-warning">${esc(warning)}</p>`).join('')}
+    ${estimate.areaResolved ? `<div class="table-wrap">
+      <table class="table water-need-table">
+        <thead><tr>
+          <th>${esc(t('irrigation.need.crop'))}</th>
+          <th>${esc(t('irrigation.need.area'))}</th>
+          <th>${esc(t('irrigation.need.need'))}</th>
+          <th>${esc(t('irrigation.need.liters'))}</th>
+        </tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>` : ''}
+    ${estimate.hasData ? `<div class="water-need-summary">
+      <div class="water-need-result">
+        <span>${esc(t('irrigation.need.total'))}</span>
+        <strong>${formatNumber(estimate.totalLitersDay, 1)} ${esc(t('irrigation.need.unitLiters'))}</strong>
+      </div>
+      ${estimate.canComputeTime ? `<div class="water-need-result">
+        <span>${esc(estimate.hasMixedCrops ? t('irrigation.need.jointTime') : t('irrigation.need.dailyTime'))}</span>
+        <strong>${formatMinutes(estimate.maxMinutesDay)}</strong>
+        ${estimate.maxCropName ? `<small>${esc(t('irrigation.need.toCover', { crop: estimate.maxCropName }))}</small>` : ''}
+      </div>` : ''}
+      ${estimate.hasMixedCrops && estimate.canComputeTime ? `<div class="water-need-result water-need-result-secondary">
+        <span>${esc(t('irrigation.need.averageTime'))}</span>
+        <strong>${formatMinutes(estimate.averageMinutesDay)}</strong>
+      </div>` : ''}
+    </div>` : ''}
+    ${estimate.hasMixedCrops ? `<p class="water-need-note">${esc(t('irrigation.need.mixedNote'))}</p>` : ''}
+    ${estimate.hasFreeArea ? `<p class="water-need-note">${esc(t('irrigation.need.freeArea'))}</p>` : ''}
+    <details class="water-need-details">
+      <summary>${esc(t('irrigation.need.howTitle'))}</summary>
+      <p>${esc(t('irrigation.need.howNeed'))}</p>
+      <p>${esc(t('irrigation.need.howTime'))}</p>
+      <p>${esc(t('irrigation.need.howMixed'))}</p>
+      <p>${esc(t('irrigation.need.howEdit'))}</p>
+      <p>${esc(t('irrigation.need.howLimits'))}</p>
+    </details>
+  </section>`;
+}
+
 function hydraulicBedCard(state, parcel, bed) {
   const summary = bedHydraulicSummary(bed);
   const name = bed.name || t('map.bedFallback');
@@ -146,6 +240,7 @@ function hydraulicBedCard(state, parcel, bed) {
       ${dripBedGraphicHtml(bed, summary)}
       ${hydraulicLegendHtml(summary)}
       ${hydraulicBedMeta(summary)}
+      ${waterNeedHtml(state, bed)}
       ${hydraulicLineDetails(summary)}
     ` : `<div class="drip-bed-empty">${icon('water', 24)}<span>${esc(t('hydraulic.noDesign'))}</span></div>`}
   </article>`;
