@@ -9319,3 +9319,22 @@ tr.is-plan-drop-after,
     -webkit-print-color-adjust: exact;
   }
 }
+
+/* Con el teclado visible, el modal se limita al área que queda por encima.
+   En iPad se ancla arriba y conserva el centrado horizontal; en móvil sigue
+   siendo una hoja inferior. */
+@media (max-width: 760px) {
+  body.keyboard-open .modal {
+    bottom: var(--keyboard-inset, 0px);
+    max-height: calc(100dvh - var(--keyboard-inset, 0px) - 8px);
+  }
+}
+
+@media (min-width: 761px) and (max-width: 1040px), (min-width: 761px) and (max-width: 1366px) and (orientation: landscape) and (hover: none) and (pointer: coarse) {
+  body.keyboard-open .modal {
+    top: 8px;
+    bottom: auto;
+    max-height: calc(100dvh - var(--keyboard-inset, 0px) - 16px);
+    transform: translate(-50%, 0);
+  }
+}
