@@ -16,7 +16,9 @@ import {
   harvestReport,
   harvestUnitLabel,
   normalizeDripEfficiency,
+  normalizeEffectiveRainFactor,
   normalizeIrrigationFactor,
+  normalizeKcProfile,
   normalizeWaterProfile,
   plantingLabel,
   plantingMetrics,
@@ -505,6 +507,7 @@ export function saveBedHydraulic(bedId, input) {
       lines,
       efficiency: normalizeDripEfficiency(input?.efficiency ?? current.efficiency),
       localFactor: normalizeIrrigationFactor(input?.localFactor ?? current.localFactor),
+      rainFactor: normalizeEffectiveRainFactor(input?.rainFactor ?? current.rainFactor),
       updatedAt: new Date().toISOString(),
     };
     return bed.hydraulic;
@@ -600,6 +603,7 @@ function cropPayload(data, current = {}) {
     nurseryLossPct: Math.min(95, Math.max(0, Number(data.nurseryLossPct ?? current.nurseryLossPct ?? 10))),
     notes: data.notes ?? current.notes ?? '',
     water: data.water !== undefined ? normalizeWaterProfile(data.water) : (current.water ?? null),
+    kc: data.kc !== undefined ? normalizeKcProfile(data.kc) : (current.kc ?? null),
   };
 }
 

@@ -26,7 +26,9 @@ import {
   computeDates,
   defaultParcelMapPosition,
   normalizeDripEfficiency,
+  normalizeEffectiveRainFactor,
   normalizeIrrigationFactor,
+  normalizeKcProfile,
   normalizeWaterProfile,
   plantingLabel,
 } from './model.js';
@@ -503,6 +505,20 @@ const BASE_WATER_PROFILES = Object.fromEntries(
   }]),
 );
 
+// Kc orientativo por fase. Se obtiene del perfil de mm/día para una ET0 de
+// referencia de 5 mm/día, de modo que con esa ET0 y sin lluvia los valores
+// coinciden con los de 1.12. El agricultor puede editarlos cultivo a cultivo.
+const REFERENCE_ET0_MM_DAY = 5;
+const roundKc = (value) => Math.round(value * 100) / 100;
+const BASE_KC_PROFILES = Object.fromEntries(
+  Object.entries(BASE_WATER_PEAK_MM_DAY).map(([id, peak]) => [id, {
+    initial: roundKc(peak * 0.55 / REFERENCE_ET0_MM_DAY),
+    development: roundKc(peak * 0.8 / REFERENCE_ET0_MM_DAY),
+    mid: roundKc(peak / REFERENCE_ET0_MM_DAY),
+    late: roundKc(peak * 0.8 / REFERENCE_ET0_MM_DAY),
+  }]),
+);
+
 function withSeedProfile(crop) {
   return {
     ...DEFAULT_SEED_PROFILE,
@@ -512,6 +528,7 @@ function withSeedProfile(crop) {
     sunNeed: BASE_SUN_NEEDS[crop.id] || 'full',
     ...crop,
     water: crop.water === undefined ? clone(BASE_WATER_PROFILES[crop.id] || null) : normalizeWaterProfile(crop.water),
+    kc: crop.kc === undefined ? clone(BASE_KC_PROFILES[crop.id] || null) : normalizeKcProfile(crop.kc),
   };
 }
 
@@ -1132,6 +1149,7 @@ function normalizeHydraulicDesign(value) {
     lines,
     efficiency: normalizeDripEfficiency(value.efficiency),
     localFactor: normalizeIrrigationFactor(value.localFactor),
+    rainFactor: normalizeEffectiveRainFactor(value.rainFactor),
     updatedAt: typeof value.updatedAt === 'string' ? value.updatedAt : '',
   };
 }

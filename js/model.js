@@ -18,6 +18,7 @@ import {
 import { addDays, diffDays, normalizeText, todayISO, sum } from './utils.js';
 import { hasTranslation, t, tn } from './i18n.js';
 import { salesReport } from './sales.js';
+import { forecastWaterForDate } from './climate.js';
 
 export const TASK_TYPE_LABELS = {
   semillero: 'Semillero',
@@ -151,6 +152,7 @@ export function bedCoversForSeason(state, season) {
 export const WATER_STAGE_KEYS = ['initial', 'development', 'mid', 'late'];
 export const DEFAULT_DRIP_EFFICIENCY = 0.9;
 export const DEFAULT_IRRIGATION_FACTOR = 1;
+export const DEFAULT_RAIN_FACTOR = 0.8;
 
 export function normalizeDripEfficiency(value, fallback = DEFAULT_DRIP_EFFICIENCY) {
   if (value === null || value === undefined || value === '') return fallback;
@@ -164,6 +166,38 @@ export function normalizeIrrigationFactor(value, fallback = DEFAULT_IRRIGATION_F
   const number = Number(value);
   if (!Number.isFinite(number)) return fallback;
   return Math.min(2, Math.max(0.5, number));
+}
+
+/**
+ * Coeficiente de cultivo (Kc) por fase. Es un valor orientativo y editable que
+ * multiplica la ET0 prevista. Se admite vacío para usar el perfil manual.
+ */
+export function normalizeKcProfile(value) {
+  if (!value || typeof value !== 'object') return null;
+  const profile = {};
+  let hasAny = false;
+  for (const key of WATER_STAGE_KEYS) {
+    const raw = value[key];
+    if (raw === null || raw === undefined || raw === '') {
+      profile[key] = null;
+      continue;
+    }
+    const number = Number(String(raw).replace(',', '.'));
+    if (!Number.isFinite(number) || number < 0 || number > 3) {
+      profile[key] = null;
+      continue;
+    }
+    profile[key] = Math.round(number * 100) / 100;
+    hasAny = true;
+  }
+  return hasAny ? profile : null;
+}
+
+export function normalizeEffectiveRainFactor(value, fallback = DEFAULT_RAIN_FACTOR) {
+  if (value === null || value === undefined || value === '') return fallback;
+  const number = Number(value);
+  if (!Number.isFinite(number)) return fallback;
+  return Math.min(1, Math.max(0, number));
 }
 
 export function normalizeWaterProfile(value) {
@@ -277,6 +311,11 @@ export function bedWaterEstimate(state, bedId, date = todayISO()) {
   const bed = state?.beds?.find((item) => item.id === bedId) || (bedId && typeof bedId === 'object' ? bedId : null);
   if (!bed) return null;
   const summary = bedHydraulicSummary(bed);
+  const weather = forecastWaterForDate(state?.climate, date);
+  const rainFactor = summary.rainFactor;
+  const effectiveRainMm = weather.precipitationMm != null
+    ? weather.precipitationMm * rainFactor
+    : null;
   const activePlantings = (state?.plantings || []).filter((planting) => {
     if (planting.bedId !== bed.id) return false;
     const start = plantingWaterStart(planting);
@@ -285,25 +324,45 @@ export function bedWaterEstimate(state, bedId, date = todayISO()) {
   });
   const areaInfo = bedWaterAreas(bed, activePlantings);
   const groups = new Map();
+  const entries = [];
 
   for (const planting of activePlantings) {
-    const crop = (state.crops || []).find((item) => item.id === planting.cropId);
+    const crop = (state?.crops || []).find((item) => item.id === planting.cropId);
     const areaM2 = areaInfo.areas.get(planting.id) || 0;
     const stageKey = plantingWaterStage(planting, date);
-    const rawNeed = stageKey && crop?.water ? crop.water[stageKey] : null;
-    const hasProfile = rawNeed !== null && rawNeed !== undefined && rawNeed !== '' && Number.isFinite(Number(rawNeed));
-    const needMmDay = hasProfile ? Number(rawNeed) * summary.localFactor : null;
+    const rawManual = stageKey && crop?.water ? crop.water[stageKey] : null;
+    const manualValue = rawManual !== null && rawManual !== undefined && rawManual !== ''
+      && Number.isFinite(Number(rawManual)) ? Number(rawManual) : null;
+    const rawKc = stageKey && crop?.kc ? crop.kc[stageKey] : null;
+    const kcValue = rawKc !== null && rawKc !== undefined && rawKc !== ''
+      && Number.isFinite(Number(rawKc)) ? Number(rawKc) : null;
+    let method = null;
+    let needMmDay = null;
+    let kc = null;
+    if (kcValue != null && weather.et0 != null) {
+      method = 'et0';
+      kc = kcValue;
+      needMmDay = Math.max(0, weather.et0 * kcValue * summary.localFactor - (effectiveRainMm ?? 0));
+    } else if (manualValue != null) {
+      method = 'manual';
+      needMmDay = manualValue * summary.localFactor;
+    }
     const hasArea = areaM2 > 0;
     const key = planting.cropId || crop?.id || planting.id;
     if (!groups.has(key)) groups.set(key, { cropId: crop?.id || planting.cropId || key, cropName: crop?.name || planting.cropId || '—', entries: [] });
-    groups.get(key).entries.push({
+    const entry = {
       plantingId: planting.id,
       stageKey,
       areaM2,
+      method,
+      kc,
+      et0: method === 'et0' ? weather.et0 : null,
       needMmDay,
       litersDay: needMmDay != null && hasArea ? needMmDay * areaM2 : null,
-      hasData: hasProfile && hasArea,
-    });
+      hasData: needMmDay != null && hasArea,
+    };
+    entries.push(entry);
+    groups.get(key).entries.push(entry);
   }
 
   const crops = [...groups.values()].map((group) => {
@@ -311,6 +370,8 @@ export function bedWaterEstimate(state, bedId, date = todayISO()) {
     const complete = group.entries.length > 0 && group.entries.every((entry) => entry.hasData);
     const litersDay = complete ? group.entries.reduce((total, entry) => total + (entry.litersDay || 0), 0) : null;
     const stages = new Set(group.entries.map((entry) => entry.stageKey).filter(Boolean));
+    const methods = new Set(group.entries.map((entry) => entry.method).filter(Boolean));
+    const kcs = group.entries.map((entry) => entry.kc).filter((value) => value != null);
     return {
       cropId: group.cropId,
       cropName: group.cropName,
@@ -319,6 +380,8 @@ export function bedWaterEstimate(state, bedId, date = todayISO()) {
       litersDay,
       hasData: complete,
       stageKey: stages.size === 1 ? [...stages][0] : null,
+      source: methods.size === 1 ? [...methods][0] : (methods.size > 1 ? 'mixed' : null),
+      kc: kcs.length === group.entries.length && new Set(kcs).size === 1 ? kcs[0] : null,
       plantingCount: group.entries.length,
     };
   });
@@ -332,6 +395,8 @@ export function bedWaterEstimate(state, bedId, date = todayISO()) {
   const maxNeedMmDay = maxCrop?.needMmDay ?? null;
   const hasData = cropsWithData.length > 0;
   const hasFlow = summary.configured && summary.allFlowsKnown && summary.totalFlowLh > 0;
+  const usesEt0 = entries.some((entry) => entry.method === 'et0');
+  const usesManual = entries.some((entry) => entry.method === 'manual');
   const minutes = (liters, flow, efficiency) => (liters == null || !flow || !efficiency ? null : liters / (flow * efficiency) * 60);
   const maxLitersDay = maxNeedMmDay != null && areaInfo.bedArea > 0 ? maxNeedMmDay * areaInfo.bedArea : null;
 
@@ -345,6 +410,15 @@ export function bedWaterEstimate(state, bedId, date = todayISO()) {
     allFlowsKnown: summary.allFlowsKnown,
     efficiency: summary.efficiency,
     localFactor: summary.localFactor,
+    rainFactor,
+    weather: {
+      ...weather,
+      effectiveRainMm,
+      rainFactor,
+      rainKnown: weather.precipitationMm != null,
+    },
+    usesEt0,
+    usesManual,
     crops,
     hasActiveCrops: crops.length > 0,
     hasData,
@@ -399,6 +473,7 @@ export function bedHydraulicSummary(bed) {
     totalFlowLh: flowLines.reduce((total, line) => total + line.flowPerLine, 0),
     efficiency: normalizeDripEfficiency(bed?.hydraulic?.efficiency),
     localFactor: normalizeIrrigationFactor(bed?.hydraulic?.localFactor),
+    rainFactor: normalizeEffectiveRainFactor(bed?.hydraulic?.rainFactor),
   };
 }
 

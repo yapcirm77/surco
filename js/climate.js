@@ -93,6 +93,7 @@ export function normalizeClimate(input) {
         tMax: numberOrNull(item.tMax),
         precipitation: numberOrNull(item.precipitation),
         wind: numberOrNull(item.wind),
+        et0: numberOrNull(item.et0),
       }))
     : [];
   const lastFrost = normalizeMonthDay(source.lastFrost);
@@ -457,7 +458,7 @@ export async function fetchForecast(latitude, longitude) {
   const url = new URL('https://api.open-meteo.com/v1/forecast');
   url.searchParams.set('latitude', String(latitude));
   url.searchParams.set('longitude', String(longitude));
-  url.searchParams.set('daily', 'temperature_2m_min,temperature_2m_max,precipitation_sum,wind_speed_10m_max');
+  url.searchParams.set('daily', 'temperature_2m_min,temperature_2m_max,precipitation_sum,wind_speed_10m_max,et0_fao_evapotranspiration');
   url.searchParams.set('timezone', 'auto');
   url.searchParams.set('forecast_days', '7');
   const data = await fetchJson(url);
@@ -466,13 +467,34 @@ export async function fetchForecast(latitude, longitude) {
   const maxs = data.daily?.temperature_2m_max || [];
   const rains = data.daily?.precipitation_sum || [];
   const winds = data.daily?.wind_speed_10m_max || [];
+  const et0s = data.daily?.et0_fao_evapotranspiration || [];
   return times.map((date, index) => ({
     date,
     tMin: mins[index] == null ? null : Number(mins[index]),
     tMax: maxs[index] == null ? null : Number(maxs[index]),
     precipitation: rains[index] == null ? null : Number(rains[index]),
     wind: winds[index] == null ? null : Number(winds[index]),
+    et0: et0s[index] == null ? null : Number(et0s[index]),
   }));
+}
+
+/**
+ * Devuelve la ET0 y la lluvia previstas para una fecha concreta. No inventa
+ * valores: si la fecha no está en la previsión, ambos quedan en null y el
+ * modelo de riego puede recurrir al perfil manual del cultivo.
+ */
+export function forecastWaterForDate(climate, date) {
+  const forecast = Array.isArray(climate?.forecast) ? climate.forecast : [];
+  const day = forecast.find((item) => item && item.date === date) || null;
+  const et0 = numberOrNull(day?.et0);
+  const precipitation = numberOrNull(day?.precipitation);
+  return {
+    date,
+    et0: et0 != null && et0 >= 0 ? et0 : null,
+    precipitationMm: precipitation != null && precipitation >= 0 ? precipitation : null,
+    provider: climate?.provider || 'manual',
+    updatedAt: climate?.updatedAt || '',
+  };
 }
 
 export async function fetchOpenMeteoClimate({ latitude, longitude, name, altitude, timezone = '' }) {

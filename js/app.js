@@ -75,6 +75,7 @@ import {
   costCategoryLabel,
   DEFAULT_DRIP_EFFICIENCY,
   DEFAULT_IRRIGATION_FACTOR,
+  DEFAULT_RAIN_FACTOR,
   eventsBetween,
   getBed,
   getCrop,
@@ -2528,6 +2529,27 @@ function openCropModal(cropId = null) {
         <small class="hint">${esc(t('forms.crop.sunHint'))}</small>
       </label>
       <p class="form-section-title">${esc(t('forms.crop.waterTitle'))}</p>
+      <p class="form-section-title">${esc(t('forms.crop.kcTitle'))}</p>
+      <p class="hint">${esc(t('forms.crop.kcHint'))}</p>
+      <div class="form-grid form-grid-3">
+        <label class="field">
+          <span>${esc(t('forms.crop.waterInitial'))}</span>
+          <input name="kcInitial" type="number" value="${esc(defaults.kc?.initial ?? '')}" min="0" max="3" step="0.01" inputmode="decimal">
+        </label>
+        <label class="field">
+          <span>${esc(t('forms.crop.waterDevelopment'))}</span>
+          <input name="kcDevelopment" type="number" value="${esc(defaults.kc?.development ?? '')}" min="0" max="3" step="0.01" inputmode="decimal">
+        </label>
+        <label class="field">
+          <span>${esc(t('forms.crop.waterMid'))}</span>
+          <input name="kcMid" type="number" value="${esc(defaults.kc?.mid ?? '')}" min="0" max="3" step="0.01" inputmode="decimal">
+        </label>
+        <label class="field">
+          <span>${esc(t('forms.crop.waterLate'))}</span>
+          <input name="kcLate" type="number" value="${esc(defaults.kc?.late ?? '')}" min="0" max="3" step="0.01" inputmode="decimal">
+        </label>
+      </div>
+      <p class="form-section-title">${esc(t('forms.crop.waterManualTitle'))}</p>
       <p class="hint">${esc(t('forms.crop.waterHint'))}</p>
       <div class="form-grid form-grid-3">
         <label class="field">
@@ -3842,6 +3864,7 @@ function openBedHydraulicModal(bedId) {
   const rows = existingLines.length ? existingLines : [{ id: '', spacingCm: '', flowLh: null }];
   const efficiencyPct = Math.round((bed.hydraulic?.efficiency ?? DEFAULT_DRIP_EFFICIENCY) * 100);
   const localFactorPct = Math.round((bed.hydraulic?.localFactor ?? DEFAULT_IRRIGATION_FACTOR) * 100);
+  const rainFactorPct = Math.round((bed.hydraulic?.rainFactor ?? DEFAULT_RAIN_FACTOR) * 100);
   const name = bed.name || t('map.bedFallback');
   openModal(formModal({
     form: 'hydraulic',
@@ -3869,7 +3892,7 @@ function openBedHydraulicModal(bedId) {
       </div>
       <p class="hint" id="hy-preview"></p>
       <p class="form-section-title">${esc(t('hydraulic.settingsTitle'))}</p>
-      <div class="form-grid form-grid-2">
+      <div class="form-grid form-grid-3">
         <label class="field">
           <span>${esc(t('hydraulic.efficiencyPct'))}</span>
           <input name="efficiencyPct" type="number" value="${esc(efficiencyPct)}" min="30" max="100" step="1" required>
@@ -3879,6 +3902,11 @@ function openBedHydraulicModal(bedId) {
           <span>${esc(t('hydraulic.localFactorPct'))}</span>
           <input name="localFactorPct" type="number" value="${esc(localFactorPct)}" min="50" max="200" step="5" required>
           <small class="hint">${esc(t('hydraulic.localFactorHint'))}</small>
+        </label>
+        <label class="field">
+          <span>${esc(t('hydraulic.rainFactorPct'))}</span>
+          <input name="rainFactorPct" type="number" value="${esc(rainFactorPct)}" min="0" max="100" step="5" required>
+          <small class="hint">${esc(t('hydraulic.rainFactorHint'))}</small>
         </label>
       </div>
       <p class="hint">${esc(t('hydraulic.formHint'))}</p>
@@ -6846,6 +6874,7 @@ document.addEventListener('submit', (event) => {
         lines,
         efficiency: toNum(data.efficiencyPct, 90) / 100,
         localFactor: toNum(data.localFactorPct, 100) / 100,
+        rainFactor: toNum(data.rainFactorPct, 80) / 100,
       });
       ui.irrigation.tab = 'design';
       showToast(t('toast.hydraulicSaved'));
@@ -6971,6 +7000,12 @@ document.addEventListener('submit', (event) => {
           development: data.waterDevelopment,
           mid: data.waterMid,
           late: data.waterLate,
+        },
+        kc: {
+          initial: data.kcInitial,
+          development: data.kcDevelopment,
+          mid: data.kcMid,
+          late: data.kcLate,
         },
       };
       if (data.id) {
