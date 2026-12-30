@@ -5,9 +5,10 @@
 
 **Surco** is an installable web app (PWA) in Spanish and English for planning a garden or a small vegetable farm. It brings together plots and beds, structures, field map, catalogue and varieties, plantings and successions, tasks and workload, nurseries and seeds, harvests, Huerto Mercadillo sales, costs and profitability, reports and season analytics, weather, notebook, supplies, irrigation and drip hydraulic design, crop health and purchasing. It works offline, stores data on the device and can sync it securely with **Surco Cloud** or optional WebDAV.
 
-**Status:** actively evolving project. Released version: **Surco 1.11.1**.
+**Status:** actively evolving project. Released version: **Surco 1.11.2**.
 
 **Latest update (December 2026):**
+- **Map · Plan (1.11.2):** plot cards with many beds reflow vertically without overlapping and the board grows with them; the view now fits to a readable width. The bed details list all plantings in the season, mark those not active on the reference date and let you open them; occupancy and plan rows still use only the plantings active on that date. Includes a browser regression test with 9 plots and 4 beds per plot on desktop and iPad.
 - **Revision 1.11.1 (documentation):** corrected the QROP comparison in the technical documentation —its Spanish translation in 0.4.6, platform, maintenance status and differentiating features—, updated PDF covers and version references, and rebuilt all four PDFs. There are no functional changes from 1.11.0.
 - **Irrigation · Drip hydraulic design:** the Irrigation section now separates **Records** and **Hydraulic design**. For each bed you define one or more drip lines with emitter spacing (0.1–2000 cm) and optional flow per emitter (up to 1000 L/h). Surco derives emitters per line (length in cm ÷ spacing, rounded down), flow per line, total emitters and estimated flow, and draws a proportional bed diagram with colours by spacing. Example: on an 8 m bed, three lines at 33 cm and one at 50 cm, at 2 L/h per emitter, give 88 emitters and 176 L/h. The design is stored on the bed itself, does not create irrigation records and is kept in backups, exports and sync. The **Map** adds a **Riego** (Irrigation) mode with designed plots first, legend, totals and a print button; printing spreads beds over several pages without cutting diagrams. Existing data remains valid and needs no manual migration.
 - **Surco Cloud:** encrypted device sync with a code and passphrase, with no server setup required; entity-level merge, optimistic revision and SJCL fallback when WebCrypto is unavailable.
@@ -180,7 +181,7 @@ It is inspired by the philosophy of **QROP** and **Brinjel**, free tools created
 - [**Inventory and translation plan into English**](docs/i18n/PLAN-TRADUCCION-EN.md): count of the interface, catalog and documentation texts, and proposed phases to add English.
 - [**Comparison with Excel rotations**](docs/COMPARACION-ROTACION-EXCEL.md): contrast of the files, frames, families, nurseries, green fertilisers and associations of the Rincón book with the Surco catalog.
 
-PDFs include cover, index with page numbers, bookmarks and numbering, and are updated to version 1.11.1. The HTML/CSS sources used to generate them are in `docs/pdf-src/`.
+PDFs include cover, index with page numbers, bookmarks and numbering, and are updated to version 1.11.2. The HTML/CSS sources used to generate them are in `docs/pdf-src/`.
 
 ## Start the application
 
