@@ -356,7 +356,7 @@ function planBedHtml(state, bed, bedPlantings, bedCovers, bedName, maxBedLength,
     segments = `<span class="plan-seg plan-seg-empty"${mixed ? '' : ' style="flex:0 0 100%"'}><span class="plan-seg-name">${esc(t('map.plan.emptyBed'))}</span></span>`;
   } else if (free > 0.0001) {
     const freeFullLabel = t('map.plan.free', { amount: freeText });
-    segments += `<span class="plan-seg plan-seg-empty"${mixed ? '' : ` style="flex:0 0 ${(free / basis * 100).toFixed(2)}%"`} title="${esc(freeFullLabel)}" aria-label="${esc(freeFullLabel)}"><span class="plan-seg-name">${esc(t('map.plan.free', { amount: freeShortText }))}</span></span>`;
+    segments += `<span class="plan-seg plan-seg-empty"${mixed ? '' : ` style="flex:0 0 ${(free / basis * 100).toFixed(2)}%"`} title="${esc(freeFullLabel)}" aria-label="${esc(freeFullLabel)}"><span class="plan-seg-name">${esc(freeShortText)}</span></span>`;
   }
 
   return `
