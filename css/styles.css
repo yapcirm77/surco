@@ -9074,6 +9074,14 @@ tr.is-plan-drop-after,
   text-align: left;
 }
 
+.water-need-crop-meta {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.3;
+}
+
 .water-need-summary {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
