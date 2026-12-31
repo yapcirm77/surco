@@ -8985,6 +8985,14 @@ tr.is-plan-drop-after,
   background: #f7fbf9;
 }
 
+.water-balance {
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid #d2dcea;
+  border-radius: 12px;
+  background: #f7f9fc;
+}
+
 .water-need-empty {
   display: flex;
   align-items: center;
