@@ -269,6 +269,7 @@ function waterScheduleHtml(state, bed) {
   const meta = t('irrigation.schedule.meta', {
     soil: t(`irrigation.soil.${schedule.soilTexture}`),
     roots: formatNumber(schedule.rootDepthCm, 0),
+    depletion: formatNumber(schedule.depletionPct, 0),
     total: formatNumber(schedule.totalAvailableMm, 1),
     usable: formatNumber(schedule.usableReserveMm, 1),
   });
@@ -276,12 +277,39 @@ function waterScheduleHtml(state, bed) {
     depleted: formatNumber(schedule.depletionMm, 1),
     remaining: formatNumber(schedule.remainingUsefulMm, 1),
   });
+  const dailyReference = schedule.dailyLitersDay != null
+    ? (schedule.dailyMinutesDay != null
+      ? t(schedule.hasMixedCrops ? 'irrigation.schedule.dailyRefMixed' : 'irrigation.schedule.dailyRef', {
+        liters: formatNumber(schedule.dailyLitersDay, 1),
+        minutes: formatMinutes(schedule.dailyMinutesDay),
+      })
+      : t('irrigation.schedule.dailyRefLiters', {
+        liters: formatNumber(schedule.dailyLitersDay, 1),
+      }))
+    : '';
   const warnings = [];
-  if (schedule.assumedFullAtStart) {
-    if (schedule.noIrrigationRecord) warnings.push(t('irrigation.schedule.warningAssumedFull'));
-    else if (schedule.irrigationOlderThanWindow) {
+  if (schedule.initialReserveAssumed) {
+    if (schedule.noIrrigationRecord) {
+      warnings.push(t('irrigation.schedule.warningAssumedFull', { days: schedule.recentDays }));
+    } else if (schedule.irrigationOlderThanWindow) {
       warnings.push(t('irrigation.schedule.warningOldIrrigation', { days: schedule.recentDays }));
+    } else {
+      warnings.push(t('irrigation.schedule.warningPartialOnly', { days: schedule.recentDays }));
     }
+  }
+  if (schedule.parcelRecordCount > 0) warnings.push(t('irrigation.schedule.warningParcelRecords'));
+  if (schedule.unmeasuredRecordCount > 0) warnings.push(t('irrigation.schedule.warningUnmeasuredRecords'));
+  if (schedule.partialArea) {
+    warnings.push(t('irrigation.schedule.warningPartialArea', {
+      planted: formatNumber(schedule.plantedArea, 1),
+      total: formatNumber(schedule.bedArea, 1),
+    }));
+  }
+  if (schedule.shallowCycle) {
+    warnings.push(t('irrigation.schedule.warningShallowCycle', {
+      roots: formatNumber(schedule.rootDepthCm, 0),
+      days: schedule.intervalDays,
+    }));
   }
   if (!schedule.dataComplete) warnings.push(t('irrigation.schedule.warningIncomplete'));
   if (schedule.projected) warnings.push(t('irrigation.schedule.warningProjected'));
@@ -315,9 +343,10 @@ function waterScheduleHtml(state, bed) {
         <small>${esc(`${t('irrigation.schedule.time')}: ${time}`)}</small>
       </div>
     </div>
+    ${dailyReference ? `<p class="water-need-note water-daily-ref">${icon('water', 14)} ${esc(dailyReference)}</p>` : ''}
     <details class="water-need-details">
       <summary>${esc(t('irrigation.schedule.howTitle'))}</summary>
-      <p>${esc(t('irrigation.schedule.how'))}</p>
+      <p>${esc(t('irrigation.schedule.how', { days: schedule.recentDays }))}</p>
       <p>${esc(t('irrigation.schedule.howDose'))}</p>
     </details>
   </section>`;
