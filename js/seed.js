@@ -38,6 +38,7 @@ import {
 } from './model.js';
 import { normalizeSale, normalizeSaleMappings } from './sales.js';
 import { normalizeClimate } from './climate.js';
+import { normalizeHydrawiseConfig } from './hydrawise.js';
 import { addDays, todayISO, uid } from './utils.js';
 import { BUILTIN_ASSOCIATIONS } from './associations.js';
 
@@ -1001,6 +1002,7 @@ export function createInitialState({ demo = true } = {}) {
         photo: '', name: '', widthM: 0, northAngle: 0, opacity: 0.45, show: true,
         bgScale: 1, bgX: 0, bgY: 0, bgRotate: 0,
       },
+      hydrawise: normalizeHydrawiseConfig(null),
     },
     climate: normalizeClimate(),
     parcels: [],
@@ -1285,7 +1287,11 @@ export function normalizeState(input) {
   const state = {
     version: 1,
     catalogVersion: Math.max(catalogVersion, CATALOG_VERSION),
-    settings: { ...base.settings, ...(input.settings && typeof input.settings === 'object' ? input.settings : {}) },
+    settings: {
+      ...base.settings,
+      ...(input.settings && typeof input.settings === 'object' ? input.settings : {}),
+      hydrawise: normalizeHydrawiseConfig(input.settings?.hydrawise),
+    },
     climate: normalizeClimate(input.climate),
     parcels: Array.isArray(input.parcels)
       ? input.parcels.map((parcel, index) => {
@@ -1469,6 +1475,11 @@ export function normalizeState(input) {
       minutes: Math.max(0, Number(entry.minutes) || 0),
       liters: Math.max(0, Number(entry.liters) || 0),
       notes: String(entry.notes || '').slice(0, 500),
+      source: entry.source === 'hydrawise' ? 'hydrawise' : 'manual',
+      externalId: entry.externalId ? String(entry.externalId) : '',
+      zoneId: entry.zoneId !== null && entry.zoneId !== undefined ? String(entry.zoneId) : '',
+      estimated: Boolean(entry.estimated),
+      createdAt: typeof entry.createdAt === 'string' ? entry.createdAt : '',
       updatedAt: entry.updatedAt || new Date().toISOString(),
     }));
   state.scouting = (Array.isArray(input.scouting) ? input.scouting : [])

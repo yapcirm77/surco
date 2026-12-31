@@ -31,6 +31,7 @@ import {
 } from './model.js';
 import { normalizeState } from './seed.js';
 import { parseHuertoMercadilloBackup, parseHuertoMercadilloBridge, resolveSaleMapping } from './sales.js';
+import { buildHydrawiseIrrigationRecords, normalizeHydrawiseConfig } from './hydrawise.js';
 import { normalizeClimate } from './climate.js';
 import {
   COST_CATEGORIES,
@@ -1188,9 +1189,26 @@ export function saveIrrigation(input, existingId = null) {
       Object.assign(existing, payload);
       return existing;
     }
-    const entry = { id: uid('irrigation'), ...payload, createdAt: now };
+    const entry = { id: uid('irrigation'), ...payload, source: 'manual', createdAt: now };
     state.irrigations.push(entry);
     return entry;
+  });
+}
+
+export function importHydrawiseEvents(events) {
+  return update((state) => {
+    const config = normalizeHydrawiseConfig(state.settings?.hydrawise);
+    state.settings = { ...state.settings, hydrawise: config };
+    const result = buildHydrawiseIrrigationRecords(events, config, state);
+    if (result.records.length) {
+      state.irrigations = [...(state.irrigations || []), ...result.records];
+    }
+    return {
+      added: result.records.length,
+      skippedUnmapped: result.skippedUnmapped,
+      skippedDuplicate: result.skippedDuplicate,
+      skippedInvalid: result.skippedInvalid,
+    };
   });
 }
 

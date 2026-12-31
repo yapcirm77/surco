@@ -103,6 +103,15 @@ import {
 import { getState, hadStoredState, hydratePhotos, subscribe } from './store.js';
 import { initI18n, setLocale, t, tc, tn } from './i18n.js';
 import {
+  HYDRAWISE_API_KEY_URL,
+  HYDRAWISE_CODE_PATTERN,
+  fetchHydrawiseEvents,
+  fetchHydrawiseStatus,
+  generateHydrawiseCode,
+  normalizeHydrawiseConfig,
+  setupHydrawise,
+} from './hydrawise.js';
+import {
   addDays,
   bedNameSequence,
   cropIconContent,
@@ -302,6 +311,7 @@ let installPrompt = window.__surcoInstallPrompt || null;
 let autoSyncTimer = null;
 let syncInFlight = false;
 let bridgeSyncTimer = null;
+let hydrawiseModalState = { status: null, controllers: null, pendingKey: '', code: '', error: '' };
 let mapClickSuppressionUntil = 0;
 let mapViewCleanup = null;
 const MAP_VIEW_PREFS_KEY = 'surco.map.prefs.v1';
@@ -1689,6 +1699,8 @@ function closeModal() {
   app.removeAttribute('inert');
   syncKeyboardInset();
   pendingConfirm = null;
+  hydrawiseModalState.pendingKey = '';
+  hydrawiseModalState.controllers = null;
   const target = lastFocusedElement;
   lastFocusedElement = null;
   if (target && document.contains(target)) {
@@ -5517,6 +5529,238 @@ async function persistStorageNow() {
   await refreshStorageStatus({ request: true, notify: true });
 }
 
+function hydrawiseConfigFromState() {
+  return normalizeHydrawiseConfig(getState().settings?.hydrawise);
+}
+
+function hydrawiseStatusText(zone) {
+  if (zone.running) {
+    return zone.timeLeftSeconds != null
+      ? t('hydrawise.runningLeft', { minutes: formatMinutes(zone.timeLeftSeconds / 60) })
+      : t('hydrawise.running');
+  }
+  if (zone.nextRunAt) return t('hydrawise.next', { date: formatDateTime(zone.nextRunAt) });
+  return t('hydrawise.noNext');
+}
+
+function renderHydrawiseModal() {
+  const state = getState();
+  const config = normalizeHydrawiseConfig(state.settings?.hydrawise);
+  const status = hydrawiseModalState.status;
+  const controllers = hydrawiseModalState.controllers;
+  const code = hydrawiseModalState.code || config.code || generateHydrawiseCode();
+  hydrawiseModalState.code = code;
+  const connected = Boolean(config.code && config.controllerId);
+  const selectedController = config.controllerId || '';
+  const controllerOptions = (controllers || []).map((controller) => `<option value="${esc(controller.id)}" ${String(controller.id) === String(selectedController) ? 'selected' : ''}>${esc(controller.name)}${controller.status ? ` · ${esc(controller.status)}` : ''}</option>`).join('');
+  const parcelNames = new Map((state.parcels || []).map((parcel) => [parcel.id, parcel.name]));
+  const bedOptions = (selected) => [
+    `<option value="">${esc(t('hydrawise.noBed'))}</option>`,
+    ...(state.beds || [])
+      .slice()
+      .sort((left, right) => String(parcelNames.get(left.parcelId) || '').localeCompare(String(parcelNames.get(right.parcelId) || '')) || String(left.name).localeCompare(String(right.name)))
+      .map((bed) => `<option value="${esc(bed.id)}" ${bed.id === selected ? 'selected' : ''}>${esc(bed.name)}${parcelNames.get(bed.parcelId) ? ` · ${esc(parcelNames.get(bed.parcelId))}` : ''}</option>`),
+  ].join('');
+  const zones = Array.isArray(status?.zones) ? status.zones : [];
+  const mapping = new Map(config.zones.map((zone) => [zone.relayId, zone]));
+  const zoneRows = zones.map((zone) => {
+    const map = mapping.get(String(zone.relayId));
+    return `<tr>
+      <td><strong>${esc(zone.name)}</strong><span class="table-sub">${esc(hydrawiseStatusText(zone))}</span></td>
+      <td><select name="bed:${esc(zone.relayId)}" aria-label="${esc(t('hydrawise.bed'))}">${bedOptions(map?.bedId || '')}</select></td>
+      <td><input name="flow:${esc(zone.relayId)}" type="number" min="0" step="1" inputmode="decimal" value="${esc(map?.flowLh ?? '')}" placeholder="${esc(t('hydrawise.flowPlaceholder'))}" aria-label="${esc(t('hydrawise.flow'))}"></td>
+    </tr>`;
+  }).join('');
+  const controller = status?.controller;
+  const statusLine = status
+    ? `<p class="hint">${esc(`${controller?.name || config.controllerName || ''}${controller?.status ? ` · ${controller.status}` : ''}${status.updatedAt ? ` · ${t('hydrawise.statusUpdated', { date: formatDateTime(status.updatedAt) })}` : ''}`)}</p>`
+    : '';
+  const statusWarning = status?.error
+    ? `<p class="water-need-warning">${esc(t('hydrawise.statusError', { error: status.error }))}</p>`
+    : '';
+  const lastSync = config.lastSyncAt
+    ? t('hydrawise.lastSync', { date: formatDateTime(config.lastSyncAt) })
+    : t('hydrawise.never');
+  return `${modalHead(t('hydrawise.eyebrow'), t('hydrawise.title'), t('hydrawise.subtitle'))}
+    <div class="modal-body">
+      ${hydrawiseModalState.error ? `<p class="water-need-warning">${esc(hydrawiseModalState.error)}</p>` : ''}
+      <form class="settings-form" data-form="hydrawise-setup" autocomplete="off">
+        <p class="settings-text">${esc(t('hydrawise.intro'))}</p>
+        <label class="field">
+          <span>${esc(t('hydrawise.code'))}</span>
+          <input name="code" type="text" value="${esc(code)}" pattern="[A-Za-z0-9_-]{8,80}" maxlength="80" required autocomplete="off" spellcheck="false">
+          <small class="hint">${esc(t('hydrawise.codeHint'))}</small>
+        </label>
+        <label class="field">
+          <span>${esc(t('hydrawise.apiKey'))}</span>
+          <input name="apiKey" type="password" value="" autocomplete="off" spellcheck="false" placeholder="${esc(t('hydrawise.apiKeyPlaceholder'))}">
+          <small class="hint">${esc(t('hydrawise.apiKeyHint'))} <a href="${HYDRAWISE_API_KEY_URL}" target="_blank" rel="noopener">${esc(t('hydrawise.apiKeyLink'))}</a></small>
+        </label>
+        ${controllers
+          ? `<label class="field"><span>${esc(t('hydrawise.controllerSelect'))}</span><select name="controllerId" required>${controllerOptions}</select></label>`
+          : ''}
+        <p class="form-error" role="alert" hidden></p>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">${icon('check', 16)} ${esc(t('hydrawise.connect'))}</button>
+        </div>
+      </form>
+      ${connected ? `<p class="hint">${esc(t('hydrawise.connectedTo', { controller: config.controllerName || config.controllerId }))}</p>` : ''}
+      ${statusLine}
+      ${statusWarning}
+      ${status ? `<p class="hint">${esc(lastSync)}</p>` : ''}
+      ${connected && zones.length ? `<p class="form-section-title">${esc(t('hydrawise.zonesTitle'))}</p>
+        <p class="hint">${esc(t('hydrawise.zonesHint'))}</p>
+        <form class="settings-form" data-form="hydrawise-map">
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr>
+                <th>${esc(t('hydrawise.zone'))}</th>
+                <th>${esc(t('hydrawise.bed'))}</th>
+                <th>${esc(t('hydrawise.flow'))}</th>
+              </tr></thead>
+              <tbody>${zoneRows}</tbody>
+            </table>
+          </div>
+          <p class="form-error" role="alert" hidden></p>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">${icon('check', 16)} ${esc(t('hydrawise.saveMapping'))}</button>
+          </div>
+        </form>` : ''}
+      ${connected && !zones.length ? `<p class="hint">${esc(t('hydrawise.needZones'))}</p>` : ''}
+      ${connected ? `<div class="form-actions">
+        <button type="button" class="btn btn-soft" data-action="hydrawise-refresh">${icon('refresh', 16)} ${esc(t('hydrawise.refresh'))}</button>
+        <button type="button" class="btn btn-primary" data-action="hydrawise-sync">${icon('download', 16)} ${esc(t('hydrawise.sync'))}</button>
+      </div>` : ''}
+      <p class="hint">${esc(t('hydrawise.baseHelp'))}</p>
+    </div>`;
+}
+
+async function openHydrawiseModal() {
+  const config = hydrawiseConfigFromState();
+  hydrawiseModalState.controllers = null;
+  hydrawiseModalState.pendingKey = '';
+  hydrawiseModalState.code = config.code || hydrawiseModalState.code || generateHydrawiseCode();
+  hydrawiseModalState.status = null;
+  hydrawiseModalState.error = '';
+  if (config.code && config.controllerId) {
+    try {
+      hydrawiseModalState.status = await fetchHydrawiseStatus(config);
+    } catch (error) {
+      hydrawiseModalState.error = error.message;
+    }
+  }
+  openModal(renderHydrawiseModal());
+}
+
+async function refreshHydrawiseStatus() {
+  const config = hydrawiseConfigFromState();
+  if (!config.code || !config.controllerId) {
+    showToast(t('hydrawise.notConfigured'), 'info');
+    return;
+  }
+  try {
+    hydrawiseModalState.status = await fetchHydrawiseStatus(config);
+    hydrawiseModalState.error = '';
+  } catch (error) {
+    hydrawiseModalState.error = error.message;
+  }
+  openModal(renderHydrawiseModal());
+}
+
+async function hydrawiseSetupFromForm(form) {
+  const data = Object.fromEntries(new FormData(form).entries());
+  const current = hydrawiseConfigFromState();
+  const code = String(data.code || '').trim();
+  if (!HYDRAWISE_CODE_PATTERN.test(code)) throw new Error(t('hydrawise.invalidCode'));
+  const typedKey = String(data.apiKey || '').trim();
+  const apiKey = typedKey || hydrawiseModalState.pendingKey || '';
+  const controllerId = String(data.controllerId || '').trim();
+  if (!apiKey) {
+    if (current.code === code && current.controllerId) {
+      await refreshHydrawiseStatus();
+      return;
+    }
+    throw new Error(t('hydrawise.needApiKey'));
+  }
+  const result = await setupHydrawise({ code, apiKey, controllerId });
+  hydrawiseModalState.code = code;
+  if (result.needsController) {
+    hydrawiseModalState.controllers = Array.isArray(result.controllers) ? result.controllers : [];
+    hydrawiseModalState.pendingKey = apiKey;
+    hydrawiseModalState.status = null;
+    hydrawiseModalState.error = '';
+    openModal(renderHydrawiseModal());
+    return;
+  }
+  const controller = result.controller || {};
+  const next = normalizeHydrawiseConfig({
+    ...current,
+    code,
+    controllerId: String(controller.id || controllerId),
+    controllerName: String(controller.name || ''),
+    zones: current.controllerId && String(controller.id || '') && current.controllerId !== String(controller.id) ? [] : current.zones,
+  });
+  actions.updateSettings({ hydrawise: next });
+  hydrawiseModalState.controllers = null;
+  hydrawiseModalState.pendingKey = '';
+  hydrawiseModalState.status = {
+    configured: true,
+    controller: result.controller || null,
+    zones: Array.isArray(result.zones) ? result.zones : [],
+    updatedAt: result.updatedAt || '',
+    error: result.error || '',
+    eventCount: 0,
+  };
+  hydrawiseModalState.error = result.error || '';
+  showToast(t('hydrawise.connectedToast'));
+  renderApp();
+  openModal(renderHydrawiseModal());
+}
+
+function hydrawiseSaveMappingFromForm(form) {
+  const config = hydrawiseConfigFromState();
+  const status = hydrawiseModalState.status;
+  if (!status || !Array.isArray(status.zones) || !status.zones.length) throw new Error(t('hydrawise.needZones'));
+  const formData = new FormData(form);
+  const zones = [];
+  for (const zone of status.zones) {
+    const bedId = String(formData.get(`bed:${zone.relayId}`) || '');
+    if (!bedId) continue;
+    const rawFlow = String(formData.get(`flow:${zone.relayId}`) || '').trim();
+    const flowLh = rawFlow === '' ? null : Number(rawFlow);
+    if (flowLh !== null && (!Number.isFinite(flowLh) || flowLh < 0)) throw new Error(t('hydrawise.invalidFlow'));
+    zones.push({ relayId: zone.relayId, bedId, flowLh });
+  }
+  actions.updateSettings({ hydrawise: normalizeHydrawiseConfig({ ...config, zones }) });
+  showToast(t('hydrawise.mappingSaved'));
+  openModal(renderHydrawiseModal());
+}
+
+async function hydrawiseSyncNow() {
+  const config = hydrawiseConfigFromState();
+  if (!config.code || !config.controllerId) {
+    showToast(t('hydrawise.notConfigured'), 'info');
+    return;
+  }
+  try {
+    const data = await fetchHydrawiseEvents(config);
+    const result = actions.importHydrawiseEvents(data.events || []);
+    const next = normalizeHydrawiseConfig({ ...config, lastSyncAt: new Date().toISOString() });
+    actions.updateSettings({ hydrawise: next });
+    let message = result.added > 0
+      ? t('hydrawise.imported', { count: result.added })
+      : t('hydrawise.none');
+    if (result.skippedUnmapped > 0) message += ` · ${t('hydrawise.unmapped', { count: result.skippedUnmapped })}`;
+    showToast(message, result.added > 0 ? 'success' : 'info');
+    hydrawiseModalState.error = '';
+    if (document.querySelector('.modal')) openModal(renderHydrawiseModal());
+  } catch (error) {
+    hydrawiseModalState.error = error.message;
+    showToast(error.message, 'danger');
+    if (document.querySelector('.modal')) openModal(renderHydrawiseModal());
+  }
+}
+
 async function promptInstall() {
   const prompt = window.__surcoInstallPrompt;
   if (!prompt) {
@@ -6559,6 +6803,15 @@ function handleAction(action, element, event) {
     case 'sales-bridge-sync':
       syncSalesBridgeNow();
       return;
+    case 'hydrawise-open':
+      openHydrawiseModal().catch((error) => showToast(error.message, 'danger'));
+      return;
+    case 'hydrawise-refresh':
+      refreshHydrawiseStatus();
+      return;
+    case 'hydrawise-sync':
+      hydrawiseSyncNow();
+      return;
     case 'sales-bridge-paste':
       pasteSalesBridgeFromClipboard();
       return;
@@ -6705,6 +6958,14 @@ document.addEventListener('submit', (event) => {
       if (!bed) throw new Error(t('map.move.noBeds'));
       closeModal();
       movePlantingWithUndo(planting.id, bed.id, bed.name || t('map.bedFallback'));
+      return;
+    }
+    if (type === 'hydrawise-setup') {
+      hydrawiseSetupFromForm(form).catch((error) => formError(form, error.message));
+      return;
+    }
+    if (type === 'hydrawise-map') {
+      hydrawiseSaveMappingFromForm(form);
       return;
     }
     if (type === 'settings') {
