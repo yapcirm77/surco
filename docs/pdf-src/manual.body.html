@@ -8,7 +8,7 @@
 <body class="doc">
 
   <section class="toc-section">
-    <p class="kicker">Manual de usuario · v1.13.0</p>
+    <p class="kicker">Manual de usuario · v1.14.0</p>
     <h1 class="toc-heading no-toc">Contenido</h1>
   <p class="toc-intro">Esta guía explica paso a paso cómo usar Surco: bienvenida y asistente de inicio, siembras, mapa, riego y diseño hidráulico de goteo, semillero real, stock de semillas, itinerarios, cosechas, ventas de Huerto Mercadillo, costes, rentabilidad, informe de temporada, descanso y abonos verdes, asociaciones, asoleamiento, cuaderno con fotos en IndexedDB, atajos de teclado, tareas repetibles, copias automáticas y sincronización opcional. Las capturas usan el huerto de ejemplo (temporada 2027).</p>
     <div class="toc" id="toc"></div>
@@ -22,8 +22,9 @@
     </div>
     <div class="callout">
       <div class="callout-title">Novedades de esta actualización</div>
-      <p>Surco <strong>1.13.0</strong> calcula la necesidad diaria de riego con la ET0 y la lluvia previstas, el Kc de cada cultivo y el aprovechamiento de lluvia. Mantiene la corrección del teclado en iPad de 1.12.1 y la estimación de 1.12.0, y recoge también las novedades de la línea 1.11:</p>
+      <p>Surco <strong>1.14.0</strong> añade la reserva de agua del suelo y el próximo riego: usa la textura, la profundidad de raíces, el agotamiento permitido, los riegos registrados, los últimos 14 días de clima y la previsión. Mantiene la estimación diaria con ET0, Kc y lluvia de 1.13.0 y recoge también las novedades de la línea 1.11:</p>
       <ul>
+        <li><strong>Reserva de agua y próximo riego (1.14.0):</strong> Riego → Diseño hidráulico calcula la reserva de agua del suelo con la textura, la profundidad de raíces, el agotamiento permitido y el último riego registrado. Con los datos recientes de Open-Meteo y la previsión estima el agotamiento actual, la frecuencia orientativa, la fecha del próximo riego, la dosis recomendada y el tiempo. Muestra avisos cuando faltan datos recientes, no hay riegos registrados o el próximo riego queda fuera de la previsión.</li>
         <li><strong>Necesidad diaria con ET0 y lluvia (1.13.0):</strong> Riego → Diseño hidráulico usa la ET0 y la lluvia previstas hoy para estimar el agua diaria. La necesidad es ET0 × Kc × ajuste local − lluvia efectiva, con el Kc editable por fase en la ficha del cultivo y el aprovechamiento de lluvia en el diseño de goteo. Si no hay ET0 o Kc, se usa el perfil manual en mm/día. El panel indica la ET0, la lluvia prevista y la eficaz, y avisa del respaldo manual.</li>
         <li><strong>Teclado en iPad (1.12.1):</strong> al abrir el teclado, los formularios se recolocan por encima y el campo activo se desplaza a la vista, incluidos los perfiles hídricos y los ajustes de eficiencia y ajuste local. En iPhone, la hoja inferior se mantiene sobre el teclado.</li>
         <li><strong>Necesidad diaria de riego (1.12.0):</strong> Riego → Diseño hidráulico estima el agua diaria de cada cultivo y el tiempo de riego del bancal. Tiene en cuenta la superficie ocupada, la fase del cultivo, el caudal, la eficiencia y un ajuste local; en camas mixtas desglosa el consumo por cultivo y avisa de que el tiempo conjunto cubre al más exigente. Las necesidades son orientativas y se editan en la ficha de cada cultivo.</li>
@@ -321,6 +322,7 @@
       <tr><td><strong>Celdas por bandeja</strong></td><td>Número de alvéolos de la bandeja de semillero que se utiliza. Sirve para calcular cuántas bandejas preparar.</td></tr>
       <tr><td><strong>Pérdida en semillero</strong></td><td>Porcentaje estimado de plántulas que no llegan al trasplante. Se usa para calcular cuántas plantas hay que iniciar.</td></tr>
       <tr><td><strong>Necesidades de riego</strong></td><td>Kc orientativo por fase para usar con la ET0 prevista y un perfil manual en mm/día para cuando no haya ET0 o Kc. Ambos son editables y se usan para estimar el agua diaria y el tiempo de riego de cada bancal.</td></tr>
+      <tr><td><strong>Profundidad de raíces</strong></td><td>Profundidad efectiva orientativa en cm. Se usa para calcular la reserva de agua del suelo y el próximo riego.</td></tr>
       <tr><td><strong>Familia</strong></td><td>Familia botánica. Es la base de los avisos de rotación.</td></tr>
     </tbody>
   </table>
@@ -346,7 +348,7 @@
   <p>Los parámetros de <strong>Semillas y semillero</strong> se editan en el mismo formulario del cultivo. Sus valores son orientativos: pueden variar mucho entre variedades y condiciones de cultivo, así que ajústalos a tu experiencia.</p>
   <p>En el mismo formulario puedes indicar un <strong>precio de venta orientativo</strong> (€/kg). Se usa para estimar ingresos cuando una cosecha en kg o g no tiene un precio propio; el precio real de cada recolección se anota en Cosechas.</p>
   <p>También puedes indicar la <strong>necesidad de sol</strong> del cultivo. Surco la compara con el asoleamiento del bancal al planificar una siembra y avisa si no encaja.</p>
-  <p>En <strong>Necesidades de riego</strong> hay dos grupos de cuatro valores orientativos: <strong>Kc por fase</strong> (inicio, desarrollo, pleno crecimiento y final y cosecha) y un <strong>perfil manual en mm/día</strong>. Con la ET0 prevista y un Kc, la necesidad diaria es ET0 × Kc × ajuste local − lluvia efectiva; sin ET0 o sin Kc se usa el perfil manual. Todos son editables y pueden quedar vacíos; los valores de partida son solo un punto de referencia.</p>
+  <p>En <strong>Necesidades de riego</strong> hay dos grupos de cuatro valores orientativos: <strong>Kc por fase</strong> (inicio, desarrollo, pleno crecimiento y final y cosecha) y un <strong>perfil manual en mm/día</strong>. Con la ET0 prevista y un Kc, la necesidad diaria es ET0 × Kc × ajuste local − lluvia efectiva; sin ET0 o sin Kc se usa el perfil manual. Todos son editables y pueden quedar vacíos; los valores de partida son solo un punto de referencia. En <strong>Raíces</strong> se indica la profundidad efectiva en cm; se usa para calcular la reserva de agua del suelo.</p>
   <figure>
     <img src="captures/desktop-crop-seeds.png" alt="Formulario de cultivo con los datos de semillas y semillero">
     <figcaption><strong>Datos de semillas.</strong> Semillas por gramo, semillas por golpe, reserva, celdas por bandeja y pérdida de semillero alimentan las listas de compra y de semilleros.</figcaption>
@@ -858,7 +860,7 @@
 </figure>
 
   <h1 id="s14" class="section-title page-break" data-toc-num="14" data-toc-title="Riego: diseño hidráulico, historial y consumo"><span class="section-num">14</span> Riego: diseño hidráulico, historial y consumo</h1>
-  <p class="lead">La sección <strong>Riego</strong> tiene dos pestañas: <strong>Registros</strong>, para los riegos ya realizados, y <strong>Diseño hidráulico</strong>, para describir la instalación de goteo que hay en cada bancal. El diseño es una ficha técnica independiente de la temporada y no sustituye al historial de riegos. También sirve para estimar la necesidad diaria de los cultivos y el tiempo de riego de cada bancal.</p>
+  <p class="lead">La sección <strong>Riego</strong> tiene dos pestañas: <strong>Registros</strong>, para los riegos ya realizados, y <strong>Diseño hidráulico</strong>, para describir la instalación de goteo que hay en cada bancal. El diseño es una ficha técnica independiente de la temporada y no sustituye al historial de riegos. También sirve para estimar la necesidad diaria de los cultivos, el tiempo de riego de cada bancal y la reserva de agua del suelo con el próximo riego.</p>
   <h2>Diseño hidráulico de goteo</h2>
   <ol>
     <li>Abre <strong>Riego → Diseño hidráulico</strong>. Cada bancal muestra un esquema de sus líneas o el botón <strong>Configurar goteo</strong>.</li>
@@ -867,6 +869,7 @@
     <li>Usa <strong>Duplicar última</strong> para crear líneas iguales o <strong>Añadir línea</strong> para una línea distinta. Cada línea es independiente: por ejemplo, tres líneas con separación de 33 cm y una cuarta con 50 cm.</li>
     <li>La <strong>vista previa</strong> indica líneas, goteros estimados y caudal conocido mientras escribes. Pulsa <strong>Crear diseño</strong> o <strong>Guardar diseño</strong>.</li>
   </ol>
+  <p><strong>Ajustes de la reserva.</strong> El lápiz del diseño permite elegir la textura del suelo (arenoso, franco arenoso, franco, franco arcilloso o arcilloso) y el agotamiento permitido (50 % por defecto). La textura aporta el agua disponible por centímetro de raíz; el agotamiento indica la parte de la reserva que se deja consumir antes de regar. La profundidad de raíces se edita en la ficha del cultivo.</p>
   <p><strong>Cálculos orientativos.</strong> Por defecto cada línea recorre el largo del bancal. Los goteros por línea son el largo en cm dividido entre la separación y redondeado hacia abajo; si hay caudal, el de la línea es goteros × caudal por gotero y el total del bancal es la suma de sus líneas. El resumen agrupa las líneas con la misma separación y muestra solo el caudal conocido si faltan datos. No se inventan goteros ni caudal: un caudal vacío queda como «no indicado».</p>
   <p>El esquema usa un dibujo proporcional al largo y ancho del bancal: cada línea es una tira de color y cada punto es un gotero. La separación de 33 cm se dibuja más densa que la de 50 cm y la leyenda indica cuántas líneas hay de cada separación. Al desplegar <strong>Ver las líneas</strong> se consultan separación, caudal por gotero, goteros y caudal de cada línea. Los botones de lápiz y papelera permiten editar o eliminar el diseño; eliminar el diseño no borra los riegos registrados.</p>
   <figure>
@@ -878,7 +881,7 @@
   <p>La estimación usa la fase actual del cultivo. En <strong>Catálogo</strong>, la ficha del cultivo guarda un <strong>Kc</strong> por fase y un <strong>perfil manual</strong> en mm/día. Si hay ET0 prevista para hoy y el cultivo tiene Kc, se usa ET0 × Kc × ajuste local − lluvia efectiva; si falta ET0 o Kc, se usa el perfil manual. El <strong>caudal</strong> sale del diseño de goteo; la <strong>eficiencia</strong>, el <strong>ajuste local</strong> y el <strong>aprovechamiento de lluvia</strong> se editan con el lápiz del diseño. El aprovechamiento es la parte de la lluvia prevista que se descuenta; 80 % por defecto.</p>
   <p><strong>Cálculo.</strong> Necesidad = ET0 × Kc × ajuste local − lluvia efectiva (mínimo 0). Agua diaria = necesidad (mm/día) × superficie (m²). Tiempo de riego = agua diaria × 60 / (caudal L/h × eficiencia).</p>
   <p>En una cama mixta, la superficie de cada cultivo se reparte entre los cultivos que comparten sus líneas. El desglose por cultivo es informativo. Si todos comparten un circuito, el tiempo conjunto se calcula para cubrir el cultivo más exigente; el tiempo medio de referencia es solo una orientación. Si hay líneas sin cultivo, el tiempo conjunto riega también esa superficie cuando se abren todas las líneas. Para dar tiempos distintos a cultivos con necesidades diferentes harían falta líneas o sectores independientes, que el diseño hidráulico actual no modela.</p>
-  <p>La estimación es orientativa y depende de la previsión de hoy: no usa lluvia observada, reserva de agua del suelo ni calendario de riego, y no calcula presión real, uniformidad de emisión ni pérdidas. Los valores de Kc y del perfil manual son un punto de partida editable, no una recomendación agronómica cerrada. Si no hay ET0 para hoy, Surco indica que usa el perfil manual; si falta caudal en alguna línea, muestra el agua necesaria pero no calcula el tiempo; si falta el perfil y el Kc, lo indica y el total queda incompleto. El bloque no crea registros de riego.</p>
+  <p>La estimación diaria es orientativa y depende de la previsión de hoy: no calcula presión real, uniformidad de emisión ni pérdidas. Los valores de Kc y del perfil manual son un punto de partida editable, no una recomendación agronómica cerrada. Si no hay ET0 para hoy, Surco indica que usa el perfil manual; si falta caudal en alguna línea, muestra el agua necesaria pero no calcula el tiempo; si falta el perfil y el Kc, lo indica y el total queda incompleto. El bloque no crea registros de riego.</p>
   <figure>
     <img src="captures/desktop-water-needs.png" alt="Necesidad diaria estimada de lechuga y col en un bancal mixto con tres líneas de goteo">
     <figcaption><strong>Riego · Necesidad diaria.</strong> Bancal mixto de 12 m² con lechuga y col en las líneas 2-3. El desglose muestra 18 y 18,8 L/día; el tiempo conjunto cubre la col (35 min) y el tiempo medio de referencia es 23 min.</figcaption>
@@ -886,6 +889,15 @@
   <figure>
     <img src="captures/desktop-water-et0.png" alt="Necesidad diaria estimada con ET0, Kc y lluvia en un bancal">
     <figcaption><strong>Riego · ET0 y lluvia.</strong> Ejemplo con ET0 5 mm/día, Kc 1 y lluvia prevista 2 mm con aprovechamiento del 80 %: 3,4 mm/día, 34 L/día y 23 min de riego diario.</figcaption>
+  </figure>
+  <h2>Reserva de agua y próximo riego</h2>
+  <p>El bloque <strong>Reserva de agua y próximo riego</strong> estima cuánta agua queda en el suelo y cuándo conviene volver a regar. La <strong>reserva total</strong> sale de la textura del suelo (agua disponible por centímetro de raíz) y de la profundidad de raíces del cultivo; la <strong>reserva útil</strong> es la parte que se deja consumir antes de regar, según el agotamiento permitido.</p>
+  <p>El balance usa los cultivos activos de cada día con su demanda (ET0 × Kc o perfil manual) y la lluvia que se descuenta. Toma como punto de partida el último riego registrado del bancal o de la parcela y supone que deja la reserva llena. Si el último riego es anterior a los últimos 14 días, o no hay riegos registrados, el balance solo puede usar esa ventana reciente y lo advierte. Para proyectar el próximo riego usa la previsión; si queda fuera de los siete días, la fecha y la dosis son orientativas.</p>
+  <p>El bloque muestra la frecuencia orientativa, el próximo riego, la dosis recomendada en mm y litros y el tiempo con el caudal y la eficiencia. La dosis repone la reserva hasta capacidad de campo sobre la superficie del bancal. No es un calendario de tareas ni crea registros de riego.</p>
+  <p>Para que el balance use los últimos 14 días, actualiza la previsión de <strong>Clima</strong>; si faltan esos datos, el bloque pide actualizarla. La lluvia reciente proviene de los datos de Open-Meteo, no de un pluviómetro local. El último riego se considera una recarga completa.</p>
+  <figure>
+    <img src="captures/desktop-water-balance.png" alt="Reserva de agua del suelo y próximo riego en un bancal">
+    <figcaption><strong>Riego · Reserva y próximo riego.</strong> Suelo franco, raíces de 30 cm, reserva útil de 25,5 mm y último riego hace dos días: 10 mm agotados, próximo riego orientativo en cuatro días y dosis de 30 mm (300 L, 3 h 20 min).</figcaption>
   </figure>
   <h2>Mapa de riego</h2>
   <p>En <strong>Mapa</strong>, el modo <strong>Riego</strong> muestra el diseño de goteo de todos los bancales. Las parcelas con diseño aparecen primero. Cada bancal con goteo se dibuja con sus líneas y puntos, etiquetas de separación, leyenda y resumen de goteros y caudal; los que no tienen diseño indican <strong>Sin diseño de goteo</strong>. Esta vista es de consulta: la configuración se edita en Riego. <strong>Imprimir mapa</strong> genera una hoja de riego con los diseños y las camas sin configurar; los esquemas y el texto se reparten en varias páginas si hace falta.</p>
@@ -954,7 +966,7 @@
   <p class="lead">La sección Clima adapta Surco a las heladas, la previsión y la temporada de tu zona. Surco no cambia tus siembras por su cuenta: te enseña ventanas orientativas y te avisa cuando una fecha queda fuera.</p>
 
   <h2>Qué datos usa</h2>
-  <p>Puedes configurar el clima de dos formas: con <strong>Open-Meteo</strong>, que calcula las heladas con datos históricos y descarga una previsión de siete días con temperaturas, lluvia y ET0, o a mano, escribiendo las fechas de helada y la temporada. El perfil se guarda en el huerto y entra en las copias JSON y en la sincronización.</p>
+  <p>Puedes configurar el clima de dos formas: con <strong>Open-Meteo</strong>, que calcula las heladas con datos históricos, descarga una previsión de siete días con temperaturas, lluvia y ET0, y guarda los últimos 14 días para el balance de riego; o a mano, escribiendo las fechas de helada y la temporada. El perfil se guarda en el huerto y entra en las copias JSON y en la sincronización.</p>
 
   <h2>Buscar un municipio con Open-Meteo</h2>
   <ol>
