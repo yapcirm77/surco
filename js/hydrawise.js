@@ -1,4 +1,4 @@
-import { normalizeDripEfficiency } from './model.js';
+import { DEFAULT_DRIP_EFFICIENCY } from './model.js';
 import { uid } from './utils.js';
 
 export const HYDRAWISE_BRIDGE_URL = 'https://surco-hydrawise.yapcirm77.workers.dev';
@@ -13,20 +13,24 @@ function localDate(value) {
   return `${date.getFullYear()}-${month}-${day}`;
 }
 
-export function normalizeHydrawiseConfig(value) {
+export function normalizeHydrawiseConfig(value, state = null) {
   const source = value && typeof value === 'object' ? value : {};
   const zones = [];
   const seen = new Set();
   for (const entry of Array.isArray(source.zones) ? source.zones : []) {
     if (!entry || typeof entry !== 'object') continue;
     const relayId = entry.relayId !== null && entry.relayId !== undefined ? String(entry.relayId).trim() : '';
-    const bedId = entry.bedId ? String(entry.bedId) : '';
-    if (!relayId || !bedId || seen.has(relayId)) continue;
+    let parcelId = entry.parcelId ? String(entry.parcelId) : '';
+    if (!parcelId && entry.bedId && Array.isArray(state?.beds)) {
+      const legacyBed = state.beds.find((bed) => String(bed?.id) === String(entry.bedId));
+      parcelId = legacyBed?.parcelId ? String(legacyBed.parcelId) : '';
+    }
+    if (!relayId || !parcelId || seen.has(relayId)) continue;
     const rawFlow = entry.flowLh;
     const flowLh = rawFlow === null || rawFlow === undefined || rawFlow === '' ? null : Number(rawFlow);
     zones.push({
       relayId,
-      bedId,
+      parcelId,
       flowLh: Number.isFinite(flowLh) && flowLh > 0 ? Math.min(100000, Math.round(flowLh * 100) / 100) : null,
     });
     seen.add(relayId);
@@ -109,10 +113,12 @@ export function switchHydrawiseController({ code, controllerId, fetchImpl = glob
  * Convierte los riegos completados que llegan del puente en registros de
  * irrigación de Surco. La duración es la que aporta Hydrawise; los litros solo
  * se guardan cuando el mapeo indica un caudal de zona. Si no, se dejan en 0 para
- * que el balance use el caudal total del bancal y su eficiencia.
+ * que el balance use el caudal total del bancal y su eficiencia. El riego de una
+ * parcela se guarda sin bancal: el balance lo trata como recarga completa de
+ * todos los bancales de esa parcela.
  */
 export function buildHydrawiseIrrigationRecords(events, configInput, state, now = new Date().toISOString()) {
-  const config = normalizeHydrawiseConfig(configInput);
+  const config = normalizeHydrawiseConfig(configInput, state);
   const zones = new Map(config.zones.map((zone) => [zone.relayId, zone]));
   const existingIds = new Set((state?.irrigations || []).map((entry) => entry.externalId).filter(Boolean));
   const seen = new Set();
@@ -140,15 +146,13 @@ export function buildHydrawiseIrrigationRecords(events, configInput, state, now 
       result.skippedUnmapped += 1;
       continue;
     }
-    const bed = (state?.beds || []).find((item) => item.id === mapping.bedId);
-    const parcel = bed ? (state?.parcels || []).find((item) => item.id === bed.parcelId) : null;
-    if (!bed || !parcel) {
+    const parcel = (state?.parcels || []).find((item) => item.id === mapping.parcelId);
+    if (!parcel) {
       result.skippedUnmapped += 1;
       continue;
     }
-    const efficiency = normalizeDripEfficiency(bed?.hydraulic?.efficiency);
     const liters = mapping.flowLh != null
-      ? Math.max(0, minutes / 60 * mapping.flowLh * efficiency)
+      ? Math.max(0, minutes / 60 * mapping.flowLh * DEFAULT_DRIP_EFFICIENCY)
       : 0;
     const zoneName = String(event.zoneName || `Zona ${event.relay || relayId}`).slice(0, 80);
     const notes = `Hydrawise · ${zoneName}${event.estimated ? ' · duración estimada' : ''}`.slice(0, 500);
@@ -157,7 +161,7 @@ export function buildHydrawiseIrrigationRecords(events, configInput, state, now 
       date,
       season: Number(date.slice(0, 4)) || Number(state?.settings?.season) || new Date().getFullYear(),
       parcelId: parcel.id,
-      bedId: bed.id,
+      bedId: null,
       method: 'drip',
       minutes: Math.round(minutes * 100) / 100,
       liters: Math.round(liters * 100) / 100,

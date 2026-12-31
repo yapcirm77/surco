@@ -5531,7 +5531,8 @@ async function persistStorageNow() {
 }
 
 function hydrawiseConfigFromState() {
-  return normalizeHydrawiseConfig(getState().settings?.hydrawise);
+  const state = getState();
+  return normalizeHydrawiseConfig(state.settings?.hydrawise, state);
 }
 
 function hydrawiseStatusText(zone) {
@@ -5546,7 +5547,7 @@ function hydrawiseStatusText(zone) {
 
 function renderHydrawiseModal() {
   const state = getState();
-  const config = normalizeHydrawiseConfig(state.settings?.hydrawise);
+  const config = normalizeHydrawiseConfig(state.settings?.hydrawise, state);
   const status = hydrawiseModalState.status;
   const controllers = hydrawiseModalState.controllers;
   const code = hydrawiseModalState.code || config.code || generateHydrawiseCode();
@@ -5556,13 +5557,12 @@ function renderHydrawiseModal() {
   const controllerOptions = (controllers || []).map((controller) => `<option value="${esc(controller.id)}" ${String(controller.id) === String(selectedController) ? 'selected' : ''}>${esc(controller.name)}${controller.status ? ` · ${esc(controller.status)}` : ''}</option>`).join('');
   const availableControllers = Array.isArray(status?.controllers) ? status.controllers : [];
   const switchControllerOptions = availableControllers.map((controller) => `<option value="${esc(controller.id)}" ${String(controller.id) === String(config.controllerId) ? 'selected' : ''}>${esc(controller.name)}${controller.status ? ` · ${esc(controller.status)}` : ''}</option>`).join('');
-  const parcelNames = new Map((state.parcels || []).map((parcel) => [parcel.id, parcel.name]));
-  const bedOptions = (selected) => [
-    `<option value="">${esc(t('hydrawise.noBed'))}</option>`,
-    ...(state.beds || [])
+  const parcelOptions = (selected) => [
+    `<option value="">${esc(t('hydrawise.noParcel'))}</option>`,
+    ...(state.parcels || [])
       .slice()
-      .sort((left, right) => String(parcelNames.get(left.parcelId) || '').localeCompare(String(parcelNames.get(right.parcelId) || '')) || String(left.name).localeCompare(String(right.name)))
-      .map((bed) => `<option value="${esc(bed.id)}" ${bed.id === selected ? 'selected' : ''}>${esc(bed.name)}${parcelNames.get(bed.parcelId) ? ` · ${esc(parcelNames.get(bed.parcelId))}` : ''}</option>`),
+      .sort((left, right) => String(left.name || '').localeCompare(String(right.name || '')))
+      .map((parcel) => `<option value="${esc(parcel.id)}" ${parcel.id === selected ? 'selected' : ''}>${esc(parcel.name)}</option>`),
   ].join('');
   const zones = Array.isArray(status?.zones) ? status.zones : [];
   const mapping = new Map(config.zones.map((zone) => [zone.relayId, zone]));
@@ -5570,7 +5570,7 @@ function renderHydrawiseModal() {
     const map = mapping.get(String(zone.relayId));
     return `<tr>
       <td><strong>${esc(zone.name)}</strong><span class="table-sub">${esc(hydrawiseStatusText(zone))}</span></td>
-      <td><select name="bed:${esc(zone.relayId)}" aria-label="${esc(t('hydrawise.bed'))}">${bedOptions(map?.bedId || '')}</select></td>
+      <td><select name="parcel:${esc(zone.relayId)}" aria-label="${esc(t('hydrawise.parcel'))}">${parcelOptions(map?.parcelId || '')}</select></td>
       <td><input name="flow:${esc(zone.relayId)}" type="number" min="0" step="1" inputmode="decimal" value="${esc(map?.flowLh ?? '')}" placeholder="${esc(t('hydrawise.flowPlaceholder'))}" aria-label="${esc(t('hydrawise.flow'))}"></td>
     </tr>`;
   }).join('');
@@ -5630,7 +5630,7 @@ function renderHydrawiseModal() {
             <table class="table">
               <thead><tr>
                 <th>${esc(t('hydrawise.zone'))}</th>
-                <th>${esc(t('hydrawise.bed'))}</th>
+                <th>${esc(t('hydrawise.parcel'))}</th>
                 <th>${esc(t('hydrawise.flow'))}</th>
               </tr></thead>
               <tbody>${zoneRows}</tbody>
@@ -5768,12 +5768,12 @@ function hydrawiseSaveMappingFromForm(form) {
   const formData = new FormData(form);
   const zones = [];
   for (const zone of status.zones) {
-    const bedId = String(formData.get(`bed:${zone.relayId}`) || '');
-    if (!bedId) continue;
+    const parcelId = String(formData.get(`parcel:${zone.relayId}`) || '');
+    if (!parcelId) continue;
     const rawFlow = String(formData.get(`flow:${zone.relayId}`) || '').trim();
     const flowLh = rawFlow === '' ? null : Number(rawFlow);
     if (flowLh !== null && (!Number.isFinite(flowLh) || flowLh < 0)) throw new Error(t('hydrawise.invalidFlow'));
-    zones.push({ relayId: zone.relayId, bedId, flowLh });
+    zones.push({ relayId: zone.relayId, parcelId, flowLh });
   }
   actions.updateSettings({ hydrawise: normalizeHydrawiseConfig({ ...config, zones }) });
   showToast(t('hydrawise.mappingSaved'));

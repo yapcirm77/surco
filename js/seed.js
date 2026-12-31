@@ -1290,7 +1290,9 @@ export function normalizeState(input) {
     settings: {
       ...base.settings,
       ...(input.settings && typeof input.settings === 'object' ? input.settings : {}),
-      hydrawise: normalizeHydrawiseConfig(input.settings?.hydrawise),
+      hydrawise: normalizeHydrawiseConfig(input.settings?.hydrawise, {
+        beds: Array.isArray(input.beds) ? input.beds : [],
+      }),
     },
     climate: normalizeClimate(input.climate),
     parcels: Array.isArray(input.parcels)

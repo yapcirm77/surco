@@ -1197,7 +1197,7 @@ export function saveIrrigation(input, existingId = null) {
 
 export function importHydrawiseEvents(events) {
   return update((state) => {
-    const config = normalizeHydrawiseConfig(state.settings?.hydrawise);
+    const config = normalizeHydrawiseConfig(state.settings?.hydrawise, state);
     state.settings = { ...state.settings, hydrawise: config };
     const result = buildHydrawiseIrrigationRecords(events, config, state);
     if (result.records.length) {
