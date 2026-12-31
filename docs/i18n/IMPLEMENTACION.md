@@ -1,7 +1,7 @@
 # Estado de la traducción al inglés
 
 **Fecha:** 31/12/2026
-**Versión:** 1.15.5
+**Versión:** 1.15.6
 **Estado:** traducción completada de interfaz, catálogo y documentación.
 
 ## Hecho
@@ -22,7 +22,7 @@
 - **Catálogo**: fichas de cultivos, variedades, asociaciones y estados vacíos.
 - **Clima local**: previsión, ventanas de cultivo, avisos, sensibilidad y formulario.
 - **Semillas y plantones**: compras, bandejas, semilleros, stock, faltantes y estados vacíos.
-- **Cosechas**: históricos, calidad, unidades, rendimiento, ingresos, tiempo y gráficos.
+- **Cosechas**: históricos, filtro por año de cosecha, calidad, unidades, rendimiento, ingresos, tiempo y gráficos.
 - **Ventas**: conexión local con Huerto Mercadillo, importación, productos, historial y resumen.
 - **Cuaderno**: notas, fotos, filtros, vínculos con siembras y avisos.
 - **Riego**: pestañas Registros y Diseño hidráulico, editor de líneas de goteros, vista previa, resumen, detalle por línea, leyendas y textos del modo Riego del Mapa y de su impresión. La estimación diaria usa ET0, Kc y lluvia prevista cuando hay clima, con el perfil manual como respaldo; el aprovechamiento de lluvia se edita en el diseño de goteo. El bloque de reserva usa textura, raíces, agotamiento por cultivo y bancal y registros de riego para estimar el ciclo teórico, el próximo riego, la dosis y el tiempo con recargas parciales por litros o minutos, raíz y agotamiento más restrictivos, dosis sobre la superficie del bancal, un aviso de exceso de riego cuando los litros anotados superan la demanda del periodo más el déficit inicial y la integración con Hydrawise (Ajustes → Hydrawise), con conexión al puente, mapeo zona → parcela e importación de riegos de toda la parcela.
@@ -38,7 +38,7 @@
 - **Catálogo**: nombres de 59 cultivos, familias, variedades y notas de cultivo traducidos para la interfaz.
 - **Documentación**: `README.en.md`, manual de usuario en inglés y documentación técnica en inglés, con fuentes HTML y PDFs.
 - Fechas relativas, nombres de meses y días, números e importes usan el locales del idioma activo.
-- El service worker precachea los catálogos (incluido el módulo `js/views/hydraulics.js`) y usa la caché `surco-v1.15.5-kc-1`. La hoja de estilos se enlaza como `css/styles.css?v=1.15.5-kc-1` y se precachea con esa misma URL versionada para que un iPad con el service worker anterior no siga sirviendo el CSS viejo.
+- El service worker precachea los catálogos (incluido el módulo `js/views/hydraulics.js`) y usa la caché `surco-v1.15.6-cosecha-1`. La hoja de estilos se enlaza como `css/styles.css?v=1.15.6-cosecha-1` y se precachea con esa misma URL versionada para que un iPad con el service worker anterior no siga sirviendo el CSS viejo.
 - La revisión 1.11.1 corrige la comparación con QROP en la documentación técnica, actualiza portadas y referencias de versión y mantiene sin cambios la interfaz y las traducciones de 1.11.0.
 - La revisión 1.11.2 corrige el mapa Plano (reflujo de fichas sin solapes, ajuste al ancho y ficha de bancal con todas las siembras de la temporada) y añade los textos `map.inspector.plantingInactive`, `map.inspector.seasonPlantings` y `map.inspector.seasonPlantingsHint`, además de cambiar `map.zoom.fit` a «Ajustar ancho»/«Fit width».
 - La revisión 1.11.3 corrige la ocupación de la cama mixta por líneas y añade `map.inspector.linesLabel` y `map.inspector.mixedLineNote`; actualiza las ayudas de Líneas de la cama y Cama mixta.
@@ -49,7 +49,8 @@
 - La versión 1.12.0 incorpora la estimación de necesidad diaria de riego: perfiles hídricos editables por cultivo y fase, ajuste local, eficiencia, reparto de superficie en camas mixtas y textos en español e inglés para el panel y los formularios.
 - La versión 1.12.1 corrige el teclado en iPad: limita el modal al área visible de `visualViewport`, desplaza el campo enfocado por encima del pie y mantiene la hoja inferior en iPhone. No cambia los textos ni el cálculo.
 - La versión 1.13.0 incorpora la estimación con ET0 y lluvia: añade `forecastWaterForDate()` en `js/climate.js`, los perfiles Kc y manual en la ficha del cultivo, el aprovechamiento de lluvia en el diseño de goteo, textos nuevos en español e inglés y la regresión `test-irrigation-et0.mjs`. Los campos nuevos son opcionales y el perfil manual actúa como respaldo.
-- La versión 1.15.5 añade la etiqueta `irrigation.need.kcVariable` en ES/EN. Si las siembras activas de un cultivo tienen Kc distintas, la tabla muestra «Kc variable · mínimo–máximo»; si comparten una sola, mantiene «Kc X». `bedWaterEstimate()` expone `kcVariable`, `kcMin` y `kcMax`; el cálculo no cambia. Se amplían la prueba unitaria de ET0 y la regresión de navegador; la suite unitaria sigue en 165 pruebas y las regresiones de navegador en 6.
+- La versión 1.15.6 agrupa las cosechas por el año de su fecha: añade `harvests.filter.season` («Temporada {season}» / «Season {season}») y `harvests.seasonRule` («Las cosechas se agrupan por el año de su fecha de cosecha.» / «Harvests are grouped by the year of their harvest date.»). El filtro de Cosechas usa años y el CSV, el informe y la valoración del trabajo de cosecha aplican la misma regla. Se amplía la suite unitaria a 166 pruebas y las regresiones de navegador a 7, con `test-harvest-season.mjs`.
+- La versión 1.15.5 añade la etiqueta `irrigation.need.kcVariable` en ES/EN. Si las siembras activas de un cultivo tienen Kc distintas, la tabla muestra «Kc variable · mínimo–máximo»; si comparten una sola, mantiene «Kc X». `bedWaterEstimate()` expone `kcVariable`, `kcMin` y `kcMax`; el cálculo no cambia. Se amplían la prueba unitaria de ET0 y la regresión de navegador; la suite unitaria quedó en 165 pruebas y las regresiones de navegador en 6.
 - La versión 1.15.4 completa la unificación del orden: Parcelas y bancales, Mapa Tarjetas, Mapa Bancales, Mapa Riego y Diseño hidráulico ordenan las parcelas con `compareParcelMapPosition`, el orden físico que se modifica al arrastrar parcelas en Bancales. Se actualiza `test-hydraulic-order.mjs` para comprobar todas esas vistas; la suite unitaria sigue en 165 pruebas y las regresiones de navegador en 6.
 - La versión 1.15.3 unifica el orden de parcelas y bancales en Riego → Diseño hidráulico y en el modo Riego del Mapa: ambos recorren `state.parcels` y sus bancales en el mismo orden que Parcelas y bancales y las tarjetas, sin alfabetizar ni adelantar parcelas con diseño. No cambia ningún texto, cálculo ni dato. Añade la regresión `test-hydraulic-order.mjs`; la suite unitaria sigue en 165 pruebas y las regresiones de navegador pasan a 6.
 - La versión 1.15.2 corrige el mapeo de Hydrawise: la zona se asigna a una parcela, no a un bancal, y el riego se guarda con `parcelId` y `bedId=null`. El balance lo trata como recarga completa de todos los bancales de la parcela y lo excluye del aviso de exceso. El caudal es opcional y, si se indica, los litros usan la eficiencia de goteo por defecto del 90 %. Los mapeos antiguos con `bedId` se convierten a la parcela del bancal al normalizar. Se sustituyen los textos `hydrawise.bed` y `hydrawise.noBed` por `hydrawise.parcel` y `hydrawise.noParcel`, se actualizan las ayudas y se amplían la prueba unitaria y la regresión de navegador; la suite unitaria sigue en 165 pruebas.
@@ -62,7 +63,7 @@
 
 ## Verificación
 
-- Suite de Surco: **165 pruebas, 165 correctas**.
+- Suite de Surco: **166 pruebas, 166 correctas**.
 - Prueba en navegador: cambio de idioma, persistencia tras recargar, Resumen, Plan y Tareas en inglés, sin errores de consola.
 
 ## Pendiente
