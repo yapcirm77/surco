@@ -8,7 +8,7 @@
 <body class="doc">
 
   <section class="toc-section">
-    <p class="kicker">User Manual · v1.15.5</p>
+    <p class="kicker">User Manual · v1.15.6</p>
     <h1 class="toc-heading no-toc">Contents</h1>
   <p class="toc-intro">This guide explains step by step how to use Surco: welcome and start wizard, sowing, map, irrigation and drip hydraulic design, real nursery, seed stock, itineraries, harvests, Huerto Mercadillo sales, costs, profitability, season report, rest and green manures, associations, sunlight, notebook with photos in IndexedDB, keyboard shortcuts, repeatable tasks, automatic copies and optional synchronization. Captures use the example orchard (2027 season).</p>
     <p class="hint">Screenshots show the Spanish interface; the English interface uses the same layout and terminology.</p>
@@ -23,8 +23,9 @@
     </div>
     <div class="callout">
       <div class="callout-title">What's new in this update</div>
-      <p>Surco <strong>1.15.5</strong> shows the Kc when a crop has several active plantings with different coefficients: instead of hiding it, the row says <strong>“Variable Kc · minimum–maximum”</strong> and keeps each planting's calculation. It keeps the single map order from 1.15.4, the Hydrawise zone-to-plot mapping from 1.15.2, the controller selection and switching from 1.15.1, the zone-based irrigation import from 1.15.0, partial recharges, the over-irrigation warning, the other 1.14.x changes, the daily estimate with ET0, Kc and rain from 1.13.0, and the additions of the 1.11 line:</p>
+      <p>Surco <strong>1.15.6</strong> assigns each harvest to the season of the year of its harvest date, not to the season of its planting: a 2027-season planting harvested in December 2026 appears in the 2026 season. The Harvests filter works by year, the view switches to the saved year and the CSV, report and harvest-work valuation follow the same rule. It keeps Variable Kc from 1.15.5, the single map order from 1.15.4, the Hydrawise zone-to-plot mapping from 1.15.2, the controller selection and switching from 1.15.1, the zone-based irrigation import from 1.15.0, partial recharges, the over-irrigation warning, the other 1.14.x changes, the daily estimate with ET0, Kc and rain from 1.13.0, and the additions of the 1.11 line:</p>
       <ul>
+        <li><strong>Harvest season by date year (1.15.6):</strong> each harvest belongs to the season of the year of its date. A harvest on 31 December 2026 from a 2027-season planting is stored in the 2026 season. The Harvests filter offers years with harvests, the current year and the active season; after saving, the view switches to the date year so the record is visible. The planting's season does not change. The CSV, season report, comparison and harvest-work valuation follow the same rule.</li>
         <li><strong>Variable Kc across plantings (1.15.5):</strong> if a crop has several active plantings in the same bed and their stages have different Kc values, the table shows “Variable Kc · minimum–maximum”. The need is still calculated with each planting's Kc; no single Kc is used and the calculation is not lost. Beds with a single Kc keep the “Kc X” label unchanged.</li>
         <li><strong>Single map order (1.15.4):</strong> Plots and beds, Map Cards, Map Beds, Map Irrigation and Irrigation → Hydraulic design use the physical order of plots on the map (top first, then left to right), the same order changed by dragging plots in Beds. Differences between Cards and Beds and the alphabetical hydraulic design order are removed. No design, irrigation or data changes.</li>
         <li><strong>Hydraulic design order (1.15.3):</strong> plots and their beds appear in the same order as in Plots and beds and in the Map cards. The Map's Irrigation mode stops moving designed plots first and keeps each bed under its plot. No design, irrigation or data changes.</li>
@@ -135,7 +136,7 @@
 </figure>
 
   <h2>What changes when the season changes</h2>
-  <p>The season selector acts on the <strong>Summary</strong>, the <strong>Crop plan</strong>, the <strong>Field map</strong>, the <strong>Automatic tasks</strong>, the <strong>Rotations</strong>, the lists of <strong>Seeds and seedlings</strong>, the view <strong>Harvests</strong> when your filter is in active season, <strong>Sales</strong>, <strong>Labor and costs</strong>, the windows of <strong>Climate</strong> and the plantings that can be chosen when applying a <strong>Itinerary</strong>. The calendar has its own visible month: you can move through months with the calendar arrows without changing the active season. The notebook shows the notes of all the seasons. Manual tasks are displayed regardless of the season, because they are user reminders.</p>
+  <p>The season selector acts on the <strong>Summary</strong>, the <strong>Crop plan</strong>, the <strong>Field map</strong>, the <strong>Automatic tasks</strong>, the <strong>Rotations</strong>, the lists of <strong>Seeds and seedlings</strong>, <strong>Sales</strong>, <strong>Labor and costs</strong>, the windows of <strong>Climate</strong> and the plantings that can be chosen when applying a <strong>Itinerary</strong>. The <strong>Harvests</strong> view has its own filter by harvest year and does not depend on the active season. The calendar has its own visible month: you can move through months with the calendar arrows without changing the active season. The notebook shows the notes of all the seasons. Manual tasks are displayed regardless of the season, because they are user reminders.</p>
 
   <h2>Keyboard and accessibility</h2>
   <p>Press <strong>?</strong> to open the shortcut help; you can also open it from <strong>Settings → View keyboard shortcuts</strong>. You can go to Summary, Plan, Calendar, Tasks, Report or Settings with <strong>Alt+1</strong> to <strong>Alt+6</strong>, create a planting with <strong>Alt+N</strong> or a task with <strong>Alt+T</strong>. Shortcuts do not activate while typing in a field.</p>
@@ -693,7 +694,7 @@
   </div>
 
   <h1 id="s13" class="section-title" data-toc-num="13" data-toc-title="Harvests, sales and costs"><span class="section-num">13</span> Harvests, sales and costs</h1>
-  <p class="lead">The harvest view shows what you have collected from each sowing, compares it with the estimated yield and allows you to write down the sale price. The Sales section imports actual sales from Huerto Mercadillo and assigns them to your crops. The Labor and costs section takes advantage of these work times and adds labor, expenses and an economic summary by crop. The seasonal report brings together profitability, graphs and the printable document.</p>
+  <p class="lead">The harvest view shows what you have collected from each sowing, groups it by the year of the harvest date, compares it with the estimated yield and allows you to write down the sale price. The Sales section imports actual sales from Huerto Mercadillo and assigns them to your crops. The Labor and costs section takes advantage of these work times and adds labor, expenses and an economic summary by crop. The seasonal report brings together profitability, graphs and the printable document.</p>
 
   <h2>What shows</h2>
   <p>The upper part summarizes the kilos harvested, the work time, the number of records and the crops harvested. Three blocks appear below:</p>
@@ -718,6 +719,7 @@
     <li>Press <strong>Record harvest</strong>. The view updates with the new totals and actual performance.</li>
   </ol>
   <p>The form shows the harvest window of the sowing, the estimated yield and what has already been harvested. If the date falls outside the expected window, a warning appears, but you can still save. In kg and grams the price is interpreted as €/kg; in units, bunches or liters, as €/unit. If you leave the price empty, the indicative price of the crop is used for crops in kg or g.</p>
+  <p><strong>The harvest season is the year of its date.</strong> A harvest on 31 December 2026 belongs to the 2026 season, even if its planting is in the 2027 season. The planting's season is not changed. After saving, the view switches to the year of the harvest date so the record stays visible; the season selector at the top may still show 2027. The same rule applies to the CSV, season report, season comparison and the valuation of harvest work time. If you edit the date and change year, the harvest moves to the new season.</p>
   <p><strong>The bed is stored with each harvest.</strong> In a new harvest, the <strong>Harvest beds</strong> checkboxes let you select one or several beds; the form suggests the planting's current bed. When you save a shared harvest, each bed gets its own record with its assigned quantity and work minutes, grouped internally, so total kilograms, time and income are not double-counted. When editing an existing harvest, the <strong>Harvest bed</strong> field keeps its historical record. If you later move that planting to another bed, earlier harvests keep their original bed in the history, search and reports; new collections use the current bed. If an older record was moved before this improvement, you can correct its bed with the edit pencil.</p>
 
   <figure>
@@ -730,7 +732,7 @@
 
   <h2>Filter, search and print</h2>
   <ul>
-    <li><strong>Season:</strong> The filter allows you to see only the active season or all seasons. Example crops from the demonstration garden are in earlier seasons; If the active season has no records, press <strong>See all seasons</strong>.</li>
+    <li><strong>Season:</strong> the filter lets you view one year or all seasons. Harvests are grouped by the year of their harvest date; the initial option is the current year, and the active season and years with harvests also appear. The season selector in the top bar does not change this filter. Example harvests from the demonstration garden are in earlier years; if the selected year has no records, press <strong>See all seasons</strong>.</li>
     <li><strong>Search:</strong> Filter by crop, variety, bed, quality, notes or date.</li>
     <li><strong>Export CSV:</strong> download the vintages you are viewing, including those from all seasons if that filter is active; The CSV includes price and revenue.</li>
     <li><strong>Print/PDF:</strong> prints the summary and tables without menus or controls; from the browser dialog you can save the result as PDF.</li>
@@ -1129,7 +1131,7 @@
       <tr><td>The tasks of an itinerary do not appear.</td><td>Check that the itinerary is applied to the planting, that the active season is that of that planting, that the task has a milestone that exists in it and that the Tasks filter does not hide the pending tasks.</td></tr>
       <tr><td>A rotation notice appears.</td><td>It is a recommendation, not a mistake. Change the bed, crop or season if necessary, or adjust the deadline in Settings.</td></tr>
       <tr><td>No seeds or seedlings appear in the lists.</td><td>Check that the sowings are from the active season, that the crop has complete seed data and that the type of start is appropriate: direct sowing and the home-grown seedling generate seeds; The purchased seedling generates seedlings.</td></tr>
-      <tr><td>I don't see the example crops.</td><td>The Crops view shows the active season by default. Change the filter to <strong>all seasons</strong> or change the active season in the top bar.</td></tr>
+      <tr><td>I don't see the example crops.</td><td>The Harvests view shows the current year by default and groups each harvest by the year of its date. Change the filter to <strong>all seasons</strong> or choose the harvest year; the active season in the top bar does not change this filter.</td></tr>
       <tr><td>Automatic copies do not appear.</td><td>They are created when you modify data for the first time. If the browser does not support IndexedDB, the card indicates this; use manual JSON copy.</td></tr>
       <tr><td>I can't synchronize through WebDAV.</td><td>Check that the URL points to the file, that the server allows CORS and HTTPS, that the credentials are correct, and that the URL and passphrase are the same on all devices. Synchronization is not instant: press <strong>Sync now</strong> or wait for the next automatic sync.</td></tr>
 <tr><td>The local connection with Huerto Mercadillo does not appear.</td><td>Check that both apps are on the same device and browser, that the tab <strong>Surco</strong> is visible in Settings and that you have activated <strong>Settings → Surco → Share sales with Surco</strong>. If you still don't see it, use <strong>Import JSON copy</strong>.</td></tr>
