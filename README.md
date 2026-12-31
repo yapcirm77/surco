@@ -4,9 +4,10 @@
 
 **Surco** es una aplicación web instalable (PWA), en español e inglés, para planificar un huerto o una pequeña finca de hortalizas. Reúne parcelas y bancales, estructuras, mapa de campo, catálogo y variedades, siembras y sucesiones, tareas y carga laboral, semilleros y semillas, cosechas, ventas de Huerto Mercadillo, costes y rentabilidad, informe y analítica de temporada, clima, cuaderno, insumos, riego y diseño hidráulico de goteo, sanidad vegetal y compras. Funciona sin conexión, guarda los datos en el dispositivo y puede sincronizarlos de forma cifrada con **Nube Surco** o WebDAV opcional.
 
-**Estado:** proyecto en evolución continua. Versión publicada: **Surco 1.15.4**.
+**Estado:** proyecto en evolución continua. Versión publicada: **Surco 1.15.5**.
 
 **Última actualización (diciembre de 2026):**
+- **Kc variable en varias siembras (1.15.5):** si un cultivo tiene varias siembras activas con Kc distintas, la tabla muestra «Kc variable · mínimo–máximo» en lugar de omitir la Kc. La necesidad sigue calculándose con la Kc de cada siembra y fase. La suite unitaria sigue en 165 pruebas y las regresiones de navegador en 6.
 - **Orden único del mapa (1.15.4):** Parcelas y bancales, Mapa Tarjetas, Mapa Bancales, Mapa Riego y Riego → Diseño hidráulico usan el orden físico de las parcelas en el mapa, el mismo que se cambia al arrastrar parcelas en Bancales. Se eliminan las diferencias entre Tarjetas y Bancales y el orden alfabético del diseño hidráulico. No cambia ningún diseño, riego ni dato. Las regresiones de navegador siguen siendo 6.
 - **Orden de Diseño hidráulico (1.15.3):** Riego → Diseño hidráulico y el modo Riego del Mapa usan el mismo orden de parcelas que Parcelas y bancales y las tarjetas del Mapa. Ya no alfabetizan las parcelas ni adelantan las que tienen diseño, y cada bancal permanece bajo su parcela. No cambia ningún diseño, riego ni dato. Las regresiones de navegador pasan a 6.
 - **Zonas Hydrawise → parcelas (1.15.2):** cada zona de Hydrawise se asigna a su parcela de Surco, no a un bancal. El riego importado se registra para toda la parcela y el balance lo trata como recarga completa de todos sus bancales; no entra en el aviso de exceso. El caudal de la zona es opcional: con caudal, los litros usan la eficiencia de goteo por defecto del 90 %; sin caudal, el registro queda en 0 L. Los mapeos antiguos a bancal se convierten a la parcela de ese bancal. La suite unitaria sigue en 165 pruebas.
@@ -198,7 +199,7 @@ Está inspirada en la filosofía de **QROP** y **Brinjel**, herramientas libres 
 - [**Inventario y plan de traducción al inglés**](docs/i18n/PLAN-TRADUCCION-EN.md): recuento de los textos de la interfaz, el catálogo y la documentación, y fases propuestas para añadir inglés.
 - [**Comparación con el Excel de rotaciones**](docs/COMPARACION-ROTACION-EXCEL.md): contraste de las fichas, marcos, familias, semilleros, abonos verdes y asociaciones del libro del Rincón con el catálogo de Surco.
 
-Los PDF incluyen portada, índice con números de página, marcadores y numeración, y están actualizados a la versión 1.15.4. Las fuentes HTML/CSS usadas para generarlos están en `docs/pdf-src/`.
+Los PDF incluyen portada, índice con números de página, marcadores y numeración, y están actualizados a la versión 1.15.5. Las fuentes HTML/CSS usadas para generarlos están en `docs/pdf-src/`.
 
 ## Arrancar la aplicación
 
