@@ -1,7 +1,7 @@
-﻿# Estado de la traducción al inglés
+# Estado de la traducción al inglés
 
 **Fecha:** 31/12/2026
-**Versión:** 1.15.2
+**Versión:** 1.15.3
 **Estado:** traducción completada de interfaz, catálogo y documentación.
 
 ## Hecho
@@ -38,7 +38,7 @@
 - **Catálogo**: nombres de 59 cultivos, familias, variedades y notas de cultivo traducidos para la interfaz.
 - **Documentación**: `README.en.md`, manual de usuario en inglés y documentación técnica en inglés, con fuentes HTML y PDFs.
 - Fechas relativas, nombres de meses y días, números e importes usan el locales del idioma activo.
-- El service worker precachea los catálogos (incluido el módulo `js/views/hydraulics.js`) y usa la caché `surco-v1.15.2-parcelas-1`. La hoja de estilos se enlaza como `css/styles.css?v=1.15.2-parcelas-1` y se precachea con esa misma URL versionada para que un iPad con el service worker anterior no siga sirviendo el CSS viejo.
+- El service worker precachea los catálogos (incluido el módulo `js/views/hydraulics.js`) y usa la caché `surco-v1.15.3-orden-1`. La hoja de estilos se enlaza como `css/styles.css?v=1.15.3-orden-1` y se precachea con esa misma URL versionada para que un iPad con el service worker anterior no siga sirviendo el CSS viejo.
 - La revisión 1.11.1 corrige la comparación con QROP en la documentación técnica, actualiza portadas y referencias de versión y mantiene sin cambios la interfaz y las traducciones de 1.11.0.
 - La revisión 1.11.2 corrige el mapa Plano (reflujo de fichas sin solapes, ajuste al ancho y ficha de bancal con todas las siembras de la temporada) y añade los textos `map.inspector.plantingInactive`, `map.inspector.seasonPlantings` y `map.inspector.seasonPlantingsHint`, además de cambiar `map.zoom.fit` a «Ajustar ancho»/«Fit width».
 - La revisión 1.11.3 corrige la ocupación de la cama mixta por líneas y añade `map.inspector.linesLabel` y `map.inspector.mixedLineNote`; actualiza las ayudas de Líneas de la cama y Cama mixta.
@@ -49,6 +49,7 @@
 - La versión 1.12.0 incorpora la estimación de necesidad diaria de riego: perfiles hídricos editables por cultivo y fase, ajuste local, eficiencia, reparto de superficie en camas mixtas y textos en español e inglés para el panel y los formularios.
 - La versión 1.12.1 corrige el teclado en iPad: limita el modal al área visible de `visualViewport`, desplaza el campo enfocado por encima del pie y mantiene la hoja inferior en iPhone. No cambia los textos ni el cálculo.
 - La versión 1.13.0 incorpora la estimación con ET0 y lluvia: añade `forecastWaterForDate()` en `js/climate.js`, los perfiles Kc y manual en la ficha del cultivo, el aprovechamiento de lluvia en el diseño de goteo, textos nuevos en español e inglés y la regresión `test-irrigation-et0.mjs`. Los campos nuevos son opcionales y el perfil manual actúa como respaldo.
+- La versión 1.15.3 unifica el orden de parcelas y bancales en Riego → Diseño hidráulico y en el modo Riego del Mapa: ambos recorren `state.parcels` y sus bancales en el mismo orden que Parcelas y bancales y las tarjetas, sin alfabetizar ni adelantar parcelas con diseño. No cambia ningún texto, cálculo ni dato. Añade la regresión `test-hydraulic-order.mjs`; la suite unitaria sigue en 165 pruebas y las regresiones de navegador pasan a 6.
 - La versión 1.15.2 corrige el mapeo de Hydrawise: la zona se asigna a una parcela, no a un bancal, y el riego se guarda con `parcelId` y `bedId=null`. El balance lo trata como recarga completa de todos los bancales de la parcela y lo excluye del aviso de exceso. El caudal es opcional y, si se indica, los litros usan la eficiencia de goteo por defecto del 90 %. Los mapeos antiguos con `bedId` se convierten a la parcela del bancal al normalizar. Se sustituyen los textos `hydrawise.bed` y `hydrawise.noBed` por `hydrawise.parcel` y `hydrawise.noParcel`, se actualizan las ayudas y se amplían la prueba unitaria y la regresión de navegador; la suite unitaria sigue en 165 pruebas.
 - La versión 1.15.1 corrige la elección de controlador cuando la cuenta Hydrawise tiene varios: el puente exige `controllerId` y devuelve la lista, y Ajustes muestra un selector para cambiar de controlador sin volver a escribir la API key. Añade `switchHydrawiseController()`, los textos `hydrawise.invalidController`, `hydrawise.controllerSwitchTitle`, `hydrawise.controllerSwitchHint`, `hydrawise.controllerSwitch` y `hydrawise.controllerChanged`, el endpoint `/select` y la recuperación de la lista en conexiones antiguas. Al cambiar se recargan las zonas y se borra el mapeo; los riegos ya importados se conservan. Se amplían las pruebas del Worker y la regresión de navegador; la suite unitaria sigue en 165 pruebas.
 - La versión 1.15.0 añade la integración con Hunter Hydrawise: Ajustes → Hydrawise, conexión con el Worker `surco-hydrawise`, mapeo inicial a bancal (corregido a parcelas en 1.15.2), estado y próximo riego, e importación de duraciones con origen Hydrawise y deduplicación. La API key se queda en el puente. Añade textos ES/EN, `js/hydrawise.js`, `js/hydrawise.test.mjs`, el Worker con sus pruebas y la regresión `test-hydrawise-integration.mjs`; la suite queda en 165 pruebas.
