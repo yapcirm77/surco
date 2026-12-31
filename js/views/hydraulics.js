@@ -311,6 +311,14 @@ function waterScheduleHtml(state, bed) {
       days: schedule.intervalDays,
     }));
   }
+  if (schedule.overwatered) {
+    warnings.push(t('irrigation.schedule.warningOverwater', {
+      days: schedule.appliedPeriodDays,
+      applied: formatNumber(schedule.appliedLitersWindow, 0),
+      demand: formatNumber(schedule.demandLitersPeriod, 0),
+      needed: formatNumber(schedule.requiredLitersPeriod, 0),
+    }));
+  }
   if (!schedule.dataComplete) warnings.push(t('irrigation.schedule.warningIncomplete'));
   if (schedule.projected) warnings.push(t('irrigation.schedule.warningProjected'));
   if (schedule.usedManual) warnings.push(t('irrigation.schedule.warningManual'));
