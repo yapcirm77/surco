@@ -1,5 +1,5 @@
 export const APP_NAME = 'Surco';
-export const APP_VERSION = '1.15.5';
+export const APP_VERSION = '1.15.6';
 export const APP_TAGLINE = 'Planificador de cultivos';
 
 export const START_TYPES = ['direct', 'self', 'bought'];

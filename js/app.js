@@ -291,7 +291,7 @@ const ui = {
   },
   catalog: { query: '', family: 'all', associationsOpen: false },
   seeds: { query: '' },
-  harvests: { query: '', season: 'current' },
+  harvests: { query: '', season: initialToday.slice(0, 4) },
   sales: { query: '', season: 'current' },
   inventory: { query: '', category: 'all', alert: 'all' },
   irrigation: { query: '', parcelId: 'all', method: 'all', tab: 'records' },
@@ -3275,6 +3275,14 @@ function harvestPlantingOptions(state, plantings, selectedId) {
     .join('');
 }
 
+function focusHarvestListSeason(record) {
+  const saved = Array.isArray(record) ? record[0] : record;
+  const year = Number(String(saved?.date || '').slice(0, 4));
+  if (!Number.isInteger(year) || year <= 0) return;
+  if (ui.harvests.season === 'all') return;
+  ui.harvests.season = String(year);
+}
+
 function openHarvestModal(harvestId = null) {
   const state = getState();
   const existing = harvestId ? (state.harvests || []).find((item) => item.id === harvestId) : null;
@@ -5831,7 +5839,7 @@ function resetFilters() {
   ui.catalog.family = 'all';
   ui.seeds.query = '';
   ui.harvests.query = '';
-  ui.harvests.season = 'current';
+  ui.harvests.season = today.slice(0, 4);
   ui.sales.query = '';
   ui.sales.season = 'current';
   ui.notes.query = '';
@@ -6182,7 +6190,9 @@ function handleAction(action, element, event) {
       return;
     case 'export-harvests-csv':
       downloadCsv(actions.harvestsCsv({
-        season: ui.harvests.season === 'all' ? 'all' : state.settings.season,
+        season: ui.harvests.season === 'all'
+          ? 'all'
+          : (Number(ui.harvests.season) || Number(todayISO().slice(0, 4))),
         query: ui.harvests.query || '',
       }));
       showToast(t('toast.auto45'));
@@ -7426,23 +7436,27 @@ document.addEventListener('submit', (event) => {
         notes: data.notes,
       };
       if (data.id) {
-        actions.saveHarvest(payload, data.id);
+        const saved = actions.saveHarvest(payload, data.id);
         showToast(t('toast.auto83'));
+        focusHarvestListSeason(saved);
       } else if (data.harvestBedIds.length > 1) {
         const bedInputs = [...form.querySelectorAll('.hf-bed-qty')];
         const allocations = data.harvestBedIds.map((bedId) => ({
           bedId,
           quantity: toNum(bedInputs.find((input) => input.dataset.bedId === bedId)?.value),
         }));
-        actions.saveHarvests(payload, allocations);
+        const saved = actions.saveHarvests(payload, allocations);
         showToast(t('toast.harvestMultiSaved', { count: allocations.length }));
+        focusHarvestListSeason(saved);
       } else {
         if (!data.harvestBedIds.length) throw new Error(t('errors.harvestBedsRequired'));
         payload.bedId = data.harvestBedIds[0];
-        actions.saveHarvest(payload);
+        const saved = actions.saveHarvest(payload);
         showToast(t('toast.auto84'));
+        focusHarvestListSeason(saved);
       }
       closeModal();
+      renderApp();
       return;
     }
     if (type === 'labor') {
@@ -7841,7 +7855,7 @@ document.addEventListener('change', (event) => {
   else if (filter === 'catalog-family') ui.catalog.family = target.value;
   else if (filter === 'calendar-parcel') ui.calendar.parcelId = target.value;
   else if (filter === 'calendar-type') ui.calendar.type = target.value;
-  else if (filter === 'harvest-season') ui.harvests.season = target.value === 'all' ? 'all' : 'current';
+  else if (filter === 'harvest-season') ui.harvests.season = target.value === 'all' ? 'all' : String(target.value);
   else if (filter === 'sales-season') ui.sales.season = target.value === 'all' ? 'all' : 'current';
   else if (filter === 'report-season') ui.report.season = Number(target.value) || getState().settings.season;
   else if (filter === 'note-photo') ui.notes.photo = target.value;

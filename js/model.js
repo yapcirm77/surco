@@ -1379,6 +1379,11 @@ export function plantingHarvestTotals(state, plantingId, excludeId = null) {
  * - season: año concreto o null para todas las temporadas.
  * - query: texto libre para buscar por cultivo, variedad, bancal, notas o calidad.
  */
+export function harvestSeason(record) {
+  const year = Number(String(record?.date || '').slice(0, 4));
+  return Number.isInteger(year) && year > 0 ? year : null;
+}
+
 export function harvestReport(state, { season = null, query = '' } = {}) {
   const q = normalizeText(query);
   const records = [];
@@ -1396,7 +1401,8 @@ export function harvestReport(state, { season = null, query = '' } = {}) {
   for (const record of state.harvests || []) {
     const planting = state.plantings.find((item) => item.id === record.plantingId);
     if (!planting) continue;
-    if (season != null && Number(planting.season) !== Number(season)) continue;
+    const seasonYear = harvestSeason(record);
+    if (season != null && seasonYear !== Number(season)) continue;
     const crop = getCrop(state, planting.cropId);
     if (!crop) continue;
     const variety = getVariety(state, planting.varietyId);
@@ -1419,6 +1425,7 @@ export function harvestReport(state, { season = null, query = '' } = {}) {
     const kg = harvestQuantityKg(record);
     const enriched = {
       ...record,
+      season: seasonYear,
       planting,
       crop,
       variety,

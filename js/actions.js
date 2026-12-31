@@ -14,6 +14,7 @@ import {
   getVariety,
   harvestIncome,
   harvestReport,
+  harvestSeason,
   harvestUnitLabel,
   normalizeDepletionPct,
   normalizeDripEfficiency,
@@ -2385,15 +2386,15 @@ export function planCsv({ season = null, query = '', parcelId = 'all' } = {}) {
 export function harvestsCsv({ season = null, query = '' } = {}) {
   const state = getState();
   const allSeasons = season === 'all';
-  const activeSeason = allSeasons ? null : (Number(season) || Number(state.settings.season));
-  const report = harvestReport(state, { season: activeSeason, query });
+  const selectedSeason = allSeasons ? null : (Number(season) || Number(state.settings.season));
+  const report = harvestReport(state, { season: selectedSeason, query });
   const rows = [[
     'Temporada', 'Fecha', 'Cultivo', 'Familia', 'Variedad', 'Bancal', 'Parcela',
     'Cantidad', 'Unidad', 'Precio', 'Ingresos', 'Calidad', 'Tiempo de trabajo (min)', 'Kilos', 'Notas',
   ]];
   for (const record of report.records) {
     rows.push([
-      record.planting.season,
+      record.season ?? harvestSeason(record) ?? '',
       record.date || '',
       record.crop?.name || '',
       record.crop?.family || '',
@@ -2411,7 +2412,7 @@ export function harvestsCsv({ season = null, query = '' } = {}) {
     ]);
   }
   return {
-    filename: `surco-cosechas-${allSeasons ? 'todas' : activeSeason}.csv`,
+    filename: `surco-cosechas-${allSeasons ? 'todas' : selectedSeason}.csv`,
     content: toCsv(rows),
   };
 }
