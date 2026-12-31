@@ -24,28 +24,33 @@ test('normaliza la configuración de Hydrawise y sus zonas mapeadas', () => {
     controllerId: 123,
     controllerName: 'Pro-HC',
     zones: [
-      { relayId: 101, bedId: 'b1', flowLh: '100' },
-      { relayId: '102', bedId: '' },
-      { relayId: '103', bedId: 'b2', flowLh: 0 },
-      { relayId: '101', bedId: 'b3', flowLh: 50 },
+      { relayId: 101, parcelId: 'p1', flowLh: '100' },
+      { relayId: '102', parcelId: '' },
+      { relayId: '103', parcelId: 'p2', flowLh: 0 },
+      { relayId: '101', parcelId: 'p3', flowLh: 50 },
     ],
   });
   assert.equal(config.code, 'HYD-ABC12345');
   assert.equal(config.controllerId, '123');
   assert.deepEqual(config.zones, [
-    { relayId: '101', bedId: 'b1', flowLh: 100 },
-    { relayId: '103', bedId: 'b2', flowLh: null },
+    { relayId: '101', parcelId: 'p1', flowLh: 100 },
+    { relayId: '103', parcelId: 'p2', flowLh: null },
   ]);
+  const legacy = normalizeHydrawiseConfig({
+    code: 'HYD-ABC12345',
+    zones: [{ relayId: '101', bedId: 'b1', flowLh: 50 }],
+  }, fixtureState());
+  assert.deepEqual(legacy.zones, [{ relayId: '101', parcelId: 'p1', flowLh: 50 }]);
   assert.equal(normalizeHydrawiseConfig({ code: 'mal' }).code, '');
   assert.match(generateHydrawiseCode(), HYDRAWISE_CODE_PATTERN);
 });
 
-test('convierte la duración de Hydrawise en registros de riego del bancal', () => {
+test('convierte la duración de Hydrawise en registros de riego de la parcela', () => {
   const state = fixtureState();
   const config = {
     code: 'HYD-ABC12345',
     controllerId: '123',
-    zones: [{ relayId: '101', bedId: 'b1', flowLh: 100 }],
+    zones: [{ relayId: '101', parcelId: 'p1', flowLh: 100 }],
   };
   const events = [
     {
@@ -68,7 +73,7 @@ test('convierte la duración de Hydrawise en registros de riego del bancal', () 
   const record = result.records[0];
   assert.equal(record.date, '2026-12-31');
   assert.equal(record.parcelId, 'p1');
-  assert.equal(record.bedId, 'b1');
+  assert.equal(record.bedId, null);
   assert.equal(record.method, 'drip');
   assert.equal(record.minutes, 7);
   assert.ok(Math.abs(record.liters - 10.5) < 1e-9);
@@ -87,7 +92,7 @@ test('convierte la duración de Hydrawise en registros de riego del bancal', () 
 
   const noFlow = buildHydrawiseIrrigationRecords(events.slice(0, 1), {
     ...config,
-    zones: [{ relayId: '101', bedId: 'b1', flowLh: null }],
+    zones: [{ relayId: '101', parcelId: 'p1', flowLh: null }],
   }, fixtureState(), NOW);
   assert.equal(noFlow.records.length, 1);
   assert.equal(noFlow.records[0].liters, 0);
