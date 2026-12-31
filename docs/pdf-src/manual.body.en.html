@@ -8,7 +8,7 @@
 <body class="doc">
 
   <section class="toc-section">
-    <p class="kicker">User Manual · v1.15.2</p>
+    <p class="kicker">User Manual · v1.15.3</p>
     <h1 class="toc-heading no-toc">Contents</h1>
   <p class="toc-intro">This guide explains step by step how to use Surco: welcome and start wizard, sowing, map, irrigation and drip hydraulic design, real nursery, seed stock, itineraries, harvests, Huerto Mercadillo sales, costs, profitability, season report, rest and green manures, associations, sunlight, notebook with photos in IndexedDB, keyboard shortcuts, repeatable tasks, automatic copies and optional synchronization. Captures use the example orchard (2027 season).</p>
     <p class="hint">Screenshots show the Spanish interface; the English interface uses the same layout and terminology.</p>
@@ -23,8 +23,9 @@
     </div>
     <div class="callout">
       <div class="callout-title">What's new in this update</div>
-      <p>Surco <strong>1.15.2</strong> fixes the Hydrawise mapping: each zone corresponds to a <strong>plot</strong> in Surco, not to a bed. The imported irrigation is recorded for the whole plot and the balance treats it as a full recharge; the zone flow remains optional. It keeps the controller selection and switching from 1.15.1, the zone-based irrigation import from 1.15.0, partial recharges, the over-irrigation warning, the other 1.14.x changes, the daily estimate with ET0, Kc and rain from 1.13.0, and the additions of the 1.11 line:</p>
+      <p>Surco <strong>1.15.3</strong> unifies the order of plots and beds in <strong>Irrigation → Hydraulic design</strong> and in the Map's <strong>Irrigation</strong> mode: both follow the order of Plots and beds, without sorting plots alphabetically or moving designed plots first. It keeps the Hydrawise zone-to-plot mapping from 1.15.2, the controller selection and switching from 1.15.1, the zone-based irrigation import from 1.15.0, partial recharges, the over-irrigation warning, the other 1.14.x changes, the daily estimate with ET0, Kc and rain from 1.13.0, and the additions of the 1.11 line:</p>
       <ul>
+        <li><strong>Hydraulic design order (1.15.3):</strong> plots and their beds appear in the same order as in Plots and beds and in the Map cards. The Map's Irrigation mode stops moving designed plots first and keeps each bed under its plot. No design, irrigation or data changes.</li>
         <li><strong>Hydrawise zones → plots (1.15.2):</strong> each zone is assigned to its plot in Settings → Hydrawise, not to a bed. The irrigation is stored as a whole-plot irrigation, without a bed, and the balance treats it as a full recharge of every bed in that plot. Zone flow is optional: when entered, litres are calculated with the default drip efficiency of 90%; when left empty, the record stays at 0 L. Unmapped zones are not imported. Bed mappings saved by 1.15.0 and 1.15.1 are converted automatically to that bed's plot.</li>
         <li><strong>Multiple Hydrawise controllers (1.15.1):</strong> if the account has more than one controller, Surco lists them and asks you to choose when connecting; it does not select the first one automatically. In Settings → Hydrawise you can switch controller with “Use this controller” without re-entering the API key. Switching reloads the zones, clears the previous mapping and resets the controller's state and events in the bridge; irrigations already imported into Records are kept.</li>
         <li><strong>Hydrawise by zone (1.15.0):</strong> Settings → Hydrawise connects to Surco's Cloudflare bridge. The bridge stores the API key, checks the controller every minute and detects the start and end of each zone; Surco loads the zones, shows status and next irrigation, and turns the duration into a plot irrigation when you press Import irrigations. The API key is not stored in Surco. If the bridge is not running, that irrigation is not captured; Surco does not start or change the controller.</li>
@@ -870,7 +871,7 @@
   <p class="lead">The <strong>Irrigation</strong> section has two tabs: <strong>Records</strong> for completed irrigations and <strong>Hydraulic design</strong> to describe the drip installation in each bed. The design is a technical sheet independent of the season and does not replace the irrigation history. It is also used to estimate each crop's daily water need, the bed's irrigation time and the soil water reserve with the next irrigation.</p>
   <h2>Drip hydraulic design</h2>
   <ol>
-    <li>Open <strong>Irrigation → Hydraulic design</strong>. Each bed shows a schematic of its lines or a <strong>Set up drip</strong> button.</li>
+    <li>Open <strong>Irrigation → Hydraulic design</strong>. Plots and their beds appear in the same order as in Plots and beds and in Map. Each bed shows a schematic of its lines or a <strong>Set up drip</strong> button.</li>
     <li>Press <strong>Set up drip</strong> or the pencil of an existing design. The form shows the bed, plot and measurements.</li>
     <li>Enter the <strong>spacing between emitters in cm</strong> on the first line. <strong>Flow per emitter in L/h</strong> is optional: without it the schematic is drawn, but litres are not calculated.</li>
     <li>Use <strong>Duplicate last</strong> for identical lines or <strong>Add line</strong> for a different one. Each line is independent: for example, three lines at 33 cm spacing and a fourth at 50 cm.</li>
@@ -907,7 +908,7 @@
     <figcaption><strong>Irrigation · Reserve and next irrigation.</strong> Lettuce with 20 cm roots and 25 % depletion in loam soil: 8.5 mm usable reserve. A partial irrigation of 30 min recorded two days ago leaves 10.5 mm depleted, next irrigation today and a 10.5 mm dose (105 L, 1 h 10 min). The daily reference is 10 L/day · 7 min/day.</figcaption>
   </figure>
   <h2>Irrigation map</h2>
-  <p>In <strong>Map</strong>, the <strong>Irrigation</strong> mode shows the drip design of every bed. Plots with a design come first. Each bed with drip is drawn with its lines and dots, spacing labels, legend and emitter/flow summary; beds without one say <strong>No drip design</strong>. This view is read-only: setup is edited in Irrigation. <strong>Print map</strong> generates an irrigation sheet with configured and unconfigured beds; drawings and text flow across multiple pages when needed.</p>
+  <p>In <strong>Map</strong>, the <strong>Irrigation</strong> mode shows the drip design of every bed. Plots follow the same order as in Plots and beds and in the other Map views, and each bed stays under its plot. Each bed with drip is drawn with its lines and dots, spacing labels, legend and emitter/flow summary; beds without one say <strong>No drip design</strong>. This view is read-only: setup is edited in Irrigation. <strong>Print map</strong> generates an irrigation sheet with configured and unconfigured beds; drawings and text flow across multiple pages when needed.</p>
   <figure>
     <img src="captures/desktop-hydraulic-map.png" alt="Surco Irrigation map mode with one bed's drip schematic">
     <figcaption><strong>Map · Irrigation.</strong> The drip schematic reuses the bed design. Dots represent emitters; each spacing has its colour and label.</figcaption>

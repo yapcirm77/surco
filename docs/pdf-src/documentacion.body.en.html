@@ -8,13 +8,13 @@
 <body class="doc">
 
   <section class="toc-section">
-    <p class="kicker">Documentation · v1.15.2</p>
+    <p class="kicker">Documentation · v1.15.3</p>
     <h1 class="toc-heading no-toc">Contents</h1>
     <p class="toc-intro">Surco is a crop planner in the form of an installable web application (PWA). This documentation explains what it is for, what models it is inspired by, how it is built and what limitations this version has.</p>
     <p class="hint">Screenshots show the Spanish interface; the English interface uses the same layout and terminology.</p>
     <div class="toc" id="toc"></div>
     <div class="quick-facts">
-      <div><span>Delivery</span><strong>Surco 1.15.2 · Offline PWA</strong></div>
+      <div><span>Delivery</span><strong>Surco 1.15.3 · Offline PWA</strong></div>
   <div><span>Interface</span><strong>21 sections · desktop and mobile</strong></div>
   <div><span>Catalog</span><strong>60 crops and 21 example varieties</strong></div>
       <div><span>Quality</span><strong>165 unit tests + browser tests</strong></div>
@@ -73,6 +73,7 @@
     <li>Plots and beds with measurements, calculated surface area, identifying color, batch registration of equal beds, quick copy and foldable list of beds per plot.</li>
     <li>Field map to place the plots by dragging and move the crops between beds.</li>
     <li>Indicative daily irrigation need per crop and bed: daily water, per-crop breakdown, irrigation time with flow and efficiency, local adjustment, editable Kc by stage, manual profile in mm/day, forecast ET0 and rain with editable rain use. The <strong>soil water reserve</strong> uses texture, roots, depletion per crop and bed, and recorded irrigations as partial recharges (litres or minutes) or full recharges (whole plot or unmeasured), together with recent and forecast data, to estimate the theoretical cycle, next irrigation, dose and time, and warns of excess if partial irrigations exceed demand for the period plus the initial deficit; in mixed beds it uses the shallowest roots and the lowest depletion. In mixed beds the area is split among the crops sharing rows and joint time is distinguished from average reference time.</li>
+    <li><strong>Unified hydraulic order (1.15.3):</strong> Irrigation → Hydraulic design and the Map's Irrigation mode follow <code>state.parcels</code> and their beds in the same order as Plots and beds and the Map cards. They stop sorting plots alphabetically and moving designed plots first. No data or design changes.</li>
     <li><strong>Hydrawise zones → plots (1.15.2):</strong> each zone is assigned to its plot and the imported irrigation is recorded for the whole plot, without a bed. The balance treats it as a full recharge of every bed in that plot and excludes it from the over-irrigation warning. Old bed mappings are converted to that bed's plot.</li>
     <li><strong>Hydrawise controllers (1.15.1):</strong> if the account has several controllers, Surco asks which one to use when connecting and lets you switch from Settings without re-entering the API key. Switching reloads the zones and clears the mapping; the bridge resets the previous controller's state and events.</li>
     <li><strong>Hydrawise (1.15.0; plot mapping since 1.15.2):</strong> import of each zone's actual irrigation duration through a Cloudflare bridge, zone → plot mapping, status and next run, and whole-plot records marked as Hydrawise.</li>
@@ -146,7 +147,7 @@
 
   <h2>Comparison of the three tools</h2>
   <table class="table table-comparison table-compact">
-    <caption>Data from QROP 0.4.6, Brinjel and Surco 1.15.2 consulted in December 2026.</caption>
+    <caption>Data from QROP 0.4.6, Brinjel and Surco 1.15.3 consulted in December 2026.</caption>
     <thead>
       <tr>
         <th></th>
@@ -161,7 +162,7 @@
       <tr><td>Platform</td><td>Desktop (Windows, macOS, GNU/Linux); experimental Android APK in 0.4.6</td><td>Browser (desktop and mobile)</td><td>Browser (desktop, iPad and mobile)</td></tr>
       <tr><td>Language</td><td>French and Spanish (0.4.6); documentation mainly in French</td><td>French and community translations</td><td>Spanish and English, manuals included</td></tr>
       <tr><td>License</td><td>GPLv3</td><td>AGPLv3</td><td>Original code; MIT license</td></tr>
-      <tr><td>Status</td><td>Latest stable release 0.4.6 (2021); last code commits in 2022 and translations in 2023; successor: Brinjel</td><td>Active</td><td>Version 1.15.2 (this release), under active development</td></tr>
+      <tr><td>Status</td><td>Latest stable release 0.4.6 (2021); last code commits in 2022 and translations in 2023; successor: Brinjel</td><td>Active</td><td>Version 1.15.3 (this release), under active development</td></tr>
       <tr><td>Focus</td><td>Planning by series, weekly tasks, hierarchical field layout, rotations, notebook, harvests, seeds and seedlings, projected revenue and CSV</td><td>Planning, tasks, sunlight, notes, harvests and charts</td><td>Planning, maps, tasks, itineraries, rotations, seeds and nurseries, harvests, costs and profitability, sales, weather, inventory, irrigation and drip design, notebook, backups and sync</td></tr>
     </tbody>
   </table>
@@ -209,8 +210,9 @@
     </tbody>
   </table>
 
-  <h2>Additions in the 1.10.0–1.15.2 evolutions</h2>
+  <h2>Additions in the 1.10.0–1.15.3 evolutions</h2>
   <ul>
+    <li><strong>Hydraulic order (1.15.3):</strong> <code>renderHydraulicDesignPage()</code> no longer sorts plots by name and <code>hydraulicMapHtml()</code> no longer puts designed plots first; both iterate <code>state.parcels</code> and filter their beds in stored order, matching Plots and beds. The page and the Map's Irrigation mode therefore show the same plots and beds in the same order, with each bed under its plot. The data model and calculations do not change. The <code>test-hydraulic-order.mjs</code> regression is added; the unit suite remains at 165 tests and browser regressions rise to 6.</li>
     <li><strong>Hydrawise zones → plots (1.15.2):</strong> mapping stops storing <code>bedId</code> and uses <code>parcelId</code>. The zone is assigned to a plot in Settings; each event becomes an irrigation with <code>parcelId</code>, <code>bedId=null</code>, <code>zoneId</code> and <code>externalId</code>. <code>bedWaterSchedule()</code> treats irrigations without a bed as a full recharge of every bed in the plot and excludes them from the over-irrigation warning. Flow is optional: when entered, <code>litres = minutes / 60 × flow × 0.9</code>; when empty, the record stores 0 L. Old mappings with <code>bedId</code> are converted to the bed's plot on normalisation. <code>js/hydrawise.js</code>, Settings, ES/EN strings, the unit test and <code>test-hydrawise-integration.mjs</code> are updated; the suite remains at 165 tests.</li>
     <li><strong>Hydrawise controller choice (1.15.1):</strong> <code>customerdetails.php</code> can return several controllers. The bridge no longer uses <code>current_controller</code> automatically: it requires <code>controllerId</code> when there are several, stores the list and exposes <code>POST /select</code>. Switching resets the previous controller's state, tracking and events, while Surco reloads the zones and clears the previous mapping. Settings adds the “Use this controller” selector and keeps irrigations already imported. Existing configurations without a controller list recover it when status is checked or the controller is switched. <code>worker.test.mjs</code> and <code>test-hydrawise-integration.mjs</code> cover two controllers and switching from 2 to 5 zones; the unit suite remains at 165 tests.</li>
     <li><strong>Hydrawise integration (1.15.0):</strong> new <code>surco-hydrawise</code> Worker with a one-minute cron and KV. The bridge stores the API key, calls <code>statusschedule.php</code> on REST v1 and detects zone starts and ends; Surco loads the status and turns each duration into an irrigation with <code>source='hydrawise'</code> and <code>externalId</code> to avoid duplicates. The initial bed mapping was corrected to plots in 1.15.2. The API key never reaches Surco. Adds <code>js/hydrawise.js</code>, ES/EN strings, Settings setup, unit and Worker tests and the <code>test-hydrawise-integration.mjs</code> regression; the suite now totals 165 tests.</li>
@@ -527,7 +529,7 @@
   <p><strong>Validation and persistence.</strong> <code>saveBedHydraulic(bedId, { type: 'drip', lines, efficiency, localFactor })</code> requires 1–100 lines; numeric spacing from 0.1 to 2000 cm; and optional flow greater than 0 and up to 1000 L/h. Empty flow is stored as <code>null</code>. It also accepts <code>efficiency</code> (0.3–1; 0.9 by default) and <code>localFactor</code> (0.5–2; 1 by default); missing or out-of-range values are normalised. Valid line identifiers are kept and <code>dripline-…</code> ids are generated for new lines. <code>deleteBedHydraulic(bedId)</code> deletes only the design and returns <code>true</code> if it existed. <code>normalizeState()</code> sanitises imported designs: drops lines with invalid spacing, turns invalid flows into <code>null</code> and rebuilds duplicate ids. Derived figures are not stored.</p>
   <p><strong>Calculations.</strong> <code>bedHydraulicSummary(bed)</code> in <code>model.js</code> derives everything else. With bed length in cm: <code>emitters = Math.floor(lengthCm / spacingCm)</code> per line; <code>lineFlow = emitters × emitterFlow</code> when flow exists; <code>totalFlow = sum of lines with known flow</code>. It returns <code>lineCount</code>, <code>lines</code>, <code>groups</code> grouped by spacing, <code>totalEmitters</code>, <code>flowKnownCount</code>, <code>allFlowsKnown</code> and <code>totalFlowLh</code>. Test example: an 8 m bed with three lines at 33 cm and one at 50 cm, all with 2 L/h: 24 × 3 + 16 = 88 emitters; 48 × 3 + 32 = 176 L/h. It also returns normalized <code>efficiency</code> and <code>localFactor</code>.</p>
   <p><strong>Interface.</strong> In <code>views/irrigation.js</code>, the <code>Hydraulic design</code> tab delegates to <code>views/hydraulics.js</code>. The modal editor (<code>form data-form="hydraulic"</code>) keeps one row per line with spacing and flow; <code>Duplicate last</code> copies values into a new row without id and <code>Add line</code> adds an empty one. Preview uses the same <code>bedHydraulicSummary()</code> as the saved result. Each card draws an SVG with a rectangle proportional to the bed, one coloured track per lateral and dots at emitter positions; above 120 emitters or with a gap under 7 px it uses a dashed stroke to keep the DOM small. Colour is assigned by sorted spacing, with legend and text labels so it never depends on colour alone. The expandable detail shows the per-line table. The modal also includes drip efficiency, local adjustment, rain use, soil texture and default depletion; each card shows the estimated daily water need block with ET0, Kc and rain and the water reserve and next irrigation block.</p>
-  <p><strong>Map and printing.</strong> The <code>hydraulic</code> mode (label Riego/Irrigation) was added to <code>readMapMode()</code> and preferences <code>surco.map.prefs.v1</code>. <code>hydraulicMapHtml(state)</code> shows every bed even when crop filters are active, sorts plots with a design first and reuses the same SVG and legend. In <code>renderMap()</code> there is no absolute board, inspector or zoom: it uses the grid workspace with three columns on desktop/iPad. <code>hydraulicPrintHtml()</code> feeds <code>.map-print-hydraulic</code>; in print, parcels flow as blocks, beds use two columns and each card is kept together with <code>break-inside: avoid</code>. The multi-plot test produced three pages without losing the last beds. Layer filters are not applied to this view because it shows physical infrastructure, not season crops.</p>
+  <p><strong>Map and printing.</strong> The <code>hydraulic</code> mode (label Riego/Irrigation) was added to <code>readMapMode()</code> and preferences <code>surco.map.prefs.v1</code>. <code>hydraulicMapHtml(state)</code> shows every bed even when crop filters are active, keeps plots in <code>state.parcels</code> order (the same as Plots and beds and the Map cards) and reuses the same SVG and legend. In <code>renderMap()</code> there is no absolute board, inspector or zoom: it uses the grid workspace with three columns on desktop/iPad. <code>hydraulicPrintHtml()</code> feeds <code>.map-print-hydraulic</code>; in print, parcels flow as blocks, beds use two columns and each card is kept together with <code>break-inside: avoid</code>. The multi-plot test produced three pages without losing the last beds. Layer filters are not applied to this view because it shows physical infrastructure, not season crops.</p>
   <p><strong>What this version does not calculate.</strong> There is no pressure, friction loss, diameter, elevation, filtering, valves or sectors. Emitter count assumes each line spans the bed length without gaps and flow uses the nominal per-emitter value. Existing irrigation records are neither changed nor automatically linked to design flow; daily need is estimated separately in the next section. The design is stored with the bed but is not required to record an irrigation.</p>
 
   <h2>Daily irrigation needs</h2>
@@ -641,7 +643,7 @@
   <p>The installability check was performed first in an incognito context and then in a persistent profile to rule out the error <code>in-incognito</code>, typical of anonymous contexts. No installability errors appeared in the persistent profile and the install button was displayed correctly.</p>
 
   <h1 id="s7" class="section-title" data-toc-num="7" data-toc-title="Limitations and next steps"><span class="section-num">7</span> Limitations and next steps</h1>
-  <p class="lead">Surco 1.15.2 is an MVP for planning, tracking, basic notebook and cost control. It covers the cycle of planning, visualizing, organizing tasks and itineraries, preparing actual purchases and nurseries, planning rest periods and green manures, reviewing associations and sunlight, recording crops, hours and expenses, estimating income and margin, printing a season report, recording observations with photos, exporting or duplicating seasons and saving local copies, but is not intended to be a complete field notebook or a substitute for agronomic advice.</p>
+  <p class="lead">Surco 1.15.3 is an MVP for planning, tracking, basic notebook and cost control. It covers the cycle of planning, visualizing, organizing tasks and itineraries, preparing actual purchases and nurseries, planning rest periods and green manures, reviewing associations and sunlight, recording crops, hours and expenses, estimating income and margin, printing a season report, recording observations with photos, exporting or duplicating seasons and saving local copies, but is not intended to be a complete field notebook or a substitute for agronomic advice.</p>
 
   <h2>What this version does not include</h2>
   <ul>
@@ -704,7 +706,7 @@
   </ul>
 
   <h2>About this documentation</h2>
-  <p>Surco 1.15.2 has been developed as an independent PWA, with original code and MIT license. Documentation and user manual are delivered as separate PDF files. The code, license, icons, tests and instructions for use are in the folder <code>surco</code> of the project.</p>
+  <p>Surco 1.15.3 has been developed as an independent PWA, with original code and MIT license. Documentation and user manual are delivered as separate PDF files. The code, license, icons, tests and instructions for use are in the folder <code>surco</code> of the project.</p>
   <p>QROP and Brinjel belong to their authors and remain free projects; Surco is not affiliated with them. References to their functionality are based on their public documentation and are provided for context, not as a contractual description of those products.</p>
 
 </body>
