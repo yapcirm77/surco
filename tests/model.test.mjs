@@ -28,6 +28,7 @@ import {
   harvestIncome,
   harvestQuantityKg,
   harvestReport,
+  harvestSeason,
   harvestSalePrice,
   itineraryOffsetLabel,
   itineraryTaskDueDate,
@@ -282,6 +283,46 @@ test('informe de cosechas por siembra, cultivo y búsqueda', () => {
   assert.equal(totals.count, 2);
   assert.equal(harvestReport(state, { query: 'tomate' }).records.length, 2);
   assert.equal(harvestReport(state, { query: 'cogollos' }).records.length, 1);
+});
+
+test('una cosecha pertenece a la temporada del año de su fecha, no a la de su siembra', () => {
+  const state = blankState();
+  state.settings.laborRate = 10;
+  const planting = addPlanting(state, {
+    id: 'tomate-invierno', season: 2030, sowDate: '2029-10-01',
+  });
+  state.harvests = [
+    {
+      id: 'h-2029', plantingId: planting.id, date: '2029-12-31', quantity: 2, unit: 'kg',
+      price: 3, quality: 'Buena', workMinutes: 60, notes: '',
+    },
+    {
+      id: 'h-2030', plantingId: planting.id, date: '2030-01-02', quantity: 3, unit: 'kg',
+      price: 3, quality: 'Buena', workMinutes: 120, notes: '',
+    },
+  ];
+
+  assert.equal(harvestSeason(state.harvests[0]), 2029);
+  assert.equal(harvestSeason({ date: '' }), null);
+  const previous = harvestReport(state, { season: 2029 });
+  assert.equal(previous.records.length, 1);
+  assert.equal(previous.records[0].season, 2029);
+  assert.equal(previous.records[0].planting.season, 2030);
+  assert.equal(previous.totals.kg, 2);
+  const current = harvestReport(state, { season: 2030 });
+  assert.equal(current.records.length, 1);
+  assert.equal(current.records[0].season, 2030);
+  assert.equal(current.totals.kg, 3);
+  assert.equal(harvestReport(state).records.length, 2);
+
+  const profitPrevious = profitReport(state, 2029);
+  assert.equal(profitPrevious.revenue, 6);
+  assert.equal(profitPrevious.harvestKg, 2);
+  const profitCurrent = profitReport(state, 2030);
+  assert.equal(profitCurrent.revenue, 9);
+  assert.equal(profitCurrent.harvestKg, 3);
+  assert.equal(costReport(state, 2029).harvestWork.minutes, 60);
+  assert.equal(costReport(state, 2030).harvestWork.minutes, 120);
 });
 
 test('resumen de mano de obra y costes por cultivo', () => {

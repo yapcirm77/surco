@@ -303,6 +303,10 @@ test('exportar CSV del plan, las cosechas y los costes', () => {
     plantingId: planting.id, date: '2030-06-15', quantity: 2.5, unit: 'kg',
     quality: 'Buena', workMinutes: 30, notes: 'Cosecha CSV',
   });
+  actions.saveHarvest({
+    plantingId: planting.id, date: '2029-12-31', quantity: 1, unit: 'kg',
+    quality: 'Buena', workMinutes: 15, notes: 'Cosecha 2029',
+  });
   actions.saveLabor({
     date: '2030-03-01', description: 'Labor CSV', plantingId: planting.id,
     minutes: 30, hourlyRate: 12, notes: '',
@@ -321,7 +325,18 @@ test('exportar CSV del plan, las cosechas y los costes', () => {
   assert.equal(allHarvests.filename, 'surco-cosechas-todas.csv');
   assert.ok(allHarvests.content.startsWith('Temporada;Fecha;Cultivo;'));
   assert.ok(allHarvests.content.includes('Cosecha CSV'));
+  assert.ok(allHarvests.content.includes('2029;2029-12-31;'));
   assert.ok(allHarvests.content.includes('2,5'));
+
+  const harvests2029 = actions.harvestsCsv({ season: 2029 });
+  assert.equal(harvests2029.filename, 'surco-cosechas-2029.csv');
+  assert.ok(harvests2029.content.includes('2029;2029-12-31;'));
+  assert.ok(harvests2029.content.includes('Cosecha 2029'));
+  assert.ok(!harvests2029.content.includes('Cosecha CSV'));
+  const harvests2030 = actions.harvestsCsv({ season: 2030 });
+  assert.equal(harvests2030.filename, 'surco-cosechas-2030.csv');
+  assert.ok(harvests2030.content.includes('2030;2030-06-15;'));
+  assert.ok(!harvests2030.content.includes('Cosecha 2029'));
 
   const costs = actions.costsCsv(2030);
   assert.equal(costs.filename, 'surco-costes-2030.csv');
