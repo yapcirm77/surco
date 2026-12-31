@@ -8,7 +8,7 @@
 <body class="doc">
 
   <section class="toc-section">
-    <p class="kicker">User Manual · v1.15.6</p>
+    <p class="kicker">User Manual · v1.15.7</p>
     <h1 class="toc-heading no-toc">Contents</h1>
   <p class="toc-intro">This guide explains step by step how to use Surco: welcome and start wizard, sowing, map, irrigation and drip hydraulic design, real nursery, seed stock, itineraries, harvests, Huerto Mercadillo sales, costs, profitability, season report, rest and green manures, associations, sunlight, notebook with photos in IndexedDB, keyboard shortcuts, repeatable tasks, automatic copies and optional synchronization. Captures use the example orchard (2027 season).</p>
     <p class="hint">Screenshots show the Spanish interface; the English interface uses the same layout and terminology.</p>
@@ -23,8 +23,9 @@
     </div>
     <div class="callout">
       <div class="callout-title">What's new in this update</div>
-      <p>Surco <strong>1.15.6</strong> assigns each harvest to the season of the year of its harvest date, not to the season of its planting: a 2027-season planting harvested in December 2026 appears in the 2026 season. The Harvests filter works by year, the view switches to the saved year and the CSV, report and harvest-work valuation follow the same rule. It keeps Variable Kc from 1.15.5, the single map order from 1.15.4, the Hydrawise zone-to-plot mapping from 1.15.2, the controller selection and switching from 1.15.1, the zone-based irrigation import from 1.15.0, partial recharges, the over-irrigation warning, the other 1.14.x changes, the daily estimate with ET0, Kc and rain from 1.13.0, and the additions of the 1.11 line:</p>
+      <p>Surco <strong>1.15.7</strong> calculates the repeated-family notice from the real cycles in each bed, not from the assigned season: a copy of the same sowing in two seasons or two overlapping crops do not count as a repetition, while a real repetition within the same season does trigger a notice. It shows the previous crop and the start date of its cycle. It keeps harvest season by date year from 1.15.6, Variable Kc from 1.15.5, the single map order from 1.15.4, the Hydrawise zone-to-plot mapping from 1.15.2, the controller selection and switching from 1.15.1, the zone-based irrigation import from 1.15.0, partial recharges, the over-irrigation warning, the other 1.14.x changes, the daily estimate with ET0, Kc and rain from 1.13.0, and the additions of the 1.11 line:</p>
       <ul>
+        <li><strong>Rotation by real dates (1.15.7):</strong> the repeated-family notice compares the real cycles of the same bed. Only a prior cycle that had already ended before the new start date counts; a sowing copied into two seasons with the same dates or two overlapping crops therefore do not raise a false notice. A real repetition within the same season is detected. The notice shows the previous crop and the start date of its cycle.</li>
         <li><strong>Harvest season by date year (1.15.6):</strong> each harvest belongs to the season of the year of its date. A harvest on 31 December 2026 from a 2027-season planting is stored in the 2026 season. The Harvests filter offers years with harvests, the current year and the active season; after saving, the view switches to the date year so the record is visible. The planting's season does not change. The CSV, season report, comparison and harvest-work valuation follow the same rule.</li>
         <li><strong>Variable Kc across plantings (1.15.5):</strong> if a crop has several active plantings in the same bed and their stages have different Kc values, the table shows “Variable Kc · minimum–maximum”. The need is still calculated with each planting's Kc; no single Kc is used and the calculation is not lost. Beds with a single Kc keep the “Kc X” label unchanged.</li>
         <li><strong>Single map order (1.15.4):</strong> Plots and beds, Map Cards, Map Beds, Map Irrigation and Irrigation → Hydraulic design use the physical order of plots on the map (top first, then left to right), the same order changed by dragging plots in Beds. Differences between Cards and Beds and the alphabetical hydraulic design order are removed. No design, irrigation or data changes.</li>
@@ -622,8 +623,8 @@
   <p>A summary appears at the top with the number of alerts for the season. Each alert links to the planting involved so you can edit it.</p>
 
   <h2>How notice is calculated</h2>
-  <p>Surco compares the botanical family of the current planting with the plantings of the same bed in previous seasons. If you find an identical family in a season whose difference is less than the <strong>years before repeating a family</strong> configured in Settings (3 by default), displays a warning.</p>
-  <p>For example, if in Bed 2 there was pepper in 2026 and tomatoes are planned in 2027, both are Solanaceae and the difference is one year: the notice will appear. A warning does not block saving; It simply invites you to review the planning.</p>
+  <p>Surco compares the botanical family of each planting with the previous cycles of the same bed using the real dates, not the assigned season. Only a prior cycle that had already ended before the new start date in the bed counts. A copy of the same sowing in two seasons, with the same dates, or two overlapping crops are not a prior repetition. The start date is the sowing or planting in the bed; for home-grown seedlings the transplant date is used. If the difference between the start years of both cycles is less than the <strong>years before repeating a family</strong> configured in Settings (3 by default), a notice is shown.</p>
+  <p>For example, if pepper finished in Bed 2 in 2026 and tomato starts in 2027, both are Solanaceae and the start years differ by one: the notice appears. A November 2026 sowing harvested in 2027 that exists only once does not become a repetition just because the year changes. A warning does not block saving; it simply invites you to review the planning.</p>
 
   <h2>What to do if a notice appears</h2>
   <ul>
