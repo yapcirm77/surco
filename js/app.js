@@ -2457,7 +2457,7 @@ function openCropModal(cropId = null) {
     name: '', family: t('catalog.crop.otherFamily'), icon: '🌱', color: '#4f8a5b',
     daysNursery: 0, daysToHarvest: 60, harvestDays: 30, spacingCm: 30, rowSpacingCm: 40, yieldKgM2: 1, salePrice: 0, sunNeed: 'full', notes: '',
     seedsPerGram: 0, seedsPerHole: 1, seedExtraPct: 10, trayCells: 40, nurseryLossPct: 10, water: null,
-    rootDepthCm: DEFAULT_ROOT_DEPTH_CM,
+    rootDepthCm: DEFAULT_ROOT_DEPTH_CM, depletionPct: null,
   };
   openModal(formModal({
     form: 'crop',
@@ -2575,11 +2575,18 @@ function openCropModal(cropId = null) {
         </label>
       </div>
       <p class="form-section-title">${esc(t('forms.crop.rootTitle'))}</p>
-      <label class="field">
-        <span>${esc(t('forms.crop.rootDepth'))}</span>
-        <input name="rootDepthCm" type="number" value="${esc(defaults.rootDepthCm ?? DEFAULT_ROOT_DEPTH_CM)}" min="5" max="300" step="1" inputmode="numeric">
-        <small class="hint">${esc(t('forms.crop.rootDepthHint'))}</small>
-      </label>
+      <div class="form-grid form-grid-2">
+        <label class="field">
+          <span>${esc(t('forms.crop.rootDepth'))}</span>
+          <input name="rootDepthCm" type="number" value="${esc(defaults.rootDepthCm ?? DEFAULT_ROOT_DEPTH_CM)}" min="5" max="300" step="1" inputmode="numeric">
+          <small class="hint">${esc(t('forms.crop.rootDepthHint'))}</small>
+        </label>
+        <label class="field">
+          <span>${esc(t('forms.crop.depletion'))}</span>
+          <input name="depletionPct" type="number" value="${esc(defaults.depletionPct ?? '')}" min="10" max="90" step="1" inputmode="numeric" placeholder="${esc(t('forms.crop.depletionPlaceholder'))}">
+          <small class="hint">${esc(t('forms.crop.depletionHint'))}</small>
+        </label>
+      </div>
       <p class="form-section-title">${esc(t('forms.crop.seedsTitle'))}</p>
       <div class="form-grid form-grid-3">
         <label class="field">
@@ -7038,6 +7045,7 @@ document.addEventListener('submit', (event) => {
           late: data.kcLate,
         },
         rootDepthCm: toNum(data.rootDepthCm, DEFAULT_ROOT_DEPTH_CM),
+        depletionPct: data.depletionPct,
       };
       if (data.id) {
         actions.updateCrop(data.id, payload);

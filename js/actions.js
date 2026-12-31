@@ -610,6 +610,7 @@ function cropPayload(data, current = {}) {
     water: data.water !== undefined ? normalizeWaterProfile(data.water) : (current.water ?? null),
     kc: data.kc !== undefined ? normalizeKcProfile(data.kc) : (current.kc ?? null),
     rootDepthCm: normalizeRootDepth(data.rootDepthCm ?? current.rootDepthCm),
+    depletionPct: normalizeDepletionPct(data.depletionPct ?? current.depletionPct, null),
   };
 }
 

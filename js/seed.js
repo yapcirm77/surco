@@ -525,6 +525,25 @@ const BASE_ROOT_DEPTH_CM = {
   curcuma: 25, achicoria: 25, escarola: 20, borraja: 30, esparrago: 45,
 };
 
+// Agotamiento permitido orientativo por cultivo (%). Es un punto de partida
+// editable: las hortalizas de hoja y raíz superficial toleran menos agotamiento
+// y las de fruto o raíz profunda suelen admitir más. Si un cultivo no tiene
+// valor propio se usa el agotamiento por defecto del bancal.
+const BASE_DEPLETION_PCT = {
+  tomate: 50, lechuga: 25, zanahoria: 40, cebolla: 40, ajo: 40,
+  pimiento: 45, berenjena: 45, calabacin: 45, pepino: 45, judia: 45,
+  guisante: 45, espinaca: 25, acelga: 30, rabano: 35, remolacha: 40,
+  patata: 40, brocoli: 40, col: 35, coliflor: 35, calabaza: 45,
+  maiz: 50, fresa: 35, puerro: 35, apio: 35, perejil: 35,
+  cilantro: 30, albahaca: 30, girasol: 50, alcachofa: 45, alquejenje: 45,
+  'apio-nabo': 40, batata: 45, berros: 25, caigua: 45, canonigos: 25,
+  cebolleta: 30, cebollino: 35, chayota: 45, 'col-bruselas': 35, 'col-china': 30,
+  colinabo: 35, habas: 45, hinojo: 35, jengibre: 40, melon: 45,
+  mizuna: 25, nabo: 40, okra: 45, 'pak-choi': 25, pastinaca: 40,
+  ruibarbo: 40, sandia: 45, tatsoi: 25, yuca: 45, pina: 45,
+  curcuma: 40, achicoria: 30, escarola: 30, borraja: 30, esparrago: 45,
+};
+
 // Kc orientativo por fase. Se obtiene del perfil de mm/día para una ET0 de
 // referencia de 5 mm/día, de modo que con esa ET0 y sin lluvia los valores
 // coinciden con los de 1.12. El agricultor puede editarlos cultivo a cultivo.
@@ -552,6 +571,9 @@ function withSeedProfile(crop) {
     rootDepthCm: crop.rootDepthCm === undefined
       ? (BASE_ROOT_DEPTH_CM[crop.id] ?? DEFAULT_ROOT_DEPTH_CM)
       : normalizeRootDepth(crop.rootDepthCm),
+    depletionPct: crop.depletionPct === undefined
+      ? (BASE_DEPLETION_PCT[crop.id] ?? null)
+      : normalizeDepletionPct(crop.depletionPct, null),
   };
 }
 

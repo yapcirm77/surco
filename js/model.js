@@ -380,6 +380,7 @@ export function bedWaterEstimate(state, bedId, date = todayISO()) {
       needMmDay = demandMmDay;
     }
     const rootDepthCm = normalizeRootDepth(crop?.rootDepthCm);
+    const depletionPct = normalizeDepletionPct(crop?.depletionPct, null);
     const hasArea = areaM2 > 0;
     const key = planting.cropId || crop?.id || planting.id;
     if (!groups.has(key)) groups.set(key, { cropId: crop?.id || planting.cropId || key, cropName: crop?.name || planting.cropId || '—', entries: [] });
@@ -393,6 +394,7 @@ export function bedWaterEstimate(state, bedId, date = todayISO()) {
       demandMmDay,
       rainCreditMm,
       rootDepthCm,
+      depletionPct,
       needMmDay,
       demandLitersDay: demandMmDay != null && hasArea ? demandMmDay * areaM2 : null,
       rainCreditLitersDay: method === 'et0' && hasArea ? rainCreditMm * areaM2 : null,
@@ -442,10 +444,15 @@ export function bedWaterEstimate(state, bedId, date = todayISO()) {
   const rainCreditLitersDay = dataEntries.length
     ? dataEntries.reduce((total, entry) => total + (entry.rainCreditLitersDay || 0), 0)
     : null;
-  const rootDepthArea = dataEntries.reduce((total, entry) => total + (entry.areaM2 || 0), 0);
-  const rootDepthCm = rootDepthArea > 0
-    ? dataEntries.reduce((total, entry) => total + (entry.rootDepthCm || 0) * (entry.areaM2 || 0), 0) / rootDepthArea
+  // En una cama mixta manda el cultivo más restrictivo: la raíz más superficial
+  // y el agotamiento más bajo. Así la reserva no se calcula con una media que
+  // podría dejar sin agua a la hortaliza de raíz superficial.
+  const rootDepthCm = dataEntries.length
+    ? Math.min(...dataEntries.map((entry) => entry.rootDepthCm))
     : null;
+  const depletionPct = dataEntries.length
+    ? Math.min(...dataEntries.map((entry) => (entry.depletionPct == null ? summary.depletionPct : entry.depletionPct)))
+    : summary.depletionPct;
   const allData = hasData && crops.every((crop) => crop.hasData);
   const minutes = (liters, flow, efficiency) => (liters == null || !flow || !efficiency ? null : liters / (flow * efficiency) * 60);
   const maxLitersDay = maxNeedMmDay != null && areaInfo.bedArea > 0 ? maxNeedMmDay * areaInfo.bedArea : null;
@@ -463,7 +470,8 @@ export function bedWaterEstimate(state, bedId, date = todayISO()) {
     rainFactor,
     soilTexture: summary.soilTexture,
     soilAwcMmPerCm: summary.soilAwcMmPerCm,
-    depletionPct: summary.depletionPct,
+    depletionPct,
+    bedDepletionPct: summary.depletionPct,
     weather: {
       ...weather,
       effectiveRainMm,
@@ -497,11 +505,13 @@ export function bedWaterEstimate(state, bedId, date = todayISO()) {
 }
 
 /**
- * Balance sencillo de agua del suelo para un bancal. Usa la demanda y la
- * lluvia eficaz diarias que ya calcula bedWaterEstimate(), los datos recientes
- * de Open-Meteo, la previsión, la textura del suelo, la profundidad de raíces
- * y el último riego registrado como recarga. Es una estimación: supone que el
- * último riego deja la reserva llena y no modela escorrentía ni drenaje.
+ * Balance sencillo de agua del suelo para un bancal. Parte de la reserva llena
+ * al inicio de los datos recientes y simula día a día la demanda, la lluvia y
+ * los riegos registrados. Los riegos del bancal restan el agua aplicada
+ * (litros o minutos × caudal × eficiencia); los de toda la parcela se toman
+ * como recarga completa. Usa la superficie total del bancal, la raíz más
+ * superficial y el agotamiento más restrictivo. Es una estimación: no modela
+ * drenaje, escorrentía ni uniformidad de emisión.
  */
 export function bedWaterSchedule(state, bedId, date = todayISO()) {
   const bed = state?.beds?.find((item) => item.id === bedId) || (bedId && typeof bedId === 'object' ? bedId : null);
@@ -513,6 +523,7 @@ export function bedWaterSchedule(state, bedId, date = todayISO()) {
     date,
     bedArea: today.bedArea,
     plantedArea: today.plantedArea,
+    hasMixedCrops: today.hasMixedCrops,
     configured: today.configured,
     allFlowsKnown: today.allFlowsKnown,
     flowLh: today.flowLh,
@@ -520,17 +531,21 @@ export function bedWaterSchedule(state, bedId, date = todayISO()) {
     rainFactor: today.rainFactor,
     soilTexture: summary.soilTexture,
     soilAwcMmPerCm: summary.soilAwcMmPerCm,
-    depletionPct: summary.depletionPct,
+    bedDepletionPct: summary.depletionPct,
+    depletionPct: today.depletionPct ?? summary.depletionPct,
     rootDepthCm: today.rootDepthCm,
   };
   if (!today.hasActiveCrops) return { ...base, available: false, reason: 'no-active-crops' };
   if (!today.allData) return { ...base, available: false, reason: 'missing-data' };
   const rootDepthCm = today.rootDepthCm ?? normalizeRootDepth(null);
+  const depletionPct = today.depletionPct ?? summary.depletionPct;
   const totalAvailableMm = rootDepthCm * summary.soilAwcMmPerCm;
-  const usableReserveMm = totalAvailableMm * summary.depletionPct / 100;
+  const usableReserveMm = totalAvailableMm * depletionPct / 100;
   if (!(totalAvailableMm > 0) || !(usableReserveMm > 0)) {
     return { ...base, available: false, reason: 'invalid-reserve' };
   }
+  const bedArea = today.bedArea;
+  if (!(bedArea > 0)) return { ...base, available: false, reason: 'invalid-area' };
 
   const recentDates = (Array.isArray(state?.climate?.recent) ? state.climate.recent : [])
     .filter((day) => day && /^\d{4}-\d{2}-\d{2}$/.test(String(day.date || '')) && day.date < date)
@@ -543,18 +558,29 @@ export function bedWaterSchedule(state, bedId, date = todayISO()) {
   const irrigationRecords = (state?.irrigations || [])
     .filter((entry) => entry && /^\d{4}-\d{2}-\d{2}$/.test(String(entry.date || '')) && entry.date <= date
       && (entry.bedId === bed.id || (!entry.bedId && entry.parcelId === bed.parcelId)))
-    .sort((left, right) => right.date.localeCompare(left.date));
-  const lastIrrigation = irrigationRecords[0] || null;
+    .sort((left, right) => String(left.date).localeCompare(String(right.date))
+      || String(left.createdAt || '').localeCompare(String(right.createdAt || ''))
+      || String(left.id || '').localeCompare(String(right.id || '')));
+  const lastIrrigation = irrigationRecords[irrigationRecords.length - 1] || null;
   const lastIrrigationDate = lastIrrigation?.date || null;
 
-  let anchorDate = null;
-  let anchorSource = null;
-  if (lastIrrigationDate && lastIrrigationDate >= windowStart) {
-    anchorDate = lastIrrigationDate;
-    anchorSource = 'irrigation';
-  } else {
-    anchorDate = windowStart;
-    anchorSource = 'window-start';
+  const canUseFlow = today.configured && today.allFlowsKnown && today.flowLh > 0 && today.efficiency > 0;
+  const classifyRecord = (entry) => {
+    if (!entry.bedId) return { kind: 'parcel-full' };
+    const liters = Math.max(0, Number(entry.liters) || 0);
+    if (liters > 0) return { kind: 'measured', appliedLiters: liters };
+    const minutes = Math.max(0, Number(entry.minutes) || 0);
+    if (minutes > 0 && entry.method === 'drip' && canUseFlow) {
+      return { kind: 'from-minutes', appliedLiters: minutes / 60 * today.flowLh * today.efficiency };
+    }
+    return { kind: 'unmeasured-full' };
+  };
+
+  const eventsByDate = new Map();
+  for (const record of irrigationRecords) {
+    if (record.date < windowStart || record.date > date) continue;
+    if (!eventsByDate.has(record.date)) eventsByDate.set(record.date, []);
+    eventsByDate.get(record.date).push(classifyRecord(record));
   }
 
   let dataComplete = true;
@@ -567,22 +593,48 @@ export function bedWaterSchedule(state, bedId, date = todayISO()) {
       if (estimate.weather?.et0 == null && estimate.weather?.precipitationMm == null) dataComplete = false;
       if (estimate.usesManual) usedManual = true;
     }
-    const area = estimate.plantedArea > 0 ? estimate.plantedArea : 0;
-    const demandMm = area > 0 && estimate.demandLitersDay != null ? estimate.demandLitersDay / area : 0;
-    const rainMm = area > 0 && estimate.rainCreditLitersDay != null ? estimate.rainCreditLitersDay / area : 0;
+    const demandMm = estimate.demandLitersDay != null ? estimate.demandLitersDay / bedArea : 0;
+    const rainMm = estimate.rainCreditLitersDay != null ? estimate.rainCreditLitersDay / bedArea : 0;
     return { demandMm, rainMm, netMm: demandMm - rainMm };
   };
 
   const clampDepletion = (value) => Math.min(totalAvailableMm, Math.max(0, value));
-  const startDate = anchorSource === 'irrigation' ? addDays(anchorDate, 1) : anchorDate;
+  const recordsInWindow = [...eventsByDate.values()].flat();
+  let measuredRecordCount = 0;
+  let minutesRecordCount = 0;
+  let unmeasuredRecordCount = 0;
+  let parcelRecordCount = 0;
+  for (const event of recordsInWindow) {
+    if (event.kind === 'parcel-full') parcelRecordCount += 1;
+    else if (event.kind === 'measured') measuredRecordCount += 1;
+    else if (event.kind === 'from-minutes') minutesRecordCount += 1;
+    else unmeasuredRecordCount += 1;
+  }
+
   let depletion = 0;
-  if (startDate <= date) {
-    for (let day = startDate; day <= date; day = addDays(day, 1)) {
-      depletion = clampDepletion(depletion + readDay(day).netMm);
+  let todayNet = { demandMm: 0, rainMm: 0, netMm: 0 };
+  let lastFullRechargeDate = null;
+  let appliedLitersWindow = 0;
+  for (let day = windowStart; day <= date; day = addDays(day, 1)) {
+    for (const event of eventsByDate.get(day) || []) {
+      if (event.kind === 'parcel-full' || event.kind === 'unmeasured-full') {
+        depletion = 0;
+        lastFullRechargeDate = day;
+        continue;
+      }
+      const appliedMm = event.appliedLiters / bedArea;
+      appliedLitersWindow += event.appliedLiters;
+      depletion = clampDepletion(depletion - appliedMm);
+      if (appliedMm >= totalAvailableMm - 1e-9) {
+        depletion = 0;
+        lastFullRechargeDate = day;
+      }
     }
+    const reading = readDay(day);
+    depletion = clampDepletion(depletion + reading.netMm);
+    if (day === date) todayNet = reading;
   }
   const currentDepletion = depletion;
-  const todayNet = readDay(date);
 
   const forecastDates = (Array.isArray(state?.climate?.forecast) ? state.climate.forecast : [])
     .filter((day) => day && /^\d{4}-\d{2}-\d{2}$/.test(String(day.date || '')) && day.date > date)
@@ -633,10 +685,12 @@ export function bedWaterSchedule(state, bedId, date = todayISO()) {
     : nextDateSource === 'projected'
       ? usableReserveMm
       : (nextDateDepletion != null ? Math.min(totalAvailableMm, Math.max(0, nextDateDepletion)) : usableReserveMm);
-  const doseLiters = doseMm != null && today.bedArea > 0 ? doseMm * today.bedArea : null;
-  const doseMinutes = doseLiters != null && today.configured && today.allFlowsKnown && today.flowLh > 0
+  const doseLiters = doseMm != null ? doseMm * bedArea : null;
+  const doseMinutes = doseLiters != null && canUseFlow
     ? doseLiters / (today.flowLh * today.efficiency) * 60
     : null;
+  const partialArea = today.plantedArea > 0 && today.plantedArea < bedArea - 0.01;
+  const shallowCycle = rootDepthCm <= 25 && intervalDays != null && intervalDays > 7;
 
   return {
     ...base,
@@ -657,17 +711,33 @@ export function bedWaterSchedule(state, bedId, date = todayISO()) {
     dataComplete,
     usedManual,
     lastIrrigationDate,
-    anchorDate,
-    anchorSource,
-    assumedFullAtStart: anchorSource === 'window-start',
+    anchorDate: lastFullRechargeDate || windowStart,
+    anchorSource: lastFullRechargeDate ? 'irrigation' : 'window-start',
+    assumedFullAtStart: !lastFullRechargeDate,
+    initialReserveAssumed: !lastFullRechargeDate,
     noIrrigationRecord: !lastIrrigation,
-    irrigationOlderThanWindow: Boolean(lastIrrigation && lastIrrigation.date < windowStart),
+    irrigationOlderThanWindow: Boolean(lastIrrigationDate && lastIrrigationDate < windowStart),
+    hasRecentIrrigation: Boolean(lastIrrigationDate && lastIrrigationDate >= windowStart),
     windowStart,
     windowEnd,
     recentDays: recentDates.length,
     forecastDays: forecastDates.length,
     rainCovers: nextDate == null && averageNetMm <= 0.01,
     currentNetMm: todayNet.netMm,
+    averageNetMm,
+    irrigationRecordCount: irrigationRecords.length,
+    windowRecordCount: recordsInWindow.length,
+    measuredRecordCount,
+    minutesRecordCount,
+    unmeasuredRecordCount,
+    parcelRecordCount,
+    partialRecordCount: measuredRecordCount + minutesRecordCount,
+    fullRechargeCount: parcelRecordCount + unmeasuredRecordCount,
+    appliedLitersWindow,
+    partialArea,
+    shallowCycle,
+    dailyLitersDay: today.totalLitersDay,
+    dailyMinutesDay: today.maxMinutesDay,
   };
 }
 
