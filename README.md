@@ -4,10 +4,11 @@
 
 **Surco** es una aplicación web instalable (PWA), en español e inglés, para planificar un huerto o una pequeña finca de hortalizas. Reúne parcelas y bancales, estructuras, mapa de campo, catálogo y variedades, siembras y sucesiones, tareas y carga laboral, semilleros y semillas, cosechas, ventas de Huerto Mercadillo, costes y rentabilidad, informe y analítica de temporada, clima, cuaderno, insumos, riego y diseño hidráulico de goteo, sanidad vegetal y compras. Funciona sin conexión, guarda los datos en el dispositivo y puede sincronizarlos de forma cifrada con **Nube Surco** o WebDAV opcional.
 
-**Estado:** proyecto en evolución continua. Versión publicada: **Surco 1.14.0**.
+**Estado:** proyecto en evolución continua. Versión publicada: **Surco 1.14.1**.
 
 **Última actualización (diciembre de 2026):**
-- **Reserva de agua y próximo riego (1.14.0):** Riego → Diseño hidráulico añade un balance de agua del suelo: reserva total y útil a partir de la textura, la profundidad de raíces y el agotamiento permitido; usa los últimos 14 días de Open-Meteo, la previsión y el último riego registrado como recarga. Muestra el agotamiento, la frecuencia orientativa, el próximo riego, la dosis en mm y litros y el tiempo, con avisos de datos recientes, riego antiguo, previsión insuficiente y perfil manual. No crea tareas ni registros de riego.
+- **Recargas parciales y ciclo teórico (1.14.1):** Riego → Diseño hidráulico simula día a día los últimos 14 días desde reserva llena. Un riego del bancal resta los litros anotados o, si solo hay minutos, minutos / 60 × caudal total × eficiencia; los riegos de toda la parcela y los del bancal sin litros ni caudal conocido se tratan como recarga completa y se avisan. En camas mixtas se usan la raíz más superficial y el agotamiento más bajo; el agotamiento se edita por cultivo y el del bancal queda como valor por defecto. El balance, la dosis y el tiempo usan la superficie total del bancal, con aviso si solo parte está cultivada. «Frecuencia orientativa» pasa a «Ciclo teórico de la reserva», con referencia diaria «Si riegas a diario, referencia: X L/día · Y min/día» y aviso si el ciclo supera 7 días con raíces de 25 cm o menos. No crea tareas ni registros de riego.
+- **Reserva de agua y próximo riego (1.14.0):** Riego → Diseño hidráulico añade un balance de agua del suelo: reserva total y útil a partir de la textura, la profundidad de raíces y el agotamiento permitido; usa los últimos 14 días de Open-Meteo, la previsión y los riegos registrados. Muestra el agotamiento, la frecuencia orientativa, el próximo riego, la dosis en mm y litros y el tiempo, con avisos de datos recientes, riego antiguo, previsión insuficiente y perfil manual. No crea tareas ni registros de riego.
 - **Necesidad diaria con ET0 y lluvia (1.13.0):** Riego → Diseño hidráulico usa la ET0 y la lluvia previstas de Open-Meteo. La necesidad es ET0 × Kc × ajuste local − lluvia efectiva; el Kc se edita por fase en la ficha del cultivo y el aprovechamiento de lluvia en el diseño de goteo. Sin ET0 o Kc se usa el perfil manual en mm/día. El panel muestra ET0, lluvia prevista y eficaz, Kc y avisos de respaldo manual, y Clima muestra la columna ET0.
 - **Teclado en iPad (1.12.1):** los formularios se recolocan por encima del teclado y el campo activo se mantiene visible; en iPhone se conserva la hoja inferior. No cambia el cálculo de necesidades de 1.12.0.
 - **Necesidad diaria de riego (1.12.0):** Riego → Diseño hidráulico estima el agua diaria de cada cultivo y el tiempo de riego del bancal a partir de la fase del cultivo, la superficie ocupada, el caudal, la eficiencia y un ajuste local. En camas mixtas reparte la superficie entre los cultivos que comparten líneas y muestra el tiempo conjunto para el más exigente. Las necesidades se editan en la ficha de cada cultivo.
@@ -191,7 +192,7 @@ Está inspirada en la filosofía de **QROP** y **Brinjel**, herramientas libres 
 - [**Inventario y plan de traducción al inglés**](docs/i18n/PLAN-TRADUCCION-EN.md): recuento de los textos de la interfaz, el catálogo y la documentación, y fases propuestas para añadir inglés.
 - [**Comparación con el Excel de rotaciones**](docs/COMPARACION-ROTACION-EXCEL.md): contraste de las fichas, marcos, familias, semilleros, abonos verdes y asociaciones del libro del Rincón con el catálogo de Surco.
 
-Los PDF incluyen portada, índice con números de página, marcadores y numeración, y están actualizados a la versión 1.14.0. Las fuentes HTML/CSS usadas para generarlos están en `docs/pdf-src/`.
+Los PDF incluyen portada, índice con números de página, marcadores y numeración, y están actualizados a la versión 1.14.1. Las fuentes HTML/CSS usadas para generarlos están en `docs/pdf-src/`.
 
 ## Arrancar la aplicación
 
@@ -368,10 +369,10 @@ Las pruebas cubren:
 - cifrado AES-GCM, fusión de estados, lápidas de borrado y seguimiento de cambios;
 - perfil climático, fechas de helada a partir de temperaturas diarias, alertas y ventanas de cultivo;
 - estado de ejemplo, normalización del estado y migración del catálogo ampliado;
-- perfiles hídricos, Kc y raíces por cultivo, estimación de necesidades diarias con ET0, Kc y lluvia efectiva, reserva de agua y programación del riego, y reparto de superficies en camas mixtas;
+- perfiles hídricos, Kc, raíces y agotamiento por cultivo, estimación de necesidades diarias con ET0, Kc y lluvia efectiva, reserva de agua y programación del riego con recargas parciales por litros o minutos, raíz y agotamiento restrictivos y dosis sobre la superficie del bancal, y reparto de superficies en camas mixtas;
 - validez del manifest, iconos y recursos precacheados por el service worker.
 
-Resultado en la verificación realizada: **158 pruebas, 158 correctas**.
+Resultado en la verificación realizada: **162 pruebas, 162 correctas**.
 
 ### Pruebas de navegador
 
