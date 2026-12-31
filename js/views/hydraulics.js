@@ -1,4 +1,4 @@
-import { bedHydraulicSummary, bedWaterEstimate, bedWaterSchedule, compareParcelMapPosition } from '../model.js';
+import { bedHydraulicSummary, bedWaterEstimate, bedWaterSchedule } from '../model.js';
 import { t, tc, tn } from '../i18n.js';
 import { esc, formatDate, formatMinutes, formatNumber, icon, todayISO } from '../utils.js';
 
@@ -394,9 +394,7 @@ function hydraulicBedCard(state, parcel, bed) {
 export function renderHydraulicDesignPage(state, ui) {
   const parcels = state.parcels
     .map((parcel) => ({ parcel, beds: state.beds.filter((bed) => bed.parcelId === parcel.id) }))
-    .filter((entry) => entry.beds.length)
-    .slice()
-    .sort((a, b) => String(a.parcel.name || '').localeCompare(String(b.parcel.name || ''), 'es'));
+    .filter((entry) => entry.beds.length);
   const allBeds = parcels.flatMap((entry) => entry.beds);
   const summaries = allBeds.map((bed) => bedHydraulicSummary(bed));
   const configured = summaries.filter((summary) => summary.configured);
@@ -460,9 +458,7 @@ export function hydraulicMapHtml(state) {
     .map((entry) => ({
       ...entry,
       configuredCount: entry.beds.filter((bed) => bedHydraulicSummary(bed).configured).length,
-    }))
-    .slice()
-    .sort((a, b) => b.configuredCount - a.configuredCount || compareParcelMapPosition(a.parcel, b.parcel));
+    }));
   return `<div class="beds-grid hydraulic-grid">
     ${entries.map(({ parcel, beds, configuredCount }) => {
       return `<section class="beds-parcel hydraulic-parcel" data-parcel-id="${esc(parcel.id)}" style="--parcel-color:${esc(parcel.color || '#4f8a5b')}">
