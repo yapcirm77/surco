@@ -8,7 +8,7 @@
 <body class="doc">
 
   <section class="toc-section">
-    <p class="kicker">User Manual · v1.14.2</p>
+    <p class="kicker">User Manual · v1.15.0</p>
     <h1 class="toc-heading no-toc">Contents</h1>
   <p class="toc-intro">This guide explains step by step how to use Surco: welcome and start wizard, sowing, map, irrigation and drip hydraulic design, real nursery, seed stock, itineraries, harvests, Huerto Mercadillo sales, costs, profitability, season report, rest and green manures, associations, sunlight, notebook with photos in IndexedDB, keyboard shortcuts, repeatable tasks, automatic copies and optional synchronization. Captures use the example orchard (2027 season).</p>
     <p class="hint">Screenshots show the Spanish interface; the English interface uses the same layout and terminology.</p>
@@ -23,8 +23,9 @@
     </div>
     <div class="callout">
       <div class="callout-title">What's new in this update</div>
-      <p>Surco <strong>1.14.2</strong> adds an over-irrigation warning to the balance: if the litres applied by recorded partial irrigations exceed demand for the period plus the initial deficit, it warns you to review the time, flow or open lines. It keeps partial recharges, shallow roots, depletion per crop, the bed area and the theoretical cycle with daily reference from 1.14.1, and the daily estimate with ET0, Kc and rain from 1.13.0. It also includes the additions of the 1.11 line:</p>
+      <p>Surco <strong>1.15.0</strong> adds the import of Hunter Hydrawise irrigations by zone: a Cloudflare bridge checks the controller, Surco maps each zone to a bed and turns the duration into an irrigation record with its flow. It keeps partial recharges, the over-irrigation warning and the other 1.14.x changes, and the daily estimate with ET0, Kc and rain from 1.13.0. It also includes the additions of the 1.11 line:</p>
       <ul>
+        <li><strong>Hydrawise by zone (1.15.0):</strong> Settings → Hydrawise connects to Surco's Cloudflare bridge. The bridge stores the API key, checks the controller every minute and detects the start and end of each zone; Surco loads the zones, maps zone → bed, shows status and next irrigation, and turns the duration into a bed irrigation when you press Import irrigations. The API key is not stored in Surco. Litres use the zone or bed flow. If the bridge is not running, that irrigation is not captured; Surco does not start or change the controller.</li>
         <li><strong>Over-irrigation warning (1.14.2):</strong> if recorded partial irrigations since the first one apply more water than estimated demand for the same period plus the reserve deficit at the start (with a 25 % margin), the reserve block shows a possible excess warning. It states the litres applied, demand for the period, water needed and days considered, and recommends reviewing the time, flow or open lines. It does not apply to whole-plot irrigations or irrigations without litres or known flow, because the applied water cannot be calculated.</li>
         <li><strong>Partial recharges and theoretical cycle (1.14.1):</strong> Irrigation → Hydraulic design simulates the last 14 days day by day from a full reserve. A bed irrigation subtracts the recorded litres or, if only minutes are available, minutes / 60 × total flow × efficiency; a partial recharge no longer resets the reserve. Whole-plot irrigations and bed irrigations without litres or known flow are treated as a full recharge and warned about. In mixed beds the shallowest roots and the lowest depletion are used; depletion is edited per crop and the bed value becomes the default. The balance, dose and time use the whole bed area, with a warning if only part is planted. “Indicative frequency” becomes “Theoretical reserve cycle”, with the daily reference “If you irrigate daily, reference: X L/day · Y min/day” and a warning if the cycle exceeds 7 days with roots of 25 cm or less.</li>
         <li><strong>Water reserve and next irrigation (1.14.0):</strong> Irrigation → Hydraulic design calculates the soil water reserve from texture, root depth, allowed depletion and recorded irrigations. Using recent Open-Meteo data and the forecast it estimates current depletion, indicative frequency, next irrigation date, recommended dose and time. It warns when recent data is missing, no irrigations are recorded or the next irrigation falls beyond the forecast.</li>
@@ -920,7 +921,11 @@
 <figcaption><strong>Irrigation.</strong> History with method, duration, litres and accumulated consumption.</figcaption>
 </figure>
 
-  <h1 id="s15" class="section-title" data-toc-num="15" data-toc-title="Notebook, photos and notes"><span class="section-num">15</span> Notebook, photos and notes</h1>
+    <h2>Import irrigations from Hydrawise</h2>
+  <p>Surco can read the zones and irrigation durations from a Hunter Hydrawise controller. The connection is made in <strong>Settings → Hydrawise</strong> and needs a Surco <strong>bridge</strong> on Cloudflare that stores the API key and checks Hydrawise every minute; the API key is not stored in Surco. Generate it in the Hydrawise account under <strong>My Account → Account Settings → Generate API Key</strong>.</p>
+  <p>When connected, the zones are loaded. Assign each zone to a bed under <strong>Zones and mapping</strong>; if the zone only opens some lines, enter its flow in L/h. If left empty, Surco uses the whole bed flow and the drip design efficiency. Unmapped zones are not imported.</p>
+  <p>The bridge detects when each zone starts and ends and stores an irrigation with the estimated duration. In Surco, press <strong>Import irrigations</strong> to move them into <strong>Irrigation → Records</strong>; they are marked as Hydrawise and are not duplicated. The duration comes from the controller, estimated from polling and varying by a few seconds. Litres use the zone or bed flow. If the bridge is not running when an irrigation starts or ends, that irrigation is not captured; it can be logged by hand. Surco does not start or change the controller.</p>
+<h1 id="s15" class="section-title" data-toc-num="15" data-toc-title="Notebook, photos and notes"><span class="section-num">15</span> Notebook, photos and notes</h1>
   <p class="lead">The notebook collects dated notes and optional photos. It is used to write down what you observe in the garden, an incident, a treatment or the result of a work, and to keep the image next to the note.</p>
 
   <h2>What does each note store?</h2>
