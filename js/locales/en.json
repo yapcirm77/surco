@@ -1180,6 +1180,7 @@
   "irrigation.schedule.warningUnmeasuredRecords": "Some bed irrigations have no litres or known flow; they are treated as a full recharge.",
   "irrigation.schedule.warningPartialArea": "Planted area {planted} of {total} m²; the balance uses the whole bed area.",
   "irrigation.schedule.warningShallowCycle": "With {roots} cm roots, a {days}-day cycle is too long. It is not an irrigation calendar: review root depth and depletion, or follow the daily reference.",
+  "irrigation.schedule.warningOverwater": "Partial irrigations logged over the last {days} days apply {applied} L; demand for the period is {demand} L and, including the initial deficit, the water needed is {needed} L. If flow and minutes are correct, you are over-irrigating: check the time, flow or open lines.",
   "irrigation.schedule.frequencyUnknown": "Not calculable",
   "irrigation.schedule.dose": "Recommended dose",
   "irrigation.schedule.doseValue": "{mm} mm · {liters} L",

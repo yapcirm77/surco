@@ -1180,6 +1180,7 @@
   "irrigation.schedule.warningUnmeasuredRecords": "Hay riegos del bancal sin litros ni caudal conocido; se tratan como recarga completa.",
   "irrigation.schedule.warningPartialArea": "Superficie cultivada {planted} de {total} m²; el balance usa la superficie total del bancal.",
   "irrigation.schedule.warningShallowCycle": "Con raíces de {roots} cm, un ciclo de {days} días es demasiado largo. No es un calendario de riego: revisa la profundidad de raíces y el agotamiento, o sigue la referencia diaria.",
+  "irrigation.schedule.warningOverwater": "Los riegos parciales anotados en los últimos {days} días aportan {applied} L; la demanda del periodo es {demand} L y, con el déficit inicial, el agua necesaria es {needed} L. Si el caudal y los minutos son correctos, estás regando de más: revisa el tiempo, el caudal o la apertura de líneas.",
   "irrigation.schedule.frequencyUnknown": "No calculable",
   "irrigation.schedule.dose": "Dosis recomendada",
   "irrigation.schedule.doseValue": "{mm} mm · {liters} L",
