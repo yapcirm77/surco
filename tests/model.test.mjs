@@ -1174,6 +1174,41 @@ test('avisa cuando el ciclo teórico es largo para raíces superficiales', () =>
   assert.equal(deepSchedule.shallowCycle, false);
 });
 
+test('avisa cuando los riegos parciales aportan más agua que la demanda del periodo', () => {
+  const state = balanceState({ irrigationDate: '2030-02-15' });
+  state.irrigations[0].liters = 400;
+  state.irrigations[0].minutes = 30;
+  const schedule = bedWaterSchedule(state, 'b1', '2030-02-20');
+  assert.equal(schedule.available, true);
+  assert.equal(schedule.overwatered, true);
+  assert.equal(schedule.appliedPeriodDays, 6);
+  assert.ok(Math.abs(schedule.demandLitersPeriod - 300) < 1e-9);
+  assert.ok(Math.abs(schedule.initialDeficitLitersPeriod) < 1e-9);
+  assert.ok(Math.abs(schedule.requiredLitersPeriod - 300) < 1e-9);
+  assert.ok(Math.abs(schedule.excessLitersPeriod - 100) < 1e-9);
+  assert.ok(Math.abs(schedule.appliedLitersWindow - 400) < 1e-9);
+
+  // Un 20 % por encima de la demanda todavía entra dentro del margen del 25 %.
+  state.irrigations[0].liters = 350;
+  const withinMargin = bedWaterSchedule(state, 'b1', '2030-02-20');
+  assert.equal(withinMargin.overwatered, false);
+  assert.equal(withinMargin.excessLitersPeriod, 0);
+
+  // Si la reserva tiene déficit de días anteriores, ese agua también es necesaria.
+  const withDeficit = balanceState({ irrigationDate: '2030-02-20' });
+  withDeficit.irrigations[0].liters = 70;
+  const deficitSchedule = bedWaterSchedule(withDeficit, 'b1', '2030-02-20');
+  assert.ok(Math.abs(deficitSchedule.initialDeficitLitersPeriod - 250) < 1e-9);
+  assert.ok(Math.abs(deficitSchedule.requiredLitersPeriod - 300) < 1e-9);
+  assert.equal(deficitSchedule.overwatered, false);
+
+  // Los riegos de toda la parcela no tienen litros propios y no generan este aviso.
+  const parcelState = balanceState({ irrigationDate: '2030-02-20', parcelLevel: true });
+  const parcelSchedule = bedWaterSchedule(parcelState, 'b1', '2030-02-20');
+  assert.equal(parcelSchedule.overwatered, false);
+  assert.equal(parcelSchedule.demandLitersPeriod, 0);
+});
+
 test('en una cama mixta mandan la raíz más superficial y el agotamiento más bajo', () => {
   const state = blankState();
   const dates = computeDates({
