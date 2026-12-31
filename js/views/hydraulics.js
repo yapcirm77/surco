@@ -148,6 +148,11 @@ function waterNeedHtml(state, bed) {
     const liters = crop.hasData ? `${formatNumber(crop.litersDay, 1)} ${t('irrigation.need.unitLiters')}` : '—';
     const method = crop.source === 'et0' && crop.kc != null
       ? t('irrigation.need.kc', { kc: formatNumber(crop.kc, 2) })
+      : crop.source === 'et0' && crop.kcVariable && crop.kcMin != null && crop.kcMax != null
+        ? t('irrigation.need.kcVariable', {
+          min: formatNumber(crop.kcMin, 2),
+          max: formatNumber(crop.kcMax, 2),
+        })
       : crop.source === 'manual'
         ? t('irrigation.need.manualBadge')
         : '';
