@@ -1,5 +1,5 @@
-import { bedHydraulicSummary, bedWaterEstimate, compareParcelMapPosition } from '../model.js';
-import { t, tc } from '../i18n.js';
+import { bedHydraulicSummary, bedWaterEstimate, bedWaterSchedule, compareParcelMapPosition } from '../model.js';
+import { t, tc, tn } from '../i18n.js';
 import { esc, formatDate, formatMinutes, formatNumber, icon, todayISO } from '../utils.js';
 
 export const DRIP_COLORS = ['#16899b', '#c27b28', '#658a3f', '#775a9e', '#a84f77'];
@@ -237,6 +237,92 @@ function waterNeedHtml(state, bed) {
   </section>`;
 }
 
+function waterScheduleHtml(state, bed) {
+  const schedule = bedWaterSchedule(state, bed.id);
+  if (!schedule) return '';
+  if (!schedule.available) {
+    if (schedule.reason === 'no-recent-weather') {
+      return `<section class="water-need-empty water-balance">
+        ${icon('calendar', 16)}
+        <span>${esc(t('irrigation.schedule.warningNoRecent'))}</span>
+      </section>`;
+    }
+    return '';
+  }
+  const nextLabel = schedule.dueNow
+    ? t('irrigation.schedule.today')
+    : schedule.nextIrrigationDate
+      ? formatDate(schedule.nextIrrigationDate, { weekday: true, year: true })
+      : schedule.rainCovers
+        ? t('irrigation.schedule.noNeed')
+        : t('irrigation.schedule.noDate');
+  const frequency = schedule.intervalDays != null
+    ? tn('irrigation.schedule.every', schedule.intervalDays)
+    : t('irrigation.schedule.frequencyUnknown');
+  const dose = schedule.doseMm != null
+    ? t('irrigation.schedule.doseValue', {
+      mm: formatNumber(schedule.doseMm, 1),
+      liters: schedule.doseLiters != null ? formatNumber(schedule.doseLiters, 0) : '—',
+    })
+    : '—';
+  const time = schedule.canComputeTime ? formatMinutes(schedule.doseMinutes) : '—';
+  const meta = t('irrigation.schedule.meta', {
+    soil: t(`irrigation.soil.${schedule.soilTexture}`),
+    roots: formatNumber(schedule.rootDepthCm, 0),
+    total: formatNumber(schedule.totalAvailableMm, 1),
+    usable: formatNumber(schedule.usableReserveMm, 1),
+  });
+  const reserveState = t('irrigation.schedule.reserveState', {
+    depleted: formatNumber(schedule.depletionMm, 1),
+    remaining: formatNumber(schedule.remainingUsefulMm, 1),
+  });
+  const warnings = [];
+  if (schedule.assumedFullAtStart) {
+    if (schedule.noIrrigationRecord) warnings.push(t('irrigation.schedule.warningAssumedFull'));
+    else if (schedule.irrigationOlderThanWindow) {
+      warnings.push(t('irrigation.schedule.warningOldIrrigation', { days: schedule.recentDays }));
+    }
+  }
+  if (!schedule.dataComplete) warnings.push(t('irrigation.schedule.warningIncomplete'));
+  if (schedule.projected) warnings.push(t('irrigation.schedule.warningProjected'));
+  if (schedule.usedManual) warnings.push(t('irrigation.schedule.warningManual'));
+  if (schedule.rainCovers) warnings.push(t('irrigation.schedule.rainCovers'));
+  if (schedule.doseMm != null && !schedule.canComputeTime) warnings.push(t('irrigation.schedule.noFlow'));
+
+  return `<section class="water-balance">
+    <header class="water-need-head">
+      <div>
+        <strong class="water-need-title">${icon('calendar', 15)} ${esc(t('irrigation.schedule.title'))}</strong>
+        <p class="water-need-sub">${esc(t('irrigation.schedule.subtitle'))}</p>
+      </div>
+    </header>
+    <p class="water-need-meta">${esc(meta)}</p>
+    ${warnings.map((warning) => `<p class="water-need-warning">${esc(warning)}</p>`).join('')}
+    ${schedule.dueNow ? `<p class="water-need-note">${esc(t('irrigation.schedule.todayNote'))}</p>` : ''}
+    <div class="water-need-summary">
+      <div class="water-need-result">
+        <span>${esc(t('irrigation.schedule.next'))}</span>
+        <strong>${esc(nextLabel)}</strong>
+        <small>${esc(reserveState)}</small>
+      </div>
+      <div class="water-need-result">
+        <span>${esc(t('irrigation.schedule.frequency'))}</span>
+        <strong>${esc(frequency)}</strong>
+      </div>
+      <div class="water-need-result">
+        <span>${esc(t('irrigation.schedule.dose'))}</span>
+        <strong>${esc(dose)}</strong>
+        <small>${esc(`${t('irrigation.schedule.time')}: ${time}`)}</small>
+      </div>
+    </div>
+    <details class="water-need-details">
+      <summary>${esc(t('irrigation.schedule.howTitle'))}</summary>
+      <p>${esc(t('irrigation.schedule.how'))}</p>
+      <p>${esc(t('irrigation.schedule.howDose'))}</p>
+    </details>
+  </section>`;
+}
+
 function hydraulicBedCard(state, parcel, bed) {
   const summary = bedHydraulicSummary(bed);
   const name = bed.name || t('map.bedFallback');
@@ -262,6 +348,7 @@ function hydraulicBedCard(state, parcel, bed) {
       ${hydraulicLegendHtml(summary)}
       ${hydraulicBedMeta(summary)}
       ${waterNeedHtml(state, bed)}
+      ${waterScheduleHtml(state, bed)}
       ${hydraulicLineDetails(summary)}
     ` : `<div class="drip-bed-empty">${icon('water', 24)}<span>${esc(t('hydraulic.noDesign'))}</span></div>`}
   </article>`;
