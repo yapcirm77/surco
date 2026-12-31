@@ -3144,7 +3144,12 @@ function wirePlantingForm() {
       rotation.innerHTML = `
         <div class="rotation-warning">
           ${icon('alert', 15)}
-          <p>${esc(t('planting.warning.rotation', { family: conflict.family, season: conflict.prior.season, gap: tc('units.year', conflict.gapYears) }))}</p>
+          <p>${esc(t('planting.warning.rotation', {
+            family: conflict.family,
+            crop: conflict.priorCrop?.name || t('common.crop'),
+            date: formatDate(conflict.priorDate, { year: true }),
+            years: tc('units.year', Math.max(1, Number(state.settings?.rotationYears) || 3)),
+          }))}</p>
         </div>
         ${agronomy.join('')}
       `;

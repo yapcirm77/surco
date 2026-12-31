@@ -1952,25 +1952,53 @@ export function seasonPlanVsActual(state, season) {
   };
 }
 
+function rotationCycleStart(planting) {
+  if (getStartType(planting) === 'self' && planting.transplantDate) return planting.transplantDate;
+  return planting.sowDate || planting.transplantDate || '';
+}
+
+function rotationCycleEnd(planting) {
+  return planting.harvestEnd || planting.harvestStart || rotationCycleStart(planting) || '';
+}
+
+/**
+ * Una repetición de familia se calcula con ciclos reales, no con la etiqueta
+ * de temporada. Solo cuenta un ciclo anterior que ya hubiera terminado antes
+ * de la nueva siembra: dos copias de la misma siembra, o dos cultivos que
+ * comparten fechas en la misma cama, no son una repetición.
+ */
 export function rotationConflict(state, planting) {
   const crop = getCrop(state, planting.cropId);
   if (!crop || !planting.bedId) return null;
   const minYears = Math.max(1, Number(state.settings?.rotationYears) || 3);
-  const season = Number(planting.season);
+  const start = rotationCycleStart(planting);
+  const newYear = Number(String(start).slice(0, 4));
+  if (!start || !Number.isInteger(newYear)) return null;
   const prior = state.plantings
     .filter((candidate) => candidate.id !== planting.id)
     .filter((candidate) => candidate.bedId === planting.bedId)
-    .filter((candidate) => {
-      const priorSeason = Number(candidate.season);
-      return priorSeason < season && priorSeason >= season - minYears + 1;
-    })
     .filter((candidate) => getCrop(state, candidate.cropId)?.family === crop.family)
-    .sort((a, b) => Number(b.season) - Number(a.season))[0];
+    .filter((candidate) => {
+      const candidateStart = rotationCycleStart(candidate);
+      if (!candidateStart || candidateStart === start) return false;
+      const candidateEnd = rotationCycleEnd(candidate);
+      return candidateEnd && candidateEnd <= start;
+    })
+    .sort((a, b) => (
+      String(rotationCycleStart(b)).localeCompare(String(rotationCycleStart(a)))
+      || Number(b.season) - Number(a.season)
+    ))[0];
   if (!prior) return null;
+  const priorDate = rotationCycleStart(prior);
+  const priorYear = Number(String(priorDate).slice(0, 4));
+  const gapYears = newYear - priorYear;
+  if (!Number.isInteger(priorYear) || gapYears >= minYears) return null;
   return {
     prior,
     priorCrop: getCrop(state, prior.cropId),
-    gapYears: season - Number(prior.season),
+    priorDate,
+    priorYear,
+    gapYears,
     family: crop.family,
   };
 }
