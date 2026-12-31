@@ -4,9 +4,10 @@
 
 **Surco** es una aplicación web instalable (PWA), en español e inglés, para planificar un huerto o una pequeña finca de hortalizas. Reúne parcelas y bancales, estructuras, mapa de campo, catálogo y variedades, siembras y sucesiones, tareas y carga laboral, semilleros y semillas, cosechas, ventas de Huerto Mercadillo, costes y rentabilidad, informe y analítica de temporada, clima, cuaderno, insumos, riego y diseño hidráulico de goteo, sanidad vegetal y compras. Funciona sin conexión, guarda los datos en el dispositivo y puede sincronizarlos de forma cifrada con **Nube Surco** o WebDAV opcional.
 
-**Estado:** proyecto en evolución continua. Versión publicada: **Surco 1.14.2**.
+**Estado:** proyecto en evolución continua. Versión publicada: **Surco 1.15.0**.
 
 **Última actualización (diciembre de 2026):**
+- **Hydrawise por zona (1.15.0):** Ajustes → Hydrawise conecta con el Worker `surco-hydrawise` en Cloudflare. El puente guarda la API key, consulta el programador cada minuto y detecta el inicio y el fin de cada zona. Surco carga las zonas, permite mapear zona → bancal, muestra estado y próximo riego, e importa cada duración como un riego del bancal con origen Hydrawise y sin duplicados. La API key no se guarda en Surco. Los litros usan el caudal de la zona o el del bancal; si el puente no está funcionando, el riego no se captura. Surco no arranca ni modifica el programador. La suite unitaria queda en 165 pruebas.
 - **Aviso de exceso de riego (1.14.2):** Riego → Diseño hidráulico compara los litros aportados por los riegos parciales anotados desde el primero con la demanda estimada del mismo periodo más el déficit de reserva que había al empezar. Si los supera en más de un 25 %, muestra un aviso de posible exceso con los litros aportados, la demanda, el agua necesaria y los días considerados, y recomienda revisar el tiempo, el caudal o la apertura de líneas. No se aplica a riegos de toda la parcela ni a riegos sin litros ni caudal conocido. La suite unitaria queda en 163 pruebas.
 - **Recargas parciales y ciclo teórico (1.14.1):** Riego → Diseño hidráulico simula día a día los últimos 14 días desde reserva llena. Un riego del bancal resta los litros anotados o, si solo hay minutos, minutos / 60 × caudal total × eficiencia; los riegos de toda la parcela y los del bancal sin litros ni caudal conocido se tratan como recarga completa y se avisan. En camas mixtas se usan la raíz más superficial y el agotamiento más bajo; el agotamiento se edita por cultivo y el del bancal queda como valor por defecto. El balance, la dosis y el tiempo usan la superficie total del bancal, con aviso si solo parte está cultivada. «Frecuencia orientativa» pasa a «Ciclo teórico de la reserva», con referencia diaria «Si riegas a diario, referencia: X L/día · Y min/día» y aviso si el ciclo supera 7 días con raíces de 25 cm o menos. No crea tareas ni registros de riego.
 - **Reserva de agua y próximo riego (1.14.0):** Riego → Diseño hidráulico añade un balance de agua del suelo: reserva total y útil a partir de la textura, la profundidad de raíces y el agotamiento permitido; usa los últimos 14 días de Open-Meteo, la previsión y los riegos registrados. Muestra el agotamiento, la frecuencia orientativa, el próximo riego, la dosis en mm y litros y el tiempo, con avisos de datos recientes, riego antiguo, previsión insuficiente y perfil manual. No crea tareas ni registros de riego.
@@ -193,7 +194,7 @@ Está inspirada en la filosofía de **QROP** y **Brinjel**, herramientas libres 
 - [**Inventario y plan de traducción al inglés**](docs/i18n/PLAN-TRADUCCION-EN.md): recuento de los textos de la interfaz, el catálogo y la documentación, y fases propuestas para añadir inglés.
 - [**Comparación con el Excel de rotaciones**](docs/COMPARACION-ROTACION-EXCEL.md): contraste de las fichas, marcos, familias, semilleros, abonos verdes y asociaciones del libro del Rincón con el catálogo de Surco.
 
-Los PDF incluyen portada, índice con números de página, marcadores y numeración, y están actualizados a la versión 1.14.2. Las fuentes HTML/CSS usadas para generarlos están en `docs/pdf-src/`.
+Los PDF incluyen portada, índice con números de página, marcadores y numeración, y están actualizados a la versión 1.15.0. Las fuentes HTML/CSS usadas para generarlos están en `docs/pdf-src/`.
 
 ## Arrancar la aplicación
 
@@ -311,6 +312,7 @@ surco/
 │  ├─ sync.js               # Cifrado AES-GCM, WebDAV opcional y fusión de estados
 │  ├─ climate.js            # Clima local, Open-Meteo, heladas, alertas y ventanas de cultivo
 │  ├─ sales.js              # Importación y análisis de ventas de Huerto Mercadillo
+│  ├─ hydrawise.js          # Conexión con el puente de Hydrawise y conversión de zonas en riegos
 │  ├─ photos.js             # Fotos del cuaderno en IndexedDB
 │  ├─ seed.js               # Catálogo base, variedades y datos de ejemplo
 │  ├─ model.js              # Fechas, métricas, semillas, cosechas, costes, itinerarios, notas, rotaciones, tareas
@@ -370,10 +372,10 @@ Las pruebas cubren:
 - cifrado AES-GCM, fusión de estados, lápidas de borrado y seguimiento de cambios;
 - perfil climático, fechas de helada a partir de temperaturas diarias, alertas y ventanas de cultivo;
 - estado de ejemplo, normalización del estado y migración del catálogo ampliado;
-- perfiles hídricos, Kc, raíces y agotamiento por cultivo, estimación de necesidades diarias con ET0, Kc y lluvia efectiva, reserva de agua y programación del riego con recargas parciales por litros o minutos, raíz y agotamiento restrictivos y dosis sobre la superficie del bancal, aviso de exceso de riego, y reparto de superficies en camas mixtas;
+- perfiles hídricos, Kc, raíces y agotamiento por cultivo, estimación de necesidades diarias con ET0, Kc y lluvia efectiva, reserva de agua y programación del riego con recargas parciales por litros o minutos, raíz y agotamiento restrictivos y dosis sobre la superficie del bancal, aviso de exceso de riego, integración de Hydrawise con mapeo y deduplicación, y reparto de superficies en camas mixtas;
 - validez del manifest, iconos y recursos precacheados por el service worker.
 
-Resultado en la verificación realizada: **163 pruebas, 163 correctas**.
+Resultado en la verificación realizada: **165 pruebas, 165 correctas**.
 
 ### Pruebas de navegador
 

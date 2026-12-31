@@ -5,9 +5,10 @@
 
 **Surco** is an installable web app (PWA) in Spanish and English for planning a garden or a small vegetable farm. It brings together plots and beds, structures, field map, catalogue and varieties, plantings and successions, tasks and workload, nurseries and seeds, harvests, Huerto Mercadillo sales, costs and profitability, reports and season analytics, weather, notebook, supplies, irrigation and drip hydraulic design, crop health and purchasing. It works offline, stores data on the device and can sync it securely with **Surco Cloud** or optional WebDAV.
 
-**Status:** actively evolving project. Released version: **Surco 1.14.2**.
+**Status:** actively evolving project. Released version: **Surco 1.15.0**.
 
 **Latest update (December 2026):**
+- **Hydrawise by zone (1.15.0):** Settings → Hydrawise connects to the `surco-hydrawise` Worker on Cloudflare. The bridge stores the API key, checks the controller every minute and detects the start and end of each zone. Surco loads the zones, maps zone → bed, shows status and next irrigation, and imports each duration as a bed irrigation marked as Hydrawise without duplicates. The API key is not stored in Surco. Litres use the zone or bed flow; if the bridge is not running, that irrigation is not captured. Surco does not start or change the controller. The unit suite now totals 165 tests.
 - **Over-irrigation warning (1.14.2):** Irrigation → Hydraulic design compares the litres applied by recorded partial irrigations since the first one with estimated demand for the same period plus the reserve deficit at the start. If they exceed it by more than 25 %, it shows a possible excess warning with the litres applied, demand, water needed and days considered, and recommends reviewing the time, flow or open lines. It does not apply to whole-plot irrigations or irrigations without litres or known flow. The unit suite now totals 163 tests.
 - **Partial recharges and theoretical cycle (1.14.1):** Irrigation → Hydraulic design simulates the last 14 days day by day from a full reserve. A bed irrigation subtracts recorded litres or, if only minutes are available, minutes / 60 × total flow × efficiency; whole-plot irrigations and bed irrigations without litres or known flow are treated as a full recharge and warned about. In mixed beds the shallowest roots and the lowest depletion are used; depletion is edited per crop and the bed value becomes the default. The balance, dose and time use the whole bed area, with a warning if only part is planted. “Indicative frequency” becomes “Theoretical reserve cycle”, with the daily reference “If you irrigate daily, reference: X L/day · Y min/day” and a warning if the cycle exceeds 7 days with roots of 25 cm or less. It creates no tasks or irrigation records.
 - **Soil water reserve and next irrigation (1.14.0):** Irrigation → Hydraulic design adds a soil water balance: total and usable reserve from texture, root depth and allowed depletion; it uses the last 14 days from Open-Meteo, the forecast and recorded irrigations. It shows depletion, indicative frequency, next irrigation, dose in mm and litres, and time, with warnings for recent data, old irrigation, insufficient forecast and manual profile. It creates no tasks or irrigation records.
@@ -192,7 +193,7 @@ It is inspired by the philosophy of **QROP** and **Brinjel**, free tools created
 - [**Inventory and translation plan into English**](docs/i18n/PLAN-TRADUCCION-EN.md): count of the interface, catalog and documentation texts, and proposed phases to add English.
 - [**Comparison with Excel rotations**](docs/COMPARACION-ROTACION-EXCEL.md): contrast of the files, frames, families, nurseries, green fertilisers and associations of the Rincón book with the Surco catalog.
 
-PDFs include cover, index with page numbers, bookmarks and numbering, and are updated to version 1.14.2. The HTML/CSS sources used to generate them are in `docs/pdf-src/`.
+PDFs include cover, index with page numbers, bookmarks and numbering, and are updated to version 1.15.0. The HTML/CSS sources used to generate them are in `docs/pdf-src/`.
 
 ## Start the application
 
@@ -310,6 +311,7 @@ surco/
 │  ├─ sync.js               # Cifrado AES-GCM, WebDAV opcional y fusión de estados
 │  ├─ climate.js            # Clima local, Open-Meteo, heladas, alertas y ventanas de cultivo
 │  ├─ sales.js              # Importación y análisis de ventas de Huerto Mercadillo
+│  ├─ hydrawise.js          # Hydrawise bridge connection and zone-to-irrigation conversion
 │  ├─ photos.js             # Fotos del cuaderno en IndexedDB
 │  ├─ seed.js               # Catálogo base, variedades y datos de ejemplo
 │  ├─ model.js              # Fechas, métricas, semillas, cosechas, costes, itinerarios, notas, rotaciones, tareas
@@ -369,10 +371,10 @@ The tests cover:
 - AES-GCM encryption, state merging, erase tombstones and change tracking;
 - climate profile, frost dates from daily temperatures, alerts and cultivation windows;
 - example status, status normalization and migration of the extended catalog;
-- crop water profiles, Kc, roots and depletion, daily need estimates with ET0, Kc and effective rain, water reserve and irrigation scheduling with partial recharges from litres or minutes, most restrictive roots and depletion and bed-area dose, over-irrigation warning, and area allocation in mixed beds;
+- crop water profiles, Kc, roots and depletion, daily need estimates with ET0, Kc and effective rain, water reserve and irrigation scheduling with partial recharges from litres or minutes, most restrictive roots and depletion and bed-area dose, over-irrigation warning, Hydrawise integration with mapping and deduplication, and area allocation in mixed beds;
 - validity of the manifest, icons and resources pre-cached by the service worker.
 
-Result of the verification carried out: **163 tests, 163 correct**.
+Result of the verification carried out: **165 tests, 165 correct**.
 
 ### Browser testing
 
