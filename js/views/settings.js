@@ -14,7 +14,7 @@ export function renderSettings(state, ui) {
   const webdavActive = sync.provider !== 'cloud' && sync.url && sync.passphrase;
   const cloudActive = sync.provider === 'cloud' && sync.cloudCode && sync.passphrase;
   const accessMode = state.settings.accessMode === 'viewer' ? 'viewer' : 'editor';
-  const hydrawise = normalizeHydrawiseConfig(state.settings?.hydrawise);
+  const hydrawise = normalizeHydrawiseConfig(state.settings?.hydrawise, state);
   const storage = ui.storage || { supported: false, persisted: false, usage: 0, quota: 0 };
   const lastManual = backupMeta.lastManualExportAt || '';
   const manualStale = !lastManual || (Date.now() - new Date(lastManual).getTime() > 30 * 86400000);
