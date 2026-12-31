@@ -8,12 +8,12 @@
 <body class="doc">
 
   <section class="toc-section">
-    <p class="kicker">Documentación · v1.15.4</p>
+    <p class="kicker">Documentación · v1.15.5</p>
     <h1 class="toc-heading no-toc">Contenido</h1>
     <p class="toc-intro">Surco es un planificador de cultivos en forma de aplicación web instalable (PWA). Esta documentación explica para qué sirve, en qué modelos se inspira, cómo está construido y qué limitaciones tiene esta versión.</p>
     <div class="toc" id="toc"></div>
     <div class="quick-facts">
-      <div><span>Entrega</span><strong>Surco 1.15.4 · PWA offline</strong></div>
+      <div><span>Entrega</span><strong>Surco 1.15.5 · PWA offline</strong></div>
   <div><span>Interfaz</span><strong>21 secciones · escritorio y móvil</strong></div>
   <div><span>Catálogo</span><strong>60 cultivos y 21 variedades de ejemplo</strong></div>
       <div><span>Calidad</span><strong>165 pruebas unitarias + pruebas de navegador</strong></div>
@@ -73,6 +73,7 @@
     <li>Mapa de campo para colocar las parcelas arrastrando y mover las siembras entre bancales.</li>
     <li>Estimación orientativa de la necesidad diaria de riego por cultivo y bancal: agua diaria, desglose por cultivo, tiempo de riego con caudal y eficiencia, ajuste local, Kc editable por fases, perfil manual en mm/día, ET0 y lluvia prevista con aprovechamiento editable. La <strong>reserva de agua del suelo</strong> usa textura, raíces, agotamiento por cultivo y bancal, y los riegos registrados como recargas parciales (litros o minutos) o completas (parcela o sin medir), junto con los datos recientes y previstos, para estimar el ciclo teórico, el próximo riego, la dosis y el tiempo, y avisa de exceso si los riegos parciales superan la demanda del periodo más el déficit inicial; en camas mixtas usa la raíz más superficial y el agotamiento más bajo. En camas mixtas reparte la superficie según las líneas compartidas y distingue el tiempo conjunto del tiempo medio de referencia.</li>
     <li><strong>Orden único del mapa (1.15.4):</strong> Parcelas y bancales, Mapa Tarjetas, Mapa Bancales, Mapa Riego y Riego → Diseño hidráulico ordenan las parcelas por su posición física en el mapa (<code>compareParcelMapPosition</code>) y mantienen sus bancales agrupados. El orden es el que se cambia al arrastrar parcelas en la vista Bancales. No cambia ningún dato ni diseño.</li>
+    <li><strong>Kc variable en varias siembras (1.15.5):</strong> cuando un cultivo tiene varias siembras activas con Kc distintas, la tabla muestra «Kc variable · mínimo–máximo» en lugar de ocultar la Kc. El cálculo sigue usando la Kc de cada siembra y fase.</li>
     <li><strong>Zonas Hydrawise → parcelas (1.15.2):</strong> cada zona se asigna a su parcela y el riego importado se registra para toda la parcela, sin bancal. El balance lo trata como recarga completa de todos sus bancales y no lo incluye en el aviso de exceso. Los mapeos antiguos a bancal se convierten a la parcela del bancal.</li>
     <li><strong>Controladores Hydrawise (1.15.1):</strong> si la cuenta tiene varios controladores, Surco pide elegir al conectar y permite cambiar de controlador desde Ajustes sin volver a escribir la API key. Al cambiar se recargan las zonas y se borra el mapeo; el puente reinicia el estado y los eventos del controlador anterior.</li>
     <li><strong>Hydrawise (1.15.0; mapeo a parcelas desde 1.15.2):</strong> importación de la duración real de cada riego por zona mediante un puente en Cloudflare, mapeo zona → parcela, estado y próximo riego, y registros de toda la parcela con origen Hydrawise.</li>
@@ -146,7 +147,7 @@
 
   <h2>Comparación de las tres herramientas</h2>
   <table class="table table-comparison table-compact">
-    <caption>Datos de QROP 0.4.6, Brinjel y Surco 1.15.4 consultados en diciembre de 2026.</caption>
+    <caption>Datos de QROP 0.4.6, Brinjel y Surco 1.15.5 consultados en diciembre de 2026.</caption>
     <thead>
       <tr>
         <th></th>
@@ -161,7 +162,7 @@
       <tr><td>Plataforma</td><td>Escritorio (Windows, macOS, GNU/Linux); APK Android experimental en 0.4.6</td><td>Navegador (escritorio y móvil)</td><td>Navegador (escritorio, iPad y móvil)</td></tr>
       <tr><td>Idioma</td><td>Francés y español (0.4.6); documentación principalmente en francés</td><td>Francés y traducciones comunitarias</td><td>Español e inglés, incluidos manuales</td></tr>
       <tr><td>Licencia</td><td>GPLv3</td><td>AGPLv3</td><td>Código original; licencia MIT</td></tr>
-      <tr><td>Estado</td><td>Última versión estable 0.4.6 (2021); últimos commits de código en 2022 y traducciones en 2023; sucesor: Brinjel</td><td>Activo</td><td>Versión 1.15.4 (esta entrega), en desarrollo activo</td></tr>
+      <tr><td>Estado</td><td>Última versión estable 0.4.6 (2021); últimos commits de código en 2022 y traducciones en 2023; sucesor: Brinjel</td><td>Activo</td><td>Versión 1.15.5 (esta entrega), en desarrollo activo</td></tr>
       <tr><td>Enfoque</td><td>Planificación por series, tareas semanales, parcelario jerárquico, rotaciones, cuaderno, cosechas, semillas y plantones, ingresos previstos y CSV</td><td>Planificación, tareas, asoleamiento, notas, cosechas y gráficos</td><td>Planificación, mapas, tareas, itinerarios, rotaciones, semillas y semilleros, cosechas, costes y rentabilidad, ventas, clima, inventario, riego y diseño de goteo, cuaderno, copias y sincronización</td></tr>
     </tbody>
   </table>
@@ -209,8 +210,9 @@
     </tbody>
   </table>
 
-  <h2>Incorporaciones de las evoluciones 1.10.0 a 1.15.4</h2>
+  <h2>Incorporaciones de las evoluciones 1.10.0 a 1.15.5</h2>
   <ul>
+    <li><strong>Kc variable en varias siembras (1.15.5):</strong> <code>bedWaterEstimate()</code> expone <code>kcVariable</code>, <code>kcMin</code> y <code>kcMax</code> por cultivo agrupado. Si las siembras activas tienen Kc distintas, la tabla de <code>views/hydraulics.js</code> muestra «Kc variable · mínimo–máximo»; si comparten una sola Kc, mantiene «Kc X». El cálculo por siembra y fase no cambia y los campos nuevos son aditivos. Se amplían la prueba unitaria de ET0 y <code>test-irrigation-et0.mjs</code>; la suite sigue en 165 pruebas y las regresiones de navegador en 6.</li>
     <li><strong>Orden único del mapa (1.15.4):</strong> se completa la unificación del orden iniciada en 1.15.3. Parcelas y bancales, Mapa Tarjetas, Mapa Bancales, Mapa Riego y Diseño hidráulico ordenan las parcelas con <code>compareParcelMapPosition</code>, el mismo orden que se modifica al arrastrar parcelas en la vista Bancales. Así Tarjetas y Bancales dejan de diferir y los bancales siguen agrupados bajo su parcela. No cambia el modelo de datos ni los cálculos. Se amplía <code>test-hydraulic-order.mjs</code> para comprobar también Parcelas y bancales, Tarjetas y Bancales; la suite unitaria sigue en 165 pruebas y las regresiones de navegador en 6.</li>
     <li><strong>Orden hidráulico (1.15.3):</strong> <code>renderHydraulicDesignPage()</code> deja de ordenar las parcelas por nombre y <code>hydraulicMapHtml()</code> deja de priorizar las que tienen diseño; ambas recorren <code>state.parcels</code> y filtran sus bancales en el orden guardado, igual que Parcelas y bancales. Así la página y el modo Riego del Mapa muestran las mismas parcelas y bancales en el mismo orden, y cada bancal queda bajo su parcela. No cambia el modelo de datos ni los cálculos. Se añade la regresión <code>test-hydraulic-order.mjs</code>; la suite unitaria sigue en 165 pruebas y las regresiones de navegador pasan a 6.</li>
     <li><strong>Zonas Hydrawise → parcelas (1.15.2):</strong> el mapeo deja de guardar <code>bedId</code> y usa <code>parcelId</code>. La zona se asigna a una parcela en Ajustes; cada evento se convierte en un riego con <code>parcelId</code>, <code>bedId=null</code>, <code>zoneId</code> y <code>externalId</code>. <code>bedWaterSchedule()</code> trata los riegos sin bancal como recarga completa de todos los bancales de la parcela y los excluye del aviso de exceso. El caudal es opcional: si se indica, <code>litros = minutos / 60 × caudal × 0,9</code>; si se deja vacío, el registro guarda 0 L. Los mapeos antiguos con <code>bedId</code> se convierten a la parcela del bancal al normalizar. Se actualizan <code>js/hydrawise.js</code>, Ajustes, textos ES/EN, la prueba unitaria y <code>test-hydrawise-integration.mjs</code>; la suite sigue en 165 pruebas.</li>
@@ -643,7 +645,7 @@
   <p>La comprobación de instalabilidad se realizó primero en un contexto de incógnito y después en un perfil persistente para descartar el error <code>in-incognito</code>, propio de los contextos anónimos. En el perfil persistente no aparecieron errores de instalabilidad y el botón de instalación se mostró correctamente.</p>
 
   <h1 id="s7" class="section-title" data-toc-num="7" data-toc-title="Limitaciones y próximos pasos"><span class="section-num">7</span> Limitaciones y próximos pasos</h1>
-  <p class="lead">Surco 1.15.4 es un MVP de planificación, seguimiento, cuaderno básico y control de costes. Cubre el ciclo de planificar, visualizar, organizar tareas e itinerarios, preparar compras y semilleros reales, planificar descansos y abonos verdes, revisar asociaciones y asoleamiento, registrar cosechas, horas y gastos, estimar ingresos y margen, imprimir un informe de temporada, anotar observaciones con fotos, exportar o duplicar temporadas y guardar copias locales, pero no pretende ser un cuaderno de campo completo ni un sustituto del asesoramiento agronómico.</p>
+  <p class="lead">Surco 1.15.5 es un MVP de planificación, seguimiento, cuaderno básico y control de costes. Cubre el ciclo de planificar, visualizar, organizar tareas e itinerarios, preparar compras y semilleros reales, planificar descansos y abonos verdes, revisar asociaciones y asoleamiento, registrar cosechas, horas y gastos, estimar ingresos y margen, imprimir un informe de temporada, anotar observaciones con fotos, exportar o duplicar temporadas y guardar copias locales, pero no pretende ser un cuaderno de campo completo ni un sustituto del asesoramiento agronómico.</p>
 
   <h2>Qué no incluye esta versión</h2>
   <ul>
@@ -706,7 +708,7 @@
   </ul>
 
   <h2>Sobre esta documentación</h2>
-  <p>Surco 1.15.4 se ha desarrollado como una PWA independiente, con código original y licencia MIT. La documentación y el manual de usuario se entregan como archivos PDF separados. El código, la licencia, los iconos, las pruebas y las instrucciones de uso están en la carpeta <code>surco</code> del proyecto.</p>
+  <p>Surco 1.15.5 se ha desarrollado como una PWA independiente, con código original y licencia MIT. La documentación y el manual de usuario se entregan como archivos PDF separados. El código, la licencia, los iconos, las pruebas y las instrucciones de uso están en la carpeta <code>surco</code> del proyecto.</p>
   <p>QROP y Brinjel pertenecen a sus autores y se mantienen como proyectos libres; Surco no está afiliada a ellos. Las menciones a sus funcionalidades se basan en su documentación pública y se ofrecen como contexto, no como descripción contractual de esos productos.</p>
 
 </body>
