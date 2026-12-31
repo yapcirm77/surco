@@ -266,7 +266,7 @@ function buildMapViewData(state, seasonPlantingsList, season, filters) {
   const covers = bedCoversForSeason(state, season);
   const mapParcels = [];
 
-  state.parcels.forEach((parcel) => {
+  state.parcels.slice().sort(compareParcelMapPosition).forEach((parcel) => {
     if (filters.parcelId !== 'all' && parcel.id !== filters.parcelId) return;
     const parcelBeds = state.beds.filter((bed) => bed.parcelId === parcel.id);
     if (!parcelBeds.length) {

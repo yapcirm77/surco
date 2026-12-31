@@ -1,6 +1,7 @@
 import {
   bedCoverKindLabel,
   bedCoversForSeason,
+  compareParcelMapPosition,
   getCrop,
   seasonPlantings,
   sunExposureLabel,
@@ -25,7 +26,7 @@ export function renderParcels(state, ui) {
   const season = state.settings.season;
   const seasonPlantingsList = seasonPlantings(state, season);
   const seasonCovers = bedCoversForSeason(state, season);
-  const parcels = state.parcels;
+  const parcels = state.parcels.slice().sort(compareParcelMapPosition);
 
   const parcelCards = parcels.map((parcel) => {
     const beds = state.beds.filter((bed) => bed.parcelId === parcel.id);
