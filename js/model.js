@@ -4,6 +4,9 @@ import {
   DEFAULT_TASK_MINUTES,
   ASSOCIATION_TYPE_LABELS,
   BED_COVER_KIND_LABELS,
+  DEFAULT_DEPLETION_PCT,
+  DEFAULT_ROOT_DEPTH_CM,
+  DEFAULT_SOIL_TEXTURE,
   HARVEST_UNITS,
   ITINERARY_ANCHORS,
   MAP_CARD_WIDTH,
@@ -13,6 +16,7 @@ import {
   MAP_ROW_HEIGHT,
   START_TYPE_LABELS,
   START_TYPES,
+  SOIL_TEXTURES,
   SUN_EXPOSURE_LABELS,
 } from './constants.js';
 import { addDays, diffDays, normalizeText, todayISO, sum } from './utils.js';
@@ -200,6 +204,29 @@ export function normalizeEffectiveRainFactor(value, fallback = DEFAULT_RAIN_FACT
   return Math.min(1, Math.max(0, number));
 }
 
+export function normalizeSoilTexture(value, fallback = DEFAULT_SOIL_TEXTURE) {
+  return SOIL_TEXTURES.some((item) => item.id === value) ? value : fallback;
+}
+
+export function soilTextureAwcMmPerCm(value) {
+  const id = normalizeSoilTexture(value);
+  return SOIL_TEXTURES.find((item) => item.id === id)?.awcMmPerCm ?? 1.7;
+}
+
+export function normalizeDepletionPct(value, fallback = DEFAULT_DEPLETION_PCT) {
+  if (value === null || value === undefined || value === '') return fallback;
+  const number = Number(String(value).replace(',', '.'));
+  if (!Number.isFinite(number)) return fallback;
+  return Math.min(90, Math.max(10, Math.round(number)));
+}
+
+export function normalizeRootDepth(value, fallback = DEFAULT_ROOT_DEPTH_CM) {
+  if (value === null || value === undefined || value === '') return fallback;
+  const number = Number(String(value).replace(',', '.'));
+  if (!Number.isFinite(number)) return fallback;
+  return Math.min(300, Math.max(5, Math.round(number)));
+}
+
 export function normalizeWaterProfile(value) {
   if (!value || typeof value !== 'object') return null;
   const profile = {};
@@ -339,14 +366,20 @@ export function bedWaterEstimate(state, bedId, date = todayISO()) {
     let method = null;
     let needMmDay = null;
     let kc = null;
+    let demandMmDay = null;
+    let rainCreditMm = 0;
     if (kcValue != null && weather.et0 != null) {
       method = 'et0';
       kc = kcValue;
-      needMmDay = Math.max(0, weather.et0 * kcValue * summary.localFactor - (effectiveRainMm ?? 0));
+      demandMmDay = weather.et0 * kcValue * summary.localFactor;
+      rainCreditMm = effectiveRainMm ?? 0;
+      needMmDay = Math.max(0, demandMmDay - rainCreditMm);
     } else if (manualValue != null) {
       method = 'manual';
-      needMmDay = manualValue * summary.localFactor;
+      demandMmDay = manualValue * summary.localFactor;
+      needMmDay = demandMmDay;
     }
+    const rootDepthCm = normalizeRootDepth(crop?.rootDepthCm);
     const hasArea = areaM2 > 0;
     const key = planting.cropId || crop?.id || planting.id;
     if (!groups.has(key)) groups.set(key, { cropId: crop?.id || planting.cropId || key, cropName: crop?.name || planting.cropId || '—', entries: [] });
@@ -357,7 +390,12 @@ export function bedWaterEstimate(state, bedId, date = todayISO()) {
       method,
       kc,
       et0: method === 'et0' ? weather.et0 : null,
+      demandMmDay,
+      rainCreditMm,
+      rootDepthCm,
       needMmDay,
+      demandLitersDay: demandMmDay != null && hasArea ? demandMmDay * areaM2 : null,
+      rainCreditLitersDay: method === 'et0' && hasArea ? rainCreditMm * areaM2 : null,
       litersDay: needMmDay != null && hasArea ? needMmDay * areaM2 : null,
       hasData: needMmDay != null && hasArea,
     };
@@ -397,6 +435,18 @@ export function bedWaterEstimate(state, bedId, date = todayISO()) {
   const hasFlow = summary.configured && summary.allFlowsKnown && summary.totalFlowLh > 0;
   const usesEt0 = entries.some((entry) => entry.method === 'et0');
   const usesManual = entries.some((entry) => entry.method === 'manual');
+  const dataEntries = entries.filter((entry) => entry.hasData);
+  const demandLitersDay = dataEntries.length
+    ? dataEntries.reduce((total, entry) => total + (entry.demandLitersDay || 0), 0)
+    : null;
+  const rainCreditLitersDay = dataEntries.length
+    ? dataEntries.reduce((total, entry) => total + (entry.rainCreditLitersDay || 0), 0)
+    : null;
+  const rootDepthArea = dataEntries.reduce((total, entry) => total + (entry.areaM2 || 0), 0);
+  const rootDepthCm = rootDepthArea > 0
+    ? dataEntries.reduce((total, entry) => total + (entry.rootDepthCm || 0) * (entry.areaM2 || 0), 0) / rootDepthArea
+    : null;
+  const allData = hasData && crops.every((crop) => crop.hasData);
   const minutes = (liters, flow, efficiency) => (liters == null || !flow || !efficiency ? null : liters / (flow * efficiency) * 60);
   const maxLitersDay = maxNeedMmDay != null && areaInfo.bedArea > 0 ? maxNeedMmDay * areaInfo.bedArea : null;
 
@@ -411,6 +461,9 @@ export function bedWaterEstimate(state, bedId, date = todayISO()) {
     efficiency: summary.efficiency,
     localFactor: summary.localFactor,
     rainFactor,
+    soilTexture: summary.soilTexture,
+    soilAwcMmPerCm: summary.soilAwcMmPerCm,
+    depletionPct: summary.depletionPct,
     weather: {
       ...weather,
       effectiveRainMm,
@@ -419,6 +472,10 @@ export function bedWaterEstimate(state, bedId, date = todayISO()) {
     },
     usesEt0,
     usesManual,
+    demandLitersDay,
+    rainCreditLitersDay,
+    rootDepthCm,
+    allData,
     crops,
     hasActiveCrops: crops.length > 0,
     hasData,
@@ -436,6 +493,181 @@ export function bedWaterEstimate(state, bedId, date = todayISO()) {
     averageMinutesDay: minutes(totalLitersDay, summary.totalFlowLh, summary.efficiency),
     maxMinutesDay: minutes(maxLitersDay, summary.totalFlowLh, summary.efficiency),
     canComputeTime: hasFlow && hasData,
+  };
+}
+
+/**
+ * Balance sencillo de agua del suelo para un bancal. Usa la demanda y la
+ * lluvia eficaz diarias que ya calcula bedWaterEstimate(), los datos recientes
+ * de Open-Meteo, la previsión, la textura del suelo, la profundidad de raíces
+ * y el último riego registrado como recarga. Es una estimación: supone que el
+ * último riego deja la reserva llena y no modela escorrentía ni drenaje.
+ */
+export function bedWaterSchedule(state, bedId, date = todayISO()) {
+  const bed = state?.beds?.find((item) => item.id === bedId) || (bedId && typeof bedId === 'object' ? bedId : null);
+  if (!bed) return null;
+  const summary = bedHydraulicSummary(bed);
+  const today = bedWaterEstimate(state, bedId, date);
+  if (!today) return null;
+  const base = {
+    date,
+    bedArea: today.bedArea,
+    plantedArea: today.plantedArea,
+    configured: today.configured,
+    allFlowsKnown: today.allFlowsKnown,
+    flowLh: today.flowLh,
+    efficiency: today.efficiency,
+    rainFactor: today.rainFactor,
+    soilTexture: summary.soilTexture,
+    soilAwcMmPerCm: summary.soilAwcMmPerCm,
+    depletionPct: summary.depletionPct,
+    rootDepthCm: today.rootDepthCm,
+  };
+  if (!today.hasActiveCrops) return { ...base, available: false, reason: 'no-active-crops' };
+  if (!today.allData) return { ...base, available: false, reason: 'missing-data' };
+  const rootDepthCm = today.rootDepthCm ?? normalizeRootDepth(null);
+  const totalAvailableMm = rootDepthCm * summary.soilAwcMmPerCm;
+  const usableReserveMm = totalAvailableMm * summary.depletionPct / 100;
+  if (!(totalAvailableMm > 0) || !(usableReserveMm > 0)) {
+    return { ...base, available: false, reason: 'invalid-reserve' };
+  }
+
+  const recentDates = (Array.isArray(state?.climate?.recent) ? state.climate.recent : [])
+    .filter((day) => day && /^\d{4}-\d{2}-\d{2}$/.test(String(day.date || '')) && day.date < date)
+    .map((day) => day.date)
+    .sort();
+  const windowStart = recentDates[0] || null;
+  const windowEnd = recentDates[recentDates.length - 1] || null;
+  if (!windowStart) return { ...base, available: false, reason: 'no-recent-weather' };
+
+  const irrigationRecords = (state?.irrigations || [])
+    .filter((entry) => entry && /^\d{4}-\d{2}-\d{2}$/.test(String(entry.date || '')) && entry.date <= date
+      && (entry.bedId === bed.id || (!entry.bedId && entry.parcelId === bed.parcelId)))
+    .sort((left, right) => right.date.localeCompare(left.date));
+  const lastIrrigation = irrigationRecords[0] || null;
+  const lastIrrigationDate = lastIrrigation?.date || null;
+
+  let anchorDate = null;
+  let anchorSource = null;
+  if (lastIrrigationDate && lastIrrigationDate >= windowStart) {
+    anchorDate = lastIrrigationDate;
+    anchorSource = 'irrigation';
+  } else {
+    anchorDate = windowStart;
+    anchorSource = 'window-start';
+  }
+
+  let dataComplete = true;
+  let usedManual = false;
+  const readDay = (day) => {
+    const estimate = bedWaterEstimate(state, bedId, day);
+    if (!estimate) return { demandMm: 0, rainMm: 0, netMm: 0 };
+    if (estimate.hasActiveCrops) {
+      if (!estimate.allData) dataComplete = false;
+      if (estimate.weather?.et0 == null && estimate.weather?.precipitationMm == null) dataComplete = false;
+      if (estimate.usesManual) usedManual = true;
+    }
+    const area = estimate.plantedArea > 0 ? estimate.plantedArea : 0;
+    const demandMm = area > 0 && estimate.demandLitersDay != null ? estimate.demandLitersDay / area : 0;
+    const rainMm = area > 0 && estimate.rainCreditLitersDay != null ? estimate.rainCreditLitersDay / area : 0;
+    return { demandMm, rainMm, netMm: demandMm - rainMm };
+  };
+
+  const clampDepletion = (value) => Math.min(totalAvailableMm, Math.max(0, value));
+  const startDate = anchorSource === 'irrigation' ? addDays(anchorDate, 1) : anchorDate;
+  let depletion = 0;
+  if (startDate <= date) {
+    for (let day = startDate; day <= date; day = addDays(day, 1)) {
+      depletion = clampDepletion(depletion + readDay(day).netMm);
+    }
+  }
+  const currentDepletion = depletion;
+  const todayNet = readDay(date);
+
+  const forecastDates = (Array.isArray(state?.climate?.forecast) ? state.climate.forecast : [])
+    .filter((day) => day && /^\d{4}-\d{2}-\d{2}$/.test(String(day.date || '')) && day.date > date)
+    .map((day) => day.date)
+    .sort();
+  let nextDate = null;
+  let nextDateDepletion = null;
+  let nextDateSource = null;
+  let lastSimulatedDate = date;
+  const forecastNets = forecastDates.map((day) => ({ day, ...readDay(day) }));
+  const forecastNetSum = forecastNets.reduce((total, item) => total + item.netMm, 0);
+  const forecastNetCount = forecastNets.length;
+  if (currentDepletion >= usableReserveMm - 1e-9) {
+    nextDate = date;
+    nextDateDepletion = currentDepletion;
+    nextDateSource = 'now';
+  } else {
+    let projectedDepletion = currentDepletion;
+    for (const item of forecastNets) {
+      lastSimulatedDate = item.day;
+      projectedDepletion = clampDepletion(projectedDepletion + item.netMm);
+      if (projectedDepletion >= usableReserveMm - 1e-9) {
+        nextDate = item.day;
+        nextDateDepletion = projectedDepletion;
+        nextDateSource = 'forecast';
+        break;
+      }
+    }
+    if (!nextDate) {
+      const avgNet = forecastNetCount > 0 ? forecastNetSum / forecastNetCount : todayNet.netMm;
+      if (avgNet > 0.01) {
+        const remaining = Math.max(0, usableReserveMm - projectedDepletion);
+        const extraDays = Math.max(1, Math.ceil(remaining / avgNet));
+        nextDate = addDays(lastSimulatedDate, extraDays);
+        nextDateDepletion = usableReserveMm;
+        nextDateSource = 'projected';
+      }
+    }
+  }
+  const averageNetMm = forecastNetCount > 0
+    ? forecastNetSum / forecastNetCount
+    : todayNet.netMm;
+  const intervalDays = averageNetMm > 0.01
+    ? Math.max(1, Math.round(usableReserveMm / averageNetMm))
+    : null;
+  const doseMm = nextDate == null
+    ? null
+    : nextDateSource === 'projected'
+      ? usableReserveMm
+      : (nextDateDepletion != null ? Math.min(totalAvailableMm, Math.max(0, nextDateDepletion)) : usableReserveMm);
+  const doseLiters = doseMm != null && today.bedArea > 0 ? doseMm * today.bedArea : null;
+  const doseMinutes = doseLiters != null && today.configured && today.allFlowsKnown && today.flowLh > 0
+    ? doseLiters / (today.flowLh * today.efficiency) * 60
+    : null;
+
+  return {
+    ...base,
+    available: true,
+    totalAvailableMm,
+    usableReserveMm,
+    depletionMm: currentDepletion,
+    remainingUsefulMm: Math.max(0, usableReserveMm - currentDepletion),
+    nextIrrigationDate: nextDate,
+    nextIrrigationSource: nextDateSource,
+    dueNow: nextDate === date,
+    intervalDays,
+    doseMm,
+    doseLiters,
+    doseMinutes,
+    canComputeTime: doseMinutes != null && doseLiters != null,
+    projected: nextDateSource === 'projected',
+    dataComplete,
+    usedManual,
+    lastIrrigationDate,
+    anchorDate,
+    anchorSource,
+    assumedFullAtStart: anchorSource === 'window-start',
+    noIrrigationRecord: !lastIrrigation,
+    irrigationOlderThanWindow: Boolean(lastIrrigation && lastIrrigation.date < windowStart),
+    windowStart,
+    windowEnd,
+    recentDays: recentDates.length,
+    forecastDays: forecastDates.length,
+    rainCovers: nextDate == null && averageNetMm <= 0.01,
+    currentNetMm: todayNet.netMm,
   };
 }
 
@@ -474,6 +706,9 @@ export function bedHydraulicSummary(bed) {
     efficiency: normalizeDripEfficiency(bed?.hydraulic?.efficiency),
     localFactor: normalizeIrrigationFactor(bed?.hydraulic?.localFactor),
     rainFactor: normalizeEffectiveRainFactor(bed?.hydraulic?.rainFactor),
+    soilTexture: normalizeSoilTexture(bed?.hydraulic?.soilTexture),
+    soilAwcMmPerCm: soilTextureAwcMmPerCm(bed?.hydraulic?.soilTexture),
+    depletionPct: normalizeDepletionPct(bed?.hydraulic?.depletionPct),
   };
 }
 

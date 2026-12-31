@@ -18,6 +18,10 @@ import {
   SUPPLY_CATEGORIES,
   SUPPLY_UNITS,
   IRRIGATION_METHODS,
+  SOIL_TEXTURES,
+  DEFAULT_SOIL_TEXTURE,
+  DEFAULT_DEPLETION_PCT,
+  DEFAULT_ROOT_DEPTH_CM,
   MAP_BOARD_MIN_HEIGHT,
   SCOUTING_TYPES,
   SCOUTING_SEVERITIES,
@@ -2453,6 +2457,7 @@ function openCropModal(cropId = null) {
     name: '', family: t('catalog.crop.otherFamily'), icon: '🌱', color: '#4f8a5b',
     daysNursery: 0, daysToHarvest: 60, harvestDays: 30, spacingCm: 30, rowSpacingCm: 40, yieldKgM2: 1, salePrice: 0, sunNeed: 'full', notes: '',
     seedsPerGram: 0, seedsPerHole: 1, seedExtraPct: 10, trayCells: 40, nurseryLossPct: 10, water: null,
+    rootDepthCm: DEFAULT_ROOT_DEPTH_CM,
   };
   openModal(formModal({
     form: 'crop',
@@ -2569,6 +2574,12 @@ function openCropModal(cropId = null) {
           <input name="waterLate" type="number" value="${esc(defaults.water?.late ?? '')}" min="0" max="30" step="0.1" inputmode="decimal">
         </label>
       </div>
+      <p class="form-section-title">${esc(t('forms.crop.rootTitle'))}</p>
+      <label class="field">
+        <span>${esc(t('forms.crop.rootDepth'))}</span>
+        <input name="rootDepthCm" type="number" value="${esc(defaults.rootDepthCm ?? DEFAULT_ROOT_DEPTH_CM)}" min="5" max="300" step="1" inputmode="numeric">
+        <small class="hint">${esc(t('forms.crop.rootDepthHint'))}</small>
+      </label>
       <p class="form-section-title">${esc(t('forms.crop.seedsTitle'))}</p>
       <div class="form-grid form-grid-3">
         <label class="field">
@@ -3865,6 +3876,8 @@ function openBedHydraulicModal(bedId) {
   const efficiencyPct = Math.round((bed.hydraulic?.efficiency ?? DEFAULT_DRIP_EFFICIENCY) * 100);
   const localFactorPct = Math.round((bed.hydraulic?.localFactor ?? DEFAULT_IRRIGATION_FACTOR) * 100);
   const rainFactorPct = Math.round((bed.hydraulic?.rainFactor ?? DEFAULT_RAIN_FACTOR) * 100);
+  const soilTexture = bed.hydraulic?.soilTexture ?? DEFAULT_SOIL_TEXTURE;
+  const depletionPct = Math.round(bed.hydraulic?.depletionPct ?? DEFAULT_DEPLETION_PCT);
   const name = bed.name || t('map.bedFallback');
   openModal(formModal({
     form: 'hydraulic',
@@ -3907,6 +3920,21 @@ function openBedHydraulicModal(bedId) {
           <span>${esc(t('hydraulic.rainFactorPct'))}</span>
           <input name="rainFactorPct" type="number" value="${esc(rainFactorPct)}" min="0" max="100" step="5" required>
           <small class="hint">${esc(t('hydraulic.rainFactorHint'))}</small>
+        </label>
+      </div>
+      <p class="form-section-title">${esc(t('hydraulic.soilTitle'))}</p>
+      <div class="form-grid form-grid-2">
+        <label class="field">
+          <span>${esc(t('hydraulic.soilTexture'))}</span>
+          <select name="soilTexture">
+            ${SOIL_TEXTURES.map((item) => `<option value="${esc(item.id)}" ${item.id === soilTexture ? 'selected' : ''}>${esc(t(`irrigation.soil.${item.id}`))}</option>`).join('')}
+          </select>
+          <small class="hint">${esc(t('hydraulic.soilHint'))}</small>
+        </label>
+        <label class="field">
+          <span>${esc(t('hydraulic.depletionPct'))}</span>
+          <input name="depletionPct" type="number" value="${esc(depletionPct)}" min="10" max="90" step="5" required>
+          <small class="hint">${esc(t('hydraulic.depletionHint'))}</small>
         </label>
       </div>
       <p class="hint">${esc(t('hydraulic.formHint'))}</p>
@@ -6875,6 +6903,8 @@ document.addEventListener('submit', (event) => {
         efficiency: toNum(data.efficiencyPct, 90) / 100,
         localFactor: toNum(data.localFactorPct, 100) / 100,
         rainFactor: toNum(data.rainFactorPct, 80) / 100,
+        soilTexture: data.soilTexture || DEFAULT_SOIL_TEXTURE,
+        depletionPct: toNum(data.depletionPct, DEFAULT_DEPLETION_PCT),
       });
       ui.irrigation.tab = 'design';
       showToast(t('toast.hydraulicSaved'));
@@ -7007,6 +7037,7 @@ document.addEventListener('submit', (event) => {
           mid: data.kcMid,
           late: data.kcLate,
         },
+        rootDepthCm: toNum(data.rootDepthCm, DEFAULT_ROOT_DEPTH_CM),
       };
       if (data.id) {
         actions.updateCrop(data.id, payload);

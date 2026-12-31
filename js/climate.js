@@ -1,4 +1,5 @@
 import { getLocaleTag, shortMonthNames, t } from './i18n.js';
+import { todayISO } from './utils.js';
 
 export const FROST_THRESHOLD_C = 0;
 export const FROST_ALERT_THRESHOLD_C = 2;
@@ -55,6 +56,7 @@ export function defaultClimate() {
     seasonStart: '03-01',
     seasonEnd: '11-30',
     forecast: [],
+    recent: [],
     timezone: '',
     updatedAt: '',
   };
@@ -81,21 +83,25 @@ export function normalizeMonthDay(value) {
   return parseMonthDay(value) ? String(value).trim() : '';
 }
 
+function normalizeForecastDays(list) {
+  if (!Array.isArray(list)) return [];
+  return list
+    .filter((item) => item && item.date)
+    .map((item) => ({
+      date: String(item.date),
+      tMin: numberOrNull(item.tMin),
+      tMax: numberOrNull(item.tMax),
+      precipitation: numberOrNull(item.precipitation),
+      wind: numberOrNull(item.wind),
+      et0: numberOrNull(item.et0),
+    }));
+}
+
 export function normalizeClimate(input) {
   const base = defaultClimate();
   const source = input && typeof input === 'object' ? input : {};
-  const forecast = Array.isArray(source.forecast)
-    ? source.forecast
-      .filter((item) => item && item.date)
-      .map((item) => ({
-        date: String(item.date),
-        tMin: numberOrNull(item.tMin),
-        tMax: numberOrNull(item.tMax),
-        precipitation: numberOrNull(item.precipitation),
-        wind: numberOrNull(item.wind),
-        et0: numberOrNull(item.et0),
-      }))
-    : [];
+  const forecast = normalizeForecastDays(source.forecast);
+  const recent = normalizeForecastDays(source.recent);
   const lastFrost = normalizeMonthDay(source.lastFrost);
   const firstFrost = normalizeMonthDay(source.firstFrost);
   return {
@@ -114,6 +120,7 @@ export function normalizeClimate(input) {
     seasonStart: normalizeMonthDay(source.seasonStart) || base.seasonStart,
     seasonEnd: normalizeMonthDay(source.seasonEnd) || base.seasonEnd,
     forecast,
+    recent,
     timezone: String(source.timezone || ''),
     updatedAt: String(source.updatedAt || ''),
   };
@@ -461,6 +468,7 @@ export async function fetchForecast(latitude, longitude) {
   url.searchParams.set('daily', 'temperature_2m_min,temperature_2m_max,precipitation_sum,wind_speed_10m_max,et0_fao_evapotranspiration');
   url.searchParams.set('timezone', 'auto');
   url.searchParams.set('forecast_days', '7');
+  url.searchParams.set('past_days', '14');
   const data = await fetchJson(url);
   const times = data.daily?.time || [];
   const mins = data.daily?.temperature_2m_min || [];
@@ -478,6 +486,19 @@ export async function fetchForecast(latitude, longitude) {
   }));
 }
 
+function splitRecentForecast(days) {
+  const today = todayISO();
+  const recent = [];
+  const forecast = [];
+  for (const day of days || []) {
+    if (!day || !day.date) continue;
+    (day.date < today ? recent : forecast).push(day);
+  }
+  recent.sort((left, right) => left.date.localeCompare(right.date));
+  forecast.sort((left, right) => left.date.localeCompare(right.date));
+  return { recent, forecast };
+}
+
 /**
  * Devuelve la ET0 y la lluvia previstas para una fecha concreta. No inventa
  * valores: si la fecha no está en la previsión, ambos quedan en null y el
@@ -485,7 +506,8 @@ export async function fetchForecast(latitude, longitude) {
  */
 export function forecastWaterForDate(climate, date) {
   const forecast = Array.isArray(climate?.forecast) ? climate.forecast : [];
-  const day = forecast.find((item) => item && item.date === date) || null;
+  const recent = Array.isArray(climate?.recent) ? climate.recent : [];
+  const day = [...recent, ...forecast].find((item) => item && item.date === date) || null;
   const et0 = numberOrNull(day?.et0);
   const precipitation = numberOrNull(day?.precipitation);
   return {
@@ -501,10 +523,11 @@ export async function fetchOpenMeteoClimate({ latitude, longitude, name, altitud
   if (!Number.isFinite(Number(latitude)) || !Number.isFinite(Number(longitude))) {
     throw new Error('La ubicación no tiene coordenadas válidas.');
   }
-  const [frost, forecast] = await Promise.all([
+  const [frost, days] = await Promise.all([
     fetchHistoricalFrost(latitude, longitude),
     fetchForecast(latitude, longitude),
   ]);
+  const { recent, forecast } = splitRecentForecast(days);
   return normalizeClimate({
     name,
     latitude,
@@ -513,6 +536,7 @@ export async function fetchOpenMeteoClimate({ latitude, longitude, name, altitud
     provider: 'open-meteo',
     timezone,
     forecast,
+    recent,
     updatedAt: new Date().toISOString(),
     ...frost,
   });
@@ -522,8 +546,9 @@ export async function refreshClimateForecast(climate) {
   if (!climate || climate.latitude == null || climate.longitude == null) {
     throw new Error('Configura primero una ubicación con coordenadas.');
   }
-  const forecast = await fetchForecast(climate.latitude, climate.longitude);
-  return normalizeClimate({ ...climate, forecast, updatedAt: new Date().toISOString() });
+  const days = await fetchForecast(climate.latitude, climate.longitude);
+  const { recent, forecast } = splitRecentForecast(days);
+  return normalizeClimate({ ...climate, forecast, recent, updatedAt: new Date().toISOString() });
 }
 
 export function forecastDateLabel(dateValue) {

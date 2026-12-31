@@ -1,5 +1,5 @@
 export const APP_NAME = 'Surco';
-export const APP_VERSION = '1.13.0';
+export const APP_VERSION = '1.14.0';
 export const APP_TAGLINE = 'Planificador de cultivos';
 
 export const START_TYPES = ['direct', 'self', 'bought'];
@@ -52,6 +52,16 @@ export const DEFAULT_TASK_MINUTES = {
 export const SUPPLY_CATEGORIES = ['fertilizer', 'amendment', 'phytosanitary', 'substrate', 'otherMaterial'];
 export const SUPPLY_UNITS = ['kg', 'g', 'L', 'mL', 'units'];
 export const IRRIGATION_METHODS = ['drip', 'sprinkler', 'hose', 'flood', 'otherMethod'];
+export const SOIL_TEXTURES = [
+  { id: 'sandy', awcMmPerCm: 0.7 },
+  { id: 'sandy-loam', awcMmPerCm: 1.2 },
+  { id: 'loam', awcMmPerCm: 1.7 },
+  { id: 'clay-loam', awcMmPerCm: 1.5 },
+  { id: 'clay', awcMmPerCm: 1.2 },
+];
+export const DEFAULT_SOIL_TEXTURE = 'loam';
+export const DEFAULT_DEPLETION_PCT = 50;
+export const DEFAULT_ROOT_DEPTH_CM = 30;
 export const SCOUTING_TYPES = ['pest', 'disease', 'weed', 'beneficial', 'otherObservation'];
 export const SCOUTING_SEVERITIES = ['low', 'medium', 'high'];
 export const SCOUTING_STATUSES = ['open', 'treated', 'resolved'];

@@ -1,5 +1,6 @@
 import {
   COST_CATEGORIES,
+  DEFAULT_ROOT_DEPTH_CM,
   DEFAULT_LABOR_RATE,
   DEFAULT_TASK_MINUTES,
   SUPPLY_CATEGORIES,
@@ -25,10 +26,13 @@ import {
   allTasks,
   computeDates,
   defaultParcelMapPosition,
+  normalizeDepletionPct,
   normalizeDripEfficiency,
   normalizeEffectiveRainFactor,
   normalizeIrrigationFactor,
   normalizeKcProfile,
+  normalizeRootDepth,
+  normalizeSoilTexture,
   normalizeWaterProfile,
   plantingLabel,
 } from './model.js';
@@ -505,6 +509,22 @@ const BASE_WATER_PROFILES = Object.fromEntries(
   }]),
 );
 
+// Profundidad efectiva orientativa de raíces (cm). Es editable por cultivo.
+const BASE_ROOT_DEPTH_CM = {
+  tomate: 60, lechuga: 20, zanahoria: 30, cebolla: 25, ajo: 25,
+  pimiento: 45, berenjena: 50, calabacin: 45, pepino: 45, judia: 35,
+  guisante: 35, espinaca: 20, acelga: 25, rabano: 15, remolacha: 30,
+  patata: 35, brocoli: 35, col: 35, coliflor: 35, calabaza: 50,
+  maiz: 60, fresa: 25, puerro: 25, apio: 30, perejil: 25,
+  cilantro: 20, albahaca: 25, girasol: 60, alcachofa: 50, alquejenje: 45,
+  'apio-nabo': 30, batata: 40, berros: 15, caigua: 40, canonigos: 15,
+  cebolleta: 20, cebollino: 20, chayota: 50, 'col-bruselas': 40, 'col-china': 30,
+  colinabo: 25, habas: 40, hinojo: 35, jengibre: 25, melon: 50,
+  mizuna: 20, nabo: 30, okra: 50, 'pak-choi': 20, pastinaca: 35,
+  ruibarbo: 40, sandia: 50, tatsoi: 20, yuca: 40, pina: 30,
+  curcuma: 25, achicoria: 25, escarola: 20, borraja: 30, esparrago: 45,
+};
+
 // Kc orientativo por fase. Se obtiene del perfil de mm/día para una ET0 de
 // referencia de 5 mm/día, de modo que con esa ET0 y sin lluvia los valores
 // coinciden con los de 1.12. El agricultor puede editarlos cultivo a cultivo.
@@ -529,6 +549,9 @@ function withSeedProfile(crop) {
     ...crop,
     water: crop.water === undefined ? clone(BASE_WATER_PROFILES[crop.id] || null) : normalizeWaterProfile(crop.water),
     kc: crop.kc === undefined ? clone(BASE_KC_PROFILES[crop.id] || null) : normalizeKcProfile(crop.kc),
+    rootDepthCm: crop.rootDepthCm === undefined
+      ? (BASE_ROOT_DEPTH_CM[crop.id] ?? DEFAULT_ROOT_DEPTH_CM)
+      : normalizeRootDepth(crop.rootDepthCm),
   };
 }
 
@@ -1150,6 +1173,8 @@ function normalizeHydraulicDesign(value) {
     efficiency: normalizeDripEfficiency(value.efficiency),
     localFactor: normalizeIrrigationFactor(value.localFactor),
     rainFactor: normalizeEffectiveRainFactor(value.rainFactor),
+    soilTexture: normalizeSoilTexture(value.soilTexture),
+    depletionPct: normalizeDepletionPct(value.depletionPct),
     updatedAt: typeof value.updatedAt === 'string' ? value.updatedAt : '',
   };
 }
