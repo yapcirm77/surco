@@ -615,8 +615,16 @@ export function bedWaterSchedule(state, bedId, date = todayISO()) {
   let todayNet = { demandMm: 0, rainMm: 0, netMm: 0 };
   let lastFullRechargeDate = null;
   let appliedLitersWindow = 0;
+  let firstAppliedDate = null;
+  let demandLitersPeriod = 0;
+  let initialDeficitLitersPeriod = 0;
   for (let day = windowStart; day <= date; day = addDays(day, 1)) {
-    for (const event of eventsByDate.get(day) || []) {
+    const dayEvents = eventsByDate.get(day) || [];
+    if (firstAppliedDate === null && dayEvents.some((event) => event.kind === 'measured' || event.kind === 'from-minutes')) {
+      firstAppliedDate = day;
+      initialDeficitLitersPeriod = depletion * bedArea;
+    }
+    for (const event of dayEvents) {
       if (event.kind === 'parcel-full' || event.kind === 'unmeasured-full') {
         depletion = 0;
         lastFullRechargeDate = day;
@@ -631,6 +639,7 @@ export function bedWaterSchedule(state, bedId, date = todayISO()) {
       }
     }
     const reading = readDay(day);
+    if (firstAppliedDate !== null) demandLitersPeriod += reading.demandMm * bedArea;
     depletion = clampDepletion(depletion + reading.netMm);
     if (day === date) todayNet = reading;
   }
@@ -691,6 +700,16 @@ export function bedWaterSchedule(state, bedId, date = todayISO()) {
     : null;
   const partialArea = today.plantedArea > 0 && today.plantedArea < bedArea - 0.01;
   const shallowCycle = rootDepthCm <= 25 && intervalDays != null && intervalDays > 7;
+  const appliedPeriodDays = firstAppliedDate ? diffDays(firstAppliedDate, date) + 1 : 0;
+  const requiredLitersPeriod = demandLitersPeriod + initialDeficitLitersPeriod;
+  // Compara el agua efectiva aportada por los riegos parciales anotados con la
+  // demanda bruta de los cultivos en ese mismo periodo más el déficit que había
+  // al empezar a anotar. Un 25 % de margen evita avisos por redondeos o por una
+  // diferencia pequeña de superficie.
+  const overwatered = Boolean(firstAppliedDate)
+    && appliedLitersWindow > 0.01
+    && appliedLitersWindow > requiredLitersPeriod * 1.25 + 0.01;
+  const excessLitersPeriod = overwatered ? Math.max(0, appliedLitersWindow - requiredLitersPeriod) : 0;
 
   return {
     ...base,
@@ -734,6 +753,12 @@ export function bedWaterSchedule(state, bedId, date = todayISO()) {
     partialRecordCount: measuredRecordCount + minutesRecordCount,
     fullRechargeCount: parcelRecordCount + unmeasuredRecordCount,
     appliedLitersWindow,
+    appliedPeriodDays,
+    demandLitersPeriod,
+    initialDeficitLitersPeriod,
+    requiredLitersPeriod,
+    excessLitersPeriod,
+    overwatered,
     partialArea,
     shallowCycle,
     dailyLitersDay: today.totalLitersDay,
