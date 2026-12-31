@@ -834,6 +834,23 @@ test('estimación hídrica con ET0, Kc y lluvia efectiva', () => {
   assert.equal(crop.litersDay, 34);
   assert.equal(estimate.totalLitersDay, 34);
   assert.ok(Math.abs(estimate.maxMinutesDay - 22.6667) < 0.01);
+
+  const secondDates = computeDates({
+    sowDate: '2030-02-01', daysNursery: 0, daysToHarvest: 60, harvestDays: 30,
+  });
+  state.plantings.push({
+    ...state.plantings[0],
+    id: 'pl2',
+    sowDate: '2030-02-01',
+    ...secondDates,
+  });
+  const mixed = bedWaterEstimate(state, 'b1', '2030-02-20').crops[0];
+  assert.equal(mixed.plantingCount, 2);
+  assert.equal(mixed.source, 'et0');
+  assert.equal(mixed.kc, null);
+  assert.equal(mixed.kcVariable, true);
+  assert.equal(mixed.kcMin, 0.9);
+  assert.equal(mixed.kcMax, 1);
 });
 
 test('el ajuste local se aplica antes de la lluvia y la lluvia puede cubrir la demanda', () => {
