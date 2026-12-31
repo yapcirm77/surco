@@ -1,6 +1,6 @@
 import { HARVEST_UNITS } from '../constants.js';
 import { t, tc, tn } from '../i18n.js';
-import { harvestIncome, harvestReport } from '../model.js';
+import { harvestIncome, harvestReport, harvestSeason } from '../model.js';
 import {
   cropIconContent,
   esc,
@@ -9,6 +9,7 @@ import {
   formatMinutes,
   formatNumber,
   icon,
+  todayISO,
 } from '../utils.js';
 
 function statCard({ iconName, label, value, sub, tone = '' }) {
@@ -254,12 +255,23 @@ function cropBars(byCrop) {
 }
 
 export function renderHarvests(state, ui) {
-  const activeSeason = state.settings.season;
-  const filterIsAll = (ui.harvests?.season || 'current') === 'all';
-  const seasonFilter = filterIsAll ? null : activeSeason;
+  const currentYear = Number(todayISO().slice(0, 4));
+  const activeSeason = Number(state.settings.season) || currentYear;
+  const filterIsAll = ui.harvests?.season === 'all';
+  const requestedSeason = Number(ui.harvests?.season);
+  const selectedSeason = filterIsAll
+    ? null
+    : (Number.isInteger(requestedSeason) && requestedSeason > 0 ? requestedSeason : currentYear);
+  const seasonYears = new Set([activeSeason, currentYear]);
+  if (selectedSeason) seasonYears.add(selectedSeason);
+  for (const record of state.harvests || []) {
+    const year = harvestSeason(record);
+    if (year) seasonYears.add(year);
+  }
+  const yearOptions = [...seasonYears].sort((a, b) => b - a);
   const query = ui.harvests?.query || '';
-  const baseReport = harvestReport(state, { season: seasonFilter, query: '' });
-  const report = query ? harvestReport(state, { season: seasonFilter, query }) : baseReport;
+  const baseReport = harvestReport(state, { season: selectedSeason, query: '' });
+  const report = query ? harvestReport(state, { season: selectedSeason, query }) : baseReport;
   const allHistory = harvestReport(state, { season: null, query: '' });
   const hasBaseRecords = baseReport.records.length > 0;
 
@@ -268,7 +280,7 @@ export function renderHarvests(state, ui) {
       <div>
         <p class="eyebrow">${esc(t('harvests.eyebrow'))}</p>
         <h2>${esc(t('harvests.title'))}</h2>
-        <p class="page-sub">${esc(t('harvests.subtitle'))} ${esc(filterIsAll ? t('harvests.showingAll') : t('harvests.showingSeason', { season: activeSeason }))}</p>
+        <p class="page-sub">${esc(t('harvests.subtitle'))} ${esc(filterIsAll ? t('harvests.showingAll') : t('harvests.showingSeason', { season: selectedSeason }))} ${esc(t('harvests.seasonRule'))}</p>
       </div>
       <div class="page-actions">
         ${report.records.length > 0 ? `<button class="btn btn-soft" data-action="export-harvests-csv">${icon('download', 16)} ${esc(t('harvests.exportCsv'))}</button>` : ''}
@@ -287,7 +299,7 @@ export function renderHarvests(state, ui) {
       <label class="select-box">
         <span class="sr-only">${esc(t('harvests.filterAria'))}</span>
         <select data-filter="harvest-season" aria-label="${esc(t('harvests.filterSeasonAria'))}">
-          <option value="current" ${filterIsAll ? '' : 'selected'}>${esc(t('harvests.filter.activeSeason', { season: activeSeason }))}</option>
+          ${yearOptions.map((year) => `<option value="${year}" ${!filterIsAll && year === selectedSeason ? 'selected' : ''}>${esc(t('harvests.filter.season', { season: year }))}</option>`).join('')}
           <option value="all" ${filterIsAll ? 'selected' : ''}>${esc(t('harvests.filter.allSeasons'))}</option>
         </select>
       </label>
@@ -300,7 +312,7 @@ export function renderHarvests(state, ui) {
     const empty = `
       <section class="empty-state card">
         <div class="empty-icon">${icon('basket', 34)}</div>
-        <h3>${esc(filterIsAll ? t('harvests.empty.title.all') : t('harvests.empty.title.season', { season: activeSeason }))}</h3>
+        <h3>${esc(filterIsAll ? t('harvests.empty.title.all') : t('harvests.empty.title.season', { season: selectedSeason }))}</h3>
         <p>${filterIsAll
           ? esc(t('harvests.empty.text'))
           : hasHistory

@@ -30,6 +30,16 @@ function reportYears(state) {
   for (const planting of state.plantings || []) {
     if (Number(planting.season)) years.add(Number(planting.season));
   }
+  for (const record of [
+    ...(state.harvests || []),
+    ...(state.sales || []),
+    ...(state.costs || []),
+    ...(state.labor || []),
+    ...(state.notes || []),
+  ]) {
+    const year = Number(String(record.date || '').slice(0, 4));
+    if (year) years.add(year);
+  }
   return [...years].sort((a, b) => b - a);
 }
 
