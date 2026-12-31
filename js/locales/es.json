@@ -1154,6 +1154,7 @@
   "irrigation.need.editCrop": "Editar cultivo",
   "irrigation.need.editCropAria": "Editar el cultivo {crop}",
   "irrigation.need.kc": "Kc {kc}",
+  "irrigation.need.kcVariable": "Kc variable · {min}–{max}",
   "irrigation.need.mixedNote": "Los cultivos comparten líneas: con un solo circuito, el tiempo conjunto se calcula para cubrir el cultivo más exigente.",
   "irrigation.need.freeArea": "Hay superficie sin cultivo; el tiempo conjunto riega todo el bancal si se abren todas las líneas.",
   "irrigation.need.howTitle": "Cómo se calcula",

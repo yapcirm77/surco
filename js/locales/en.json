@@ -1154,6 +1154,7 @@
   "irrigation.need.editCrop": "Edit crop",
   "irrigation.need.editCropAria": "Edit the crop {crop}",
   "irrigation.need.kc": "Kc {kc}",
+  "irrigation.need.kcVariable": "Variable Kc · {min}–{max}",
   "irrigation.need.mixedNote": "Crops share rows: with a single circuit, joint time is calculated to cover the most demanding crop.",
   "irrigation.need.freeArea": "Some area has no crop; joint time waters the whole bed if all lines are open.",
   "irrigation.need.howTitle": "How it is calculated",
