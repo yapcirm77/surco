@@ -110,6 +110,7 @@ import {
   generateHydrawiseCode,
   normalizeHydrawiseConfig,
   setupHydrawise,
+  switchHydrawiseController,
 } from './hydrawise.js';
 import {
   addDays,
@@ -5553,6 +5554,8 @@ function renderHydrawiseModal() {
   const connected = Boolean(config.code && config.controllerId);
   const selectedController = config.controllerId || '';
   const controllerOptions = (controllers || []).map((controller) => `<option value="${esc(controller.id)}" ${String(controller.id) === String(selectedController) ? 'selected' : ''}>${esc(controller.name)}${controller.status ? ` · ${esc(controller.status)}` : ''}</option>`).join('');
+  const availableControllers = Array.isArray(status?.controllers) ? status.controllers : [];
+  const switchControllerOptions = availableControllers.map((controller) => `<option value="${esc(controller.id)}" ${String(controller.id) === String(config.controllerId) ? 'selected' : ''}>${esc(controller.name)}${controller.status ? ` · ${esc(controller.status)}` : ''}</option>`).join('');
   const parcelNames = new Map((state.parcels || []).map((parcel) => [parcel.id, parcel.name]));
   const bedOptions = (selected) => [
     `<option value="">${esc(t('hydrawise.noBed'))}</option>`,
@@ -5608,6 +5611,18 @@ function renderHydrawiseModal() {
       ${statusLine}
       ${statusWarning}
       ${status ? `<p class="hint">${esc(lastSync)}</p>` : ''}
+      ${connected && availableControllers.length > 1 ? `<form class="settings-form" data-form="hydrawise-switch">
+        <p class="form-section-title">${esc(t('hydrawise.controllerSwitchTitle'))}</p>
+        <p class="hint">${esc(t('hydrawise.controllerSwitchHint'))}</p>
+        <label class="field">
+          <span>${esc(t('hydrawise.controllerSelect'))}</span>
+          <select name="controllerId" required>${switchControllerOptions}</select>
+        </label>
+        <p class="form-error" role="alert" hidden></p>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-soft">${icon('refresh', 16)} ${esc(t('hydrawise.controllerSwitch'))}</button>
+        </div>
+      </form>` : ''}
       ${connected && zones.length ? `<p class="form-section-title">${esc(t('hydrawise.zonesTitle'))}</p>
         <p class="hint">${esc(t('hydrawise.zonesHint'))}</p>
         <form class="settings-form" data-form="hydrawise-map">
@@ -5706,6 +5721,7 @@ async function hydrawiseSetupFromForm(form) {
   hydrawiseModalState.status = {
     configured: true,
     controller: result.controller || null,
+    controllers: Array.isArray(result.controllers) ? result.controllers : [],
     zones: Array.isArray(result.zones) ? result.zones : [],
     updatedAt: result.updatedAt || '',
     error: result.error || '',
@@ -5713,6 +5729,34 @@ async function hydrawiseSetupFromForm(form) {
   };
   hydrawiseModalState.error = result.error || '';
   showToast(t('hydrawise.connectedToast'));
+  renderApp();
+  openModal(renderHydrawiseModal());
+}
+
+async function hydrawiseSwitchControllerFromForm(form) {
+  const config = hydrawiseConfigFromState();
+  if (!config.code || !config.controllerId) throw new Error(t('hydrawise.notConfigured'));
+  const controllerId = String(new FormData(form).get('controllerId') || '').trim();
+  if (!controllerId) throw new Error(t('hydrawise.invalidController'));
+  const result = await switchHydrawiseController({ code: config.code, controllerId });
+  const next = normalizeHydrawiseConfig({
+    ...config,
+    controllerId: String(result.controller?.id || controllerId),
+    controllerName: String(result.controller?.name || ''),
+    zones: [],
+  });
+  actions.updateSettings({ hydrawise: next });
+  hydrawiseModalState.status = {
+    configured: true,
+    controller: result.controller || null,
+    controllers: Array.isArray(result.controllers) ? result.controllers : [],
+    zones: Array.isArray(result.zones) ? result.zones : [],
+    updatedAt: result.updatedAt || '',
+    error: result.error || '',
+    eventCount: 0,
+  };
+  hydrawiseModalState.error = result.error || '';
+  showToast(t('hydrawise.controllerChanged'));
   renderApp();
   openModal(renderHydrawiseModal());
 }
@@ -6962,6 +7006,10 @@ document.addEventListener('submit', (event) => {
     }
     if (type === 'hydrawise-setup') {
       hydrawiseSetupFromForm(form).catch((error) => formError(form, error.message));
+      return;
+    }
+    if (type === 'hydrawise-switch') {
+      hydrawiseSwitchControllerFromForm(form).catch((error) => formError(form, error.message));
       return;
     }
     if (type === 'hydrawise-map') {

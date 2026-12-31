@@ -97,6 +97,14 @@ export function fetchHydrawiseEvents(config, fetchImpl = globalThis.fetch) {
   return requestBridge('/events', { config, fetchImpl });
 }
 
+export function switchHydrawiseController({ code, controllerId, fetchImpl = globalThis.fetch } = {}) {
+  return requestBridge('/select', {
+    method: 'POST',
+    fetchImpl,
+    body: { code, controllerId },
+  });
+}
+
 /**
  * Convierte los riegos completados que llegan del puente en registros de
  * irrigación de Surco. La duración es la que aporta Hydrawise; los litros solo
