@@ -150,7 +150,7 @@ function mapAgronomyBadgesHtml(agronomy) {
     const title = t('map.agro.rotationTitle', {
       family: conflict.family || '',
       crop: priorName,
-      years: tc('units.year', conflict.gapYears),
+      date: formatDate(conflict.priorDate, { year: true }),
     });
     badges.push(`<span class="map-agro-badge is-warning" title="${esc(title)}">${icon('refresh', 11)} ${esc(t('map.agro.rotation', { family: conflict.family || '' }))}</span>`);
   }
@@ -185,7 +185,7 @@ function mapAgronomySummaryHtml(agronomy) {
     ? agronomy.conflicts.map((conflict) => t('map.agro.rotationConflict', {
       family: conflict.family || '',
       crop: conflict.priorCrop?.name || '',
-      years: tc('units.year', conflict.gapYears),
+      date: formatDate(conflict.priorDate, { year: true }),
     })).join(' · ')
     : t('map.agro.noRotation');
   const tasks = agronomy.pendingTasks

@@ -244,8 +244,8 @@ export function renderDashboard(state, ui) {
                 <p>${t('dashboard.rotation.alert', {
                   family: esc(conflict.family),
                   bed: getBed(state, planting.bedId)?.name ? esc(getBed(state, planting.bedId).name) : esc(t('dashboard.rotation.thisBed')),
-                  season: conflict.prior.season,
-                  gap: tc('units.year', conflict.gapYears),
+                  crop: esc(conflict.priorCrop?.name || t('common.crop')),
+                  date: esc(formatDate(conflict.priorDate, { year: true })),
                 })}</p>
               </div>
             </li>

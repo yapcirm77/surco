@@ -1,6 +1,6 @@
 import { getBed, getCrop, getParcel, getVariety, rotationConflict, seasonPlantings } from '../model.js';
 import { t, tc } from '../i18n.js';
-import { cropIconContent, esc, formatNumber, icon } from '../utils.js';
+import { cropIconContent, esc, formatDate, formatNumber, icon } from '../utils.js';
 
 function rotationCell(state, bed, season, years, currentSeason) {
   const plantings = state.plantings.filter((planting) => planting.bedId === bed.id && Number(planting.season) === season);
@@ -59,9 +59,9 @@ export function renderRotations(state, ui) {
             ${icon('alert', 15)}
             <p>${esc(t('rotations.warning', {
               family: conflict.family,
-              season: conflict.prior.season,
               crop: conflict.priorCrop?.name || t('rotations.otherCrop'),
-              gap: tc('units.year', conflict.gapYears),
+              date: formatDate(conflict.priorDate, { year: true }),
+              years: tc('units.year', minYears),
             }))}</p>
           </div>
         `).join('')}
@@ -96,7 +96,11 @@ export function renderRotations(state, ui) {
                 <span class="alert-icon">${icon('alert', 15)}</span>
                 <div>
                   <strong>${esc(crop?.name || t('rotations.cropFallback'))} · ${esc(bed?.name || t('rotations.bedFallback'))}</strong>
-                  <p>${esc(t('rotations.alertItem', { family: conflict.family, season: conflict.prior.season, gap: tc('units.year', conflict.gapYears) }))}</p>
+                  <p>${esc(t('rotations.alertItem', {
+                    family: conflict.family,
+                    crop: conflict.priorCrop?.name || t('rotations.otherCrop'),
+                    date: formatDate(conflict.priorDate, { year: true }),
+                  }))}</p>
                 </div>
                 <button class="btn btn-sm btn-soft" data-action="edit-planting" data-id="${esc(planting.id)}">${esc(t('rotations.edit'))}</button>
               </li>

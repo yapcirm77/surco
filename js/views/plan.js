@@ -85,7 +85,10 @@ function timelineSegments(item, season) {
 
 function alertPill(item, state) {
   if (!item.conflict) return '';
-  const title = t('plan.repeatTitle', { family: item.conflict.family, season: item.conflict.prior.season });
+  const title = t('plan.repeatTitle', {
+    family: item.conflict.family,
+    date: formatDate(item.conflict.priorDate, { year: true }),
+  });
   return `<span class="badge badge-danger" title="${esc(title)}">${icon('alert', 13)} ${esc(t('plan.repeat', { family: item.conflict.family }))}</span>`;
 }
 
@@ -153,7 +156,7 @@ function renderTimeline(items, season, selectionMode = false, selected = new Set
                 <div class="tl-crop-text">
                   <div class="tl-crop-name">${esc(item.crop?.name || t('plan.cropFallback'))} ${successionBadge(item)}</div>
                   <div class="tl-crop-meta">${esc(item.variety?.name || t('plan.noVariety'))} · ${esc(item.crop?.family || t('plan.otherFamily'))}</div>
-                  ${item.conflict ? `<div class="tl-crop-alert">${icon('alert', 13)} ${esc(t('plan.timeline.repeatedFamily', { season: item.conflict.prior.season }))}</div>` : ''}
+                  ${item.conflict ? `<div class="tl-crop-alert">${icon('alert', 13)} ${esc(t('plan.timeline.repeatedFamily', { date: formatDate(item.conflict.priorDate, { year: true }) }))}</div>` : ''}
                 </div>
               </div>
               <div class="tl-track" role="cell" title="${esc(barTitle)}">
@@ -232,7 +235,7 @@ function renderTable(items, state, { selectionMode = false, selected = new Set()
                   <span class="table-sub">${formatNumber(item.metrics.areaM2, 1)} m² · ${tc('units.row', item.rows)}</span>
                 </td>
                 <td>${item.conflict
-                  ? `<span class="badge badge-danger" title="${esc(t('plan.rotation.repeatedTitle'))}">${icon('alert', 13)} ${esc(item.conflict.family)}</span><span class="table-sub">${esc(t('plan.rotation.before', { crop: item.conflict.priorCrop?.name || t('plan.cropFallback'), season: item.conflict.prior.season }))}</span>`
+                  ? `<span class="badge badge-danger" title="${esc(t('plan.rotation.repeatedTitle'))}">${icon('alert', 13)} ${esc(item.conflict.family)}</span><span class="table-sub">${esc(t('plan.rotation.before', { crop: item.conflict.priorCrop?.name || t('plan.cropFallback'), date: formatDate(item.conflict.priorDate, { year: true }) }))}</span>`
                   : `<span class="badge badge-ok">${icon('check', 13)} ${esc(t('plan.rotation.correct'))}</span>`}</td>
                 ${print ? '' : `<td><div class="row-actions">${rowActions(item)}</div></td>`}
               </tr>
