@@ -5,10 +5,11 @@
 
 **Surco** is an installable web app (PWA) in Spanish and English for planning a garden or a small vegetable farm. It brings together plots and beds, structures, field map, catalogue and varieties, plantings and successions, tasks and workload, nurseries and seeds, harvests, Huerto Mercadillo sales, costs and profitability, reports and season analytics, weather, notebook, supplies, irrigation and drip hydraulic design, crop health and purchasing. It works offline, stores data on the device and can sync it securely with **Surco Cloud** or optional WebDAV.
 
-**Status:** actively evolving project. Released version: **Surco 1.15.6**.
+**Status:** actively evolving project. Released version: **Surco 1.15.7**.
 
 **Latest update (December 2026):**
-- **Harvest season by date year (1.15.6):** each harvest belongs to the season of the year of its harvest date, not to its planting's season. A 2027-season planting harvested on 31 December 2026 appears in the 2026 season. The Harvests view has a filter by year (current year by default, active season and years with harvests), switches to the record's year after saving and the CSV, report, comparison and harvest-work valuation follow the same rule. The planting's season does not change. The unit suite rises to 166 tests and browser regressions to 7.
+- **Rotation by real cycles (1.15.7):** the repeated-family notice compares the real cycles in the same bed (start in the bed and harvest end), not the assigned season. Only a prior cycle that has already ended counts; copies of one sowing in two seasons and overlapping crops do not warn, and a real repetition within the same season is detected. The notice shows the previous crop and the start date. The unit suite rises to 169 tests and browser regressions to 8.
+- **Harvest season by date year (1.15.6):** each harvest belongs to the season of the year of its harvest date, not to its planting's season. A 2027-season planting harvested on 31 December 2026 appears in the 2026 season. The Harvests view has a filter by year (current year by default, active season and years with harvests), switches to the record's year after saving and the CSV, report, comparison and harvest-work valuation follow the same rule. The planting's season does not change. The unit suite stood at 166 tests and browser regressions at 7.
 - **Variable Kc across plantings (1.15.5):** if a crop has several active plantings with different Kc values, the table shows “Variable Kc · minimum–maximum” instead of omitting Kc. The need is still calculated with each planting's and stage's Kc. The unit suite stood at 165 tests and browser regressions at 6.
 - **Single map order (1.15.4):** Plots and beds, Map Cards, Map Beds, Map Irrigation and Irrigation → Hydraulic design use the physical order of plots on the map, the same order changed by dragging plots in Beds. Differences between Cards and Beds and the alphabetical hydraulic design order are removed. No design, irrigation or data changes. Browser regressions remain at 6.
 - **Hydraulic design order (1.15.3):** Irrigation → Hydraulic design and the Map's Irrigation mode use the same plot order as Plots and beds and the Map cards. They no longer sort plots alphabetically or move designed plots first, and each bed stays under its plot. No design, irrigation or data changes. Browser regressions rise to 6.
@@ -199,7 +200,7 @@ It is inspired by the philosophy of **QROP** and **Brinjel**, free tools created
 - [**Inventory and translation plan into English**](docs/i18n/PLAN-TRADUCCION-EN.md): count of the interface, catalog and documentation texts, and proposed phases to add English.
 - [**Comparison with Excel rotations**](docs/COMPARACION-ROTACION-EXCEL.md): contrast of the files, frames, families, nurseries, green fertilisers and associations of the Rincón book with the Surco catalog.
 
-PDFs include cover, index with page numbers, bookmarks and numbering, and are updated to version 1.15.6. The HTML/CSS sources used to generate them are in `docs/pdf-src/`.
+PDFs include cover, index with page numbers, bookmarks and numbering, and are updated to version 1.15.7. The HTML/CSS sources used to generate them are in `docs/pdf-src/`.
 
 ## Start the application
 
@@ -380,7 +381,7 @@ The tests cover:
 - crop water profiles, Kc, roots and depletion, daily need estimates with ET0, Kc and effective rain, water reserve and irrigation scheduling with partial recharges from litres or minutes, most restrictive roots and depletion and bed-area dose, over-irrigation warning, Hydrawise integration with mapping and deduplication, and area allocation in mixed beds;
 - validity of the manifest, icons and resources pre-cached by the service worker.
 
-Result of the verification carried out: **166 tests, 166 correct**.
+Result of the verification carried out: **169 tests, 169 correct**.
 
 ### Browser testing
 
@@ -405,6 +406,7 @@ In `surco-test-tools` there are verification scripts with **Playwright** and **j
 - calendar day modal;
 - manual weather, configuration with Open-Meteo, seven-day forecast with ET0, the last 14 days and warning in the sowing form;
 - settings saving and rotation notice;
+- rotation by real dates: copies in two seasons without a false notice and real repetition within the same season;
 - copy export;
 - automatic local copy and restore;
 - WebDAV synchronization between two devices with merging of changes and propagation of a delete;

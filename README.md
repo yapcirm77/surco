@@ -4,10 +4,11 @@
 
 **Surco** es una aplicación web instalable (PWA), en español e inglés, para planificar un huerto o una pequeña finca de hortalizas. Reúne parcelas y bancales, estructuras, mapa de campo, catálogo y variedades, siembras y sucesiones, tareas y carga laboral, semilleros y semillas, cosechas, ventas de Huerto Mercadillo, costes y rentabilidad, informe y analítica de temporada, clima, cuaderno, insumos, riego y diseño hidráulico de goteo, sanidad vegetal y compras. Funciona sin conexión, guarda los datos en el dispositivo y puede sincronizarlos de forma cifrada con **Nube Surco** o WebDAV opcional.
 
-**Estado:** proyecto en evolución continua. Versión publicada: **Surco 1.15.6**.
+**Estado:** proyecto en evolución continua. Versión publicada: **Surco 1.15.7**.
 
 **Última actualización (diciembre de 2026):**
-- **Temporada de cosecha por año de la fecha (1.15.6):** cada cosecha pertenece a la temporada del año de su fecha de cosecha, no a la de su siembra. Una siembra de la temporada 2027 recolectada el 31 de diciembre de 2026 aparece en la temporada 2026. La vista Cosechas tiene un filtro por año (año actual por defecto, temporada activa y años con cosechas), cambia al año del registro al guardar y el CSV, el informe, la comparativa y la valoración del tiempo de cosecha siguen la misma regla. La temporada de la siembra no cambia. La suite unitaria pasa a 166 pruebas y las regresiones de navegador a 7.
+- **Rotación por ciclos reales (1.15.7):** el aviso de familia repetida compara los ciclos reales del mismo bancal (inicio en el bancal y fin de cosecha), no la temporada asignada. Solo cuenta un ciclo anterior ya terminado; las copias de una misma siembra en dos temporadas y los cultivos solapados no avisan, y una repetición real dentro de la misma temporada sí se detecta. El aviso muestra el cultivo anterior y la fecha de inicio. La suite unitaria pasa a 169 pruebas y las regresiones de navegador a 8.
+- **Temporada de cosecha por año de la fecha (1.15.6):** cada cosecha pertenece a la temporada del año de su fecha de cosecha, no a la de su siembra. Una siembra de la temporada 2027 recolectada el 31 de diciembre de 2026 aparece en la temporada 2026. La vista Cosechas tiene un filtro por año (año actual por defecto, temporada activa y años con cosechas), cambia al año del registro al guardar y el CSV, el informe, la comparativa y la valoración del tiempo de cosecha siguen la misma regla. La temporada de la siembra no cambia. La suite unitaria quedó en 166 pruebas y las regresiones de navegador en 7.
 - **Kc variable en varias siembras (1.15.5):** si un cultivo tiene varias siembras activas con Kc distintas, la tabla muestra «Kc variable · mínimo–máximo» en lugar de omitir la Kc. La necesidad sigue calculándose con la Kc de cada siembra y fase. La suite unitaria quedó en 165 pruebas y las regresiones de navegador en 6.
 - **Orden único del mapa (1.15.4):** Parcelas y bancales, Mapa Tarjetas, Mapa Bancales, Mapa Riego y Riego → Diseño hidráulico usan el orden físico de las parcelas en el mapa, el mismo que se cambia al arrastrar parcelas en Bancales. Se eliminan las diferencias entre Tarjetas y Bancales y el orden alfabético del diseño hidráulico. No cambia ningún diseño, riego ni dato. Las regresiones de navegador siguen siendo 6.
 - **Orden de Diseño hidráulico (1.15.3):** Riego → Diseño hidráulico y el modo Riego del Mapa usan el mismo orden de parcelas que Parcelas y bancales y las tarjetas del Mapa. Ya no alfabetizan las parcelas ni adelantan las que tienen diseño, y cada bancal permanece bajo su parcela. No cambia ningún diseño, riego ni dato. Las regresiones de navegador pasan a 6.
@@ -200,7 +201,7 @@ Está inspirada en la filosofía de **QROP** y **Brinjel**, herramientas libres 
 - [**Inventario y plan de traducción al inglés**](docs/i18n/PLAN-TRADUCCION-EN.md): recuento de los textos de la interfaz, el catálogo y la documentación, y fases propuestas para añadir inglés.
 - [**Comparación con el Excel de rotaciones**](docs/COMPARACION-ROTACION-EXCEL.md): contraste de las fichas, marcos, familias, semilleros, abonos verdes y asociaciones del libro del Rincón con el catálogo de Surco.
 
-Los PDF incluyen portada, índice con números de página, marcadores y numeración, y están actualizados a la versión 1.15.6. Las fuentes HTML/CSS usadas para generarlos están en `docs/pdf-src/`.
+Los PDF incluyen portada, índice con números de página, marcadores y numeración, y están actualizados a la versión 1.15.7. Las fuentes HTML/CSS usadas para generarlos están en `docs/pdf-src/`.
 
 ## Arrancar la aplicación
 
@@ -381,7 +382,7 @@ Las pruebas cubren:
 - perfiles hídricos, Kc, raíces y agotamiento por cultivo, estimación de necesidades diarias con ET0, Kc y lluvia efectiva, reserva de agua y programación del riego con recargas parciales por litros o minutos, raíz y agotamiento restrictivos y dosis sobre la superficie del bancal, aviso de exceso de riego, integración de Hydrawise con mapeo y deduplicación, y reparto de superficies en camas mixtas;
 - validez del manifest, iconos y recursos precacheados por el service worker.
 
-Resultado en la verificación realizada: **166 pruebas, 166 correctas**.
+Resultado en la verificación realizada: **169 pruebas, 169 correctas**.
 
 ### Pruebas de navegador
 
@@ -406,6 +407,7 @@ En `surco-test-tools` hay scripts de verificación con **Playwright** y **jsdom*
 - modal de día del calendario;
 - clima manual, configuración con Open-Meteo, previsión de siete días con ET0, últimos 14 días y aviso en el formulario de siembra;
 - guardado de ajustes y aviso de rotación;
+- rotación por fechas reales: copias en dos temporadas sin falso aviso y repetición real dentro de la misma temporada;
 - exportación de copia;
 - copia automática local y restauración;
 - sincronización WebDAV entre dos dispositivos con fusión de cambios y propagación de un borrado;
