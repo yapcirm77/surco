@@ -1014,14 +1014,23 @@ test('balance de agua del suelo: reserva, frecuencia, próximo riego y dosis', (
 
   const schedule = bedWaterSchedule(state, 'b1', '2030-02-20');
   assert.equal(schedule.available, true);
-  assert.equal(schedule.anchorSource, 'irrigation');
+  // 200 L sobre 10 m² son 20 mm: una recarga parcial, no reinicia la reserva.
+  assert.equal(schedule.anchorSource, 'window-start');
+  assert.equal(schedule.anchorDate, '2030-02-15');
   assert.equal(schedule.lastIrrigationDate, '2030-02-18');
-  assert.equal(schedule.assumedFullAtStart, false);
+  assert.equal(schedule.assumedFullAtStart, true);
+  assert.equal(schedule.initialReserveAssumed, true);
+  assert.equal(schedule.measuredRecordCount, 1);
+  assert.equal(schedule.minutesRecordCount, 0);
+  assert.equal(schedule.partialRecordCount, 1);
+  assert.equal(schedule.unmeasuredRecordCount, 0);
+  assert.equal(schedule.parcelRecordCount, 0);
+  assert.equal(schedule.appliedLitersWindow, 200);
   assert.ok(Math.abs(schedule.totalAvailableMm - 51) < 1e-9);
   assert.ok(Math.abs(schedule.usableReserveMm - 25.5) < 1e-9);
-  assert.ok(Math.abs(schedule.depletionMm - 10) < 1e-9);
-  assert.ok(Math.abs(schedule.remainingUsefulMm - 15.5) < 1e-9);
-  assert.equal(schedule.nextIrrigationDate, '2030-02-24');
+  assert.ok(Math.abs(schedule.depletionMm - 15) < 1e-9);
+  assert.ok(Math.abs(schedule.remainingUsefulMm - 10.5) < 1e-9);
+  assert.equal(schedule.nextIrrigationDate, '2030-02-23');
   assert.equal(schedule.nextIrrigationSource, 'forecast');
   assert.equal(schedule.intervalDays, 5);
   assert.ok(Math.abs(schedule.doseMm - 30) < 1e-9);
@@ -1031,22 +1040,77 @@ test('balance de agua del suelo: reserva, frecuencia, próximo riego y dosis', (
   assert.equal(schedule.projected, false);
   assert.equal(schedule.dataComplete, true);
   assert.equal(schedule.usedManual, false);
+  assert.equal(schedule.partialArea, false);
+  assert.equal(schedule.shallowCycle, false);
 });
 
-test('el balance descuenta la lluvia prevista y acepta un riego de toda la parcela', () => {
+test('las recargas parciales descuentan litros o minutos × caudal × eficiencia', () => {
+  const liters = balanceState({ irrigationDate: '2030-02-18' });
+  liters.irrigations[0].liters = 100;
+  const fromLiters = bedWaterSchedule(liters, 'b1', '2030-02-20');
+  // 100 L sobre 10 m² = 10 mm; quedan 20 mm agotados.
+  assert.ok(Math.abs(fromLiters.depletionMm - 20) < 1e-9);
+  assert.equal(fromLiters.measuredRecordCount, 1);
+  assert.equal(fromLiters.appliedLitersWindow, 100);
+  assert.equal(fromLiters.nextIrrigationDate, '2030-02-22');
+  assert.ok(Math.abs(fromLiters.doseLiters - 300) < 1e-9);
+
+  const minutes = balanceState({ irrigationDate: '2030-02-18' });
+  minutes.irrigations[0].liters = 0;
+  minutes.irrigations[0].minutes = 60;
+  // 1 h × 100 L/h × 0,9 = 90 L = 9 mm; quedan 21 mm agotados.
+  const fromMinutes = bedWaterSchedule(minutes, 'b1', '2030-02-20');
+  assert.equal(fromMinutes.measuredRecordCount, 0);
+  assert.equal(fromMinutes.minutesRecordCount, 1);
+  assert.ok(Math.abs(fromMinutes.appliedLitersWindow - 90) < 1e-9);
+  assert.ok(Math.abs(fromMinutes.depletionMm - 21) < 1e-9);
+  assert.equal(fromMinutes.nextIrrigationDate, '2030-02-21');
+  assert.ok(Math.abs(fromMinutes.doseMm - 26) < 1e-9);
+});
+
+test('el balance descuenta la lluvia prevista y trata la parcela como recarga completa', () => {
   const state = balanceState({ irrigationDate: '2030-02-18', parcelLevel: true });
   const rainDay = state.climate.forecast.find((day) => day.date === '2030-02-22');
   rainDay.precipitation = 10;
   const schedule = bedWaterSchedule(state, 'b1', '2030-02-20');
 
   assert.equal(schedule.anchorSource, 'irrigation');
+  assert.equal(schedule.anchorDate, '2030-02-18');
+  assert.equal(schedule.initialReserveAssumed, false);
   assert.equal(schedule.lastIrrigationDate, '2030-02-18');
-  assert.ok(Math.abs(schedule.depletionMm - 10) < 1e-9);
-  assert.equal(schedule.nextIrrigationDate, '2030-02-25');
+  assert.equal(schedule.parcelRecordCount, 1);
+  assert.equal(schedule.measuredRecordCount, 0);
+  assert.equal(schedule.partialRecordCount, 0);
+  assert.ok(Math.abs(schedule.depletionMm - 15) < 1e-9);
+  assert.equal(schedule.nextIrrigationDate, '2030-02-24');
   assert.ok(Math.abs(schedule.doseMm - 27) < 1e-9);
   assert.ok(Math.abs(schedule.doseLiters - 270) < 1e-9);
   assert.ok(Math.abs(schedule.doseMinutes - 180) < 1e-9);
   assert.equal(schedule.intervalDays, 7);
+});
+
+test('un riego del bancal sin litros ni caudal conocido se toma como recarga completa', () => {
+  const state = balanceState({ irrigationDate: '2030-02-18' });
+  state.irrigations[0].minutes = 45;
+  state.irrigations[0].liters = 0;
+  state.irrigations[0].method = 'hose';
+  const schedule = bedWaterSchedule(state, 'b1', '2030-02-20');
+  assert.equal(schedule.anchorSource, 'irrigation');
+  assert.equal(schedule.anchorDate, '2030-02-18');
+  assert.equal(schedule.initialReserveAssumed, false);
+  assert.equal(schedule.unmeasuredRecordCount, 1);
+  assert.equal(schedule.partialRecordCount, 0);
+  assert.equal(schedule.appliedLitersWindow, 0);
+  assert.ok(Math.abs(schedule.depletionMm - 15) < 1e-9);
+
+  const noFlow = balanceState({ irrigationDate: '2030-02-18' });
+  noFlow.irrigations[0].liters = 0;
+  noFlow.irrigations[0].minutes = 60;
+  noFlow.beds[0].hydraulic.lines = [{ id: 'l1', spacingCm: 100, flowLh: null }];
+  const withoutFlow = bedWaterSchedule(noFlow, 'b1', '2030-02-20');
+  assert.equal(withoutFlow.unmeasuredRecordCount, 1);
+  assert.equal(withoutFlow.minutesRecordCount, 0);
+  assert.equal(withoutFlow.anchorSource, 'irrigation');
 });
 
 test('sin datos recientes no hay balance; sin riego se supone reserva llena', () => {
@@ -1087,19 +1151,40 @@ test('textura, raíces y agotamiento cambian la reserva y el próximo riego', ()
   const schedule = bedWaterSchedule(state, 'b1', '2030-02-20');
   assert.ok(Math.abs(schedule.totalAvailableMm - 42) < 1e-9);
   assert.ok(Math.abs(schedule.usableReserveMm - 16.8) < 1e-9);
-  assert.ok(Math.abs(schedule.depletionMm - 10) < 1e-9);
-  assert.equal(schedule.nextIrrigationDate, '2030-02-22');
+  assert.ok(Math.abs(schedule.depletionMm - 15) < 1e-9);
+  assert.equal(schedule.nextIrrigationDate, '2030-02-21');
   assert.ok(Math.abs(schedule.doseMm - 20) < 1e-9);
   assert.equal(schedule.intervalDays, 3);
 });
 
-test('el balance pondera la profundidad de raíces por superficie', () => {
+test('avisa cuando el ciclo teórico es largo para raíces superficiales', () => {
+  const state = balanceState({ rootDepthCm: 20, depletionPct: 25 });
+  for (const day of [...state.climate.recent, ...state.climate.forecast]) day.et0 = 1;
+  const schedule = bedWaterSchedule(state, 'b1', '2030-02-20');
+  assert.ok(Math.abs(schedule.totalAvailableMm - 34) < 1e-9);
+  assert.ok(Math.abs(schedule.usableReserveMm - 8.5) < 1e-9);
+  assert.equal(schedule.intervalDays, 9);
+  assert.equal(schedule.shallowCycle, true);
+  assert.equal(schedule.nextIrrigationDate, '2030-02-23');
+
+  const deep = balanceState({ rootDepthCm: 60, depletionPct: 25 });
+  for (const day of [...deep.climate.recent, ...deep.climate.forecast]) day.et0 = 1;
+  const deepSchedule = bedWaterSchedule(deep, 'b1', '2030-02-20');
+  assert.equal(deepSchedule.intervalDays, 26);
+  assert.equal(deepSchedule.shallowCycle, false);
+});
+
+test('en una cama mixta mandan la raíz más superficial y el agotamiento más bajo', () => {
   const state = blankState();
   const dates = computeDates({
     sowDate: '2030-01-01', daysNursery: 0, daysToHarvest: 60, harvestDays: 30,
   });
   state.climate = {
     ...state.climate,
+    recent: Array.from({ length: 5 }, (_, index) => ({
+      date: addDays('2030-02-20', -(5 - index)),
+      tMin: 10, tMax: 24, precipitation: 0, wind: 5, et0: 5,
+    })),
     forecast: [{ date: '2030-02-20', tMin: 10, tMax: 24, precipitation: 0, wind: 5, et0: 5 }],
   };
   state.beds = [{
@@ -1118,12 +1203,12 @@ test('el balance pondera la profundidad de raíces por superficie', () => {
     {
       id: 'cultivo-a', name: 'Cultivo A',
       water: { initial: 6, development: 6, mid: 6, late: 6 },
-      kc: { initial: 1, development: 1, mid: 1, late: 1 }, rootDepthCm: 20,
+      kc: { initial: 1, development: 1, mid: 1, late: 1 }, rootDepthCm: 20, depletionPct: 25,
     },
     {
       id: 'cultivo-b', name: 'Cultivo B',
       water: { initial: 6, development: 6, mid: 6, late: 6 },
-      kc: { initial: 1, development: 1, mid: 1, late: 1 }, rootDepthCm: 40,
+      kc: { initial: 1, development: 1, mid: 1, late: 1 }, rootDepthCm: 40, depletionPct: 45,
     },
   );
   const base = {
@@ -1136,8 +1221,43 @@ test('el balance pondera la profundidad de raíces por superficie', () => {
   ];
   const estimate = bedWaterEstimate(state, 'b1', '2030-02-20');
   assert.equal(estimate.plantedArea, 10);
-  assert.ok(Math.abs(estimate.rootDepthCm - 30) < 1e-9);
+  assert.ok(Math.abs(estimate.rootDepthCm - 20) < 1e-9);
+  assert.equal(estimate.depletionPct, 25);
+  assert.equal(estimate.bedDepletionPct, 50);
   assert.equal(estimate.demandLitersDay, 50);
+  const schedule = bedWaterSchedule(state, 'b1', '2030-02-20');
+  assert.equal(schedule.available, true);
+  assert.ok(Math.abs(schedule.totalAvailableMm - 34) < 1e-9);
+  assert.ok(Math.abs(schedule.usableReserveMm - 8.5) < 1e-9);
+  assert.equal(schedule.depletionPct, 25);
+  assert.equal(schedule.intervalDays, 2);
+  assert.ok(Math.abs(schedule.doseLiters - 300) < 1e-9);
+
+  // Sin valor propio, cada cultivo hereda el agotamiento por defecto del bancal.
+  state.crops.find((crop) => crop.id === 'cultivo-a').depletionPct = undefined;
+  assert.equal(bedWaterEstimate(state, 'b1', '2030-02-20').depletionPct, 45);
+  state.crops.find((crop) => crop.id === 'cultivo-b').depletionPct = undefined;
+  assert.equal(bedWaterEstimate(state, 'b1', '2030-02-20').depletionPct, 50);
+});
+
+test('la dosis y el balance usan la superficie total del bancal aunque solo parte esté cultivada', () => {
+  const state = balanceState();
+  state.beds[0].mapLines = 2;
+  state.plantings[0].lineNumbers = [1];
+  state.plantings[0].rows = 1;
+  const today = bedWaterEstimate(state, 'b1', '2030-02-20');
+  assert.equal(today.bedArea, 10);
+  assert.equal(today.plantedArea, 5);
+  assert.equal(today.demandLitersDay, 25);
+
+  const schedule = bedWaterSchedule(state, 'b1', '2030-02-20');
+  assert.equal(schedule.partialArea, true);
+  assert.equal(schedule.intervalDays, 10);
+  assert.equal(schedule.nextIrrigationDate, '2030-02-25');
+  assert.ok(Math.abs(schedule.depletionMm - 15) < 1e-9);
+  assert.ok(Math.abs(schedule.doseMm - 27.5) < 1e-9);
+  assert.ok(Math.abs(schedule.doseLiters - 275) < 1e-9);
+  assert.ok(Math.abs(schedule.dailyLitersDay - 25) < 1e-9);
 });
 
 test('normalizar estado completa Kc y aprovechamiento de lluvia sin tocar los perfiles manuales', () => {
@@ -1162,8 +1282,10 @@ test('normalizar estado completa Kc y aprovechamiento de lluvia sin tocar los pe
   assert.equal(tomato.water.mid, 4);
   assert.equal(tomato.kc.mid, 1.04);
   assert.equal(tomato.rootDepthCm, 60);
+  assert.equal(tomato.depletionPct, 50);
   assert.equal(custom.kc, null);
   assert.equal(custom.rootDepthCm, 30);
+  assert.equal(custom.depletionPct, null);
   assert.equal(normalized.beds[0].hydraulic.rainFactor, 0.8);
   assert.equal(normalized.beds[0].hydraulic.soilTexture, 'loam');
   assert.equal(normalized.beds[0].hydraulic.depletionPct, 50);

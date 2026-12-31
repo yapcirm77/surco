@@ -358,7 +358,7 @@ test('el catálogo guarda los parámetros de semillas', () => {
     seedsPerGram: 123.4, seedsPerHole: 2, seedExtraPct: 15, trayCells: 104, nurseryLossPct: 12, notes: '',
     water: { initial: 2.5, development: 3.2, mid: 4, late: 3.2 },
     kc: { initial: 0.7, development: 0.85, mid: 1.05, late: 0.9 },
-    rootDepthCm: 45,
+    rootDepthCm: 45, depletionPct: '35',
   });
   assert.equal(crop.seedsPerGram, 123.4);
   assert.equal(crop.seedsPerHole, 2);
@@ -370,6 +370,17 @@ test('el catálogo guarda los parámetros de semillas', () => {
   assert.equal(crop.kc.mid, 1.05);
   assert.equal(crop.kc.initial, 0.7);
   assert.equal(crop.rootDepthCm, 45);
+  assert.equal(crop.depletionPct, 35);
+
+  // Vacío significa "hereda el agotamiento por defecto del bancal".
+  const inherited = actions.addCrop({
+    name: 'Cultivo sin agotamiento', family: 'Otras', icon: '🌱', color: '#4f8a5b',
+    daysNursery: 0, daysToHarvest: 50, harvestDays: 20, spacingCm: 20, rowSpacingCm: 30, yieldKgM2: 1,
+    rootDepthCm: 30, depletionPct: '',
+  });
+  assert.equal(inherited.depletionPct, null);
+  actions.updateCrop(crop.id, { ...crop, depletionPct: 5 });
+  assert.equal(store.getState().crops.find((item) => item.id === crop.id).depletionPct, 10);
 });
 
 test('duplicar una siembra crea un registro nuevo', () => {
