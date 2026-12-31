@@ -389,6 +389,8 @@ test('aviso de rotación por familia repetida', () => {
   assert.ok(conflict);
   assert.equal(conflict.family, 'Solanáceas');
   assert.equal(conflict.prior.season, 2029);
+  assert.equal(conflict.priorDate, conflict.prior.transplantDate);
+  assert.equal(conflict.priorYear, 2029);
   assert.equal(conflict.gapYears, 1);
 });
 
@@ -397,6 +399,52 @@ test('sin aviso de rotación cuando la familia descansa lo suficiente', () => {
   addPlanting(state, { id: 'pimiento-2027', cropId: 'pimiento', season: 2027, sowDate: '2027-03-20' });
   const current = addPlanting(state, { id: 'tomate-2030', cropId: 'tomate', season: 2030, sowDate: '2030-02-20' });
   assert.equal(rotationConflict(state, current), null);
+});
+
+test('una misma siembra copiada en dos temporadas no cuenta como familia repetida', () => {
+  const state = blankState();
+  const original = addPlanting(state, {
+    id: 'col-2026-copy', cropId: 'col', season: 2026, sowDate: '2026-11-20',
+  });
+  const copy = addPlanting(state, {
+    id: 'col-2027', cropId: 'col', season: 2027, sowDate: '2026-11-20',
+  });
+  assert.equal(rotationConflict(state, original), null);
+  assert.equal(rotationConflict(state, copy), null);
+});
+
+test('la rotación usa las fechas reales y no la temporada asignada', () => {
+  const state = blankState();
+  const prior = addPlanting(state, {
+    id: 'coliflor-temporada-2031', cropId: 'coliflor', season: 2031, sowDate: '2029-03-20',
+  });
+  const current = addPlanting(state, {
+    id: 'col-temporada-2029', cropId: 'col', season: 2029, sowDate: '2030-02-20',
+  });
+  const conflict = rotationConflict(state, current);
+  assert.ok(conflict);
+  assert.equal(conflict.prior.id, prior.id);
+  assert.equal(conflict.priorDate, prior.transplantDate);
+  assert.equal(conflict.priorYear, 2029);
+  assert.equal(conflict.gapYears, 1);
+  assert.equal(rotationConflict(state, prior), null);
+});
+
+test('detecta una repetición real dentro de la misma temporada', () => {
+  const state = blankState();
+  const prior = addPlanting(state, {
+    id: 'brocoli-2030', cropId: 'brocoli', season: 2030, sowDate: '2030-01-10',
+    startType: 'bought', daysNursery: 0, daysToHarvest: 40, harvestDays: 10,
+  });
+  const current = addPlanting(state, {
+    id: 'rabano-2030', cropId: 'rabano', season: 2030, sowDate: '2030-04-01',
+  });
+  const conflict = rotationConflict(state, current);
+  assert.ok(conflict);
+  assert.equal(conflict.prior.id, prior.id);
+  assert.equal(conflict.family, 'Brassicáceas');
+  assert.equal(conflict.priorYear, 2030);
+  assert.equal(conflict.gapYears, 0);
 });
 
 test('las tareas automáticas se generan a partir de las siembras', () => {
