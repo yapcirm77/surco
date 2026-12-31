@@ -1,7 +1,7 @@
 # Estado de la traducción al inglés
 
-**Fecha:** 30/12/2026
-**Versión:** 1.14.0
+**Fecha:** 31/12/2026
+**Versión:** 1.14.1
 **Estado:** traducción completada de interfaz, catálogo y documentación.
 
 ## Hecho
@@ -25,7 +25,7 @@
 - **Cosechas**: históricos, calidad, unidades, rendimiento, ingresos, tiempo y gráficos.
 - **Ventas**: conexión local con Huerto Mercadillo, importación, productos, historial y resumen.
 - **Cuaderno**: notas, fotos, filtros, vínculos con siembras y avisos.
-- **Riego**: pestañas Registros y Diseño hidráulico, editor de líneas de goteros, vista previa, resumen, detalle por línea, leyendas y textos del modo Riego del Mapa y de su impresión. La estimación diaria usa ET0, Kc y lluvia prevista cuando hay clima, con el perfil manual como respaldo; el aprovechamiento de lluvia se edita en el diseño de goteo. El bloque de reserva usa textura, raíces, agotamiento y registros de riego para estimar frecuencia, próximo riego, dosis y tiempo.
+- **Riego**: pestañas Registros y Diseño hidráulico, editor de líneas de goteros, vista previa, resumen, detalle por línea, leyendas y textos del modo Riego del Mapa y de su impresión. La estimación diaria usa ET0, Kc y lluvia prevista cuando hay clima, con el perfil manual como respaldo; el aprovechamiento de lluvia se edita en el diseño de goteo. El bloque de reserva usa textura, raíces, agotamiento por cultivo y bancal y registros de riego para estimar el ciclo teórico, el próximo riego, la dosis y el tiempo con recargas parciales por litros o minutos, raíz y agotamiento más restrictivos y dosis sobre la superficie del bancal.
 - **Informe de temporada**: resumen, rentabilidad, gráficos, plan, cosechas, ventas, costes y notas.
 - **Ajustes**: finca, instalación, copias de seguridad, WebDAV, almacenamiento, zona de peligro y créditos.
 - **Avisos y validaciones**: errores de `actions.js` y `app.js`, toasts de acciones, importaciones, copias, clima y Huerto Mercadillo.
@@ -38,7 +38,7 @@
 - **Catálogo**: nombres de 59 cultivos, familias, variedades y notas de cultivo traducidos para la interfaz.
 - **Documentación**: `README.en.md`, manual de usuario en inglés y documentación técnica en inglés, con fuentes HTML y PDFs.
 - Fechas relativas, nombres de meses y días, números e importes usan el locales del idioma activo.
-- El service worker precachea los catálogos (incluido el nuevo módulo `js/views/hydraulics.js`) y usa la caché `surco-v1.14.0-reserva-1`. La hoja de estilos se enlaza como `css/styles.css?v=1.14.0-reserva-1` y se precachea con esa misma URL versionada para que un iPad con el service worker anterior no siga sirviendo el CSS viejo.
+- El service worker precachea los catálogos (incluido el nuevo módulo `js/views/hydraulics.js`) y usa la caché `surco-v1.14.1-reserva-2`. La hoja de estilos se enlaza como `css/styles.css?v=1.14.1-reserva-2` y se precachea con esa misma URL versionada para que un iPad con el service worker anterior no siga sirviendo el CSS viejo.
 - La revisión 1.11.1 corrige la comparación con QROP en la documentación técnica, actualiza portadas y referencias de versión y mantiene sin cambios la interfaz y las traducciones de 1.11.0.
 - La revisión 1.11.2 corrige el mapa Plano (reflujo de fichas sin solapes, ajuste al ancho y ficha de bancal con todas las siembras de la temporada) y añade los textos `map.inspector.plantingInactive`, `map.inspector.seasonPlantings` y `map.inspector.seasonPlantingsHint`, además de cambiar `map.zoom.fit` a «Ajustar ancho»/«Fit width».
 - La revisión 1.11.3 corrige la ocupación de la cama mixta por líneas y añade `map.inspector.linesLabel` y `map.inspector.mixedLineNote`; actualiza las ayudas de Líneas de la cama y Cama mixta.
@@ -49,12 +49,13 @@
 - La versión 1.12.0 incorpora la estimación de necesidad diaria de riego: perfiles hídricos editables por cultivo y fase, ajuste local, eficiencia, reparto de superficie en camas mixtas y textos en español e inglés para el panel y los formularios.
 - La versión 1.12.1 corrige el teclado en iPad: limita el modal al área visible de `visualViewport`, desplaza el campo enfocado por encima del pie y mantiene la hoja inferior en iPhone. No cambia los textos ni el cálculo.
 - La versión 1.13.0 incorpora la estimación con ET0 y lluvia: añade `forecastWaterForDate()` en `js/climate.js`, los perfiles Kc y manual en la ficha del cultivo, el aprovechamiento de lluvia en el diseño de goteo, textos nuevos en español e inglés y la regresión `test-irrigation-et0.mjs`. Los campos nuevos son opcionales y el perfil manual actúa como respaldo.
+- La versión 1.14.1 corrige el balance: parte de la reserva llena al inicio de los 14 días, simula los riegos del bancal como recargas parciales (litros o minutos × caudal × eficiencia), trata los de parcela y los no medidos como recarga completa con aviso, usa la superficie total del bancal en demanda, lluvia, agua aplicada, dosis y tiempo, la raíz más superficial y el agotamiento más bajo, añade el agotamiento editable por cultivo y muestra el ciclo teórico con referencia diaria y avisos de raíces superficiales. Añade textos nuevos en español e inglés y amplía `test-irrigation-balance.mjs`; la suite queda en 162 pruebas.
 - La versión 1.14.0 añade la reserva de agua del suelo y el próximo riego: textura del suelo y agotamiento permitido en el diseño de goteo, profundidad de raíces por cultivo, últimos 14 días de Open-Meteo junto a la previsión, último riego registrado como recarga, frecuencia, dosis y avisos. Añade textos nuevos en español e inglés y la regresión `test-irrigation-balance.mjs`.
 - Pruebas de catálogos, marcadores, plurales y llamadas `t()`/`tn()`/`tc()`.
 
 ## Verificación
 
-- Suite de Surco: **158 pruebas, 158 correctas**.
+- Suite de Surco: **162 pruebas, 162 correctas**.
 - Prueba en navegador: cambio de idioma, persistencia tras recargar, Resumen, Plan y Tareas en inglés, sin errores de consola.
 
 ## Pendiente
