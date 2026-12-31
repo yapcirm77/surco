@@ -412,6 +412,8 @@ export function bedWaterEstimate(state, bedId, date = todayISO()) {
     const stages = new Set(group.entries.map((entry) => entry.stageKey).filter(Boolean));
     const methods = new Set(group.entries.map((entry) => entry.method).filter(Boolean));
     const kcs = group.entries.map((entry) => entry.kc).filter((value) => value != null);
+    const uniqueKcs = [...new Set(kcs.map((value) => Math.round(Number(value) * 10000) / 10000))]
+      .sort((left, right) => left - right);
     return {
       cropId: group.cropId,
       cropName: group.cropName,
@@ -421,7 +423,10 @@ export function bedWaterEstimate(state, bedId, date = todayISO()) {
       hasData: complete,
       stageKey: stages.size === 1 ? [...stages][0] : null,
       source: methods.size === 1 ? [...methods][0] : (methods.size > 1 ? 'mixed' : null),
-      kc: kcs.length === group.entries.length && new Set(kcs).size === 1 ? kcs[0] : null,
+      kc: kcs.length === group.entries.length && uniqueKcs.length === 1 ? uniqueKcs[0] : null,
+      kcVariable: uniqueKcs.length > 1,
+      kcMin: uniqueKcs.length ? uniqueKcs[0] : null,
+      kcMax: uniqueKcs.length ? uniqueKcs[uniqueKcs.length - 1] : null,
       plantingCount: group.entries.length,
     };
   });
