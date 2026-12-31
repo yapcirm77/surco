@@ -146,9 +146,25 @@ test('la previsión diaria pide la ET0 a Open-Meteo', async () => {
   try {
     const forecast = await fetchForecast(39.9, -16.6);
     assert.match(requested, /et0_fao_evapotranspiration/);
+    assert.match(requested, /past_days=14/);
     assert.equal(forecast[0].et0, 4.8);
     assert.equal(forecast[0].precipitation, 3);
   } finally {
     globalThis.fetch = originalFetch;
   }
+});
+
+test('los datos recientes se normalizan aparte de la previsión', () => {
+  const climate = normalizeClimate({
+    provider: 'open-meteo',
+    forecast: [{ date: '2027-03-10', tMin: 10, tMax: 25, precipitation: 3.4, et0: 4.8, wind: 12 }],
+    recent: [{ date: '2027-03-09', tMin: 9, tMax: 21, precipitation: 1.5, et0: 4.2, wind: 8 }],
+  });
+  assert.equal(climate.recent.length, 1);
+  assert.equal(climate.recent[0].date, '2027-03-09');
+  assert.equal(climate.recent[0].et0, 4.2);
+  assert.equal(climate.forecast.length, 1);
+  const weather = forecastWaterForDate(climate, '2027-03-09');
+  assert.equal(weather.et0, 4.2);
+  assert.equal(weather.precipitationMm, 1.5);
 });

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createInitialState, normalizeState } from '../js/seed.js';
+import { addDays } from '../js/utils.js';
 import {
   allTasks,
   associationAdvice,
@@ -11,6 +12,7 @@ import {
   bedCoversForSeason,
   bedHydraulicSummary,
   bedWaterEstimate,
+  bedWaterSchedule,
   buildSeedPlan,
   buildSeedLists,
   compareParcelMapPosition,
@@ -31,8 +33,11 @@ import {
   itineraryTaskDueDate,
   itineraryUsage,
   nurseryReport,
+  normalizeDepletionPct,
   normalizeEffectiveRainFactor,
   normalizeKcProfile,
+  normalizeRootDepth,
+  normalizeSoilTexture,
   normalizeWaterProfile,
   plantingLabel,
   plantingHarvestTotals,
@@ -45,6 +50,7 @@ import {
   seasonSummary,
   sunCompatibility,
   suggestRows,
+  soilTextureAwcMmPerCm,
 } from '../js/model.js';
 
 function blankState() {
@@ -928,6 +934,212 @@ test('normalizar Kc y el aprovechamiento de lluvia', () => {
   assert.equal(normalizeEffectiveRainFactor(-1), 0);
 });
 
+function balanceState({
+  date = '2030-02-20',
+  recentCount = 5,
+  forecastCount = 7,
+  irrigationDate = '',
+  parcelLevel = false,
+  soilTexture = 'loam',
+  depletionPct = 50,
+  rootDepthCm = 30,
+} = {}) {
+  const state = blankState();
+  const dates = computeDates({
+    sowDate: '2030-01-01', daysNursery: 0, daysToHarvest: 60, harvestDays: 30,
+  });
+  const recent = Array.from({ length: recentCount }, (_, index) => addDays(date, -(recentCount - index)))
+    .map((day) => ({ date: day, tMin: 10, tMax: 24, precipitation: 0, wind: 5, et0: 5 }));
+  const forecast = Array.from({ length: forecastCount }, (_, index) => addDays(date, index))
+    .map((day) => ({ date: day, tMin: 10, tMax: 24, precipitation: 0, wind: 5, et0: 5 }));
+  state.climate = {
+    ...state.climate,
+    provider: 'open-meteo',
+    recent,
+    forecast,
+    updatedAt: '2030-02-20T12:00:00.000Z',
+  };
+  state.beds = [{
+    id: 'b1', parcelId: 'p1', name: 'Bancal 1', lengthM: 10, widthM: 1,
+    mapLines: 1, mapMixed: false,
+    hydraulic: {
+      type: 'drip', lines: [{ id: 'l1', spacingCm: 100, flowLh: 10 }],
+      efficiency: 0.9, localFactor: 1, rainFactor: 0.8, soilTexture, depletionPct,
+    },
+  }];
+  state.crops.push({
+    id: 'prueba-balance', name: 'Cultivo balance',
+    water: { initial: 6, development: 6, mid: 6, late: 6 },
+    kc: { initial: 1, development: 1, mid: 1, late: 1 },
+    rootDepthCm,
+  });
+  state.plantings = [{
+    id: 'pl1', bedId: 'b1', cropId: 'prueba-balance', season: 2030,
+    sowDate: '2030-01-01', startType: 'direct', daysNursery: 0,
+    daysToHarvest: 60, harvestDays: 30, lengthM: 10, rows: 1, lineNumbers: [1],
+    ...dates,
+  }];
+  state.irrigations = irrigationDate
+    ? [{
+      id: 'i1', date: irrigationDate, parcelId: 'p1', bedId: parcelLevel ? null : 'b1',
+      method: 'drip', minutes: 60, liters: 200, notes: '',
+    }]
+    : [];
+  return state;
+}
+
+test('normalizar textura, agotamiento y profundidad de raíces', () => {
+  assert.equal(normalizeSoilTexture('sandy'), 'sandy');
+  assert.equal(normalizeSoilTexture('no-existe'), 'loam');
+  assert.equal(soilTextureAwcMmPerCm('loam'), 1.7);
+  assert.equal(soilTextureAwcMmPerCm('no-existe'), 1.7);
+  assert.equal(normalizeDepletionPct('65'), 65);
+  assert.equal(normalizeDepletionPct(5), 10);
+  assert.equal(normalizeDepletionPct(''), 50);
+  assert.equal(normalizeRootDepth('45'), 45);
+  assert.equal(normalizeRootDepth(1), 5);
+  assert.equal(normalizeRootDepth(''), 30);
+});
+
+test('balance de agua del suelo: reserva, frecuencia, próximo riego y dosis', () => {
+  const state = balanceState({ irrigationDate: '2030-02-18' });
+  const today = bedWaterEstimate(state, 'b1', '2030-02-20');
+  assert.equal(today.demandLitersDay, 50);
+  assert.equal(today.rainCreditLitersDay, 0);
+  assert.ok(Math.abs(today.rootDepthCm - 30) < 1e-9);
+  assert.equal(today.allData, true);
+  assert.equal(today.soilTexture, 'loam');
+  assert.equal(today.soilAwcMmPerCm, 1.7);
+  assert.equal(today.depletionPct, 50);
+
+  const schedule = bedWaterSchedule(state, 'b1', '2030-02-20');
+  assert.equal(schedule.available, true);
+  assert.equal(schedule.anchorSource, 'irrigation');
+  assert.equal(schedule.lastIrrigationDate, '2030-02-18');
+  assert.equal(schedule.assumedFullAtStart, false);
+  assert.ok(Math.abs(schedule.totalAvailableMm - 51) < 1e-9);
+  assert.ok(Math.abs(schedule.usableReserveMm - 25.5) < 1e-9);
+  assert.ok(Math.abs(schedule.depletionMm - 10) < 1e-9);
+  assert.ok(Math.abs(schedule.remainingUsefulMm - 15.5) < 1e-9);
+  assert.equal(schedule.nextIrrigationDate, '2030-02-24');
+  assert.equal(schedule.nextIrrigationSource, 'forecast');
+  assert.equal(schedule.intervalDays, 5);
+  assert.ok(Math.abs(schedule.doseMm - 30) < 1e-9);
+  assert.ok(Math.abs(schedule.doseLiters - 300) < 1e-9);
+  assert.ok(Math.abs(schedule.doseMinutes - 200) < 1e-9);
+  assert.equal(schedule.dueNow, false);
+  assert.equal(schedule.projected, false);
+  assert.equal(schedule.dataComplete, true);
+  assert.equal(schedule.usedManual, false);
+});
+
+test('el balance descuenta la lluvia prevista y acepta un riego de toda la parcela', () => {
+  const state = balanceState({ irrigationDate: '2030-02-18', parcelLevel: true });
+  const rainDay = state.climate.forecast.find((day) => day.date === '2030-02-22');
+  rainDay.precipitation = 10;
+  const schedule = bedWaterSchedule(state, 'b1', '2030-02-20');
+
+  assert.equal(schedule.anchorSource, 'irrigation');
+  assert.equal(schedule.lastIrrigationDate, '2030-02-18');
+  assert.ok(Math.abs(schedule.depletionMm - 10) < 1e-9);
+  assert.equal(schedule.nextIrrigationDate, '2030-02-25');
+  assert.ok(Math.abs(schedule.doseMm - 27) < 1e-9);
+  assert.ok(Math.abs(schedule.doseLiters - 270) < 1e-9);
+  assert.ok(Math.abs(schedule.doseMinutes - 180) < 1e-9);
+  assert.equal(schedule.intervalDays, 7);
+});
+
+test('sin datos recientes no hay balance; sin riego se supone reserva llena', () => {
+  const noRecent = balanceState({ recentCount: 0 });
+  const unavailable = bedWaterSchedule(noRecent, 'b1', '2030-02-20');
+  assert.equal(unavailable.available, false);
+  assert.equal(unavailable.reason, 'no-recent-weather');
+
+  const assumed = balanceState({ recentCount: 3 });
+  const schedule = bedWaterSchedule(assumed, 'b1', '2030-02-20');
+  assert.equal(schedule.available, true);
+  assert.equal(schedule.anchorSource, 'window-start');
+  assert.equal(schedule.assumedFullAtStart, true);
+  assert.equal(schedule.noIrrigationRecord, true);
+  assert.ok(Math.abs(schedule.depletionMm - 20) < 1e-9);
+  assert.equal(schedule.nextIrrigationDate, '2030-02-22');
+  assert.ok(Math.abs(schedule.doseMm - 30) < 1e-9);
+
+  const due = balanceState({ recentCount: 5 });
+  const dueSchedule = bedWaterSchedule(due, 'b1', '2030-02-20');
+  assert.equal(dueSchedule.dueNow, true);
+  assert.equal(dueSchedule.nextIrrigationDate, '2030-02-20');
+  assert.equal(dueSchedule.nextIrrigationSource, 'now');
+  assert.ok(Math.abs(dueSchedule.doseMm - 30) < 1e-9);
+
+  const old = balanceState({ recentCount: 3, irrigationDate: '2030-02-10' });
+  const oldSchedule = bedWaterSchedule(old, 'b1', '2030-02-20');
+  assert.equal(oldSchedule.anchorSource, 'window-start');
+  assert.equal(oldSchedule.irrigationOlderThanWindow, true);
+  assert.equal(oldSchedule.noIrrigationRecord, false);
+  assert.equal(oldSchedule.assumedFullAtStart, true);
+});
+
+test('textura, raíces y agotamiento cambian la reserva y el próximo riego', () => {
+  const state = balanceState({
+    irrigationDate: '2030-02-18', soilTexture: 'sandy', rootDepthCm: 60, depletionPct: 40,
+  });
+  const schedule = bedWaterSchedule(state, 'b1', '2030-02-20');
+  assert.ok(Math.abs(schedule.totalAvailableMm - 42) < 1e-9);
+  assert.ok(Math.abs(schedule.usableReserveMm - 16.8) < 1e-9);
+  assert.ok(Math.abs(schedule.depletionMm - 10) < 1e-9);
+  assert.equal(schedule.nextIrrigationDate, '2030-02-22');
+  assert.ok(Math.abs(schedule.doseMm - 20) < 1e-9);
+  assert.equal(schedule.intervalDays, 3);
+});
+
+test('el balance pondera la profundidad de raíces por superficie', () => {
+  const state = blankState();
+  const dates = computeDates({
+    sowDate: '2030-01-01', daysNursery: 0, daysToHarvest: 60, harvestDays: 30,
+  });
+  state.climate = {
+    ...state.climate,
+    forecast: [{ date: '2030-02-20', tMin: 10, tMax: 24, precipitation: 0, wind: 5, et0: 5 }],
+  };
+  state.beds = [{
+    id: 'b1', parcelId: 'p1', name: 'Bancal mixto', lengthM: 10, widthM: 1,
+    mapLines: 2, mapMixed: true,
+    hydraulic: {
+      type: 'drip',
+      lines: [
+        { id: 'l1', spacingCm: 100, flowLh: 10 },
+        { id: 'l2', spacingCm: 100, flowLh: 10 },
+      ],
+      efficiency: 1, localFactor: 1, rainFactor: 0.8, soilTexture: 'loam', depletionPct: 50,
+    },
+  }];
+  state.crops.push(
+    {
+      id: 'cultivo-a', name: 'Cultivo A',
+      water: { initial: 6, development: 6, mid: 6, late: 6 },
+      kc: { initial: 1, development: 1, mid: 1, late: 1 }, rootDepthCm: 20,
+    },
+    {
+      id: 'cultivo-b', name: 'Cultivo B',
+      water: { initial: 6, development: 6, mid: 6, late: 6 },
+      kc: { initial: 1, development: 1, mid: 1, late: 1 }, rootDepthCm: 40,
+    },
+  );
+  const base = {
+    bedId: 'b1', season: 2030, sowDate: '2030-01-01', startType: 'direct',
+    daysNursery: 0, daysToHarvest: 60, harvestDays: 30, lengthM: 10, rows: 1, ...dates,
+  };
+  state.plantings = [
+    { ...base, id: 'pa', cropId: 'cultivo-a', lineNumbers: [1] },
+    { ...base, id: 'pb', cropId: 'cultivo-b', lineNumbers: [2] },
+  ];
+  const estimate = bedWaterEstimate(state, 'b1', '2030-02-20');
+  assert.equal(estimate.plantedArea, 10);
+  assert.ok(Math.abs(estimate.rootDepthCm - 30) < 1e-9);
+  assert.equal(estimate.demandLitersDay, 50);
+});
+
 test('normalizar estado completa Kc y aprovechamiento de lluvia sin tocar los perfiles manuales', () => {
   const base = blankState();
   const normalized = normalizeState({
@@ -949,8 +1161,12 @@ test('normalizar estado completa Kc y aprovechamiento de lluvia sin tocar los pe
   const custom = normalized.crops.find((crop) => crop.id === 'cultivo-propio');
   assert.equal(tomato.water.mid, 4);
   assert.equal(tomato.kc.mid, 1.04);
+  assert.equal(tomato.rootDepthCm, 60);
   assert.equal(custom.kc, null);
+  assert.equal(custom.rootDepthCm, 30);
   assert.equal(normalized.beds[0].hydraulic.rainFactor, 0.8);
+  assert.equal(normalized.beds[0].hydraulic.soilTexture, 'loam');
+  assert.equal(normalized.beds[0].hydraulic.depletionPct, 50);
 });
 
 test('normalizar estado conserva el diseño hidráulico válido y descarta líneas corruptas', () => {

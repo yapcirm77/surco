@@ -358,6 +358,7 @@ test('el catálogo guarda los parámetros de semillas', () => {
     seedsPerGram: 123.4, seedsPerHole: 2, seedExtraPct: 15, trayCells: 104, nurseryLossPct: 12, notes: '',
     water: { initial: 2.5, development: 3.2, mid: 4, late: 3.2 },
     kc: { initial: 0.7, development: 0.85, mid: 1.05, late: 0.9 },
+    rootDepthCm: 45,
   });
   assert.equal(crop.seedsPerGram, 123.4);
   assert.equal(crop.seedsPerHole, 2);
@@ -368,6 +369,7 @@ test('el catálogo guarda los parámetros de semillas', () => {
   assert.equal(crop.water.initial, 2.5);
   assert.equal(crop.kc.mid, 1.05);
   assert.equal(crop.kc.initial, 0.7);
+  assert.equal(crop.rootDepthCm, 45);
 });
 
 test('duplicar una siembra crea un registro nuevo', () => {
@@ -1314,6 +1316,8 @@ test('guardar, sanear y eliminar el diseño hidráulico de goteo de un bancal', 
     ],
     efficiency: 0.85,
     localFactor: 1.15,
+    soilTexture: 'clay-loam',
+    depletionPct: 60,
   });
   assert.equal(design.type, 'drip');
   assert.equal(design.lines.length, 4);
@@ -1324,6 +1328,8 @@ test('guardar, sanear y eliminar el diseño hidráulico de goteo de un bancal', 
   assert.equal(saved.hydraulic.efficiency, 0.85);
   assert.equal(saved.hydraulic.localFactor, 1.15);
   assert.equal(saved.hydraulic.rainFactor, 0.8);
+  assert.equal(saved.hydraulic.soilTexture, 'clay-loam');
+  assert.equal(saved.hydraulic.depletionPct, 60);
   assert.equal(model.bedHydraulicSummary(saved).totalFlowLh, 176);
   assert.equal(state.irrigations.length, 0);
 
@@ -1334,6 +1340,8 @@ test('guardar, sanear y eliminar el diseño hidráulico de goteo de un bancal', 
   assert.equal(partial.lines[0].flowLh, null);
   assert.equal(partial.lines[0].id, design.lines[3].id);
   assert.equal(partial.rainFactor, 0.65);
+  assert.equal(partial.soilTexture, 'clay-loam');
+  assert.equal(partial.depletionPct, 60);
   assert.equal(store.getState().beds.find((item) => item.id === bed.id).hydraulic.rainFactor, 0.65);
 
   assert.throws(() => actions.saveBedHydraulic(bed.id, { lines: [] }), /entre 1 y 100/);
