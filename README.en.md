@@ -5,9 +5,10 @@
 
 **Surco** is an installable web app (PWA) in Spanish and English for planning a garden or a small vegetable farm. It brings together plots and beds, structures, field map, catalogue and varieties, plantings and successions, tasks and workload, nurseries and seeds, harvests, Huerto Mercadillo sales, costs and profitability, reports and season analytics, weather, notebook, supplies, irrigation and drip hydraulic design, crop health and purchasing. It works offline, stores data on the device and can sync it securely with **Surco Cloud** or optional WebDAV.
 
-**Status:** actively evolving project. Released version: **Surco 1.15.2**.
+**Status:** actively evolving project. Released version: **Surco 1.15.3**.
 
 **Latest update (December 2026):**
+- **Hydraulic design order (1.15.3):** Irrigation → Hydraulic design and the Map's Irrigation mode use the same plot order as Plots and beds and the Map cards. They no longer sort plots alphabetically or move designed plots first, and each bed stays under its plot. No design, irrigation or data changes. Browser regressions rise to 6.
 - **Hydrawise zones → plots (1.15.2):** each Hydrawise zone is assigned to its plot in Surco, not to a bed. The imported irrigation is recorded for the whole plot and the balance treats it as a full recharge of all its beds; it is excluded from the over-irrigation warning. Zone flow is optional: with flow, litres use the default drip efficiency of 90%; without flow, the record stays at 0 L. Old bed mappings are converted to that bed's plot. The unit suite remains at 165 tests.
 - **Hydrawise controller (1.15.1):** if the account has several controllers, Surco asks which one to use instead of selecting the first. Settings → Hydrawise lets you switch controller without re-entering the API key. Switching reloads the zones, clears the previous mapping and resets the controller's state and events in the bridge; irrigations already imported are kept. The unit suite remains at 165 tests.
 - **Hydrawise by zone (1.15.0; plot mapping since 1.15.2):** Settings → Hydrawise connects to the `surco-hydrawise` Worker on Cloudflare. The bridge stores the API key, checks the controller every minute and detects the start and end of each zone. Surco loads the zones, maps zone → plot, shows status and next irrigation, and imports each duration as a plot irrigation marked as Hydrawise without duplicates. The API key is not stored in Surco. If the bridge is not running, that irrigation is not captured. Surco does not start or change the controller. The unit suite now totals 165 tests.
@@ -195,7 +196,7 @@ It is inspired by the philosophy of **QROP** and **Brinjel**, free tools created
 - [**Inventory and translation plan into English**](docs/i18n/PLAN-TRADUCCION-EN.md): count of the interface, catalog and documentation texts, and proposed phases to add English.
 - [**Comparison with Excel rotations**](docs/COMPARACION-ROTACION-EXCEL.md): contrast of the files, frames, families, nurseries, green fertilisers and associations of the Rincón book with the Surco catalog.
 
-PDFs include cover, index with page numbers, bookmarks and numbering, and are updated to version 1.15.2. The HTML/CSS sources used to generate them are in `docs/pdf-src/`.
+PDFs include cover, index with page numbers, bookmarks and numbering, and are updated to version 1.15.3. The HTML/CSS sources used to generate them are in `docs/pdf-src/`.
 
 ## Start the application
 
