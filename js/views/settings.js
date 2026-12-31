@@ -3,6 +3,7 @@ import { backupStorageAvailable, getBackupMeta } from '../backups.js';
 import { readSyncConfig, syncConfigured } from '../sync.js';
 import { currentLocale, t, tc } from '../i18n.js';
 import { esc, formatBytes, formatDateTime, icon } from '../utils.js';
+import { normalizeHydrawiseConfig } from '../hydrawise.js';
 
 export function renderSettings(state, ui) {
   const settings = state.settings;
@@ -13,6 +14,7 @@ export function renderSettings(state, ui) {
   const webdavActive = sync.provider !== 'cloud' && sync.url && sync.passphrase;
   const cloudActive = sync.provider === 'cloud' && sync.cloudCode && sync.passphrase;
   const accessMode = state.settings.accessMode === 'viewer' ? 'viewer' : 'editor';
+  const hydrawise = normalizeHydrawiseConfig(state.settings?.hydrawise);
   const storage = ui.storage || { supported: false, persisted: false, usage: 0, quota: 0 };
   const lastManual = backupMeta.lastManualExportAt || '';
   const manualStale = !lastManual || (Date.now() - new Date(lastManual).getTime() > 30 * 86400000);
@@ -117,6 +119,23 @@ export function renderSettings(state, ui) {
           <button type="button" class="btn btn-soft" data-action="keyboard-help">${icon('checkSquare', 16)} ${esc(t('settings.about.shortcuts'))}</button>
         </div>
         <p class="about-note">${esc(t('settings.about.note'))}</p>
+      </section>
+      <section class="card">
+        <div class="card-head">
+          <div>
+            <p class="eyebrow">${esc(t('settings.hydrawise.eyebrow'))}</p>
+            <h3>${esc(t('settings.hydrawise.title'))}</h3>
+          </div>
+          ${hydrawise.code && hydrawise.controllerId
+            ? `<span class="badge badge-ok">${icon('check', 13)} ${esc(t('settings.hydrawise.connected'))}</span>`
+            : `<span class="badge badge-neutral">${esc(t('settings.hydrawise.optional'))}</span>`}
+        </div>
+        <p class="settings-text">${esc(t('settings.hydrawise.text'))}</p>
+        <div class="install-actions">
+          <button class="btn btn-primary" type="button" data-action="hydrawise-open">${icon('water', 16)} ${esc(t('settings.hydrawise.configure'))}</button>
+        </div>
+        ${hydrawise.lastSyncAt ? `<p class="hint">${esc(t('settings.hydrawise.lastSync', { date: formatDateTime(hydrawise.lastSyncAt) }))}</p>` : ''}
+        <p class="hint">${esc(t('settings.hydrawise.note'))}</p>
       </section>
       </div>
       <div class="settings-column settings-column-data">
