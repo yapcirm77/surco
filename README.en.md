@@ -5,10 +5,11 @@
 
 **Surco** is an installable web app (PWA) in Spanish and English for planning a garden or a small vegetable farm. It brings together plots and beds, structures, field map, catalogue and varieties, plantings and successions, tasks and workload, nurseries and seeds, harvests, Huerto Mercadillo sales, costs and profitability, reports and season analytics, weather, notebook, supplies, irrigation and drip hydraulic design, crop health and purchasing. It works offline, stores data on the device and can sync it securely with **Surco Cloud** or optional WebDAV.
 
-**Status:** actively evolving project. Released version: **Surco 1.15.5**.
+**Status:** actively evolving project. Released version: **Surco 1.15.6**.
 
 **Latest update (December 2026):**
-- **Variable Kc across plantings (1.15.5):** if a crop has several active plantings with different Kc values, the table shows “Variable Kc · minimum–maximum” instead of omitting Kc. The need is still calculated with each planting's and stage's Kc. The unit suite remains at 165 tests and browser regressions at 6.
+- **Harvest season by date year (1.15.6):** each harvest belongs to the season of the year of its harvest date, not to its planting's season. A 2027-season planting harvested on 31 December 2026 appears in the 2026 season. The Harvests view has a filter by year (current year by default, active season and years with harvests), switches to the record's year after saving and the CSV, report, comparison and harvest-work valuation follow the same rule. The planting's season does not change. The unit suite rises to 166 tests and browser regressions to 7.
+- **Variable Kc across plantings (1.15.5):** if a crop has several active plantings with different Kc values, the table shows “Variable Kc · minimum–maximum” instead of omitting Kc. The need is still calculated with each planting's and stage's Kc. The unit suite stood at 165 tests and browser regressions at 6.
 - **Single map order (1.15.4):** Plots and beds, Map Cards, Map Beds, Map Irrigation and Irrigation → Hydraulic design use the physical order of plots on the map, the same order changed by dragging plots in Beds. Differences between Cards and Beds and the alphabetical hydraulic design order are removed. No design, irrigation or data changes. Browser regressions remain at 6.
 - **Hydraulic design order (1.15.3):** Irrigation → Hydraulic design and the Map's Irrigation mode use the same plot order as Plots and beds and the Map cards. They no longer sort plots alphabetically or move designed plots first, and each bed stays under its plot. No design, irrigation or data changes. Browser regressions rise to 6.
 - **Hydrawise zones → plots (1.15.2):** each Hydrawise zone is assigned to its plot in Surco, not to a bed. The imported irrigation is recorded for the whole plot and the balance treats it as a full recharge of all its beds; it is excluded from the over-irrigation warning. Zone flow is optional: with flow, litres use the default drip efficiency of 90%; without flow, the record stays at 0 L. Old bed mappings are converted to that bed's plot. The unit suite remains at 165 tests.
@@ -35,7 +36,7 @@
 - **Management:** supplies and stock, irrigation, pests and diseases, purchase planning and a notebook whose notes and photos link to plantings, beds and tasks.
 - **Catalog:** all 62 crop icons have been renewed with more detailed, product-specific original vector illustrations, and the screenshots, manuals and documentation have been updated.
 - **Community:** the suggestions and bugs inbox is available at [huertomercadillo.es/soporte](https://huertomercadillo.es/soporte/) and from **Settings → About**. It lets you send reports without an account, attach a screenshot and check their status with a tracking code.
-- **Harvests:** each harvest stores the bed where it was collected. Moving a planting to another bed no longer shifts or deletes the source bed's history; new harvests use the current bed and older records can be corrected in the edit form. When adding a new harvest you can tick **several beds**: the total quantity is split between them (amounts can be edited per bed) and one historical record is saved per bed, linked by `harvestGroupId`, without double-counting kilograms, minutes or income in reports.
+- **Harvests:** each harvest stores the bed where it was collected and is grouped by the year of its harvest date, not by its planting's season. Moving a planting to another bed no longer shifts or deletes the source bed's history; new harvests use the current bed and older records can be corrected in the edit form. When adding a new harvest you can tick **several beds**: the total quantity is split between them (amounts can be edited per bed) and one historical record is saved per bed, linked by `harvestGroupId`, without double-counting kilograms, minutes or income in reports.
 - **Access:** local read-only mode for shared devices.
 - **Documentation:** Spanish and English manuals updated with current-interface screenshots.
 
@@ -198,7 +199,7 @@ It is inspired by the philosophy of **QROP** and **Brinjel**, free tools created
 - [**Inventory and translation plan into English**](docs/i18n/PLAN-TRADUCCION-EN.md): count of the interface, catalog and documentation texts, and proposed phases to add English.
 - [**Comparison with Excel rotations**](docs/COMPARACION-ROTACION-EXCEL.md): contrast of the files, frames, families, nurseries, green fertilisers and associations of the Rincón book with the Surco catalog.
 
-PDFs include cover, index with page numbers, bookmarks and numbering, and are updated to version 1.15.5. The HTML/CSS sources used to generate them are in `docs/pdf-src/`.
+PDFs include cover, index with page numbers, bookmarks and numbering, and are updated to version 1.15.6. The HTML/CSS sources used to generate them are in `docs/pdf-src/`.
 
 ## Start the application
 
@@ -379,7 +380,7 @@ The tests cover:
 - crop water profiles, Kc, roots and depletion, daily need estimates with ET0, Kc and effective rain, water reserve and irrigation scheduling with partial recharges from litres or minutes, most restrictive roots and depletion and bed-area dose, over-irrigation warning, Hydrawise integration with mapping and deduplication, and area allocation in mixed beds;
 - validity of the manifest, icons and resources pre-cached by the service worker.
 
-Result of the verification carried out: **165 tests, 165 correct**.
+Result of the verification carried out: **166 tests, 166 correct**.
 
 ### Browser testing
 
