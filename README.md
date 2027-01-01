@@ -4,9 +4,10 @@
 
 **Surco** es una aplicación web instalable (PWA), en español e inglés, para planificar un huerto o una pequeña finca de hortalizas. Reúne parcelas y bancales, estructuras, mapa de campo, catálogo y variedades, siembras y sucesiones, tareas y carga laboral, semilleros y semillas, cosechas, ventas de Huerto Mercadillo, costes y rentabilidad, informe y analítica de temporada, clima, cuaderno, insumos, riego y diseño hidráulico de goteo, sanidad vegetal y compras. Funciona sin conexión, guarda los datos en el dispositivo y puede sincronizarlos de forma cifrada con **Nube Surco** o WebDAV opcional.
 
-**Estado:** proyecto en evolución continua. Versión publicada: **Surco 1.15.9**.
+**Estado:** proyecto en evolución continua. Versión publicada: **Surco 1.16.0**.
 
 **Última actualización (enero de 2027):**
+- **Observación guiada en Plagas y enfermedades (1.16.0):** la sección añade «Aprende a mirar», un formulario con cultivo o siembra, señales, parte afectada, hasta tres fotos, nombre opcional, estado «En observación» y próxima revisión, y una primera ficha orientativa de pulgón. Las observaciones se muestran en tarjetas con foto o icono del cultivo y las existentes siguen siendo válidas. La suite unitaria pasa a 174 pruebas y las regresiones de navegador a 11.
 - **Cultivos ordenados por ciclo en Rotaciones (1.15.9):** dentro de cada temporada, los cultivos de un bancal se ordenan por el inicio real de su ciclo (siembra o plantación; trasplante si viene de semillero), con la fecha de siembra y el identificador como desempate. Las siembras creadas más tarde ya no se intercalan con un bloque anterior. No cambia ningún dato ni el aviso de rotación. La suite unitaria pasa a 171 pruebas y las regresiones de navegador a 10.
 - **Ingresos sin duplicar cosechas y ventas (1.15.8):** si un cultivo tiene ventas importadas de Huerto Mercadillo en la temporada, el informe usa el importe real de esas ventas y no suma el valor estimado de sus cosechas; si no hay ventas, mantiene el valor de las cosechas. Las ventas asignadas se reparten entre los bancales con cosecha del cultivo. Los kilos cosechados siguen siendo la producción física y no se suman a los kilos vendidos. La suite unitaria pasa a 170 pruebas y las regresiones de navegador a 9.
 - **Rotación por ciclos reales (1.15.7):** el aviso de familia repetida compara los ciclos reales del mismo bancal (inicio en el bancal y fin de cosecha), no la temporada asignada. Solo cuenta un ciclo anterior ya terminado; las copias de una misma siembra en dos temporadas y los cultivos solapados no avisan, y una repetición real dentro de la misma temporada sí se detecta. El aviso muestra el cultivo anterior y la fecha de inicio. La suite unitaria quedó en 169 pruebas y las regresiones de navegador en 8.
@@ -102,7 +103,7 @@ Está inspirada en la filosofía de **QROP** y **Brinjel**, herramientas libres 
 - **Acceso y colaboración local**: modo consulta para bloquear cambios accidentales en equipos compartidos, con aviso visible, lectura, exportación e impresión disponibles; se guarda solo en el dispositivo.
 - **Insumos y existencias**: fertilizantes, fitosanitarios, sustratos y otros materiales con stock, stock mínimo, coste, proveedor, caducidad, avisos y filtros.
 - **Riego**: historial de riegos por fecha, parcela, bancal y método, con duración, litros, medias, búsqueda, filtros y avisos de consumo. La pestaña **Diseño hidráulico** permite configurar por bancal las líneas de goteros (separación y caudal), previsualizar goteros y caudal estimados, consultar el detalle por línea y ver el diseño en el modo **Riego** del Mapa y en su impresión. El diseño es independiente del historial: no se crean riegos automáticamente. Es una herramienta de esquema y estimación de goteros, no un cálculo hidráulico de presiones ni pérdidas de carga. El bloque de **necesidad diaria estimada** añade el agua diaria por cultivo y el tiempo de riego con un perfil editable, la eficiencia y un ajuste local; en camas mixtas reparte la superficie por líneas y muestra el tiempo conjunto para el cultivo más exigente.
-- **Plagas y enfermedades**: observaciones de plagas, enfermedades, malas hierbas y fauna beneficiosa con gravedad, estado, seguimiento y filtros.
+- **Plagas y enfermedades**: observaciones de plagas, enfermedades, malas hierbas y fauna beneficiosa en tarjetas, con ayuda para aprender a mirar, formulario guiado, hasta tres fotos, nombre opcional, gravedad por alcance, estado En observación, próxima revisión, seguimiento, filtros y una ficha orientativa de pulgón.
 - **Planificación de compras**: lista de semillas, plantones, insumos y materiales con cantidad, proveedor, precio, prioridad, estado, presupuesto y sugerencias automáticas por stock bajo.
 - **Calendario mensual** con semilleros, siembras, trasplantes, plantaciones, cosechas y tareas; filtros por parcela y tipo; detalle al pulsar un día.
 - **Clima local**:
@@ -203,7 +204,7 @@ Está inspirada en la filosofía de **QROP** y **Brinjel**, herramientas libres 
 - [**Inventario y plan de traducción al inglés**](docs/i18n/PLAN-TRADUCCION-EN.md): recuento de los textos de la interfaz, el catálogo y la documentación, y fases propuestas para añadir inglés.
 - [**Comparación con el Excel de rotaciones**](docs/COMPARACION-ROTACION-EXCEL.md): contraste de las fichas, marcos, familias, semilleros, abonos verdes y asociaciones del libro del Rincón con el catálogo de Surco.
 
-Los PDF incluyen portada, índice con números de página, marcadores y numeración, y están actualizados a la versión 1.15.9. Las fuentes HTML/CSS usadas para generarlos están en `docs/pdf-src/`.
+Los PDF incluyen portada, índice con números de página, marcadores y numeración, y están actualizados a la versión 1.16.0. Las fuentes HTML/CSS usadas para generarlos están en `docs/pdf-src/`.
 
 ## Arrancar la aplicación
 
@@ -384,7 +385,7 @@ Las pruebas cubren:
 - perfiles hídricos, Kc, raíces y agotamiento por cultivo, estimación de necesidades diarias con ET0, Kc y lluvia efectiva, reserva de agua y programación del riego con recargas parciales por litros o minutos, raíz y agotamiento restrictivos y dosis sobre la superficie del bancal, aviso de exceso de riego, integración de Hydrawise con mapeo y deduplicación, y reparto de superficies en camas mixtas;
 - validez del manifest, iconos y recursos precacheados por el service worker.
 
-Resultado en la verificación realizada: **171 pruebas, 171 correctas**.
+Resultado en la verificación realizada: **174 pruebas, 174 correctas**.
 
 ### Pruebas de navegador
 
@@ -412,6 +413,7 @@ En `surco-test-tools` hay scripts de verificación con **Playwright** y **jsdom*
 - rotación por fechas reales: copias en dos temporadas sin falso aviso y repetición real dentro de la misma temporada;
 - orden de Rotaciones: un bloque de brócolis y coliflores sigue junto y por encima de lechugas y rábanos aunque las coliflores se creen después;
 - ingresos del informe: una venta del cultivo sustituye al valor de su cosecha y no se suman los kilos vendidos;
+- plagas y enfermedades: formulario guiado, fotos, estado En observación, ficha de pulgón, filtros y persistencia;
 - exportación de copia;
 - copia automática local y restauración;
 - sincronización WebDAV entre dos dispositivos con fusión de cambios y propagación de un borrado;
