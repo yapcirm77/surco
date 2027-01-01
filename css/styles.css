@@ -9361,3 +9361,148 @@ tr.is-plan-drop-after,
     transform: translate(-50%, 0);
   }
 }
+
+/* ==========================================================================
+   Plagas y enfermedades · observación guiada
+   ========================================================================== */
+.scouting-learn { margin-bottom: 18px; }
+.scouting-section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
+.scouting-section-head .eyebrow { margin-bottom: 4px; }
+.scouting-section-head h3 { margin: 0; font-family: var(--font-display); font-size: 27px; line-height: 1.08; letter-spacing: -.01em; }
+.scouting-section-note { max-width: 300px; margin: 0 0 3px; color: var(--muted); font-size: 12px; text-align: right; }
+.scouting-learn-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.scouting-learn-card { position: relative; min-height: 213px; padding: 21px; display: flex; flex-direction: column; align-items: flex-start; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow-sm); }
+.scouting-learn-card.is-blue { background: #f5f8f1; }
+.scouting-learn-card.is-terra { background: #fbf5ec; }
+.scouting-learn-number { position: absolute; top: 15px; right: 18px; color: var(--line-strong); font-family: var(--font-display); font-size: 30px; line-height: 1; }
+.scouting-learn-icon { width: 42px; height: 42px; display: grid; place-items: center; margin-bottom: 15px; color: var(--green-700); background: var(--green-100); border-radius: 13px; }
+.scouting-learn-card.is-blue .scouting-learn-icon { color: var(--blue); background: var(--blue-100); }
+.scouting-learn-card.is-terra .scouting-learn-icon { color: var(--terra-dark); background: var(--terra-100); }
+.scouting-learn-card h4 { margin: 0 0 8px; font-family: var(--font-display); font-size: 21px; line-height: 1.15; }
+.scouting-learn-card p { margin: 0 0 10px; color: var(--ink-2); font-size: 12px; line-height: 1.55; }
+.scouting-learn-hint { margin-top: auto; color: var(--muted); font-size: 11px; }
+.scouting-text-link { margin-top: auto; padding: 0; color: var(--green-700); background: transparent; border: 0; font-size: 12px; font-weight: 700; text-align: left; }
+.scouting-text-link:hover { text-decoration: underline; }
+.scouting-start-card { display: flex; align-items: center; gap: 17px; margin-bottom: 20px; padding: 20px 22px; background: linear-gradient(115deg, #e9f2e5 0%, #f7f5e8 100%); border: 1px solid #cfdfcf; border-radius: 21px; }
+.scouting-start-icon { width: 46px; height: 46px; display: grid; place-items: center; flex: 0 0 auto; color: var(--green-800); background: #fffdf4; border: 1px solid #d6e4d4; border-radius: 15px; }
+.scouting-start-card h3 { margin: 0 0 3px; font-family: var(--font-display); font-size: 25px; line-height: 1.1; }
+.scouting-start-card p { max-width: 700px; margin: 0; color: var(--ink-2); font-size: 12px; }
+.scouting-start-card .btn { flex: 0 0 auto; margin-left: auto; }
+.scouting-stats { margin-top: 0; margin-bottom: 22px; }
+.scouting-toolbar { margin-bottom: 16px; }
+.scouting-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.scouting-card { display: flex; flex-direction: column; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: 19px; box-shadow: var(--shadow-sm); }
+.scouting-card-media { position: relative; display: block; width: 100%; height: 148px; padding: 0; overflow: hidden; color: inherit; background: #e8eee0; border: 0; border-radius: 0; }
+button.scouting-card-media { cursor: zoom-in; }
+.scouting-card-media img { width: 100%; height: 100%; object-fit: cover; }
+.scouting-card-media.is-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; color: var(--muted); font-size: 11px; background: linear-gradient(135deg, #eef4e7, #f8f4e8); }
+.scouting-empty-crop { display: grid; place-items: center; width: 58px; height: 58px; color: var(--green-700); background: rgba(255,253,244,.58); border: 1px solid rgba(132,165,121,.28); border-radius: 19px; }
+.scouting-empty-crop .crop-icon-img { width: 38px; height: 38px; }
+.scouting-empty-crop { font-size: 35px; line-height: 1; }
+.scouting-photo-count { position: absolute; right: 10px; bottom: 9px; padding: 4px 8px; color: #fffdf4; background: rgba(25,54,37,.77); border-radius: 999px; font-size: 10px; }
+.scouting-card-body { display: flex; flex: 1; flex-direction: column; padding: 15px 16px 14px; }
+.scouting-card-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.scouting-date { color: var(--muted); font-size: 10px; }
+.scouting-card-type { display: inline-flex; align-items: center; gap: 4px; margin-bottom: 5px; color: var(--green-700); font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.scouting-card-type .icon { width: 13px; height: 13px; }
+.scouting-card h3 { margin: 0 0 2px; font-family: var(--font-display); font-size: 22px; line-height: 1.14; }
+.scouting-card-place { margin: 0 0 9px; color: var(--muted); font-size: 11px; }
+.scouting-card-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 9px; }
+.scouting-chip { padding: 4px 7px; color: var(--ink-2); background: #f2f0e7; border-radius: 6px; font-size: 10px; }
+.scouting-chip.is-muted { color: var(--muted); background: transparent; border: 1px solid var(--line); }
+.scouting-chip.is-scope { color: var(--amber-dark); background: var(--amber-100); }
+.scouting-card-notes { flex: 1; margin: 0 0 11px; color: var(--ink-2); font-size: 12px; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.scouting-card-foot { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 10px; border-top: 1px solid var(--line); }
+.scouting-review { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); font-size: 10px; }
+.scouting-review .icon { width: 13px; height: 13px; }
+.scouting-review.is-overdue { color: var(--red); font-weight: 700; }
+.scouting-card-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; margin-left: auto; }
+.scouting-card-actions .icon-btn { width: 30px; height: 30px; }
+.scouting-card-actions .btn { min-height: 30px; padding: 5px 9px; font-size: 10px; }
+
+.scouting-guide-modal { color: var(--ink-2); }
+.scouting-guide-quick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11px; }
+.scouting-guide-quick-card { padding: 14px 15px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 13px; }
+.scouting-guide-quick-icon { display: inline-flex; margin-bottom: 8px; color: var(--green-700); }
+.scouting-guide-quick-card strong { display: block; margin-bottom: 4px; color: var(--ink); font-size: 12px; }
+.scouting-guide-quick-card p { margin: 0; color: var(--ink-2); font-size: 11px; line-height: 1.5; }
+.scouting-guide-section { margin-top: 22px; }
+.scouting-guide-section h4 { margin: 0 0 9px; color: var(--ink); font-family: var(--font-sans); font-size: 15px; font-weight: 750; }
+.scouting-guide-list { margin: 0; padding: 0; list-style: none; }
+.scouting-guide-list li { position: relative; margin-bottom: 7px; padding-left: 15px; color: var(--ink-2); font-size: 12px; line-height: 1.5; }
+.scouting-guide-list li::before { content: ""; position: absolute; top: .69em; left: 1px; width: 4px; height: 4px; background: var(--green-600); border-radius: 50%; }
+.scouting-guide-list.is-check { display: grid; grid-template-columns: 1fr 1fr; gap: 7px 18px; }
+.scouting-guide-list.is-check li { margin: 0; padding-left: 25px; }
+.scouting-guide-list.is-check li::before { content: "✓"; top: 1px; left: 0; width: 17px; height: 17px; display: grid; place-items: center; color: var(--green-700); background: var(--green-100); border-radius: 50%; font-size: 10px; font-weight: 800; }
+.scouting-guide-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.scouting-guide-columns .scouting-guide-section { margin-top: 20px; }
+.scouting-guide-note { display: flex; align-items: flex-start; gap: 9px; margin-top: 21px; padding: 14px 16px; color: var(--amber-dark); background: var(--amber-100); border: 1px solid #eddfbd; border-radius: 13px; font-size: 11px; line-height: 1.5; }
+.scouting-guide-note .icon { flex: 0 0 auto; margin-top: 1px; }
+.scouting-guide-note p { margin: 0; }
+.scouting-photo-gallery { display: grid; gap: 12px; }
+.scouting-photo-gallery figure { margin: 0; }
+.scouting-photo-gallery img { display: block; width: 100%; max-height: 70vh; object-fit: contain; background: var(--surface-2); border: 1px solid var(--line); border-radius: 13px; }
+
+.scouting-form-step { padding: 21px 0; border-top: 1px solid var(--line); }
+.scouting-form-step:first-child { padding-top: 0; border-top: 0; }
+.scouting-form-step:last-child { padding-bottom: 0; }
+.scouting-step-head { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
+.scouting-step-number { width: 30px; height: 30px; display: grid; place-items: center; flex: 0 0 auto; color: var(--green-800); background: var(--green-100); border: 1px solid #cbdec9; border-radius: 50%; font-size: 11px; font-weight: 800; }
+.scouting-step-head h4 { margin: 0 0 2px; color: var(--ink); font-family: var(--font-sans); font-size: 15px; font-weight: 750; }
+.scouting-step-head p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.45; }
+.scouting-form .field + .field { margin-top: 0; }
+.scouting-form > .scouting-form-step .field { margin-top: 10px; }
+.scouting-form > .scouting-form-step .form-grid .field { margin-top: 0; }
+.scouting-form .form-grid { margin-top: 10px; }
+.scouting-form > .scouting-form-step > .field:first-of-type { margin-top: 0; }
+.scouting-choice-label { margin: 15px 0 7px; color: var(--ink-2); font-size: 11px; font-weight: 700; }
+.scouting-choice-row { display: flex; flex-wrap: wrap; gap: 7px; }
+.scouting-choice { position: relative; display: inline-flex; cursor: pointer; }
+.scouting-choice input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.scouting-choice span { display: inline-flex; align-items: center; padding: 7px 11px; color: var(--ink-2); background: var(--surface); border: 1px solid var(--line-strong); border-radius: 999px; font-size: 12px; line-height: 1.2; }
+.scouting-choice input:checked + span { color: #fffdf4; background: var(--green-800); border-color: var(--green-800); }
+.scouting-choice input:focus-visible + span { outline: 2px solid var(--green-500); outline-offset: 2px; }
+.scouting-name-row { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 14px; }
+.scouting-name-row .field { flex: 1 1 300px; margin-top: 0; }
+.scouting-check { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; color: var(--green-800); font-size: 12px; font-weight: 700; cursor: pointer; }
+.scouting-check input { width: 16px; height: 16px; accent-color: var(--green-700); }
+.scouting-photo-editor { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 9px; }
+.scouting-photo-list { display: flex; flex-wrap: wrap; gap: 9px; }
+.scouting-photo-item { position: relative; width: 124px; height: 88px; overflow: hidden; background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; }
+.scouting-photo-item img { width: 100%; height: 100%; object-fit: cover; }
+.scouting-photo-remove { position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; display: grid; place-items: center; color: #fff; background: rgba(22,44,31,.76); border: 0; border-radius: 50%; }
+.scouting-photo-add { position: relative; width: 124px; height: 88px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; color: var(--ink-2); background: var(--surface-2); border: 1px dashed var(--line-strong); border-radius: 12px; cursor: pointer; font-size: 10px; text-align: center; }
+.scouting-photo-add:hover { color: var(--green-700); border-color: var(--green-500); background: var(--green-50); }
+.scouting-photo-add input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.scouting-scope-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; }
+.scouting-scope { position: relative; display: block; padding: 11px 12px; background: var(--surface); border: 1px solid var(--line-strong); border-radius: 12px; cursor: pointer; }
+.scouting-scope input { position: absolute; top: 9px; right: 9px; width: 16px; height: 16px; accent-color: var(--green-700); }
+.scouting-scope strong { display: block; padding-right: 18px; color: var(--ink); font-size: 12px; }
+.scouting-scope small { display: block; margin-top: 3px; color: var(--muted); font-size: 10px; line-height: 1.35; }
+.scouting-scope:has(input:checked) { background: var(--green-50); border-color: var(--green-600); box-shadow: 0 0 0 2px rgba(63,125,92,.1); }
+.scouting-followup-grid { margin-top: 15px; }
+.scouting-review-quick { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 13px; }
+.scouting-quick { padding: 6px 10px; color: var(--ink-2); background: transparent; border: 1px solid var(--line-strong); border-radius: 999px; font-size: 10px; }
+.scouting-quick:hover { color: var(--green-800); border-color: var(--green-500); background: var(--green-50); }
+.scouting-save-note { margin: 10px 0 0; }
+
+@media (max-width: 1150px) {
+  .scouting-learn-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .scouting-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .scouting-start-card { align-items: flex-start; flex-wrap: wrap; }
+  .scouting-start-card .btn { margin-left: 63px; }
+}
+
+@media (max-width: 760px) {
+  .scouting-section-head { align-items: flex-start; flex-direction: column; gap: 3px; }
+  .scouting-section-note { max-width: none; text-align: left; }
+  .scouting-learn-grid, .scouting-grid, .scouting-guide-quick, .scouting-guide-columns, .scouting-guide-list.is-check { grid-template-columns: 1fr; }
+  .scouting-learn-card { min-height: 0; }
+  .scouting-start-card { padding: 18px; }
+  .scouting-start-card .btn { margin-left: 0; }
+  .scouting-scope-grid { grid-template-columns: 1fr 1fr; }
+  .scouting-form-step { padding: 18px 0; }
+  .scouting-form .form-grid { grid-template-columns: 1fr; }
+  .scouting-photo-item, .scouting-photo-add { width: 101px; height: 78px; }
+  .scouting-guide-quick-card { padding: 13px; }
+}
