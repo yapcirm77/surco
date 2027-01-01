@@ -5,9 +5,10 @@
 
 **Surco** is an installable web app (PWA) in Spanish and English for planning a garden or a small vegetable farm. It brings together plots and beds, structures, field map, catalogue and varieties, plantings and successions, tasks and workload, nurseries and seeds, harvests, Huerto Mercadillo sales, costs and profitability, reports and season analytics, weather, notebook, supplies, irrigation and drip hydraulic design, crop health and purchasing. It works offline, stores data on the device and can sync it securely with **Surco Cloud** or optional WebDAV.
 
-**Status:** actively evolving project. Released version: **Surco 1.15.8**.
+**Status:** actively evolving project. Released version: **Surco 1.15.9**.
 
-**Latest update (December 2026):**
+**Latest update (January 2027):**
+- **Crops ordered by cycle in Rotations (1.15.9):** within each season, a bed's crops are ordered by the actual start of their cycle (sowing or planting; transplant for crops grown from seed), with sowing date and identifier as tie-breakers. Plantings created later no longer interleave with an earlier block. No data or rotation warning changes. The unit suite rises to 171 tests and browser regressions to 10.
 - **Revenue without double-counting harvests and sales (1.15.8):** if a crop has imported Huerto Mercadillo sales in the season, the report uses the actual sales amount and does not add the estimated value of its harvests; if there are no sales, it keeps the harvest value. Assigned sales are split across the beds with harvests of that crop. Harvested kilograms remain the physical production and sold kilograms are not added to them. The unit suite rises to 170 tests and browser regressions to 9.
 - **Rotation by real cycles (1.15.7):** the repeated-family notice compares the real cycles in the same bed (start in the bed and harvest end), not the assigned season. Only a prior cycle that has already ended counts; copies of one sowing in two seasons and overlapping crops do not warn, and a real repetition within the same season is detected. The notice shows the previous crop and the start date. The unit suite stood at 169 tests and browser regressions at 8.
 - **Harvest season by date year (1.15.6):** each harvest belongs to the season of the year of its harvest date, not to its planting's season. A 2027-season planting harvested on 31 December 2026 appears in the 2026 season. The Harvests view has a filter by year (current year by default, active season and years with harvests), switches to the record's year after saving and the CSV, report, comparison and harvest-work valuation follow the same rule. The planting's season does not change. The unit suite stood at 166 tests and browser regressions at 7.
@@ -112,7 +113,7 @@ It is inspired by the philosophy of **QROP** and **Brinjel**, free tools created
   - warnings of frost, intense heat and heavy rain;
   - indicative windows for nurseries, transplants, direct sowing and autumn for seasonal crops;
   - notice in the sowing form and in the calendar, without automatically blocking or changing dates.
-- **Rotations**: history of the last four seasons per field and warnings when a family is repeated before the configured deadline.
+- **Rotations**: history of the last four seasons per field, with each season's crops ordered by the actual start of their cycle, and warnings when a family is repeated before the configured deadline.
 - **Soil and agronomy**: rest or green manure per bed, 5 example associations with comment and folding list to avoid lengthening the page, sun exposure of the bed and crop needs; Surco warns when planning a sowing and the farmer can add his own associations.
 - **Tasks**:
   - automatically generated from each sowing: nursery or direct sowing, transplant, planting (if the seedling is purchased), start and end of harvest;
@@ -201,7 +202,7 @@ It is inspired by the philosophy of **QROP** and **Brinjel**, free tools created
 - [**Inventory and translation plan into English**](docs/i18n/PLAN-TRADUCCION-EN.md): count of the interface, catalog and documentation texts, and proposed phases to add English.
 - [**Comparison with Excel rotations**](docs/COMPARACION-ROTACION-EXCEL.md): contrast of the files, frames, families, nurseries, green fertilisers and associations of the Rincón book with the Surco catalog.
 
-PDFs include cover, index with page numbers, bookmarks and numbering, and are updated to version 1.15.8. The HTML/CSS sources used to generate them are in `docs/pdf-src/`.
+PDFs include cover, index with page numbers, bookmarks and numbering, and are updated to version 1.15.9. The HTML/CSS sources used to generate them are in `docs/pdf-src/`.
 
 ## Start the application
 
@@ -382,7 +383,7 @@ The tests cover:
 - crop water profiles, Kc, roots and depletion, daily need estimates with ET0, Kc and effective rain, water reserve and irrigation scheduling with partial recharges from litres or minutes, most restrictive roots and depletion and bed-area dose, over-irrigation warning, Hydrawise integration with mapping and deduplication, and area allocation in mixed beds;
 - validity of the manifest, icons and resources pre-cached by the service worker.
 
-Result of the verification carried out: **170 tests, 170 correct**.
+Result of the verification carried out: **171 tests, 171 correct**.
 
 ### Browser testing
 
@@ -408,6 +409,7 @@ In `surco-test-tools` there are verification scripts with **Playwright** and **j
 - manual weather, configuration with Open-Meteo, seven-day forecast with ET0, the last 14 days and warning in the sowing form;
 - settings saving and rotation notice;
 - rotation by real dates: copies in two seasons without a false notice and real repetition within the same season;
+- Rotations order: a block of broccoli and cauliflower stays together and above lettuces and radishes even when the cauliflowers are created later;
 - report revenue: a crop sale replaces the value of its harvest and sold kilograms are not added;
 - copy export;
 - automatic local copy and restore;

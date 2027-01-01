@@ -4,9 +4,10 @@
 
 **Surco** es una aplicación web instalable (PWA), en español e inglés, para planificar un huerto o una pequeña finca de hortalizas. Reúne parcelas y bancales, estructuras, mapa de campo, catálogo y variedades, siembras y sucesiones, tareas y carga laboral, semilleros y semillas, cosechas, ventas de Huerto Mercadillo, costes y rentabilidad, informe y analítica de temporada, clima, cuaderno, insumos, riego y diseño hidráulico de goteo, sanidad vegetal y compras. Funciona sin conexión, guarda los datos en el dispositivo y puede sincronizarlos de forma cifrada con **Nube Surco** o WebDAV opcional.
 
-**Estado:** proyecto en evolución continua. Versión publicada: **Surco 1.15.8**.
+**Estado:** proyecto en evolución continua. Versión publicada: **Surco 1.15.9**.
 
-**Última actualización (diciembre de 2026):**
+**Última actualización (enero de 2027):**
+- **Cultivos ordenados por ciclo en Rotaciones (1.15.9):** dentro de cada temporada, los cultivos de un bancal se ordenan por el inicio real de su ciclo (siembra o plantación; trasplante si viene de semillero), con la fecha de siembra y el identificador como desempate. Las siembras creadas más tarde ya no se intercalan con un bloque anterior. No cambia ningún dato ni el aviso de rotación. La suite unitaria pasa a 171 pruebas y las regresiones de navegador a 10.
 - **Ingresos sin duplicar cosechas y ventas (1.15.8):** si un cultivo tiene ventas importadas de Huerto Mercadillo en la temporada, el informe usa el importe real de esas ventas y no suma el valor estimado de sus cosechas; si no hay ventas, mantiene el valor de las cosechas. Las ventas asignadas se reparten entre los bancales con cosecha del cultivo. Los kilos cosechados siguen siendo la producción física y no se suman a los kilos vendidos. La suite unitaria pasa a 170 pruebas y las regresiones de navegador a 9.
 - **Rotación por ciclos reales (1.15.7):** el aviso de familia repetida compara los ciclos reales del mismo bancal (inicio en el bancal y fin de cosecha), no la temporada asignada. Solo cuenta un ciclo anterior ya terminado; las copias de una misma siembra en dos temporadas y los cultivos solapados no avisan, y una repetición real dentro de la misma temporada sí se detecta. El aviso muestra el cultivo anterior y la fecha de inicio. La suite unitaria quedó en 169 pruebas y las regresiones de navegador en 8.
 - **Temporada de cosecha por año de la fecha (1.15.6):** cada cosecha pertenece a la temporada del año de su fecha de cosecha, no a la de su siembra. Una siembra de la temporada 2027 recolectada el 31 de diciembre de 2026 aparece en la temporada 2026. La vista Cosechas tiene un filtro por año (año actual por defecto, temporada activa y años con cosechas), cambia al año del registro al guardar y el CSV, el informe, la comparativa y la valoración del tiempo de cosecha siguen la misma regla. La temporada de la siembra no cambia. La suite unitaria quedó en 166 pruebas y las regresiones de navegador en 7.
@@ -111,7 +112,7 @@ Está inspirada en la filosofía de **QROP** y **Brinjel**, herramientas libres 
   - avisos de helada, calor intenso y lluvia fuerte;
   - ventanas orientativas de semillero, trasplante, siembra directa y otoño para los cultivos de la temporada;
   - aviso en el formulario de siembra y en el calendario, sin bloquear ni cambiar fechas automáticamente.
-- **Rotaciones**: historial de las cuatro últimas temporadas por bancal y avisos cuando una familia se repite antes del plazo configurado.
+- **Rotaciones**: historial de las cuatro últimas temporadas por bancal, con los cultivos de cada temporada ordenados por el inicio real de su ciclo, y avisos cuando una familia se repite antes del plazo configurado.
 - **Suelo y agronomía**: descanso o abono verde por bancal, 5 asociaciones de ejemplo con comentario y lista plegable para no alargar la página, asoleamiento del bancal y necesidades del cultivo; Surco avisa al planificar una siembra y el agricultor puede añadir sus propias asociaciones.
 - **Tareas**:
   - generadas automáticamente a partir de cada siembra: siembra en semillero o directa, trasplante, plantación (si la plántula es comprada), inicio y fin de cosecha;
@@ -202,7 +203,7 @@ Está inspirada en la filosofía de **QROP** y **Brinjel**, herramientas libres 
 - [**Inventario y plan de traducción al inglés**](docs/i18n/PLAN-TRADUCCION-EN.md): recuento de los textos de la interfaz, el catálogo y la documentación, y fases propuestas para añadir inglés.
 - [**Comparación con el Excel de rotaciones**](docs/COMPARACION-ROTACION-EXCEL.md): contraste de las fichas, marcos, familias, semilleros, abonos verdes y asociaciones del libro del Rincón con el catálogo de Surco.
 
-Los PDF incluyen portada, índice con números de página, marcadores y numeración, y están actualizados a la versión 1.15.8. Las fuentes HTML/CSS usadas para generarlos están en `docs/pdf-src/`.
+Los PDF incluyen portada, índice con números de página, marcadores y numeración, y están actualizados a la versión 1.15.9. Las fuentes HTML/CSS usadas para generarlos están en `docs/pdf-src/`.
 
 ## Arrancar la aplicación
 
@@ -383,7 +384,7 @@ Las pruebas cubren:
 - perfiles hídricos, Kc, raíces y agotamiento por cultivo, estimación de necesidades diarias con ET0, Kc y lluvia efectiva, reserva de agua y programación del riego con recargas parciales por litros o minutos, raíz y agotamiento restrictivos y dosis sobre la superficie del bancal, aviso de exceso de riego, integración de Hydrawise con mapeo y deduplicación, y reparto de superficies en camas mixtas;
 - validez del manifest, iconos y recursos precacheados por el service worker.
 
-Resultado en la verificación realizada: **170 pruebas, 170 correctas**.
+Resultado en la verificación realizada: **171 pruebas, 171 correctas**.
 
 ### Pruebas de navegador
 
@@ -409,6 +410,7 @@ En `surco-test-tools` hay scripts de verificación con **Playwright** y **jsdom*
 - clima manual, configuración con Open-Meteo, previsión de siete días con ET0, últimos 14 días y aviso en el formulario de siembra;
 - guardado de ajustes y aviso de rotación;
 - rotación por fechas reales: copias en dos temporadas sin falso aviso y repetición real dentro de la misma temporada;
+- orden de Rotaciones: un bloque de brócolis y coliflores sigue junto y por encima de lechugas y rábanos aunque las coliflores se creen después;
 - ingresos del informe: una venta del cultivo sustituye al valor de su cosecha y no se suman los kilos vendidos;
 - exportación de copia;
 - copia automática local y restauración;
