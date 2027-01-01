@@ -1698,7 +1698,11 @@ export function costReport(state, season = state.settings?.season) {
  * Ingresos, costes y margen bruto de una temporada.
  * - Los costes generales (sin siembra ni cultivo) se incluyen en el total,
  *   pero no se reparten entre bancales ni cultivos.
- * - El margen bruto es ingreso de cosechas menos costes registrados.
+ * - Si un cultivo tiene ventas importadas en la temporada, se usan esas ventas
+ *   como ingreso y no se suma el valor estimado de sus cosechas. Si no hay
+ *   ventas del cultivo, se usa el valor de sus cosechas. Los kilos cosechados
+ *   son siempre la producción física; las ventas no se añaden a esos kilos.
+ * - El margen bruto es el ingreso resultante menos los costes registrados.
  */
 export function profitReport(state, season = state.settings?.season) {
   const activeSeason = Number(season) || Number(state.settings?.season) || new Date().getFullYear();
@@ -1709,11 +1713,54 @@ export function profitReport(state, season = state.settings?.season) {
   const plantingMap = new Map();
   const bedMap = new Map();
   const cropRevenue = new Map();
-  let revenue = sales.revenue;
+  const salesRevenueByCrop = new Map();
 
   for (const entry of sales.byCrop) {
-    if (entry.cropId) cropRevenue.set(entry.cropId, (cropRevenue.get(entry.cropId) || 0) + entry.revenue);
+    if (!entry.cropId || !(entry.revenue > 0)) continue;
+    salesRevenueByCrop.set(entry.cropId, (salesRevenueByCrop.get(entry.cropId) || 0) + entry.revenue);
+    cropRevenue.set(entry.cropId, (cropRevenue.get(entry.cropId) || 0) + entry.revenue);
   }
+
+  // Valor estimado de cada cosecha y peso para repartir las ventas reales
+  // entre los bancales y siembras que produjeron ese cultivo.
+  const harvestWeightByCrop = new Map();
+  const harvestCountByCrop = new Map();
+  const harvestRows = harvest.records.map((record) => {
+    const estimatedIncome = harvestIncome(state, record);
+    const cropId = record.crop.id;
+    const weight = estimatedIncome > 0
+      ? estimatedIncome
+      : (Math.max(0, Number(record.kg) || 0) || Math.max(0, Number(record.quantity) || 0));
+    harvestWeightByCrop.set(cropId, (harvestWeightByCrop.get(cropId) || 0) + weight);
+    harvestCountByCrop.set(cropId, (harvestCountByCrop.get(cropId) || 0) + 1);
+    return { record, estimatedIncome, weight };
+  });
+
+  let revenueFromHarvests = 0;
+  let replacedHarvestValue = 0;
+  for (const row of harvestRows) {
+    const cropId = row.record.crop.id;
+    if (salesRevenueByCrop.has(cropId)) {
+      replacedHarvestValue += row.estimatedIncome;
+      continue;
+    }
+    revenueFromHarvests += row.estimatedIncome;
+    cropRevenue.set(cropId, (cropRevenue.get(cropId) || 0) + row.estimatedIncome);
+  }
+  for (const row of harvestRows) {
+    const cropId = row.record.crop.id;
+    const cropSales = salesRevenueByCrop.get(cropId);
+    if (cropSales == null) {
+      row.revenue = row.estimatedIncome;
+      continue;
+    }
+    const totalWeight = harvestWeightByCrop.get(cropId) || 0;
+    const count = harvestCountByCrop.get(cropId) || 0;
+    row.revenue = totalWeight > 0
+      ? cropSales * (row.weight / totalWeight)
+      : (count > 0 ? cropSales / count : 0);
+  }
+  const revenue = sales.revenue + revenueFromHarvests;
 
   for (const planting of seasonPlantings(state, activeSeason)) {
     const crop = getCrop(state, planting.cropId);
@@ -1737,10 +1784,7 @@ export function profitReport(state, season = state.settings?.season) {
     });
   }
 
-  for (const record of harvest.records) {
-    const income = harvestIncome(state, record);
-    revenue += income;
-    cropRevenue.set(record.crop.id, (cropRevenue.get(record.crop.id) || 0) + income);
+  for (const { record, revenue: recordRevenue } of harvestRows) {
     let entry = plantingMap.get(record.planting.id);
     if (!entry) {
       const bed = getBed(state, record.planting.bedId);
@@ -1763,7 +1807,7 @@ export function profitReport(state, season = state.settings?.season) {
       };
       plantingMap.set(record.planting.id, entry);
     }
-    entry.revenue += income;
+    entry.revenue += recordRevenue;
     entry.harvestKg += Math.max(0, Number(record.kg) || 0);
     entry.workMinutes += Math.max(0, Number(record.workMinutes) || 0);
   }
@@ -1812,10 +1856,10 @@ export function profitReport(state, season = state.settings?.season) {
   };
   // Los ingresos, kilos y minutos de cosecha se imputan al bancal donde se
   // recogieron. Los costes de la siembra siguen su ubicación actual.
-  for (const record of harvest.records) {
+  for (const { record, revenue: recordRevenue } of harvestRows) {
     const bedEntry = ensureBedEntry(record.bed, record.parcel);
     if (!bedEntry) continue;
-    bedEntry.revenue += harvestIncome(state, record);
+    bedEntry.revenue += recordRevenue;
     bedEntry.harvestKg += Math.max(0, Number(record.kg) || 0);
     bedEntry.totalCost += (Math.max(0, Number(record.workMinutes) || 0) / 60) * defaultRate;
   }
@@ -1883,6 +1927,9 @@ export function profitReport(state, season = state.settings?.season) {
   return {
     season: activeSeason,
     revenue,
+    revenueFromSales: sales.revenue,
+    revenueFromHarvests,
+    harvestValueReplaced: replacedHarvestValue,
     totalCost,
     margin: totalMargin,
     marginPct: revenue > 0 ? (totalMargin / revenue) * 100 : null,
