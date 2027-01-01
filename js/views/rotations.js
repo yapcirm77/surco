@@ -1,9 +1,9 @@
-import { getBed, getCrop, getParcel, getVariety, rotationConflict, seasonPlantings } from '../model.js';
+import { getBed, getCrop, getParcel, getVariety, rotationConflict, rotationPlantings, seasonPlantings } from '../model.js';
 import { t, tc } from '../i18n.js';
 import { cropIconContent, esc, formatDate, formatNumber, icon } from '../utils.js';
 
 function rotationCell(state, bed, season, years, currentSeason) {
-  const plantings = state.plantings.filter((planting) => planting.bedId === bed.id && Number(planting.season) === season);
+  const plantings = rotationPlantings(state, season, bed.id);
   if (plantings.length === 0) {
     return `<div class="rot-year ${season === currentSeason ? 'is-current' : ''} is-empty">
       <span class="rot-year-label">${season}</span>
