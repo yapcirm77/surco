@@ -8,7 +8,7 @@
 <body class="doc">
 
   <section class="toc-section">
-    <p class="kicker">User Manual · v1.15.8</p>
+    <p class="kicker">User Manual · v1.15.9</p>
     <h1 class="toc-heading no-toc">Contents</h1>
   <p class="toc-intro">This guide explains step by step how to use Surco: welcome and start wizard, sowing, map, irrigation and drip hydraulic design, real nursery, seed stock, itineraries, harvests, Huerto Mercadillo sales, costs, profitability, season report, rest and green manures, associations, sunlight, notebook with photos in IndexedDB, keyboard shortcuts, repeatable tasks, automatic copies and optional synchronization. Captures use the example orchard (2027 season).</p>
     <p class="hint">Screenshots show the Spanish interface; the English interface uses the same layout and terminology.</p>
@@ -23,8 +23,9 @@
     </div>
     <div class="callout">
       <div class="callout-title">What's new in this update</div>
-      <p>Surco <strong>1.15.8</strong> avoids double-counting revenue when a crop has both harvests and Huerto Mercadillo sales: if there are imported sales for the crop, the report uses the actual amount sold and does not add the estimated price of its harvests; if there are no sales, it keeps the harvest value. Assigned sales are split across the beds with harvests of that crop. Harvested kilograms remain the physical production and sold kilograms are not added to them. It keeps rotation by real dates from 1.15.7, harvest season by date year from 1.15.6, Variable Kc from 1.15.5, the single map order from 1.15.4, the Hydrawise zone-to-plot mapping from 1.15.2, the controller selection and switching from 1.15.1, the zone-based irrigation import from 1.15.0, partial recharges, the over-irrigation warning, the other 1.14.x changes, the daily estimate with ET0, Kc and rain from 1.13.0, and the additions of the 1.11 line:</p>
+      <p>Surco <strong>1.15.9</strong> orders each season's crops in Rotations by the actual start of their cycle in the bed, not by the order in which the plantings were created: a cauliflower planned for an earlier date appears with its block even if it was added later. It keeps the revenue correction without double-counting harvests and sales from 1.15.8, rotation by real dates from 1.15.7, harvest season by date year from 1.15.6, Variable Kc from 1.15.5, the single map order from 1.15.4, the Hydrawise zone-to-plot mapping from 1.15.2, the controller selection and switching from 1.15.1, the zone-based irrigation import from 1.15.0, partial recharges, the over-irrigation warning, the other 1.14.x changes, the daily estimate with ET0, Kc and rain from 1.13.0, and the additions of the 1.11 line:</p>
       <ul>
+        <li><strong>Crops ordered by cycle in Rotations (1.15.9):</strong> within each season, crops are ordered by the start date of their cycle in the bed (sowing or planting; transplant when grown from seed), with sowing date and identifier as tie-breakers. Plantings created later no longer interleave when their date is earlier. No data or warning calculation changes.</li>
         <li><strong>Revenue without double-counting harvests and sales (1.15.8):</strong> if a crop has imported Huerto Mercadillo sales in the season, the report uses the actual sales amount and does not add the estimated value of its harvests; if there are no sales for the crop, the harvest value is kept. Assigned sales are split across the beds with harvests of that crop. Harvested kilograms remain the physical production and sold kilograms are not added.</li>
         <li><strong>Rotation by real dates (1.15.7):</strong> the repeated-family notice compares the real cycles of the same bed. Only a prior cycle that had already ended before the new start date counts; a sowing copied into two seasons with the same dates or two overlapping crops therefore do not raise a false notice. A real repetition within the same season is detected. The notice shows the previous crop and the start date of its cycle.</li>
         <li><strong>Harvest season by date year (1.15.6):</strong> each harvest belongs to the season of the year of its date. A harvest on 31 December 2026 from a 2027-season planting is stored in the 2026 season. The Harvests filter offers years with harvests, the current year and the active season; after saving, the view switches to the date year so the record is visible. The planting's season does not change. The CSV, season report, comparison and harvest-work valuation follow the same rule.</li>
@@ -620,7 +621,7 @@
   <p class="lead">The rotations view shows the history of each bed and warns when a botanical family repeats itself too soon. It is a planning aid, not an automatic agronomic rule.</p>
 
   <h2>What does the view show?</h2>
-  <p>For each bed, four columns are shown with the last four seasons (the active season and the previous three). Each year card shows the crops and varieties that occupied the bed. The header indicates whether the rotation is correct or if there are warnings.</p>
+  <p>For each bed, four columns are shown with the last four seasons (the active season and the previous three). Each year card shows the crops and varieties that occupied the bed, ordered by the actual start of their cycle in that bed (sowing or planting; transplant for crops grown from seed), with a stable order when dates match. The header indicates whether the rotation is correct or if there are warnings.</p>
   <p>A summary appears at the top with the number of alerts for the season. Each alert links to the planting involved so you can edit it.</p>
 
   <h2>How notice is calculated</h2>
