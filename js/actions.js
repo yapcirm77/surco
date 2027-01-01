@@ -56,6 +56,8 @@ import {
   SCOUTING_TYPES,
   SCOUTING_SEVERITIES,
   SCOUTING_STATUSES,
+  SCOUTING_SYMPTOMS,
+  SCOUTING_PLANT_PARTS,
   PURCHASE_CATEGORIES,
   PURCHASE_PRIORITIES,
   PURCHASE_STATUSES,
@@ -1120,28 +1122,78 @@ export function saveScouting(input, existingId = null) {
   return update((state) => {
     const date = String(input.date || '');
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error(t('errors.scoutingDate'));
-    const parcel = state.parcels.find((item) => item.id === input.parcelId);
-    if (!parcel) throw new Error(t('errors.scoutingParcel'));
-    const bed = input.bedId ? state.beds.find((item) => item.id === input.bedId) : null;
-    if (input.bedId && (!bed || bed.parcelId !== parcel.id)) throw new Error(t('errors.scoutingBed'));
-    const name = String(input.name || '').trim().slice(0, 100);
-    if (!name) throw new Error(t('errors.scoutingName'));
+    state.scouting = Array.isArray(state.scouting) ? state.scouting : [];
+    const existing = existingId ? state.scouting.find((entry) => entry.id === existingId) : null;
+    if (existingId && !existing) throw new Error(t('errors.scoutingMissing'));
+    const plantingId = input.plantingId === undefined
+      ? (existing?.plantingId || null)
+      : (input.plantingId || null);
+    const planting = plantingId ? state.plantings.find((item) => item.id === plantingId) : null;
+    if (plantingId && !planting) throw new Error(t('errors.scoutingPlanting'));
+    let parcel;
+    let bed;
+    if (planting) {
+      bed = state.beds.find((item) => item.id === planting.bedId) || null;
+      parcel = bed ? state.parcels.find((item) => item.id === bed.parcelId) : null;
+      if (!parcel) throw new Error(t('errors.scoutingPlanting'));
+    } else {
+      parcel = state.parcels.find((item) => item.id === input.parcelId);
+      if (!parcel) throw new Error(t('errors.scoutingParcel'));
+      bed = input.bedId ? state.beds.find((item) => item.id === input.bedId) : null;
+      if (input.bedId && (!bed || bed.parcelId !== parcel.id)) throw new Error(t('errors.scoutingBed'));
+    }
+    const rawName = String(input.name || '').trim().slice(0, 100);
+    const unidentified = Boolean(input.unidentified) || !rawName;
+    const name = unidentified ? '' : rawName;
+    const rawPhotos = Array.isArray(input.photos) ? input.photos : (existing?.photos || []);
+    if (rawPhotos.length > 3) throw new Error(t('errors.scoutingPhotoLimit'));
+    for (const photo of rawPhotos) {
+      if (!photo || !/^data:image\//i.test(String(photo))) throw new Error(t('errors.photoFormat'));
+      if (String(photo).length > NOTE_PHOTO_MAX_CHARS) throw new Error(t('errors.photoTooLarge'));
+    }
+    const photos = rawPhotos.map(String);
+    const previousPhotos = Array.isArray(existing?.photos) ? existing.photos : [];
+    const previousIds = Array.isArray(existing?.photoIds) ? existing.photoIds : [];
+    const usedPrevious = new Set();
+    const photoIds = photos.map((photo) => {
+      const index = previousPhotos.findIndex((previous, candidate) => previous === photo && !usedPrevious.has(candidate));
+      if (index >= 0) {
+        usedPrevious.add(index);
+        return previousIds[index] || uid('photo');
+      }
+      return uid('photo');
+    });
+    photos.forEach((photo, index) => {
+      savePhoto(photoIds[index], photo).catch(() => {});
+    });
     const now = new Date().toISOString();
     const payload = {
       date,
       season: Number(date.slice(0, 4)) || Number(state.settings.season),
       parcelId: parcel.id,
       bedId: bed ? bed.id : null,
-      type: SCOUTING_TYPES.includes(input.type) ? input.type : 'otherObservation',
+      plantingId: planting?.id || null,
+      cropId: planting?.cropId || null,
+      varietyId: planting?.varietyId || null,
+      type: SCOUTING_TYPES.includes(input.type) ? input.type : (existing?.type || 'otherObservation'),
       name,
-      severity: SCOUTING_SEVERITIES.includes(input.severity) ? input.severity : 'low',
-      status: SCOUTING_STATUSES.includes(input.status) ? input.status : 'open',
+      unidentified,
+      severity: SCOUTING_SEVERITIES.includes(input.severity) ? input.severity : (existing?.severity || 'low'),
+      status: SCOUTING_STATUSES.includes(input.status) ? input.status : (existing?.status || 'observing'),
+      symptoms: input.symptoms === undefined
+        ? (existing?.symptoms || [])
+        : [...new Set((Array.isArray(input.symptoms) ? input.symptoms : []).filter((key) => SCOUTING_SYMPTOMS.includes(key)))],
+      parts: input.parts === undefined
+        ? (existing?.parts || [])
+        : [...new Set((Array.isArray(input.parts) ? input.parts : []).filter((key) => SCOUTING_PLANT_PARTS.includes(key)))],
+      nextReview: input.nextReview === undefined
+        ? (existing?.nextReview || '')
+        : (/^\d{4}-\d{2}-\d{2}$/.test(String(input.nextReview || '')) ? String(input.nextReview) : ''),
+      photos,
+      photoIds,
       notes: String(input.notes || '').slice(0, 1000),
       updatedAt: now,
     };
-    state.scouting = Array.isArray(state.scouting) ? state.scouting : [];
-    const existing = existingId ? state.scouting.find((entry) => entry.id === existingId) : null;
-    if (existingId && !existing) throw new Error(t('errors.scoutingMissing'));
     if (existing) {
       Object.assign(existing, payload);
       return existing;

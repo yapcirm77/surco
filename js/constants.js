@@ -1,5 +1,5 @@
 export const APP_NAME = 'Surco';
-export const APP_VERSION = '1.15.9';
+export const APP_VERSION = '1.16.0';
 export const APP_TAGLINE = 'Planificador de cultivos';
 
 export const START_TYPES = ['direct', 'self', 'bought'];
@@ -63,8 +63,20 @@ export const DEFAULT_SOIL_TEXTURE = 'loam';
 export const DEFAULT_DEPLETION_PCT = 50;
 export const DEFAULT_ROOT_DEPTH_CM = 30;
 export const SCOUTING_TYPES = ['pest', 'disease', 'weed', 'beneficial', 'otherObservation'];
-export const SCOUTING_SEVERITIES = ['low', 'medium', 'high'];
-export const SCOUTING_STATUSES = ['open', 'treated', 'resolved'];
+export const SCOUTING_SEVERITIES = ['low', 'medium', 'high', 'unsure'];
+export const SCOUTING_STATUSES = ['open', 'observing', 'treated', 'resolved'];
+export const SCOUTING_SYMPTOMS = [
+  'chewed_leaves',
+  'spots',
+  'white_powder',
+  'insects',
+  'honeydew',
+  'wilting',
+  'damaged_fruit',
+  'yellow_leaves',
+  'unknown',
+];
+export const SCOUTING_PLANT_PARTS = ['leaf_top', 'underside', 'shoots', 'stem', 'flower_fruit', 'root', 'unknown'];
 export const PURCHASE_CATEGORIES = ['seeds', 'plants', 'fertilizer', 'amendment', 'phytosanitary', 'substrate', 'tools', 'otherPurchase'];
 export const PURCHASE_PRIORITIES = ['low', 'normal', 'high'];
 export const PURCHASE_STATUSES = ['pending', 'ordered', 'received', 'cancelled'];

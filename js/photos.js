@@ -103,6 +103,13 @@ export function ensurePhotoIds(state) {
   for (const note of state?.notes || []) {
     if (note.photo && !note.photoId) note.photoId = uid('photo');
   }
+  for (const entry of state?.scouting || []) {
+    if (!Array.isArray(entry.photos)) entry.photos = [];
+    if (!Array.isArray(entry.photoIds)) entry.photoIds = [];
+    for (let index = 0; index < entry.photos.length; index += 1) {
+      if (entry.photos[index] && !entry.photoIds[index]) entry.photoIds[index] = uid('photo');
+    }
+  }
 }
 
 export async function persistStatePhotos(state) {
@@ -112,6 +119,15 @@ export async function persistStatePhotos(state) {
     if (!note.photo) continue;
     if (!note.photoId) note.photoId = uid('photo');
     jobs.push(savePhoto(note.photoId, note.photo));
+  }
+  for (const entry of state?.scouting || []) {
+    if (!Array.isArray(entry.photos)) entry.photos = [];
+    if (!Array.isArray(entry.photoIds)) entry.photoIds = [];
+    for (let index = 0; index < entry.photos.length; index += 1) {
+      if (!entry.photos[index]) continue;
+      if (!entry.photoIds[index]) entry.photoIds[index] = uid('photo');
+      jobs.push(savePhoto(entry.photoIds[index], entry.photos[index]));
+    }
   }
   await Promise.all(jobs);
 }
@@ -125,6 +141,13 @@ export async function hydrateStatePhotos(state) {
     }
     if (note.photo && !note.photoId) note.photoId = uid('photo');
   }
+  for (const entry of state?.scouting || []) {
+    if (!Array.isArray(entry.photoIds)) entry.photoIds = [];
+    if (!Array.isArray(entry.photos)) entry.photos = [];
+    if (entry.photoIds.length) {
+      entry.photos = entry.photoIds.map((id, index) => photoCache.get(id) || entry.photos[index] || '');
+    }
+  }
   await persistStatePhotos(state);
   return state;
 }
@@ -137,5 +160,6 @@ export function stripStatePhotos(state) {
   return {
     ...state,
     notes: (state?.notes || []).map((note) => ({ ...note, photo: '' })),
+    scouting: (state?.scouting || []).map((entry) => ({ ...entry, photos: [] })),
   };
 }

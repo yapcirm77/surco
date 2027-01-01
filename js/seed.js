@@ -9,6 +9,8 @@ import {
   SCOUTING_TYPES,
   SCOUTING_SEVERITIES,
   SCOUTING_STATUSES,
+  SCOUTING_SYMPTOMS,
+  SCOUTING_PLANT_PARTS,
   PURCHASE_CATEGORIES,
   PURCHASE_PRIORITIES,
   PURCHASE_STATUSES,
@@ -1486,19 +1488,40 @@ export function normalizeState(input) {
     }));
   state.scouting = (Array.isArray(input.scouting) ? input.scouting : [])
     .filter((entry) => entry && /^\d{4}-\d{2}-\d{2}$/.test(String(entry.date || '')))
-    .map((entry) => ({
-      id: String(entry.id || uid('scouting')),
-      date: String(entry.date),
-      season: Number(entry.season) || Number(String(entry.date).slice(0, 4)) || Number(state.settings.season),
-      parcelId: String(entry.parcelId || ''),
-      bedId: entry.bedId ? String(entry.bedId) : null,
-      type: SCOUTING_TYPES.includes(entry.type) ? entry.type : 'otherObservation',
-      name: String(entry.name || 'Observación').trim().slice(0, 100),
-      severity: SCOUTING_SEVERITIES.includes(entry.severity) ? entry.severity : 'low',
-      status: SCOUTING_STATUSES.includes(entry.status) ? entry.status : 'open',
-      notes: String(entry.notes || '').slice(0, 1000),
-      updatedAt: entry.updatedAt || new Date().toISOString(),
-    }));
+    .map((entry) => {
+      const rawName = String(entry.name || '').trim().slice(0, 100);
+      const unidentified = Boolean(entry.unidentified) || !rawName;
+      return {
+        id: String(entry.id || uid('scouting')),
+        date: String(entry.date),
+        season: Number(entry.season) || Number(String(entry.date).slice(0, 4)) || Number(state.settings.season),
+        parcelId: String(entry.parcelId || ''),
+        bedId: entry.bedId ? String(entry.bedId) : null,
+        plantingId: entry.plantingId ? String(entry.plantingId) : null,
+        cropId: entry.cropId ? String(entry.cropId) : null,
+        varietyId: entry.varietyId ? String(entry.varietyId) : null,
+        type: SCOUTING_TYPES.includes(entry.type) ? entry.type : 'otherObservation',
+        name: unidentified ? '' : rawName,
+        unidentified,
+        severity: SCOUTING_SEVERITIES.includes(entry.severity) ? entry.severity : 'low',
+        status: SCOUTING_STATUSES.includes(entry.status) ? entry.status : 'open',
+        symptoms: Array.isArray(entry.symptoms)
+          ? [...new Set(entry.symptoms.filter((key) => SCOUTING_SYMPTOMS.includes(key)))]
+          : [],
+        parts: Array.isArray(entry.parts)
+          ? [...new Set(entry.parts.filter((key) => SCOUTING_PLANT_PARTS.includes(key)))]
+          : [],
+        nextReview: /^\d{4}-\d{2}-\d{2}$/.test(String(entry.nextReview || '')) ? String(entry.nextReview) : '',
+        photos: Array.isArray(entry.photos)
+          ? entry.photos.filter((photo) => typeof photo === 'string' && /^data:image\//i.test(photo)).slice(0, 3)
+          : [],
+        photoIds: Array.isArray(entry.photoIds)
+          ? entry.photoIds.map(String).filter(Boolean).slice(0, 3)
+          : [],
+        notes: String(entry.notes || '').slice(0, 1000),
+        updatedAt: entry.updatedAt || new Date().toISOString(),
+      };
+    });
   state.purchases = (Array.isArray(input.purchases) ? input.purchases : [])
     .filter((entry) => entry && String(entry.name || '').trim())
     .map((entry) => ({

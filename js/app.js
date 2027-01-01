@@ -26,6 +26,8 @@ import {
   SCOUTING_TYPES,
   SCOUTING_SEVERITIES,
   SCOUTING_STATUSES,
+  SCOUTING_SYMPTOMS,
+  SCOUTING_PLANT_PARTS,
   PURCHASE_CATEGORIES,
   PURCHASE_PRIORITIES,
   PURCHASE_STATUSES,
@@ -101,6 +103,7 @@ import {
   suggestRows,
 } from './model.js';
 import { getState, hadStoredState, hydratePhotos, subscribe } from './store.js';
+import { getPhoto } from './photos.js';
 import { initI18n, setLocale, t, tc, tn } from './i18n.js';
 import {
   HYDRAWISE_API_KEY_URL,
@@ -156,7 +159,7 @@ import { renderReport } from './views/report.js';
 import { renderClimate } from './views/climate.js';
 import { renderInventory } from './views/inventory.js';
 import { renderIrrigation } from './views/irrigation.js';
-import { renderScouting } from './views/scouting.js';
+import { getScoutingGuide, renderScouting, renderScoutingGuide } from './views/scouting.js';
 import { renderPurchases } from './views/purchases.js';
 
 const app = document.getElementById('app');
@@ -3744,14 +3747,43 @@ function openPurchaseModal(purchaseId = null, fromSupply = null) {
   }));
 }
 
-function openScoutingModal(scoutingId = null) {
+function scoutingPhotoTileHtml(photo) {
+  return `<div class="scouting-photo-item">
+    <img src="${esc(photo)}" alt="${esc(t('scouting.form.photoAlt'))}">
+    <button class="scouting-photo-remove" type="button" data-remove-scouting-photo aria-label="${esc(t('scouting.form.removePhoto'))}">${icon('x', 14)}</button>
+    <input type="hidden" name="photos" value="${esc(photo)}">
+  </div>`;
+}
+
+function openScoutingModal(scoutingId = null, prefill = null) {
   const state = getState();
   const existing = scoutingId ? (state.scouting || []).find((item) => item.id === scoutingId) : null;
   if (scoutingId && !existing) {
     showToast(t('errors.scoutingMissing'), 'danger');
     return;
   }
-  const parcelId = existing?.parcelId || state.parcels[0]?.id || '';
+  const initial = prefill || {};
+  const unidentified = existing ? (Boolean(existing.unidentified) || !existing.name) : Boolean(initial.unidentified);
+  const nameValue = unidentified ? '' : (existing?.name || initial.name || '');
+  const plantingIdCandidate = existing ? (existing.plantingId || '') : (initial.plantingId || '');
+  const selectedPlanting = plantingIdCandidate ? state.plantings.find((item) => item.id === plantingIdCandidate) : null;
+  const plantingId = selectedPlanting ? selectedPlanting.id : '';
+  const plantedBed = selectedPlanting ? state.beds.find((item) => item.id === selectedPlanting.bedId) : null;
+  const parcelId = plantedBed?.parcelId || existing?.parcelId || state.parcels[0]?.id || '';
+  const bedId = plantedBed?.id || existing?.bedId || '';
+  const photos = existing
+    ? (Array.isArray(existing.photos) && existing.photos.some(Boolean)
+      ? existing.photos.filter(Boolean)
+      : (existing.photoIds || []).map(getPhoto).filter(Boolean))
+    : [];
+  const symptoms = Array.isArray(existing?.symptoms) ? existing.symptoms : (Array.isArray(initial.symptoms) ? initial.symptoms : []);
+  const parts = Array.isArray(existing?.parts) ? existing.parts : (Array.isArray(initial.parts) ? initial.parts : []);
+  const type = existing?.type || initial.type || 'pest';
+  const severity = existing?.severity || initial.severity || 'low';
+  const status = existing?.status || initial.status || 'observing';
+  const nextReview = existing?.nextReview ?? initial.nextReview ?? addDays(todayISO(), 3);
+  const notes = existing?.notes || initial.notes || '';
+  const locationLocked = Boolean(plantingId);
   openModal(formModal({
     form: 'scouting',
     eyebrow: t('scouting.eyebrow'),
@@ -3759,61 +3791,275 @@ function openScoutingModal(scoutingId = null) {
     subtitle: t('scouting.form.subtitle'),
     body: `
       <input type="hidden" name="id" value="${esc(existing?.id || '')}">
-      <div class="form-grid form-grid-2">
-        <label class="field">
-          <span>${esc(t('ui.label.date'))}</span>
-          <input name="date" type="date" value="${esc(existing?.date || todayISO())}" required>
-        </label>
-        <label class="field">
-          <span>${esc(t('scouting.form.type'))}</span>
-          <select name="type">
-            ${SCOUTING_TYPES.map((key) => `<option value="${key}" ${(existing?.type || 'pest') === key ? 'selected' : ''}>${esc(t(`scouting.types.${key}`))}</option>`).join('')}
-          </select>
-        </label>
+      <div class="scouting-form">
+        <section class="scouting-form-step">
+          <div class="scouting-step-head">
+            <span class="scouting-step-number">1</span>
+            <div><h4>${esc(t('scouting.form.step1'))}</h4><p>${esc(t('scouting.form.step1Help'))}</p></div>
+          </div>
+          <div class="form-grid form-grid-2">
+            <label class="field">
+              <span>${esc(t('ui.label.date'))}</span>
+              <input name="date" type="date" value="${esc(existing?.date || todayISO())}" required>
+            </label>
+            <label class="field">
+              <span>${esc(t('scouting.form.type'))}</span>
+              <select name="type">
+                ${SCOUTING_TYPES.map((key) => `<option value="${key}" ${type === key ? 'selected' : ''}>${esc(t(`scouting.types.${key}`))}</option>`).join('')}
+              </select>
+            </label>
+          </div>
+          <label class="field">
+            <span>${esc(t('scouting.form.planting'))}</span>
+            <select name="plantingId" id="scouting-planting">
+              <option value="">${esc(t('scouting.form.plantingNone'))}</option>
+              ${notePlantingOptions(state, plantingId)}
+            </select>
+          </label>
+          <p class="hint">${esc(t('scouting.form.plantingHint'))}</p>
+          <div class="form-grid form-grid-2">
+            <label class="field">
+              <span>${esc(t('ui.label.plot'))}</span>
+              <select name="parcelId" id="scouting-parcel" required ${locationLocked ? 'disabled' : ''}>
+                ${state.parcels.map((parcel) => `<option value="${esc(parcel.id)}" ${parcel.id === parcelId ? 'selected' : ''}>${esc(parcel.name)}</option>`).join('')}
+              </select>
+            </label>
+            <label class="field">
+              <span>${esc(t('scouting.form.bed'))}</span>
+              <select name="bedId" id="scouting-bed" ${locationLocked ? 'disabled' : ''}>
+                <option value="">${esc(t('irrigation.wholeParcel'))}</option>
+                ${state.beds.map((bed) => {
+                  const parcelName = state.parcels.find((parcel) => parcel.id === bed.parcelId)?.name || '';
+                  return `<option value="${esc(bed.id)}" ${bedId === bed.id ? 'selected' : ''}>${esc(bed.name)}${parcelName ? ` — ${esc(parcelName)}` : ''}</option>`;
+                }).join('')}
+              </select>
+            </label>
+          </div>
+        </section>
+
+        <section class="scouting-form-step">
+          <div class="scouting-step-head">
+            <span class="scouting-step-number">2</span>
+            <div><h4>${esc(t('scouting.form.step2'))}</h4><p>${esc(t('scouting.form.step2Help'))}</p></div>
+          </div>
+          <p class="scouting-choice-label">${esc(t('scouting.form.signals'))}</p>
+          <div class="scouting-choice-row">
+            ${SCOUTING_SYMPTOMS.map((key) => `<label class="scouting-choice"><input type="checkbox" name="symptoms" value="${key}" ${symptoms.includes(key) ? 'checked' : ''}><span>${esc(t(`scouting.symptoms.${key}`))}</span></label>`).join('')}
+          </div>
+          <p class="scouting-choice-label">${esc(t('scouting.form.parts'))}</p>
+          <div class="scouting-choice-row">
+            ${SCOUTING_PLANT_PARTS.map((key) => `<label class="scouting-choice"><input type="checkbox" name="parts" value="${key}" ${parts.includes(key) ? 'checked' : ''}><span>${esc(t(`scouting.parts.${key}`))}</span></label>`).join('')}
+          </div>
+        </section>
+
+        <section class="scouting-form-step">
+          <div class="scouting-step-head">
+            <span class="scouting-step-number">3</span>
+            <div><h4>${esc(t('scouting.form.step3'))}</h4><p>${esc(t('scouting.form.step3Help'))}</p></div>
+          </div>
+          <div class="scouting-name-row">
+            <label class="field">
+              <span>${esc(t('scouting.form.nameOptional'))}</span>
+              <input id="scouting-name" name="name" type="text" value="${esc(nameValue)}" maxlength="100" autocomplete="off" placeholder="${esc(t('scouting.form.namePlaceholder'))}" ${unidentified ? 'disabled' : ''}>
+            </label>
+            <label class="scouting-check"><input id="scouting-unidentified" name="unidentified" type="checkbox" value="1" ${unidentified ? 'checked' : ''}><span>${esc(t('scouting.form.unidentified'))}</span></label>
+          </div>
+          <p class="hint">${esc(t('scouting.form.unidentifiedHelp'))}</p>
+
+          <p class="scouting-choice-label">${esc(t('scouting.form.photos'))}</p>
+          <div class="scouting-photo-editor">
+            <div class="scouting-photo-list" id="scouting-photo-list">${photos.map(scoutingPhotoTileHtml).join('')}</div>
+            <label class="scouting-photo-add" id="scouting-photo-add" ${photos.length >= 3 ? 'hidden' : ''}>
+              <input id="scouting-photo-file" type="file" accept="image/*" multiple>
+              ${icon('image', 21)}
+              <span>${esc(t('scouting.form.photoAdd'))}</span>
+            </label>
+          </div>
+          <p class="hint" id="scouting-photo-status">${photos.length >= 3 ? esc(t('scouting.form.photoLimit')) : ''}</p>
+          <p class="hint">${esc(t('scouting.form.photosHelp'))}</p>
+
+          <p class="scouting-choice-label">${esc(t('scouting.form.severity'))}</p>
+          <div class="scouting-scope-grid">
+            ${SCOUTING_SEVERITIES.map((key) => `<label class="scouting-scope">
+              <input type="radio" name="severity" value="${key}" ${severity === key ? 'checked' : ''}>
+              <strong>${esc(t(`scouting.severity.${key}`))}</strong>
+              <small>${esc(t(`scouting.severityHelp.${key}`))}</small>
+            </label>`).join('')}
+          </div>
+
+          <div class="form-grid form-grid-2 scouting-followup-grid">
+            <label class="field">
+              <span>${esc(t('scouting.form.status'))}</span>
+              <select name="status">
+                ${SCOUTING_STATUSES.map((key) => `<option value="${key}" ${status === key ? 'selected' : ''}>${esc(t(`scouting.status.${key}`))}</option>`).join('')}
+              </select>
+            </label>
+            <label class="field">
+              <span>${esc(t('scouting.form.nextReview'))}</span>
+              <input id="scouting-next-review" name="nextReview" type="date" value="${esc(nextReview)}">
+            </label>
+          </div>
+          <div class="scouting-review-quick">
+            <button class="scouting-quick" type="button" data-scouting-review-days="2">${esc(t('scouting.form.review2'))}</button>
+            <button class="scouting-quick" type="button" data-scouting-review-days="3">${esc(t('scouting.form.review3'))}</button>
+            <button class="scouting-quick" type="button" data-scouting-review-days="7">${esc(t('scouting.form.reviewWeek'))}</button>
+            <button class="scouting-quick" type="button" data-scouting-review-clear>${esc(t('scouting.form.reviewNone'))}</button>
+          </div>
+
+          <label class="field">
+            <span>${esc(t('ui.label.notes'))}</span>
+            <textarea name="notes" rows="3" maxlength="1000" placeholder="${esc(t('scouting.form.notesPlaceholder'))}">${esc(notes)}</textarea>
+          </label>
+          <p class="hint scouting-save-note">${esc(t('scouting.form.saveNote'))}</p>
+        </section>
       </div>
-      <label class="field">
-        <span>${esc(t('scouting.form.name'))}</span>
-        <input name="name" type="text" value="${esc(existing?.name || '')}" maxlength="100" required autocomplete="off" placeholder="${esc(t('scouting.form.namePlaceholder'))}">
-      </label>
-      <div class="form-grid form-grid-2">
-        <label class="field">
-          <span>${esc(t('ui.label.plot'))}</span>
-          <select name="parcelId" required>
-            ${state.parcels.map((parcel) => `<option value="${esc(parcel.id)}" ${parcel.id === parcelId ? 'selected' : ''}>${esc(parcel.name)}</option>`).join('')}
-          </select>
-        </label>
-        <label class="field">
-          <span>${esc(t('scouting.form.bed'))}</span>
-          <select name="bedId">
-            <option value="">${esc(t('irrigation.wholeParcel'))}</option>
-            ${state.beds.map((bed) => {
-              const parcelName = state.parcels.find((parcel) => parcel.id === bed.parcelId)?.name || '';
-              return `<option value="${esc(bed.id)}" ${existing?.bedId === bed.id ? 'selected' : ''}>${esc(bed.name)}${parcelName ? ` — ${esc(parcelName)}` : ''}</option>`;
-            }).join('')}
-          </select>
-        </label>
-      </div>
-      <div class="form-grid form-grid-2">
-        <label class="field">
-          <span>${esc(t('scouting.form.severity'))}</span>
-          <select name="severity">
-            ${SCOUTING_SEVERITIES.map((key) => `<option value="${key}" ${(existing?.severity || 'low') === key ? 'selected' : ''}>${esc(t(`scouting.severity.${key}`))}</option>`).join('')}
-          </select>
-        </label>
-        <label class="field">
-          <span>${esc(t('scouting.form.status'))}</span>
-          <select name="status">
-            ${SCOUTING_STATUSES.map((key) => `<option value="${key}" ${(existing?.status || 'open') === key ? 'selected' : ''}>${esc(t(`scouting.status.${key}`))}</option>`).join('')}
-          </select>
-        </label>
-      </div>
-      <label class="field">
-        <span>${esc(t('ui.label.notes'))}</span>
-        <textarea name="notes" rows="3" placeholder="${esc(t('scouting.form.notesPlaceholder'))}">${esc(existing?.notes || '')}</textarea>
-      </label>
     `,
     submitLabel: existing ? t('forms.saveChanges') : t('scouting.form.save'),
   }));
+  wireScoutingForm();
+}
+
+function wireScoutingForm() {
+  const form = modalRoot.querySelector('form[data-form="scouting"]');
+  if (!form) return;
+  const state = getState();
+  const plantingSelect = form.querySelector('#scouting-planting');
+  const parcelSelect = form.querySelector('#scouting-parcel');
+  const bedSelect = form.querySelector('#scouting-bed');
+  const syncLocation = () => {
+    if (!plantingSelect || !parcelSelect || !bedSelect) return;
+    const planting = state.plantings.find((item) => item.id === plantingSelect.value);
+    if (planting) {
+      const bed = state.beds.find((item) => item.id === planting.bedId);
+      if (bed) {
+        parcelSelect.value = bed.parcelId;
+        bedSelect.value = bed.id;
+      }
+      parcelSelect.disabled = true;
+      bedSelect.disabled = true;
+    } else {
+      parcelSelect.disabled = false;
+      bedSelect.disabled = false;
+    }
+  };
+  plantingSelect?.addEventListener('change', syncLocation);
+  syncLocation();
+
+  const nameInput = form.querySelector('#scouting-name');
+  const unidentifiedCheck = form.querySelector('#scouting-unidentified');
+  if (nameInput && unidentifiedCheck) {
+    let rememberedName = nameInput.value;
+    unidentifiedCheck.addEventListener('change', () => {
+      if (unidentifiedCheck.checked) {
+        rememberedName = nameInput.value;
+        nameInput.value = '';
+        nameInput.disabled = true;
+      } else {
+        nameInput.disabled = false;
+        nameInput.value = rememberedName;
+        nameInput.focus();
+      }
+    });
+  }
+
+  const nextReview = form.querySelector('#scouting-next-review');
+  form.querySelectorAll('[data-scouting-review-days]').forEach((button) => {
+    button.addEventListener('click', () => {
+      if (!nextReview) return;
+      nextReview.value = addDays(todayISO(), Number(button.dataset.scoutingReviewDays) || 3);
+    });
+  });
+  form.querySelector('[data-scouting-review-clear]')?.addEventListener('click', () => {
+    if (nextReview) nextReview.value = '';
+  });
+
+  const photoList = form.querySelector('#scouting-photo-list');
+  const addTile = form.querySelector('#scouting-photo-add');
+  const fileInput = form.querySelector('#scouting-photo-file');
+  const photoStatus = form.querySelector('#scouting-photo-status');
+  const submit = form.querySelector('button[type="submit"]');
+  if (!photoList || !addTile || !fileInput || !submit) return;
+  let photoBusy = 0;
+  const setPhotoBusy = (busy) => {
+    photoBusy += busy ? 1 : -1;
+    if (photoBusy < 0) photoBusy = 0;
+    submit.disabled = photoBusy > 0;
+  };
+  const updatePhotoLimit = () => {
+    const count = photoList.querySelectorAll('.scouting-photo-item').length;
+    addTile.hidden = count >= 3;
+    if (photoStatus) photoStatus.textContent = count >= 3 ? t('scouting.form.photoLimit') : '';
+  };
+  updatePhotoLimit();
+  photoList.addEventListener('click', (event) => {
+    const removeButton = event.target.closest('[data-remove-scouting-photo]');
+    if (!removeButton) return;
+    removeButton.closest('.scouting-photo-item')?.remove();
+    updatePhotoLimit();
+  });
+  fileInput.addEventListener('change', async () => {
+    const files = [...(fileInput.files || [])];
+    if (!files.length) return;
+    const count = photoList.querySelectorAll('.scouting-photo-item').length;
+    const freeSlots = Math.max(0, 3 - count);
+    if (files.length > freeSlots) showToast(t('scouting.form.photoLimit'), 'info');
+    const selected = files.slice(0, freeSlots);
+    for (const file of selected) {
+      if (!form.isConnected) break;
+      if (photoStatus) photoStatus.textContent = t('notes.form.photoPreparing');
+      setPhotoBusy(true);
+      try {
+        const compressed = await compressNotePhoto(file);
+        if (!form.isConnected) break;
+        photoList.insertAdjacentHTML('beforeend', scoutingPhotoTileHtml(compressed));
+      } catch (error) {
+        showToast(error.message || t('form.photoRequired'), 'danger');
+      } finally {
+        setPhotoBusy(false);
+      }
+    }
+    updatePhotoLimit();
+    fileInput.value = '';
+    if (photoStatus && photoList.querySelectorAll('.scouting-photo-item').length < 3) photoStatus.textContent = '';
+  });
+}
+
+function openScoutingGuideModal(guideId = 'aphid') {
+  const guide = getScoutingGuide(guideId);
+  if (!guide) return;
+  openModal(`
+    ${modalHead(t('scouting.guides.eyebrow'), t(`scouting.guides.${guide.id}.name`), t(`scouting.guides.${guide.id}.summary`))}
+    <div class="modal-body scouting-guide-modal">${renderScoutingGuide(guide.id)}</div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" type="button" data-action="close-modal">${esc(t('forms.close'))}</button>
+      <button class="btn btn-primary" type="button" data-action="new-scouting-from-guide" data-guide="${esc(guide.id)}">${icon('plus', 16)} ${esc(t('scouting.guides.use'))}</button>
+    </div>
+  `);
+}
+
+function openScoutingPhotoModal(scoutingId) {
+  const state = getState();
+  const entry = (state.scouting || []).find((item) => item.id === scoutingId);
+  if (!entry) return;
+  const photos = (Array.isArray(entry.photos) && entry.photos.some(Boolean)
+    ? entry.photos.filter(Boolean)
+    : (entry.photoIds || []).map(getPhoto).filter(Boolean));
+  if (!photos.length) return;
+  const title = entry.unidentified || !entry.name ? t('scouting.unidentified') : entry.name;
+  const crop = entry.cropId ? getCrop(state, entry.cropId) : null;
+  const bed = entry.bedId ? getBed(state, entry.bedId) : null;
+  const place = [crop?.name, bed?.name].filter(Boolean).join(' · ');
+  openModal(`
+    ${modalHead(t('scouting.eyebrow'), title, `${formatDate(entry.date, { year: true })}${place ? ` · ${place}` : ''}`)}
+    <div class="modal-body">
+      <div class="scouting-photo-gallery">
+        ${photos.map((photo) => `<figure><img src="${esc(photo)}" alt="${esc(t('scouting.form.photoAlt'))}"></figure>`).join('')}
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" type="button" data-action="close-modal">${esc(t('forms.close'))}</button>
+    </div>
+  `);
 }
 
 function openIrrigationModal(irrigationId = null) {
@@ -6241,6 +6487,24 @@ function handleAction(action, element, event) {
     case 'new-scouting':
       openScoutingModal();
       return;
+    case 'open-scouting-guide':
+      openScoutingGuideModal(element.dataset.guide || 'aphid');
+      return;
+    case 'new-scouting-from-guide': {
+      const guide = getScoutingGuide(element.dataset.guide);
+      if (guide) {
+        openScoutingModal(null, {
+          name: t(`scouting.guides.${guide.id}.name`),
+          type: guide.type,
+          symptoms: guide.defaults?.symptoms || [],
+          parts: guide.defaults?.parts || [],
+        });
+      }
+      return;
+    }
+    case 'open-scouting-photos':
+      openScoutingPhotoModal(element.dataset.id);
+      return;
     case 'new-purchase':
       openPurchaseModal();
       return;
@@ -6274,7 +6538,7 @@ function handleAction(action, element, event) {
       if (!entry) return;
       askConfirm({
         title: t('confirm.scouting.title'),
-        message: t('confirm.scouting.message', { name: entry.name, date: formatDate(entry.date, { year: true }) }),
+        message: t('confirm.scouting.message', { name: entry.unidentified || !entry.name ? t('scouting.unidentified') : entry.name, date: formatDate(entry.date, { year: true }) }),
         confirmLabel: t('confirm.scouting.title'),
         onConfirm: () => {
           actions.deleteScouting(entry.id);
@@ -7205,17 +7469,26 @@ document.addEventListener('submit', (event) => {
       return;
     }
     if (type === 'scouting') {
+      data.symptoms = formData.getAll('symptoms').map(String);
+      data.parts = formData.getAll('parts').map(String);
+      data.photos = formData.getAll('photos').map(String);
       actions.saveScouting({
         date: data.date,
         parcelId: data.parcelId,
         bedId: data.bedId || null,
+        plantingId: data.plantingId || null,
         type: data.type,
         name: data.name,
+        unidentified: data.unidentified === '1',
         severity: data.severity,
         status: data.status,
+        symptoms: data.symptoms,
+        parts: data.parts,
+        nextReview: data.nextReview || '',
+        photos: data.photos,
         notes: data.notes,
       }, data.id || null);
-      showToast(t(data.id ? 'toast.scoutingUpdated' : 'toast.scoutingAdded', { name: data.name }));
+      showToast(t(data.id ? 'toast.scoutingUpdated' : 'toast.scoutingAdded', { name: data.name || t('scouting.unidentified') }));
       closeModal();
       return;
     }
