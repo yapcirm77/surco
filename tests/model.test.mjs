@@ -655,6 +655,47 @@ test('informe de rentabilidad por cultivo y bancal', () => {
   assert.ok(Math.abs(bed.totalCost - 32.5) < 0.001);
 });
 
+test('las ventas del cultivo sustituyen al valor de la cosecha sin duplicar ingresos ni kilos', () => {
+  const state = blankState();
+  state.beds.push({ id: 'b2', parcelId: 'p1', name: 'Bancal 2', lengthM: 8, widthM: 1.2, notes: '' });
+  const tomato1 = addPlanting(state, { id: 'tomate-b1', cropId: 'tomate', bedId: 'b1', season: 2030 });
+  const tomato2 = addPlanting(state, { id: 'tomate-b2', cropId: 'tomate', bedId: 'b2', season: 2030 });
+  const lettuce = addPlanting(state, { id: 'lechuga-b1', cropId: 'lechuga', bedId: 'b1', season: 2030 });
+  state.harvests = [
+    { id: 'h1', plantingId: tomato1.id, date: '2030-06-01', quantity: 10, unit: 'kg', price: 3, workMinutes: 60, notes: '' },
+    { id: 'h2', plantingId: tomato2.id, date: '2030-06-02', quantity: 4, unit: 'kg', price: 3, workMinutes: 30, notes: '' },
+    { id: 'h3', plantingId: lettuce.id, date: '2030-06-03', quantity: 5, unit: 'kg', price: 2, workMinutes: 20, notes: '' },
+  ];
+  state.sales = [
+    {
+      id: 's1', season: 2030, date: '2030-06-10', cropId: 'tomate', productName: 'Tomate',
+      quantity: 12, unit: 'kg', total: 60, sourceChannel: 'bridge', sourceId: 't1', ticketId: 't1',
+    },
+    {
+      id: 's2', season: 2030, date: '2030-06-11', cropId: null, productName: 'Huevos',
+      quantity: 1, unit: 'docena', total: 5, sourceChannel: 'bridge', sourceId: 't2', ticketId: 't2',
+    },
+  ];
+
+  const report = profitReport(state, 2030);
+  assert.equal(report.revenueFromSales, 65);
+  assert.ok(Math.abs(report.revenueFromHarvests - 10) < 0.001);
+  assert.ok(Math.abs(report.harvestValueReplaced - 42) < 0.001);
+  assert.ok(Math.abs(report.revenue - 75) < 0.001);
+  assert.ok(Math.abs(report.harvestKg - 19) < 0.001);
+  const tomato = report.byCrop.find((entry) => entry.cropId === 'tomate');
+  assert.ok(Math.abs(tomato.revenue - 60) < 0.001);
+  const lettuceEntry = report.byCrop.find((entry) => entry.cropId === 'lechuga');
+  assert.ok(Math.abs(lettuceEntry.revenue - 10) < 0.001);
+  const bed1 = report.byBed.find((entry) => entry.bed.id === 'b1');
+  const bed2 = report.byBed.find((entry) => entry.bed.id === 'b2');
+  assert.ok(Math.abs((bed1.revenue + bed2.revenue) - 70) < 0.001);
+  assert.ok(Math.abs(bed1.revenue - (10 + (30 / 42) * 60)) < 0.001);
+  assert.ok(Math.abs(bed2.revenue - ((12 / 42) * 60)) < 0.001);
+  const planting1 = report.byPlanting.find((entry) => entry.planting.id === tomato1.id);
+  assert.ok(Math.abs(planting1.revenue - ((30 / 42) * 60)) < 0.001);
+});
+
 test('asoleamiento y asociaciones avisan al planificar una siembra', () => {
   const state = blankState();
   state.beds[0].sunExposure = 'partial';
