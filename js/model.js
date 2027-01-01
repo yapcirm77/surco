@@ -1999,13 +1999,28 @@ export function seasonPlanVsActual(state, season) {
   };
 }
 
-function rotationCycleStart(planting) {
+export function rotationCycleStart(planting) {
   if (getStartType(planting) === 'self' && planting.transplantDate) return planting.transplantDate;
   return planting.sowDate || planting.transplantDate || '';
 }
 
 function rotationCycleEnd(planting) {
   return planting.harvestEnd || planting.harvestStart || rotationCycleStart(planting) || '';
+}
+
+/**
+ * Siembras de una temporada ordenadas por el inicio real de su ciclo en el
+ * bancal. Las creadas más tarde no se intercalan con las ya planificadas para
+ * una fecha anterior.
+ */
+export function rotationPlantings(state, season, bedId = null) {
+  return seasonPlantings(state, season)
+    .filter((planting) => !bedId || planting.bedId === bedId)
+    .sort((a, b) => (
+      String(rotationCycleStart(a)).localeCompare(String(rotationCycleStart(b)))
+      || String(a.sowDate).localeCompare(String(b.sowDate))
+      || String(a.id).localeCompare(String(b.id))
+    ));
 }
 
 /**
