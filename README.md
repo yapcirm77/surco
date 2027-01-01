@@ -4,10 +4,11 @@
 
 **Surco** es una aplicación web instalable (PWA), en español e inglés, para planificar un huerto o una pequeña finca de hortalizas. Reúne parcelas y bancales, estructuras, mapa de campo, catálogo y variedades, siembras y sucesiones, tareas y carga laboral, semilleros y semillas, cosechas, ventas de Huerto Mercadillo, costes y rentabilidad, informe y analítica de temporada, clima, cuaderno, insumos, riego y diseño hidráulico de goteo, sanidad vegetal y compras. Funciona sin conexión, guarda los datos en el dispositivo y puede sincronizarlos de forma cifrada con **Nube Surco** o WebDAV opcional.
 
-**Estado:** proyecto en evolución continua. Versión publicada: **Surco 1.15.7**.
+**Estado:** proyecto en evolución continua. Versión publicada: **Surco 1.15.8**.
 
 **Última actualización (diciembre de 2026):**
-- **Rotación por ciclos reales (1.15.7):** el aviso de familia repetida compara los ciclos reales del mismo bancal (inicio en el bancal y fin de cosecha), no la temporada asignada. Solo cuenta un ciclo anterior ya terminado; las copias de una misma siembra en dos temporadas y los cultivos solapados no avisan, y una repetición real dentro de la misma temporada sí se detecta. El aviso muestra el cultivo anterior y la fecha de inicio. La suite unitaria pasa a 169 pruebas y las regresiones de navegador a 8.
+- **Ingresos sin duplicar cosechas y ventas (1.15.8):** si un cultivo tiene ventas importadas de Huerto Mercadillo en la temporada, el informe usa el importe real de esas ventas y no suma el valor estimado de sus cosechas; si no hay ventas, mantiene el valor de las cosechas. Las ventas asignadas se reparten entre los bancales con cosecha del cultivo. Los kilos cosechados siguen siendo la producción física y no se suman a los kilos vendidos. La suite unitaria pasa a 170 pruebas y las regresiones de navegador a 9.
+- **Rotación por ciclos reales (1.15.7):** el aviso de familia repetida compara los ciclos reales del mismo bancal (inicio en el bancal y fin de cosecha), no la temporada asignada. Solo cuenta un ciclo anterior ya terminado; las copias de una misma siembra en dos temporadas y los cultivos solapados no avisan, y una repetición real dentro de la misma temporada sí se detecta. El aviso muestra el cultivo anterior y la fecha de inicio. La suite unitaria quedó en 169 pruebas y las regresiones de navegador en 8.
 - **Temporada de cosecha por año de la fecha (1.15.6):** cada cosecha pertenece a la temporada del año de su fecha de cosecha, no a la de su siembra. Una siembra de la temporada 2027 recolectada el 31 de diciembre de 2026 aparece en la temporada 2026. La vista Cosechas tiene un filtro por año (año actual por defecto, temporada activa y años con cosechas), cambia al año del registro al guardar y el CSV, el informe, la comparativa y la valoración del tiempo de cosecha siguen la misma regla. La temporada de la siembra no cambia. La suite unitaria quedó en 166 pruebas y las regresiones de navegador en 7.
 - **Kc variable en varias siembras (1.15.5):** si un cultivo tiene varias siembras activas con Kc distintas, la tabla muestra «Kc variable · mínimo–máximo» en lugar de omitir la Kc. La necesidad sigue calculándose con la Kc de cada siembra y fase. La suite unitaria quedó en 165 pruebas y las regresiones de navegador en 6.
 - **Orden único del mapa (1.15.4):** Parcelas y bancales, Mapa Tarjetas, Mapa Bancales, Mapa Riego y Riego → Diseño hidráulico usan el orden físico de las parcelas en el mapa, el mismo que se cambia al arrastrar parcelas en Bancales. Se eliminan las diferencias entre Tarjetas y Bancales y el orden alfabético del diseño hidráulico. No cambia ningún diseño, riego ni dato. Las regresiones de navegador siguen siendo 6.
@@ -76,7 +77,7 @@ Está inspirada en la filosofía de **QROP** y **Brinjel**, herramientas libres 
   - resumen de kilos, tiempo total y cosechas por cultivo;
   - comparación del rendimiento real con el estimado de cada siembra;
   - filtro por temporada activa o historial completo, búsqueda, edición, borrado, **Exportar CSV** e **Imprimir / PDF**.
-- **Ventas de Huerto Mercadillo**: conexión local con Huerto Mercadillo en el mismo dispositivo (facturas simplificadas y normales, productos, actualización y retirada de anulados) e importación de la copia JSON; en iPad, si las apps están instaladas por separado, el botón copia las ventas para pegarlas en Surco. Incluye asignación de productos a cultivos y variedades, resumen por factura, producto, cultivo, mes y forma de pago, deduplicación por `sourceId`, suma de ingresos en el informe de temporada y estado conectado persistente tras pegar.
+- **Ventas de Huerto Mercadillo**: conexión local con Huerto Mercadillo en el mismo dispositivo (facturas simplificadas y normales, productos, actualización y retirada de anulados) e importación de la copia JSON; en iPad, si las apps están instaladas por separado, el botón copia las ventas para pegarlas en Surco. Incluye asignación de productos a cultivos y variedades, resumen por factura, producto, cultivo, mes y forma de pago, deduplicación por `sourceId`, uso de sus ingresos reales en el informe de temporada (sin sumar el valor de las cosechas del mismo cultivo cuando hay ventas) y estado conectado persistente tras pegar.
 - **Cuaderno**:
   - notas fechadas con título, texto, vínculo opcional a una siembra, un bancal y una tarea, y foto opcional;
   - compresión automática de la foto y visor ampliado;
@@ -201,7 +202,7 @@ Está inspirada en la filosofía de **QROP** y **Brinjel**, herramientas libres 
 - [**Inventario y plan de traducción al inglés**](docs/i18n/PLAN-TRADUCCION-EN.md): recuento de los textos de la interfaz, el catálogo y la documentación, y fases propuestas para añadir inglés.
 - [**Comparación con el Excel de rotaciones**](docs/COMPARACION-ROTACION-EXCEL.md): contraste de las fichas, marcos, familias, semilleros, abonos verdes y asociaciones del libro del Rincón con el catálogo de Surco.
 
-Los PDF incluyen portada, índice con números de página, marcadores y numeración, y están actualizados a la versión 1.15.7. Las fuentes HTML/CSS usadas para generarlos están en `docs/pdf-src/`.
+Los PDF incluyen portada, índice con números de página, marcadores y numeración, y están actualizados a la versión 1.15.8. Las fuentes HTML/CSS usadas para generarlos están en `docs/pdf-src/`.
 
 ## Arrancar la aplicación
 
@@ -274,7 +275,7 @@ Al abrir Surco por primera vez, elige entre **probar con datos de ejemplo** o **
    - gramos = semillas / semillas por gramo.
    Los datos de semillas y semillero se editan en el catálogo del cultivo. Las cantidades afectadas por datos incompletos se marcan como «Falta dato».
 11. **Cosechas**: registra lo que recolectas desde **Cosechas** o con el botón **Registrar cosecha** del resumen. Indica siembra, fecha, cantidad, unidad, precio de venta opcional, calidad y tiempo de trabajo. Las cantidades en kg o g se comparan con el rendimiento estimado; unidades, manojos y litros se guardan como cifras independientes. La vista permite filtrar entre la temporada activa y todo el historial.
-12. **Ventas**: importa la copia JSON de Huerto Mercadillo, revisa la asignación de productos a cultivos y variedades y consulta las facturas importadas. Las ventas se suman a los ingresos del informe de temporada.
+12. **Ventas**: importa la copia JSON de Huerto Mercadillo, revisa la asignación de productos a cultivos y variedades y consulta las facturas importadas. En el informe, las ventas de un cultivo sustituyen al valor estimado de sus cosechas cuando existen; las ventas sin cultivo se agrupan como Sin asignar y siguen contando en el total.
 13. **Mano de obra y costes**: registra labores con minutos y tarifa y gastos con categoría e importe. El tiempo de las cosechas se valora con la tarifa general de Ajustes. Revisa el resumen por cultivo, el coste por kilo y el acceso al informe de rentabilidad.
 14. **Cuaderno**: crea notas fechadas, vincúlalas a una siembra o déjalas como apuntes generales y adjunta una foto. Las fotos se guardan en IndexedDB y se cargan al abrir la app; puedes buscar, filtrar por notas con o sin foto, editar, eliminar y abrir las fotos ampliadas.
 15. **Informe de temporada**: elige la temporada, revisa ingresos, costes, margen bruto, rentabilidad por cultivo y bancal, gráficos, plan, cosechas y notas, e imprime o guarda un PDF único. También puedes importar precios medios de venta desde un CSV.
@@ -369,7 +370,7 @@ Las pruebas cubren:
 - labores, costes, tarifas horarias, resumen por cultivo, coste por kilo y conservación histórica;
 - precios de venta, ingresos, margen bruto y rentabilidad por cultivo y bancal;
 - importación de precios medios desde CSV;
-- importación de ventas de Huerto Mercadillo, asignación de productos a cultivos y suma de ingresos en el informe;
+- importación de ventas de Huerto Mercadillo, asignación de productos a cultivos e ingresos reales de ventas en el informe sin duplicar el valor de las cosechas;
 - puente local con Huerto Mercadillo, actualización de ventas y retirada de facturas anuladas;
 - avisos de rotación;
 - descansos, abonos verdes, asociaciones de cultivos y asoleamiento;
@@ -382,7 +383,7 @@ Las pruebas cubren:
 - perfiles hídricos, Kc, raíces y agotamiento por cultivo, estimación de necesidades diarias con ET0, Kc y lluvia efectiva, reserva de agua y programación del riego con recargas parciales por litros o minutos, raíz y agotamiento restrictivos y dosis sobre la superficie del bancal, aviso de exceso de riego, integración de Hydrawise con mapeo y deduplicación, y reparto de superficies en camas mixtas;
 - validez del manifest, iconos y recursos precacheados por el service worker.
 
-Resultado en la verificación realizada: **169 pruebas, 169 correctas**.
+Resultado en la verificación realizada: **170 pruebas, 170 correctas**.
 
 ### Pruebas de navegador
 
@@ -408,6 +409,7 @@ En `surco-test-tools` hay scripts de verificación con **Playwright** y **jsdom*
 - clima manual, configuración con Open-Meteo, previsión de siete días con ET0, últimos 14 días y aviso en el formulario de siembra;
 - guardado de ajustes y aviso de rotación;
 - rotación por fechas reales: copias en dos temporadas sin falso aviso y repetición real dentro de la misma temporada;
+- ingresos del informe: una venta del cultivo sustituye al valor de su cosecha y no se suman los kilos vendidos;
 - exportación de copia;
 - copia automática local y restauración;
 - sincronización WebDAV entre dos dispositivos con fusión de cambios y propagación de un borrado;

@@ -5,10 +5,11 @@
 
 **Surco** is an installable web app (PWA) in Spanish and English for planning a garden or a small vegetable farm. It brings together plots and beds, structures, field map, catalogue and varieties, plantings and successions, tasks and workload, nurseries and seeds, harvests, Huerto Mercadillo sales, costs and profitability, reports and season analytics, weather, notebook, supplies, irrigation and drip hydraulic design, crop health and purchasing. It works offline, stores data on the device and can sync it securely with **Surco Cloud** or optional WebDAV.
 
-**Status:** actively evolving project. Released version: **Surco 1.15.7**.
+**Status:** actively evolving project. Released version: **Surco 1.15.8**.
 
 **Latest update (December 2026):**
-- **Rotation by real cycles (1.15.7):** the repeated-family notice compares the real cycles in the same bed (start in the bed and harvest end), not the assigned season. Only a prior cycle that has already ended counts; copies of one sowing in two seasons and overlapping crops do not warn, and a real repetition within the same season is detected. The notice shows the previous crop and the start date. The unit suite rises to 169 tests and browser regressions to 8.
+- **Revenue without double-counting harvests and sales (1.15.8):** if a crop has imported Huerto Mercadillo sales in the season, the report uses the actual sales amount and does not add the estimated value of its harvests; if there are no sales, it keeps the harvest value. Assigned sales are split across the beds with harvests of that crop. Harvested kilograms remain the physical production and sold kilograms are not added to them. The unit suite rises to 170 tests and browser regressions to 9.
+- **Rotation by real cycles (1.15.7):** the repeated-family notice compares the real cycles in the same bed (start in the bed and harvest end), not the assigned season. Only a prior cycle that has already ended counts; copies of one sowing in two seasons and overlapping crops do not warn, and a real repetition within the same season is detected. The notice shows the previous crop and the start date. The unit suite stood at 169 tests and browser regressions at 8.
 - **Harvest season by date year (1.15.6):** each harvest belongs to the season of the year of its harvest date, not to its planting's season. A 2027-season planting harvested on 31 December 2026 appears in the 2026 season. The Harvests view has a filter by year (current year by default, active season and years with harvests), switches to the record's year after saving and the CSV, report, comparison and harvest-work valuation follow the same rule. The planting's season does not change. The unit suite stood at 166 tests and browser regressions at 7.
 - **Variable Kc across plantings (1.15.5):** if a crop has several active plantings with different Kc values, the table shows “Variable Kc · minimum–maximum” instead of omitting Kc. The need is still calculated with each planting's and stage's Kc. The unit suite stood at 165 tests and browser regressions at 6.
 - **Single map order (1.15.4):** Plots and beds, Map Cards, Map Beds, Map Irrigation and Irrigation → Hydraulic design use the physical order of plots on the map, the same order changed by dragging plots in Beds. Differences between Cards and Beds and the alphabetical hydraulic design order are removed. No design, irrigation or data changes. Browser regressions remain at 6.
@@ -77,7 +78,7 @@ It is inspired by the philosophy of **QROP** and **Brinjel**, free tools created
   - summary of kilos, total time and harvests by crop;
   - comparison of the actual yield with the estimated yield of each sowing;
   - filter by active season or full history, search, edit, delete, **Export CSV** and **Print / PDF**.
-- **Huerto Mercadillo sales**: local connection with Huerto Mercadillo on the same device (simplified and normal invoices, products, updates and removal of cancelled sales) plus JSON backup import; on iPad, when both apps are installed separately, the button copies sales for pasting into Surco. Includes product-to-crop and variety assignment, summaries by invoice, product, crop, month and payment method, deduplication by `sourceId`, inclusion in the season report and persistent connected status after pasting.
+- **Huerto Mercadillo sales**: local connection with Huerto Mercadillo on the same device (simplified and normal invoices, products, updates and removal of cancelled sales) plus JSON backup import; on iPad, when both apps are installed separately, the button copies sales for pasting into Surco. Includes product-to-crop and variety assignment, summaries by invoice, product, crop, month and payment method, deduplication by `sourceId`, use of actual sales revenue in the season report (without adding the harvest value of the same crop when sales exist) and persistent connected status after pasting.
 - **Notebook**:
   - dated notes with title, text, optional link to a planting, bed and task, and an optional photo;
   - automatic photo compression and expanded viewer;
@@ -200,7 +201,7 @@ It is inspired by the philosophy of **QROP** and **Brinjel**, free tools created
 - [**Inventory and translation plan into English**](docs/i18n/PLAN-TRADUCCION-EN.md): count of the interface, catalog and documentation texts, and proposed phases to add English.
 - [**Comparison with Excel rotations**](docs/COMPARACION-ROTACION-EXCEL.md): contrast of the files, frames, families, nurseries, green fertilisers and associations of the Rincón book with the Surco catalog.
 
-PDFs include cover, index with page numbers, bookmarks and numbering, and are updated to version 1.15.7. The HTML/CSS sources used to generate them are in `docs/pdf-src/`.
+PDFs include cover, index with page numbers, bookmarks and numbering, and are updated to version 1.15.8. The HTML/CSS sources used to generate them are in `docs/pdf-src/`.
 
 ## Start the application
 
@@ -273,7 +274,7 @@ When you open Surco for the first time, choose between **try with example data**
    - grams = seeds / seeds per gram.
    The seed and nursery data are edited in the crop catalog. Quantities affected by incomplete data are marked as “Missing Data”.
 11. **Harvests**: Record what you collect from **Harvests** or with the **Record Harvest** button in the summary. Indicates sowing, date, quantity, unit, optional sale price, quality and work time. Quantities in kg or g are compared to the estimated yield; Units, bundles and liters are saved as separate figures. The view allows you to filter between the active season and the entire history.
-12. **Sales**: import the JSON copy of Huerto Mercadillo, review the assignment of products to crops and varieties and consult the imported invoices. Sales are added to season report income.
+12. **Sales**: import the JSON copy of Huerto Mercadillo, review the assignment of products to crops and varieties and consult the imported invoices. In the report, a crop's sales replace the estimated value of its harvests when they exist; sales without a crop are grouped as Unassigned and still count in the total.
 13. **Labour and costs**: records labour with minutes and rate and expenses with category and amount. Harvest time is valued with the general Adjustments rate. Review the summary by crop, the cost per kilo and access the profitability report.
 14. **Notebook**: Create dated notes, link them to a planting or leave them as general notes and attach a photo. Photos are saved in IndexedDB and loaded when you open the app; You can search, filter by notes with or without photo, edit, delete and open enlarged photos.
 15. **Season Report**: Choose the season, review revenue, costs, gross margin, profitability by crop and bed, graphs, plan, harvests and notes, and print or save a single PDF. You can also import average sale prices from a CSV.
@@ -368,7 +369,7 @@ The tests cover:
 - labour, costs, hourly rates, summary by crop, cost per kilo and historical conservation;
 - sale prices, income, gross margin and profitability by crop and field;
 - import of average prices from CSV;
-- import of Huerto Mercadillo sales, assignment of products to crops and sum of income in the report;
+- import of Huerto Mercadillo sales, assignment of products to crops and actual sales revenue in the report without double-counting the harvest value;
 - local bridge with Huerto Mercadillo, sales update and withdrawal of canceled invoices;
 - rotation notices;
 - rest periods, green manures, crop associations and sunlight;
@@ -381,7 +382,7 @@ The tests cover:
 - crop water profiles, Kc, roots and depletion, daily need estimates with ET0, Kc and effective rain, water reserve and irrigation scheduling with partial recharges from litres or minutes, most restrictive roots and depletion and bed-area dose, over-irrigation warning, Hydrawise integration with mapping and deduplication, and area allocation in mixed beds;
 - validity of the manifest, icons and resources pre-cached by the service worker.
 
-Result of the verification carried out: **169 tests, 169 correct**.
+Result of the verification carried out: **170 tests, 170 correct**.
 
 ### Browser testing
 
@@ -407,6 +408,7 @@ In `surco-test-tools` there are verification scripts with **Playwright** and **j
 - manual weather, configuration with Open-Meteo, seven-day forecast with ET0, the last 14 days and warning in the sowing form;
 - settings saving and rotation notice;
 - rotation by real dates: copies in two seasons without a false notice and real repetition within the same season;
+- report revenue: a crop sale replaces the value of its harvest and sold kilograms are not added;
 - copy export;
 - automatic local copy and restore;
 - WebDAV synchronization between two devices with merging of changes and propagation of a delete;
