@@ -40,6 +40,7 @@ import {
   normalizeRootDepth,
   normalizeSoilTexture,
   normalizeWaterProfile,
+  parcelWaterSummary,
   plantingLabel,
   plantingHarvestTotals,
   plantingMetrics,
@@ -831,6 +832,53 @@ test('estimación hídrica: litros y tiempo de un cultivo en un bancal', () => {
   assert.equal(plantingWaterStage(planting, '2030-03-15'), 'late');
   assert.equal(plantingWaterStage(planting, '2029-12-31'), null);
   assert.equal(plantingWaterStage(planting, '2030-04-02'), null);
+});
+
+test('el resumen hídrico de parcela suma solo los bancales activos', () => {
+  const state = blankState();
+  const dates = computeDates({
+    sowDate: '2030-01-01', daysNursery: 0, daysToHarvest: 60, harvestDays: 30,
+  });
+  state.beds = [
+    {
+      id: 'b1', parcelId: 'p1', name: 'Bancal activo', lengthM: 10, widthM: 1,
+      mapLines: 1, mapMixed: false,
+      hydraulic: {
+        type: 'drip', lines: [{ id: 'l1', spacingCm: 100, flowLh: 10 }],
+        efficiency: 0.9, localFactor: 1,
+      },
+    },
+    {
+      id: 'b2', parcelId: 'p1', name: 'Bancal en descanso', lengthM: 10, widthM: 1,
+      mapLines: 1, mapMixed: false,
+      hydraulic: { type: 'drip', lines: [{ id: 'l2', spacingCm: 100, flowLh: 2 }] },
+    },
+  ];
+  state.crops.push({
+    id: 'prueba-agua', name: 'Cultivo de prueba',
+    water: { initial: 4, development: 4, mid: 4, late: 4 },
+  });
+  state.plantings = [{
+    id: 'pl1', bedId: 'b1', cropId: 'prueba-agua', season: 2030,
+    sowDate: '2030-01-01', startType: 'direct', daysNursery: 0,
+    daysToHarvest: 60, harvestDays: 30, lengthM: 10, rows: 1, lineNumbers: [1],
+    ...dates,
+  }];
+  const summary = parcelWaterSummary(state, 'p1', '2030-02-20');
+  assert.equal(summary.bedCount, 2);
+  assert.equal(summary.activeCount, 1);
+  assert.equal(summary.activeWithDataCount, 1);
+  assert.equal(summary.activeWithFlowCount, 1);
+  assert.equal(summary.demandLitersDay, 40);
+  assert.equal(summary.flowLh, 100);
+  assert.equal(summary.demandComplete, true);
+  assert.equal(summary.flowComplete, true);
+
+  state.plantings = [];
+  const empty = parcelWaterSummary(state, 'p1', '2030-02-20');
+  assert.equal(empty.hasActiveCrops, false);
+  assert.equal(empty.demandLitersDay, null);
+  assert.equal(empty.flowLh, null);
 });
 
 test('estimación hídrica: reparto por líneas y tiempo conjunto en cama mixta', () => {
