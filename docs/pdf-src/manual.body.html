@@ -8,7 +8,7 @@
 <body class="doc">
 
   <section class="toc-section">
-    <p class="kicker">Manual de usuario · v1.15.9</p>
+    <p class="kicker">Manual de usuario · v1.16.0</p>
     <h1 class="toc-heading no-toc">Contenido</h1>
   <p class="toc-intro">Esta guía explica paso a paso cómo usar Surco: bienvenida y asistente de inicio, siembras, mapa, riego y diseño hidráulico de goteo, semillero real, stock de semillas, itinerarios, cosechas, ventas de Huerto Mercadillo, costes, rentabilidad, informe de temporada, descanso y abonos verdes, asociaciones, asoleamiento, cuaderno con fotos en IndexedDB, atajos de teclado, tareas repetibles, copias automáticas y sincronización opcional. Las capturas usan el huerto de ejemplo (temporada 2027).</p>
     <div class="toc" id="toc"></div>
@@ -22,8 +22,9 @@
     </div>
     <div class="callout">
       <div class="callout-title">Novedades de esta actualización</div>
-      <p>Surco <strong>1.15.9</strong> ordena los cultivos de cada temporada en Rotaciones por el inicio real de su ciclo en el bancal, no por el orden en que se crearon las siembras: una coliflor planificada para una fecha anterior aparece junto a su bloque aunque se haya añadido después. Mantiene la corrección de ingresos sin duplicar cosechas y ventas de 1.15.8, la rotación por fechas reales de 1.15.7, la temporada de cosecha por año de la fecha de 1.15.6, la Kc variable de 1.15.5, el orden único del mapa de 1.15.4, el mapeo de zonas Hydrawise a parcelas de 1.15.2, la elección y el cambio de controlador de 1.15.1, la importación de riegos por zona de 1.15.0, las recargas parciales, el aviso de exceso de riego, el resto de novedades de 1.14.x, la estimación diaria con ET0, Kc y lluvia de 1.13.0 y las novedades de la línea 1.11:</p>
+      <p>Surco <strong>1.16.0</strong> convierte Plagas y enfermedades en una ayuda para observar: añade «Aprende a mirar», un formulario guiado con cultivo o siembra, señales, parte afectada, hasta tres fotos, nombre opcional, estado «En observación» y próxima revisión, y una primera ficha orientativa de pulgón. Mantiene el orden de cultivos por ciclo de 1.15.9, la corrección de ingresos sin duplicar cosechas y ventas de 1.15.8, la rotación por fechas reales de 1.15.7, la temporada de cosecha por año de la fecha de 1.15.6, la Kc variable de 1.15.5, el orden único del mapa de 1.15.4, el mapeo de zonas Hydrawise a parcelas de 1.15.2, la elección y el cambio de controlador de 1.15.1, la importación de riegos por zona de 1.15.0, las recargas parciales, el aviso de exceso de riego, el resto de novedades de 1.14.x, la estimación diaria con ET0, Kc y lluvia de 1.13.0 y las novedades de la línea 1.11:</p>
       <ul>
+        <li><strong>Observación guiada en Plagas y enfermedades (1.16.0):</strong> la vista explica cómo mirar y ofrece un formulario con siembra opcional, señales, parte de la planta, fotos, gravedad por alcance, estado «En observación» y próxima revisión. Si no se sabe el nombre, se guarda como «Sin identificar» para completarlo después. Las observaciones se muestran en tarjetas, las fotos se asocian a cada caso y la primera ficha orientativa ayuda a observar pulgón sin dar dosis ni tratamientos. Las observaciones existentes siguen siendo válidas.</li>
         <li><strong>Orden de cultivos por ciclo en Rotaciones (1.15.9):</strong> dentro de cada temporada, los cultivos se ordenan por la fecha de inicio de su ciclo en el bancal (siembra o plantación; trasplante si viene de semillero), con la fecha de siembra y el identificador como desempate. Las siembras creadas más tarde ya no se intercalan si su fecha es anterior. No cambia ningún dato ni el cálculo de los avisos.</li>
         <li><strong>Ingresos sin duplicar cosechas y ventas (1.15.8):</strong> si un cultivo tiene ventas importadas de Huerto Mercadillo en la temporada, el informe usa el importe real de esas ventas y no suma el valor estimado de sus cosechas; si no hay ventas del cultivo, se mantiene el valor de sus cosechas. Las ventas asignadas se reparten entre los bancales con cosecha de ese cultivo. Los kilos cosechados siguen siendo la producción física y no se les añaden los kilos vendidos.</li>
         <li><strong>Rotación por fechas reales (1.15.7):</strong> el aviso de familia repetida compara los ciclos reales del mismo bancal. Solo cuenta un ciclo anterior que ya hubiera terminado antes de la nueva fecha de inicio; así, una siembra copiada en dos temporadas con las mismas fechas o dos cultivos que se solapan no generan un falso aviso. Una repetición real dentro de la misma temporada sí se detecta. El aviso indica el cultivo anterior y la fecha de inicio de su ciclo.</li>
@@ -853,13 +854,13 @@
 
 
   <h2>Plagas y enfermedades</h2>
-  <p>La sección <strong>Plagas y enfermedades</strong> registra observaciones fitosanitarias con fecha, parcela, bancal opcional, tipo, nombre, gravedad, estado y notas. Los tipos son plaga, enfermedad, mala hierba, fauna beneficiosa u otra observación. La gravedad puede ser baja, media o alta, y el seguimiento pasa por abierto, en tratamiento o resuelto.</p>
-  <p>El resumen muestra los casos abiertos, la gravedad alta, los que están en tratamiento y los resueltos. Puedes buscar por nombre, notas o bancal y filtrar por tipo, estado y parcela. Cada observación se edita o elimina con confirmación y se conserva en copias, exportación y sincronización.</p>
+  <p>La sección <strong>Plagas y enfermedades</strong> sirve para anotar lo que se ve, aunque todavía no se sepa qué es. La ayuda <strong>Aprende a mirar</strong> resume tres ideas para no actuar a ciegas y enlaza con una ficha orientativa de pulgón. El formulario guiado permite elegir el cultivo o la siembra —la parcela y el bancal se rellenan automáticamente—, marcar señales y la parte de la planta afectada, añadir hasta tres fotos y proponer una próxima revisión. El nombre es opcional: si no se sabe, se puede marcar <strong>No estoy seguro</strong> y guardar la observación como <strong>Sin identificar</strong> para completarla más adelante.</p>
+  <p>El resumen muestra los casos abiertos, los que están en observación, los que están en tratamiento y los resueltos. El estado <strong>En observación</strong> permite esperar y volver a mirar antes de tratar. La gravedad se expresa como alcance —aislado, varias plantas, gran parte o no estoy seguro— y la próxima revisión se marca con un aviso cuando ha pasado la fecha. Las observaciones se muestran en tarjetas con su foto o el icono del cultivo, se pueden buscar por nombre, cultivo, notas o bancal y filtrar por tipo, estado y parcela. Cada observación se edita o elimina con confirmación y se conserva en copias, exportación y sincronización. Las fichas son orientativas: ayudan a observar y a hacer mejores preguntas, pero no sustituyen un diagnóstico ni prescriben tratamientos.</p>
 
 
 <figure>
-<img src="captures/desktop-scouting.png" alt="Plagas y enfermedades con gravedad, estado y notas de seguimiento">
-<figcaption><strong>Plagas y enfermedades.</strong> Observaciones con gravedad, estado y notas de seguimiento.</figcaption>
+<img src="captures/desktop-scouting.png" alt="Plagas y enfermedades con la ayuda Aprende a mirar, el resumen y las observaciones en tarjetas">
+<figcaption><strong>Plagas y enfermedades.</strong> Aprende a mirar, estado en observación y observaciones en tarjetas.</figcaption>
 </figure>
 
   <h2>Planificación de compras</h2>

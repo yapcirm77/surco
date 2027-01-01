@@ -8,7 +8,7 @@
 <body class="doc">
 
   <section class="toc-section">
-    <p class="kicker">User Manual · v1.15.9</p>
+    <p class="kicker">User Manual · v1.16.0</p>
     <h1 class="toc-heading no-toc">Contents</h1>
   <p class="toc-intro">This guide explains step by step how to use Surco: welcome and start wizard, sowing, map, irrigation and drip hydraulic design, real nursery, seed stock, itineraries, harvests, Huerto Mercadillo sales, costs, profitability, season report, rest and green manures, associations, sunlight, notebook with photos in IndexedDB, keyboard shortcuts, repeatable tasks, automatic copies and optional synchronization. Captures use the example orchard (2027 season).</p>
     <p class="hint">Screenshots show the Spanish interface; the English interface uses the same layout and terminology.</p>
@@ -23,8 +23,9 @@
     </div>
     <div class="callout">
       <div class="callout-title">What's new in this update</div>
-      <p>Surco <strong>1.15.9</strong> orders each season's crops in Rotations by the actual start of their cycle in the bed, not by the order in which the plantings were created: a cauliflower planned for an earlier date appears with its block even if it was added later. It keeps the revenue correction without double-counting harvests and sales from 1.15.8, rotation by real dates from 1.15.7, harvest season by date year from 1.15.6, Variable Kc from 1.15.5, the single map order from 1.15.4, the Hydrawise zone-to-plot mapping from 1.15.2, the controller selection and switching from 1.15.1, the zone-based irrigation import from 1.15.0, partial recharges, the over-irrigation warning, the other 1.14.x changes, the daily estimate with ET0, Kc and rain from 1.13.0, and the additions of the 1.11 line:</p>
+      <p>Surco <strong>1.16.0</strong> turns Pests and diseases into a guide for observing: it adds “Learn to look”, a guided form with crop or planting, signs, affected part, up to three photos, optional name, “Observing” status and next review, plus a first indicative aphid guide. It keeps crop ordering by cycle from 1.15.9, the revenue correction without double-counting harvests and sales from 1.15.8, rotation by real dates from 1.15.7, harvest season by date year from 1.15.6, Variable Kc from 1.15.5, the single map order from 1.15.4, the Hydrawise zone-to-plot mapping from 1.15.2, the controller selection and switching from 1.15.1, the zone-based irrigation import from 1.15.0, partial recharges, the over-irrigation warning, the other 1.14.x changes, the daily estimate with ET0, Kc and rain from 1.13.0, and the additions of the 1.11 line:</p>
       <ul>
+        <li><strong>Guided observation in Pests and diseases (1.16.0):</strong> the view explains how to look and offers a form with optional planting, signs, plant part, photos, extent-based severity, “Observing” status and next review. If the name is unknown, it is saved as “Unidentified” so it can be completed later. Observations appear as cards, photos are linked to each case and the first indicative guide helps observe aphids without giving doses or treatments. Existing observations remain valid.</li>
         <li><strong>Crops ordered by cycle in Rotations (1.15.9):</strong> within each season, crops are ordered by the start date of their cycle in the bed (sowing or planting; transplant when grown from seed), with sowing date and identifier as tie-breakers. Plantings created later no longer interleave when their date is earlier. No data or warning calculation changes.</li>
         <li><strong>Revenue without double-counting harvests and sales (1.15.8):</strong> if a crop has imported Huerto Mercadillo sales in the season, the report uses the actual sales amount and does not add the estimated value of its harvests; if there are no sales for the crop, the harvest value is kept. Assigned sales are split across the beds with harvests of that crop. Harvested kilograms remain the physical production and sold kilograms are not added.</li>
         <li><strong>Rotation by real dates (1.15.7):</strong> the repeated-family notice compares the real cycles of the same bed. Only a prior cycle that had already ended before the new start date counts; a sowing copied into two seasons with the same dates or two overlapping crops therefore do not raise a false notice. A real repetition within the same season is detected. The notice shows the previous crop and the start date of its cycle.</li>
@@ -854,13 +855,13 @@
 
 
   <h2>Pests and diseases</h2>
-  <p>The <strong>Pests and diseases</strong> section records crop health observations with date, plot, optional bed, type, name, severity, status and notes. Types include pest, disease, weed, beneficial fauna or another observation. Severity can be low, medium or high, and follow-up moves through open, being treated or resolved.</p>
-  <p>The summary shows open cases, high severity, those being treated and resolved cases. You can search by name, notes or bed and filter by type, status and plot. Each observation can be edited or deleted with confirmation and is kept in backups, exports and synchronisation.</p>
+  <p>The <strong>Pests and diseases</strong> section is for noting what you see, even if you do not know what it is yet. The <strong>Learn to look</strong> help summarises three ideas to avoid acting blindly and links to an indicative aphid guide. The guided form lets you choose the crop or planting —plot and bed fill in automatically—, tick signs and the affected part of the plant, add up to three photos and propose a next review. The name is optional: if you do not know it, tick <strong>Not sure</strong> and save the observation as <strong>Unidentified</strong> so you can complete it later.</p>
+  <p>The summary shows open cases, those being observed, those being treated and resolved cases. The <strong>Observing</strong> status lets you wait and look again before treating. Severity is expressed as extent —isolated, several plants, large part or not sure— and the next review is flagged when its date has passed. Observations appear as cards with their photo or the crop icon; they can be searched by name, crop, notes or bed and filtered by type, status and plot. Each observation can be edited or deleted with confirmation and is kept in backups, exports and synchronisation. The guides are indicative: they help you observe and ask better questions, but they do not replace a diagnosis or prescribe treatments.</p>
 
 
 <figure>
-<img src="captures/desktop-scouting.png" alt="Pests and diseases with severity, status and follow-up notes">
-<figcaption><strong>Pests and diseases.</strong> Observations with severity, status and follow-up notes.</figcaption>
+<img src="captures/desktop-scouting.png" alt="Pests and diseases with the Learn to look help, the summary and observations as cards">
+<figcaption><strong>Pests and diseases.</strong> Learn to look, observing status and observations as cards.</figcaption>
 </figure>
 
   <h2>Purchase planning</h2>
