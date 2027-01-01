@@ -796,6 +796,65 @@ test('las fotos del cuaderno tienen formato y tamaño limitados', () => {
   }), /formato válido/);
 });
 
+test('registrar una observación guiada con siembra, síntomas y fotos', () => {
+  const { parcel, bed } = addBasicFarm();
+  const planting = actions.savePlanting({
+    cropId: 'tomate', varietyId: 'var-tomate-cherry', bedId: bed.id, season: 2030, sowDate: '2030-02-20',
+    lengthM: 8, rows: 2, daysNursery: 45, daysToHarvest: 65, harvestDays: 90, notes: '',
+  });
+  const photos = ['data:image/jpeg;base64,AAAA', 'data:image/jpeg;base64,BBBB'];
+  const entry = actions.saveScouting({
+    date: '2030-04-01', plantingId: planting.id, type: 'pest', severity: 'medium',
+    symptoms: ['insects', 'honeydew'], parts: ['underside'], nextReview: '2030-04-04', photos,
+  });
+  assert.equal(entry.unidentified, true);
+  assert.equal(entry.name, '');
+  assert.equal(entry.status, 'observing');
+  assert.equal(entry.parcelId, parcel.id);
+  assert.equal(entry.bedId, bed.id);
+  assert.equal(entry.plantingId, planting.id);
+  assert.equal(entry.cropId, 'tomate');
+  assert.equal(entry.varietyId, 'var-tomate-cherry');
+  assert.deepEqual(entry.symptoms, ['insects', 'honeydew']);
+  assert.deepEqual(entry.parts, ['underside']);
+  assert.equal(entry.nextReview, '2030-04-04');
+  assert.equal(entry.photos.length, 2);
+  assert.equal(entry.photoIds.length, 2);
+  assert.ok(entry.photoIds.every((id) => /^photo-/.test(id)));
+  const firstPhotoId = entry.photoIds[0];
+  const edited = actions.saveScouting({
+    date: '2030-04-02', plantingId: planting.id, name: 'Pulgón', unidentified: false,
+    type: 'pest', severity: 'high', status: 'treated', symptoms: ['insects'], parts: ['underside'],
+    photos: [photos[0]], nextReview: '',
+  }, entry.id);
+  assert.equal(edited.name, 'Pulgón');
+  assert.equal(edited.unidentified, false);
+  assert.equal(edited.status, 'treated');
+  assert.equal(edited.severity, 'high');
+  assert.equal(edited.photos.length, 1);
+  assert.equal(edited.photoIds[0], firstPhotoId);
+  assert.equal(store.getState().scouting.length, 1);
+});
+
+test('una observación sin nombre queda sin identificar y las fotos se limitan', () => {
+  const { parcel, bed } = addBasicFarm();
+  const entry = actions.saveScouting({
+    date: '2030-04-01', parcelId: parcel.id, bedId: bed.id, type: 'otherObservation',
+    severity: 'unsure', status: 'open',
+  });
+  assert.equal(entry.name, '');
+  assert.equal(entry.unidentified, true);
+  assert.equal(entry.severity, 'unsure');
+  const base = { date: '2030-04-01', parcelId: parcel.id, bedId: bed.id };
+  assert.throws(() => actions.saveScouting({
+    ...base,
+    photos: ['data:image/jpeg;base64,A', 'data:image/jpeg;base64,B', 'data:image/jpeg;base64,C', 'data:image/jpeg;base64,D'],
+  }), /3 fotos/);
+  assert.throws(() => actions.saveScouting({
+    ...base, photos: ['data:text/plain;base64,A'],
+  }), /formato válido/);
+});
+
 test('eliminar una siembra conserva sus notas como históricas', () => {
   const { bed } = addBasicFarm();
   const planting = actions.savePlanting({

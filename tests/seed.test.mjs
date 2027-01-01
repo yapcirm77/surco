@@ -271,6 +271,34 @@ test('normalizar estado rellena partes que faltan', () => {
   assert.equal(state.settings.laborRate, DEFAULT_LABOR_RATE);
 });
 
+test('normalizar estado conserva el seguimiento guiado y las fotos referenciadas', () => {
+  const imported = {
+    settings: { farmName: 'Mi huerto', rotationYears: 3, season: 2031 },
+    parcels: [{ id: 'p1', name: 'P', color: '#4f8a5b' }],
+    beds: [],
+    plantings: [],
+    scouting: [{
+      id: 's1', date: '2031-04-01', parcelId: 'p1', bedId: null, plantingId: 'planting-1',
+      cropId: 'tomate', type: 'pest', name: '', unidentified: true, severity: 'unsure',
+      status: 'observing', symptoms: ['insects', 'unknown', 'no-existe'], parts: ['underside', 'raiz'],
+      nextReview: '2031-04-04', photos: ['data:image/jpeg;base64,AAAA'], photoIds: ['photo-1'], notes: 'Seguimiento',
+    }],
+  };
+  const state = normalizeState(imported);
+  const entry = state.scouting[0];
+  assert.equal(entry.unidentified, true);
+  assert.equal(entry.name, '');
+  assert.equal(entry.severity, 'unsure');
+  assert.equal(entry.status, 'observing');
+  assert.deepEqual(entry.symptoms, ['insects', 'unknown']);
+  assert.deepEqual(entry.parts, ['underside']);
+  assert.equal(entry.nextReview, '2031-04-04');
+  assert.equal(entry.plantingId, 'planting-1');
+  assert.equal(entry.cropId, 'tomate');
+  assert.deepEqual(entry.photos, ['data:image/jpeg;base64,AAAA']);
+  assert.deepEqual(entry.photoIds, ['photo-1']);
+});
+
 test('normalizar estado conserva stock, semilleros y repetición de tareas', () => {
   const imported = {
     settings: { farmName: 'Mi huerto', rotationYears: 3, season: 2030 },
