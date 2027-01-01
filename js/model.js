@@ -510,6 +510,37 @@ export function bedWaterEstimate(state, bedId, date = todayISO()) {
 }
 
 /**
+ * Resumen de demanda y caudal de una parcela para una fecha. Solo suma los
+ * bancales con cultivos activos en esa fecha; los bancales en descanso no
+ * aportan demanda. La demanda usa la necesidad diaria estimada de cada bancal
+ * (litros al día) y el caudal usa el total de líneas con caudal conocido.
+ */
+export function parcelWaterSummary(state, parcelId, date = todayISO()) {
+  const beds = (state?.beds || []).filter((bed) => bed.parcelId === parcelId);
+  const estimates = beds.map((bed) => bedWaterEstimate(state, bed.id, date)).filter(Boolean);
+  const active = estimates.filter((estimate) => estimate.hasActiveCrops);
+  const activeWithData = active.filter((estimate) => estimate.hasData);
+  const activeWithFlow = active.filter((estimate) => estimate.configured && estimate.allFlowsKnown);
+  const demandLitersDay = activeWithData.length
+    ? activeWithData.reduce((total, estimate) => total + (estimate.totalLitersDay || 0), 0)
+    : null;
+  const flowLh = activeWithFlow.length
+    ? activeWithFlow.reduce((total, estimate) => total + (estimate.flowLh || 0), 0)
+    : null;
+  return {
+    bedCount: beds.length,
+    activeCount: active.length,
+    activeWithDataCount: activeWithData.length,
+    activeWithFlowCount: activeWithFlow.length,
+    hasActiveCrops: active.length > 0,
+    demandLitersDay,
+    demandComplete: active.length > 0 && activeWithData.length === active.length,
+    flowLh,
+    flowComplete: active.length > 0 && activeWithFlow.length === active.length,
+  };
+}
+
+/**
  * Balance sencillo de agua del suelo para un bancal. Parte de la reserva llena
  * al inicio de los datos recientes y simula día a día la demanda, la lluvia y
  * los riegos registrados. Los riegos del bancal restan el agua aplicada
