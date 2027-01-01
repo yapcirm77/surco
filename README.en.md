@@ -5,9 +5,10 @@
 
 **Surco** is an installable web app (PWA) in Spanish and English for planning a garden or a small vegetable farm. It brings together plots and beds, structures, field map, catalogue and varieties, plantings and successions, tasks and workload, nurseries and seeds, harvests, Huerto Mercadillo sales, costs and profitability, reports and season analytics, weather, notebook, supplies, irrigation and drip hydraulic design, crop health and purchasing. It works offline, stores data on the device and can sync it securely with **Surco Cloud** or optional WebDAV.
 
-**Status:** actively evolving project. Released version: **Surco 1.16.0**.
+**Status:** actively evolving project. Released version: **Surco 1.16.1**.
 
 **Latest update (January 2027):**
+- **Per-plot water summary (1.16.1):** in Irrigation → Hydraulic design, each plot header adds the estimated daily demand and total flow of beds with active crops. If some data is missing, it shows the available sum and how many active beds have it. The unit suite rises to 175 tests.
 - **Guided observation in Pests and diseases (1.16.0):** the section adds “Learn to look”, a form with crop or planting, signs, affected part, up to three photos, optional name, “Observing” status and next review, plus a first indicative aphid guide. Observations appear as cards with a photo or crop icon, and existing observations remain valid. The unit suite rises to 174 tests and browser regressions to 11.
 - **Crops ordered by cycle in Rotations (1.15.9):** within each season, a bed's crops are ordered by the actual start of their cycle (sowing or planting; transplant for crops grown from seed), with sowing date and identifier as tie-breakers. Plantings created later no longer interleave with an earlier block. No data or rotation warning changes. The unit suite rises to 171 tests and browser regressions to 10.
 - **Revenue without double-counting harvests and sales (1.15.8):** if a crop has imported Huerto Mercadillo sales in the season, the report uses the actual sales amount and does not add the estimated value of its harvests; if there are no sales, it keeps the harvest value. Assigned sales are split across the beds with harvests of that crop. Harvested kilograms remain the physical production and sold kilograms are not added to them. The unit suite rises to 170 tests and browser regressions to 9.
@@ -103,7 +104,7 @@ It is inspired by the philosophy of **QROP** and **Brinjel**, free tools created
 - **Surco Cloud**: built-in synchronisation with a code and encryption passphrase, no WebDAV required; the Cloudflare Worker stores only an AES-GCM block and revision, and Surco merges per entity with manual or automatic sync.
 - **Local access and collaboration**: read-only mode to prevent accidental changes on shared devices, with visible notice while reading, exporting and printing remain available; stored only on this device.
 - **Supplies and stock**: fertilisers, plant protection products, substrates and other materials with stock, minimum stock, cost, supplier, expiry, alerts and filters.
-- **Irrigation**: log by date, plot, bed and method, with duration, litres, averages, search, filters and consumption insights. The **Hydraulic design** tab lets you configure drip lines per bed (spacing and flow), preview estimated emitters and flow, inspect the per-line detail and see the design in the Map's **Irrigation** mode and its printout. The design is independent of the log: it creates no irrigation records automatically. It is a layout and emitter-estimate tool, not a hydraulic calculation of pressure or head loss. The **estimated daily water need** block adds daily water per crop and irrigation time from an editable profile, efficiency and a local adjustment; in mixed beds it allocates area by rows and shows joint time for the most demanding crop.
+- **Irrigation**: log by date, plot, bed and method, with duration, litres, averages, search, filters and consumption insights. The **Hydraulic design** tab lets you configure drip lines per bed (spacing and flow), preview estimated emitters and flow, inspect the per-line detail and see the design in the Map's **Irrigation** mode and its printout. The design is independent of the log: it creates no irrigation records automatically. It is a layout and emitter-estimate tool, not a hydraulic calculation of pressure or head loss. The **estimated daily water need** block adds daily water per crop and irrigation time from an editable profile, efficiency and a local adjustment; in mixed beds it allocates area by rows and shows joint time for the most demanding crop. Each plot header adds the daily demand and flow of beds with active crops, flagging missing data.
 - **Pests and diseases**: observations of pests, diseases, weeds and beneficial fauna as cards, with help for learning to look, a guided form, up to three photos, optional name, extent-based severity, Observing status, next review, follow-up, filters and an indicative aphid guide.
 - **Purchase planning**: seed, seedling, supply and material list with quantity, supplier, price, priority, status, budget and automatic low-stock suggestions.
 - **Monthly calendar** with nurseries, sowings, transplants, plantings, harvests and tasks; filters by plot and type; detail by pressing a day.
@@ -203,7 +204,7 @@ It is inspired by the philosophy of **QROP** and **Brinjel**, free tools created
 - [**Inventory and translation plan into English**](docs/i18n/PLAN-TRADUCCION-EN.md): count of the interface, catalog and documentation texts, and proposed phases to add English.
 - [**Comparison with Excel rotations**](docs/COMPARACION-ROTACION-EXCEL.md): contrast of the files, frames, families, nurseries, green fertilisers and associations of the Rincón book with the Surco catalog.
 
-PDFs include cover, index with page numbers, bookmarks and numbering, and are updated to version 1.16.0. The HTML/CSS sources used to generate them are in `docs/pdf-src/`.
+PDFs include cover, index with page numbers, bookmarks and numbering, and are updated to version 1.16.1. The HTML/CSS sources used to generate them are in `docs/pdf-src/`.
 
 ## Start the application
 
@@ -384,7 +385,7 @@ The tests cover:
 - crop water profiles, Kc, roots and depletion, daily need estimates with ET0, Kc and effective rain, water reserve and irrigation scheduling with partial recharges from litres or minutes, most restrictive roots and depletion and bed-area dose, over-irrigation warning, Hydrawise integration with mapping and deduplication, and area allocation in mixed beds;
 - validity of the manifest, icons and resources pre-cached by the service worker.
 
-Result of the verification carried out: **174 tests, 174 correct**.
+Result of the verification carried out: **175 tests, 175 correct**.
 
 ### Browser testing
 
