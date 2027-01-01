@@ -252,7 +252,7 @@ function harvestRows(state, records) {
             <th>${esc(t('report.table.crop'))}</th>
             <th>${esc(t('report.table.bed'))}</th>
             <th class="num">${esc(t('report.table.quantity'))}</th>
-            <th class="num">${esc(t('report.table.income'))}</th>
+            <th class="num">${esc(t('report.table.estimatedValue'))}</th>
             <th>${esc(t('report.table.work'))}</th>
           </tr>
         </thead>
@@ -368,7 +368,9 @@ export function renderReport(state, ui) {
       value: group.totalCost,
     }));
   const summary = [
-    { label: t('report.summary.revenue'), value: formatMoney(report.revenue), sub: t(sales.revenue > 0 ? 'report.summary.revenueSubSales' : 'report.summary.revenueSubHarvests'), tone: 'tone-green', iconName: 'coins' },
+    { label: t('report.summary.revenue'), value: formatMoney(report.revenue), sub: t(report.revenueFromSales > 0
+      ? (report.revenueFromHarvests > 0 ? 'report.summary.revenueSubMixed' : 'report.summary.revenueSubSales')
+      : 'report.summary.revenueSubHarvests'), tone: 'tone-green', iconName: 'coins' },
     { label: t('report.summary.costs'), value: formatMoney(report.totalCost), sub: t('report.summary.costsSub', { time: formatMinutes(cost.totals.laborMinutes) }), tone: 'tone-amber', iconName: 'wallet' },
     { label: t('report.summary.margin'), value: report.revenue > 0 ? formatMoney(report.margin) : '—', sub: report.marginPct != null ? t('report.summary.marginSubPct', { pct: formatNumber(report.marginPct, 1) }) : t('report.summary.marginSubNone'), tone: report.margin >= 0 ? 'tone-green' : 'tone-red', iconName: 'chart' },
     { label: t('report.summary.harvest'), value: `${formatNumber(report.harvestKg, 1)} kg`, sub: report.costPerKg != null ? `${formatMoney(report.costPerKg)} / kg` : t('report.summary.noKgs'), tone: 'tone-blue', iconName: 'basket' },
