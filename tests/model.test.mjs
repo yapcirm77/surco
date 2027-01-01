@@ -46,6 +46,7 @@ import {
   plantingWaterStage,
   profitReport,
   rotationConflict,
+  rotationPlantings,
   seedNeeds,
   seasonPlantings,
   seasonSummary,
@@ -445,6 +446,22 @@ test('detecta una repetición real dentro de la misma temporada', () => {
   assert.equal(conflict.family, 'Brassicáceas');
   assert.equal(conflict.priorYear, 2030);
   assert.equal(conflict.gapYears, 0);
+});
+
+test('Rotaciones ordena los cultivos por el inicio real de su ciclo', () => {
+  const state = blankState();
+  const bought = { season: 2027, startType: 'bought', daysNursery: 0 };
+  addPlanting(state, { ...bought, id: 'a-brocoli-nov', cropId: 'brocoli', sowDate: '2026-11-20' });
+  addPlanting(state, { ...bought, id: 'b-coliflor-nov', cropId: 'coliflor', sowDate: '2026-11-20' });
+  addPlanting(state, { ...bought, id: 'c-brocoli-dic', cropId: 'brocoli', sowDate: '2026-12-08' });
+  addPlanting(state, { ...bought, id: 'd-lechuga-mar', cropId: 'lechuga', sowDate: '2027-03-10' });
+  addPlanting(state, { ...bought, id: 'e-rabano-mar', cropId: 'rabano', sowDate: '2027-03-10' });
+  // Creada en último lugar, pero con fecha anterior al bloque de lechugas y rábanos.
+  addPlanting(state, { ...bought, id: 'f-coliflor-dic-tardia', cropId: 'coliflor', sowDate: '2026-12-08' });
+  assert.deepEqual(
+    rotationPlantings(state, 2027, 'b1').map((planting) => planting.id),
+    ['a-brocoli-nov', 'b-coliflor-nov', 'c-brocoli-dic', 'f-coliflor-dic-tardia', 'd-lechuga-mar', 'e-rabano-mar'],
+  );
 });
 
 test('las tareas automáticas se generan a partir de las siembras', () => {
