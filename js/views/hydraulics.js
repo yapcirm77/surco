@@ -1,4 +1,4 @@
-import { bedHydraulicSummary, bedWaterEstimate, bedWaterSchedule, compareParcelMapPosition } from '../model.js';
+import { bedHydraulicSummary, bedWaterEstimate, bedWaterSchedule, compareParcelMapPosition, parcelWaterSummary } from '../model.js';
 import { t, tc, tn } from '../i18n.js';
 import { esc, formatDate, formatMinutes, formatNumber, icon, todayISO } from '../utils.js';
 
@@ -396,6 +396,38 @@ function hydraulicBedCard(state, parcel, bed) {
   </article>`;
 }
 
+function hydraulicParcelWaterHtml(state, parcel) {
+  const water = parcelWaterSummary(state, parcel.id);
+  if (!water.hasActiveCrops) {
+    return `<div class="hydraulic-parcel-summary is-empty">
+      ${icon('water', 16)}
+      <span>${esc(t('hydraulic.parcel.noActive'))}</span>
+    </div>`;
+  }
+  const demandValue = water.demandLitersDay != null
+    ? `${formatNumber(water.demandLitersDay, 1)} ${t('irrigation.need.unitLiters')}`
+    : '—';
+  const demandNote = water.demandComplete
+    ? t('hydraulic.parcel.demandNote', { beds: tc('units.bed', water.activeCount) })
+    : t('hydraulic.parcel.demandPartial', { known: water.activeWithDataCount, total: water.activeCount });
+  const flowValue = water.flowLh != null
+    ? `${formatNumber(water.flowLh, water.flowLh % 1 ? 1 : 0)} L/h`
+    : '—';
+  const flowNote = t('hydraulic.parcel.flowNote', { known: water.activeWithFlowCount, total: water.activeCount });
+  return `<div class="hydraulic-parcel-summary">
+    <div class="hydraulic-parcel-metric">
+      <span>${esc(t('hydraulic.parcel.demand'))}</span>
+      <strong>${esc(demandValue)}</strong>
+      <small>${esc(demandNote)}</small>
+    </div>
+    <div class="hydraulic-parcel-metric is-flow">
+      <span>${esc(t('hydraulic.parcel.flow'))}</span>
+      <strong>${esc(flowValue)}</strong>
+      <small>${esc(flowNote)}</small>
+    </div>
+  </div>`;
+}
+
 export function renderHydraulicDesignPage(state, ui) {
   const parcels = state.parcels
     .map((parcel) => ({ parcel, beds: state.beds.filter((bed) => bed.parcelId === parcel.id) }))
@@ -449,6 +481,7 @@ export function renderHydraulicDesignPage(state, ui) {
           <span class="parcel-dot" style="background:${esc(parcel.color || '#4f8a5b')}"></span>
           <div><h3>${esc(parcel.name || t('map.parcelFallback'))}</h3><p>${esc(`${tc('units.bed', beds.length)} · ${t('hydraulic.configuredCount', { count: configuredCount })}`)}</p></div>
         </header>
+        ${hydraulicParcelWaterHtml(state, parcel)}
         <div class="hydraulic-bed-grid">
           ${beds.map((bed) => hydraulicBedCard(state, parcel, bed)).join('')}
         </div>
