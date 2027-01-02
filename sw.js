@@ -1,12 +1,12 @@
 /* Service worker de Surco: precache para funcionar sin conexión.
    Icono actualizado: bici-azada sobre cielo azul. */
-const CACHE_NAME = 'surco-v1.19.0-frutales-3';
+const CACHE_NAME = 'surco-v1.20.0-frutales-4';
 
 const ASSET_PATHS = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './css/styles.css?v=1.19.0-frutales-3',
+  './css/styles.css?v=1.20.0-frutales-4',
   './icons/logo.svg',
   './icons/favicon.svg',
   './icons/icon-192.png',

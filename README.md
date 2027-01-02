@@ -4,9 +4,10 @@
 
 **Surco** es una aplicación web instalable (PWA), en español e inglés, para planificar un huerto o una pequeña finca de hortalizas. Reúne parcelas y bancales, frutales, estructuras, mapa de campo, catálogo de cultivos y frutales, siembras y sucesiones, tareas y carga laboral, semilleros y semillas, cosechas, ventas de Huerto Mercadillo, costes y rentabilidad, informe y analítica de temporada, clima, cuaderno, insumos, riego y diseño hidráulico de goteo, sanidad vegetal y compras. Funciona sin conexión, guarda los datos en el dispositivo y puede sincronizarlos de forma cifrada con **Nube Surco** o WebDAV opcional.
 
-**Estado:** proyecto en evolución continua. Versión publicada: **Surco 1.19.0**.
+**Estado:** proyecto en evolución continua. Versión publicada: **Surco 1.20.0**.
 
 **Última actualización (enero de 2027):**
+- **Historial del frutal, notas y sanidad (1.20.0):** cada frutal tiene **Ver historial**, con sus tareas, cosechas, riegos, notas y fotos y observaciones de Plagas y enfermedades, filtros por año y tipo, totales, edición y exportación CSV. El **Cuaderno** y **Plagas y enfermedades** permiten elegir un frutal opcional: las notas y fotos se muestran como «Frutal: …» y las observaciones en la parcela del frutal como «Frutal · …», con su parcela y sin bancal. Al borrar un frutal o su parcela, notas y observaciones se conservan sin el vínculo. No cambia el rendimiento de cultivos ni el balance de agua de los bancales. La suite unitaria pasa a 195 pruebas y las regresiones de navegador a 15.
 - **Tareas, cosechas y riego de frutales (1.19.0):** cada frutal registrado tiene accesos rápidos para registrar una cosecha, añadir una tarea o anotar un riego. Las tareas manuales pueden vincularse a un frutal y se muestran en Tareas y en el calendario como «Frutal: …»; las tareas repetidas conservan el vínculo. Las cosechas de frutales se guardan en su propia colección, con fecha, kilos, calidad y notas, y se resumen por año en la sección Frutales, separadas del rendimiento de las hortalizas. Los riegos de frutales aparecen en Riego con su parcela y frutal, sin bancal, y no se suman al balance de agua de los bancales. Al borrar un frutal se eliminan sus cosechas y riegos y sus tareas quedan sin frutal. La suite unitaria pasa a 190 pruebas y las regresiones de navegador a 14.
 - **Catálogo de frutales y fichas (1.18.0):** el Catálogo separa **Hortalizas** y **Frutales** en dos pestañas. La pestaña **Frutales** reúne 11 fichas agronómicas con clima, polinización, suelo, riego, poda, abonado, cosecha, plagas y variedades; se abren desde el catálogo, desde cada frutal registrado y desde la capa Frutales del mapa. Las fichas están en español e inglés y no cambian los datos de cultivos ni de frutales. La suite unitaria pasa a 181 pruebas y las regresiones de navegador a 13.
 - **Frutales (1.17.0):** nueva sección **Frutales** en el menú Huerto para guardar un árbol o un grupo de árboles iguales dentro de una parcela, con especie, variedad, número de árboles, marco, año y notas. El mapa añade la capa **Frutales**, que muestra solo los frutales de cada parcela, sin bancales ni hortalizas. Los frutales no entran en el plan de cultivos, las rotaciones ni la superficie de bancales. La suite unitaria quedó en 179 pruebas y las regresiones de navegador en 12.
@@ -209,7 +210,7 @@ Está inspirada en la filosofía de **QROP** y **Brinjel**, herramientas libres 
 - [**Inventario y plan de traducción al inglés**](docs/i18n/PLAN-TRADUCCION-EN.md): recuento de los textos de la interfaz, el catálogo y la documentación, y fases propuestas para añadir inglés.
 - [**Comparación con el Excel de rotaciones**](docs/COMPARACION-ROTACION-EXCEL.md): contraste de las fichas, marcos, familias, semilleros, abonos verdes y asociaciones del libro del Rincón con el catálogo de Surco.
 
-Los PDF incluyen portada, índice con números de página, marcadores y numeración, y están actualizados a la versión 1.19.0. Las fuentes HTML/CSS usadas para generarlos están en `docs/pdf-src/`.
+Los PDF incluyen portada, índice con números de página, marcadores y numeración, y están actualizados a la versión 1.20.0. Las fuentes HTML/CSS usadas para generarlos están en `docs/pdf-src/`.
 
 ## Arrancar la aplicación
 
@@ -389,11 +390,12 @@ Las pruebas cubren:
 - estado de ejemplo, normalización del estado y migración del catálogo ampliado;
 - fichas de los 11 frutales con campos completos en español e inglés, variedades y exclusión de las especies propias;
 - tareas, cosechas y riegos de frutales: vínculo con el frutal, recurrencia, resumen anual, validaciones, normalización y cascadas al borrar el frutal, su parcela o vaciar el plan;
+- historial del frutal, filtros y totales; notas y observaciones vinculadas, ubicación derivada, cascadas, normalización y exportación CSV;
 - sincronización de la colección `fruitHarvests` y exclusión de los riegos de frutales en el balance de agua de los bancales;
 - perfiles hídricos, Kc, raíces y agotamiento por cultivo, estimación de necesidades diarias con ET0, Kc y lluvia efectiva, reserva de agua y programación del riego con recargas parciales por litros o minutos, raíz y agotamiento restrictivos y dosis sobre la superficie del bancal, aviso de exceso de riego, integración de Hydrawise con mapeo y deduplicación, y reparto de superficies en camas mixtas;
 - validez del manifest, iconos y recursos precacheados por el service worker.
 
-Resultado en la verificación realizada: **190 pruebas, 190 correctas**.
+Resultado en la verificación realizada: **195 pruebas, 195 correctas**.
 
 ### Pruebas de navegador
 
@@ -414,6 +416,7 @@ En `surco-test-tools` hay scripts de verificación con **Playwright** y **jsdom*
 - frutales: alta y edición en una parcela, especies personalizadas, capa Frutales sin bancales, persistencia del modo y aviso cuando no hay frutales;
 - catálogo de frutales: pestañas Hortalizas y Frutales, búsqueda, 11 fichas, ficha completa en español e inglés, acceso desde Frutales y mapa y diseño móvil sin desbordamiento;
 - tareas, cosechas y riego de frutales: accesos rápidos desde cada frutal, alta y edición de cosechas con totales y filtro por año, tareas vinculadas con recurrencia, riego de frutal con parcela y bancal bloqueados, persistencia, etiquetas en inglés, diseño móvil sin desbordamiento y cascada al eliminar el frutal;
+- historial del frutal: nota con foto desde el frutal, observación sanitaria vinculada, filtros, totales, exportación CSV, edición de tareas, inglés, móvil y conservación de notas y observaciones al borrar el frutal;
 - mano de obra y costes: alta, edición y borrado de labores y gastos, tarifa horaria y resumen;
 - informe de temporada: rentabilidad, gráficos e impresión;
 - plan: selección y edición por lotes, exportación CSV, impresión y duplicado de temporada;
