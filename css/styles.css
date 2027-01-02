@@ -9569,3 +9569,212 @@ button.scouting-card-media { cursor: zoom-in; }
   .scouting-photo-item, .scouting-photo-add { width: 101px; height: 78px; }
   .scouting-guide-quick-card { padding: 13px; }
 }
+
+/* ==========================================================================
+   Frutales: fichas de árboles y capa del mapa
+   ========================================================================== */
+.fruit-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.fruit-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 13px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.fruit-stat span {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.fruit-stat strong {
+  color: var(--green-800);
+  font-family: var(--font-display);
+  font-size: 23px;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.fruit-parcel-card {
+  padding: 18px;
+}
+
+.fruit-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin-top: 4px;
+}
+
+.fruit-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 13px 0;
+  border-top: 1px solid var(--line);
+}
+
+.fruit-row:first-child {
+  padding-top: 4px;
+  border-top: 0;
+}
+
+.fruit-species-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 42px;
+  height: 42px;
+  border: 1px solid color-mix(in srgb, var(--fruit-color, #4f8a5b) 24%, white);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--fruit-color, #4f8a5b) 12%, white);
+  font-size: 23px;
+  line-height: 1;
+}
+
+.fruit-row-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.fruit-row-title {
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+.fruit-row-species {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.fruit-row-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 10px;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.fruit-count {
+  color: var(--green-800);
+  font-weight: 700;
+}
+
+.fruit-row-notes {
+  margin: 4px 0 0;
+  color: var(--ink-2);
+  font-size: 12px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+}
+
+.map-fruits {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+.map-fruit {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid #dbe5cf;
+  border-radius: 11px;
+  background: #f7f9f2;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.14s var(--ease), background 0.14s var(--ease), box-shadow 0.14s var(--ease);
+}
+
+.map-fruit:hover {
+  border-color: var(--green-500);
+  background: #fff;
+  box-shadow: 0 4px 12px -8px rgba(30, 58, 43, 0.45);
+}
+
+.map-fruit-emoji {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: #eef3e6;
+  background: color-mix(in srgb, var(--fruit-color, #4f8a5b) 14%, white);
+  font-size: 21px;
+  line-height: 1;
+}
+
+.map-fruit-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.map-fruit-copy strong,
+.map-fruit-copy small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.map-fruit-copy strong {
+  color: var(--ink);
+  font-size: 11.5px;
+  line-height: 1.25;
+}
+
+.map-fruit-copy small {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.3;
+}
+
+.map-fruit-empty .empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+@media (max-width: 760px) {
+  .fruit-parcel-card {
+    padding: 15px;
+  }
+
+  .fruit-row {
+    gap: 9px;
+  }
+
+  .fruit-species-icon {
+    width: 38px;
+    height: 38px;
+    font-size: 21px;
+  }
+
+}
