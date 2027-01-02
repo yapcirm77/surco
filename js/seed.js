@@ -1478,6 +1478,7 @@ export function normalizeState(input) {
         text: String(note.text || ''),
         plantingId: note.plantingId && plantingIds.has(String(note.plantingId)) ? String(note.plantingId) : null,
         plantingLabel: String(note.plantingLabel || ''),
+        fruitId: note.fruitId ? String(note.fruitId) : null,
         bedId: note.bedId ? String(note.bedId) : null,
         taskId: note.taskId ? String(note.taskId) : null,
         taskLabel: String(note.taskLabel || ''),
@@ -1530,6 +1531,9 @@ export function normalizeState(input) {
   const fruitIds = new Set(state.fruitTrees.map((item) => item.id));
   for (const task of state.manualTasks) {
     if (task.fruitId && !fruitIds.has(task.fruitId)) task.fruitId = null;
+  }
+  for (const note of state.notes || []) {
+    if (note.fruitId && !fruitIds.has(note.fruitId)) note.fruitId = null;
   }
   state.fruitHarvests = (Array.isArray(input.fruitHarvests) ? input.fruitHarvests : [])
     .map(normalizeFruitHarvest)
@@ -1600,15 +1604,18 @@ export function normalizeState(input) {
     .map((entry) => {
       const rawName = String(entry.name || '').trim().slice(0, 100);
       const unidentified = Boolean(entry.unidentified) || !rawName;
+      const fruitId = entry.fruitId && fruitIds.has(String(entry.fruitId)) ? String(entry.fruitId) : null;
+      const fruit = fruitId ? state.fruitTrees.find((item) => item.id === fruitId) : null;
       return {
         id: String(entry.id || uid('scouting')),
         date: String(entry.date),
         season: Number(entry.season) || Number(String(entry.date).slice(0, 4)) || Number(state.settings.season),
-        parcelId: String(entry.parcelId || ''),
-        bedId: entry.bedId ? String(entry.bedId) : null,
-        plantingId: entry.plantingId ? String(entry.plantingId) : null,
-        cropId: entry.cropId ? String(entry.cropId) : null,
-        varietyId: entry.varietyId ? String(entry.varietyId) : null,
+        parcelId: fruit ? fruit.parcelId : String(entry.parcelId || ''),
+        bedId: fruit ? null : (entry.bedId ? String(entry.bedId) : null),
+        plantingId: fruit ? null : (entry.plantingId ? String(entry.plantingId) : null),
+        cropId: fruit ? null : (entry.cropId ? String(entry.cropId) : null),
+        varietyId: fruit ? null : (entry.varietyId ? String(entry.varietyId) : null),
+        fruitId,
         type: SCOUTING_TYPES.includes(entry.type) ? entry.type : 'otherObservation',
         name: unidentified ? '' : rawName,
         unidentified,

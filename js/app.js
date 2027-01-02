@@ -85,6 +85,7 @@ import {
   DEFAULT_RAIN_FACTOR,
   eventsBetween,
   fruitLabel,
+  fruitHistory,
   fruitSpeciesInfo,
   getBed,
   getCrop,
@@ -300,7 +301,12 @@ const ui = {
     selected: [],
   },
   catalog: { tab: 'crops', query: '', family: 'all', associationsOpen: false, fruitQuery: '' },
-  fruits: { harvestSeason: String(initialToday.slice(0, 4)) },
+  fruits: {
+    harvestSeason: String(initialToday.slice(0, 4)),
+    historyFruitId: null,
+    historyYear: 'all',
+    historyType: 'all',
+  },
   seeds: { query: '' },
   harvests: { query: '', season: initialToday.slice(0, 4) },
   sales: { query: '', season: 'current' },
@@ -2234,6 +2240,225 @@ function openFruitHarvestModal(harvestId = null, prefillFruitId = null) {
   }));
 }
 
+const FRUIT_HISTORY_TYPES = ['task', 'harvest', 'irrigation', 'note', 'scouting'];
+
+function fruitHistoryEventHtml(event) {
+  const typeLabel = t(`fruits.history.type.${event.type}`);
+  let iconName = 'checkSquare';
+  let color = '#4f8a5b';
+  let title = event.title || '';
+  const meta = [];
+  let photo = '';
+  let photoAction = '';
+  let photoAlt = '';
+  let photoCount = 0;
+  let editAction = '';
+  switch (event.type) {
+    case 'harvest':
+      iconName = 'basket';
+      color = '#a5762a';
+      title = `${formatNumber(event.kg, 1)} kg`;
+      if (event.quality) meta.push(harvestQualityLabel(event.quality));
+      editAction = 'edit-fruit-harvest';
+      break;
+    case 'irrigation': {
+      iconName = 'water';
+      color = '#3f7da5';
+      const parts = [];
+      if (event.minutes > 0) parts.push(formatMinutes(event.minutes));
+      if (event.liters > 0) parts.push(`${formatNumber(event.liters, 1)} L`);
+      title = parts.join(' · ') || t('fruits.history.irrigationTitle');
+      meta.push(t(`irrigation.methods.${event.method}`));
+      editAction = 'edit-irrigation';
+      break;
+    }
+    case 'note':
+      iconName = 'notebook';
+      color = '#7a6a4f';
+      photo = event.photo || (event.photoId ? getPhoto(event.photoId) : '');
+      if (photo) {
+        photoAction = 'open-note-photo';
+        photoAlt = t('notes.photoAlt', { title: event.title });
+        photoCount = 1;
+      }
+      editAction = 'edit-note';
+      break;
+    case 'task':
+      iconName = 'checkSquare';
+      color = '#4f8a5b';
+      meta.push(event.done ? t('fruits.history.taskDone') : t('fruits.history.taskPending'));
+      if (event.recurrence && event.recurrence !== 'none') {
+        meta.push(t(`tasks.recurrence.${event.recurrence}`));
+      }
+      editAction = 'edit-task';
+      break;
+    case 'scouting': {
+      const icons = { pest: 'bug', disease: 'alert', weed: 'leaf', beneficial: 'sprout', otherObservation: 'search' };
+      iconName = icons[event.obsType] || 'search';
+      color = '#b3563b';
+      title = event.unidentified ? t('scouting.unidentified') : (event.title || t('scouting.unidentified'));
+      meta.push(t(`scouting.types.${event.obsType}`));
+      meta.push(t(`scouting.severity.${event.severity}`));
+      meta.push(t(`scouting.status.${event.status}`));
+      if (event.nextReview) {
+        meta.push(t('fruits.history.nextReview', { date: formatDate(event.nextReview, { year: true }) }));
+      }
+      const photoList = Array.isArray(event.photos) ? event.photos.filter(Boolean) : [];
+      const photoIds = Array.isArray(event.photoIds) ? event.photoIds.filter(Boolean) : [];
+      photo = photoList[0] || (photoIds.length ? getPhoto(photoIds[0]) : '');
+      photoCount = Math.max(photoList.length, photoIds.length);
+      if (photo) {
+        photoAction = 'open-scouting-photos';
+        photoAlt = t('scouting.form.photoAlt');
+      }
+      editAction = 'edit-scouting';
+      break;
+    }
+    default:
+      break;
+  }
+  const photoTitle = photoAction === 'open-note-photo' ? t('notes.photoEnlarge') : t('scouting.actions.viewPhotos');
+  const photoAria = photoAction === 'open-note-photo'
+    ? t('notes.photoEnlargeAria', { title: event.title })
+    : t('scouting.actions.viewPhotos');
+  return `
+    <article class="fruit-history-item" data-history-type="${esc(event.type)}" data-history-id="${esc(event.id)}">
+      <span class="fruit-history-item-icon" style="--history-color:${color}" aria-hidden="true">${icon(iconName, 18)}</span>
+      <div class="fruit-history-item-main">
+        <div class="fruit-history-item-head">
+          <span class="fruit-history-type">${esc(typeLabel)}</span>
+          <span class="fruit-history-date">${esc(formatDate(event.date, { year: true }))}</span>
+          ${editAction ? `<button type="button" class="icon-btn fruit-history-edit" data-action="${editAction}" data-id="${esc(event.id)}" title="${esc(t('fruits.history.edit'))}" aria-label="${esc(t('fruits.history.editAria', { type: typeLabel }))}">${icon('edit', 15)}</button>` : ''}
+        </div>
+        <strong class="fruit-history-item-title">${esc(title)}</strong>
+        ${meta.length ? `<div class="fruit-history-meta">${meta.map((item) => `<span>${esc(item)}</span>`).join('')}</div>` : ''}
+        ${event.notes ? `<p class="fruit-history-notes">${esc(event.notes)}</p>` : ''}
+        ${photo ? `<button type="button" class="fruit-history-photo" data-action="${photoAction}" data-id="${esc(event.id)}" title="${esc(photoTitle)}" aria-label="${esc(photoAria)}"><img src="${esc(photo)}" alt="${esc(photoAlt)}" loading="lazy">${photoCount > 1 ? `<span>${esc(tc('scouting.photos', photoCount))}</span>` : ''}</button>` : ''}
+      </div>
+    </article>
+  `;
+}
+
+function openFruitHistoryModal(fruitId = null) {
+  const state = getState();
+  const explicit = Boolean(fruitId);
+  const wantedId = explicit ? fruitId : (ui.fruits.historyFruitId || '');
+  const fruit = wantedId ? (state.fruitTrees || []).find((item) => item.id === wantedId) : null;
+  if (!fruit) {
+    showToast(t('errors.fruitMissing'), 'danger');
+    return;
+  }
+  if (explicit) {
+    ui.fruits.historyFruitId = fruit.id;
+    ui.fruits.historyYear = 'all';
+    ui.fruits.historyType = 'all';
+  } else {
+    ui.fruits.historyFruitId = fruit.id;
+    ui.fruits.historyYear = ui.fruits.historyYear || 'all';
+    ui.fruits.historyType = ui.fruits.historyType || 'all';
+  }
+  const selectedYear = ui.fruits.historyYear === 'all' ? null : Number(ui.fruits.historyYear);
+  const selectedType = FRUIT_HISTORY_TYPES.includes(ui.fruits.historyType) ? ui.fruits.historyType : 'all';
+  const report = fruitHistory(state, fruit.id, { year: selectedYear, type: selectedType });
+  if (!report) {
+    showToast(t('errors.fruitMissing'), 'danger');
+    return;
+  }
+  const parcel = getParcel(state, fruit.parcelId);
+  const info = fruitSpeciesInfo(fruit);
+  const currentYear = Number(todayISO().slice(0, 4));
+  const activeSeason = Number(state.settings?.season) || currentYear;
+  const years = new Set([...report.availableYears, currentYear, activeSeason]);
+  if (selectedYear) years.add(selectedYear);
+  const yearOptions = [...years]
+    .filter((value) => Number.isInteger(value) && value > 0)
+    .sort((a, b) => b - a);
+  const subtitle = [
+    info.name,
+    fruit.variety,
+    parcel?.name,
+    tc('units.tree', Math.max(0, Number(fruit.count) || 0)),
+  ].filter(Boolean).join(' · ');
+  const totals = report.totals;
+  const summary = [
+    {
+      label: t('fruits.history.stat.harvest'),
+      value: `${formatNumber(totals.harvestKg, 1)} kg`,
+      detail: tc('harvests.record', totals.harvestCount),
+    },
+    {
+      label: t('fruits.history.stat.tasks'),
+      value: String(totals.taskCount),
+      detail: t('fruits.history.tasksDetail', { done: totals.taskDone, pending: totals.taskPending }),
+    },
+    {
+      label: t('fruits.history.stat.irrigation'),
+      value: String(totals.irrigationCount),
+      detail: `${formatNumber(totals.irrigationMinutes, 0)} min · ${formatNumber(totals.irrigationLiters, 1)} L`,
+    },
+    {
+      label: t('fruits.history.stat.notes'),
+      value: String(totals.noteCount),
+      detail: t('fruits.history.notesDetail', { count: totals.notePhotoCount }),
+    },
+    {
+      label: t('fruits.history.stat.scouting'),
+      value: String(totals.scoutingCount),
+      detail: t('fruits.history.scoutingDetail', { open: totals.scoutingOpenCount }),
+    },
+  ];
+  const typeOptions = [
+    ['all', t('fruits.history.types.all')],
+    ...FRUIT_HISTORY_TYPES.map((key) => [key, t(`fruits.history.types.${key}`)]),
+  ];
+  openModal(`
+    ${modalHead(t('fruits.historyEyebrow'), fruitLabel(fruit), subtitle)}
+    <div class="modal-body fruit-history" data-fruit-history="${esc(fruit.id)}">
+      <div class="fruit-history-actions">
+        <button type="button" class="btn btn-soft btn-sm" data-action="new-fruit-harvest" data-fruit-id="${esc(fruit.id)}">${icon('basket', 15)} ${esc(t('fruits.harvestAdd'))}</button>
+        <button type="button" class="btn btn-soft btn-sm" data-action="new-task" data-fruit-id="${esc(fruit.id)}">${icon('checkSquare', 15)} ${esc(t('fruits.quickTask'))}</button>
+        <button type="button" class="btn btn-soft btn-sm" data-action="new-irrigation" data-fruit-id="${esc(fruit.id)}">${icon('water', 15)} ${esc(t('fruits.quickIrrigation'))}</button>
+        <button type="button" class="btn btn-soft btn-sm" data-action="new-note" data-fruit-id="${esc(fruit.id)}">${icon('notebook', 15)} ${esc(t('fruits.quickNote'))}</button>
+        <button type="button" class="btn btn-soft btn-sm" data-action="new-scouting" data-fruit-id="${esc(fruit.id)}">${icon('bug', 15)} ${esc(t('scouting.new'))}</button>
+      </div>
+      <div class="fruit-history-summary">
+        ${summary.map((item) => `<div class="fruit-history-stat"><span>${esc(item.label)}</span><strong>${esc(item.value)}</strong><small>${esc(item.detail)}</small></div>`).join('')}
+      </div>
+      <div class="fruit-history-toolbar">
+        <label class="field">
+          <span>${esc(t('fruits.history.filterYear'))}</span>
+          <select data-filter="fruit-history-year">
+            <option value="all" ${selectedYear === null ? 'selected' : ''}>${esc(t('fruits.history.allYears'))}</option>
+            ${yearOptions.map((year) => `<option value="${year}" ${selectedYear === year ? 'selected' : ''}>${esc(t('fruits.harvestYearOption', { year }))}</option>`).join('')}
+          </select>
+        </label>
+        <label class="field">
+          <span>${esc(t('fruits.history.filterType'))}</span>
+          <select data-filter="fruit-history-type">
+            ${typeOptions.map(([value, label]) => `<option value="${value}" ${selectedType === value ? 'selected' : ''}>${esc(label)}</option>`).join('')}
+          </select>
+        </label>
+        <span class="fruit-history-count">${esc(tc('fruits.history.event', report.events.length))}</span>
+      </div>
+      ${report.events.length ? `
+        <div class="fruit-history-timeline">
+          ${report.events.map((event) => fruitHistoryEventHtml(event)).join('')}
+        </div>
+      ` : `
+        <div class="fruit-history-empty">
+          <div class="empty-icon">${icon('notebook', 30)}</div>
+          <h4>${esc(t('fruits.history.emptyTitle'))}</h4>
+          <p>${esc(t('fruits.history.emptyText'))}</p>
+        </div>
+      `}
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-ghost" data-action="close-modal">${esc(t('forms.close'))}</button>
+      <button type="button" class="btn btn-soft" data-action="export-fruit-history" data-fruit-id="${esc(fruit.id)}" ${report.events.length ? '' : 'disabled'}>${icon('download', 15)} ${esc(t('fruits.history.export'))}</button>
+    </div>
+  `);
+}
+
 function openFruitProfileModal(speciesId) {
   const profile = getFruitProfile(speciesId);
   if (!profile) {
@@ -3974,12 +4199,15 @@ function openScoutingModal(scoutingId = null, prefill = null) {
   const initial = prefill || {};
   const unidentified = existing ? (Boolean(existing.unidentified) || !existing.name) : Boolean(initial.unidentified);
   const nameValue = unidentified ? '' : (existing?.name || initial.name || '');
-  const plantingIdCandidate = existing ? (existing.plantingId || '') : (initial.plantingId || '');
+  const fruitIdCandidate = existing ? (existing.fruitId || '') : (initial.fruitId || '');
+  const selectedFruit = fruitIdCandidate ? (state.fruitTrees || []).find((item) => item.id === fruitIdCandidate) : null;
+  const fruitId = selectedFruit ? selectedFruit.id : '';
+  const plantingIdCandidate = selectedFruit ? '' : (existing ? (existing.plantingId || '') : (initial.plantingId || ''));
   const selectedPlanting = plantingIdCandidate ? state.plantings.find((item) => item.id === plantingIdCandidate) : null;
   const plantingId = selectedPlanting ? selectedPlanting.id : '';
   const plantedBed = selectedPlanting ? state.beds.find((item) => item.id === selectedPlanting.bedId) : null;
-  const parcelId = plantedBed?.parcelId || existing?.parcelId || state.parcels[0]?.id || '';
-  const bedId = plantedBed?.id || existing?.bedId || '';
+  const parcelId = selectedFruit?.parcelId || plantedBed?.parcelId || existing?.parcelId || state.parcels[0]?.id || '';
+  const bedId = selectedFruit ? '' : (plantedBed?.id || existing?.bedId || '');
   const photos = existing
     ? (Array.isArray(existing.photos) && existing.photos.some(Boolean)
       ? existing.photos.filter(Boolean)
@@ -3992,7 +4220,7 @@ function openScoutingModal(scoutingId = null, prefill = null) {
   const status = existing?.status || initial.status || 'observing';
   const nextReview = existing?.nextReview ?? initial.nextReview ?? addDays(todayISO(), 3);
   const notes = existing?.notes || initial.notes || '';
-  const locationLocked = Boolean(plantingId);
+  const locationLocked = Boolean(fruitId || plantingId);
   openModal(formModal({
     form: 'scouting',
     eyebrow: t('scouting.eyebrow'),
@@ -4019,8 +4247,16 @@ function openScoutingModal(scoutingId = null, prefill = null) {
             </label>
           </div>
           <label class="field">
+            <span>${esc(t('scouting.form.fruit'))}</span>
+            <select name="fruitId" id="scouting-fruit">
+              <option value="">${esc(t('scouting.form.fruitNone'))}</option>
+              ${fruitOptionRows(state, fruitId)}
+            </select>
+            <small class="hint">${esc(t('scouting.form.fruitHint'))}</small>
+          </label>
+          <label class="field">
             <span>${esc(t('scouting.form.planting'))}</span>
-            <select name="plantingId" id="scouting-planting">
+            <select name="plantingId" id="scouting-planting" ${fruitId ? 'disabled' : ''}>
               <option value="">${esc(t('scouting.form.plantingNone'))}</option>
               ${notePlantingOptions(state, plantingId)}
             </select>
@@ -4132,11 +4368,23 @@ function wireScoutingForm() {
   const form = modalRoot.querySelector('form[data-form="scouting"]');
   if (!form) return;
   const state = getState();
+  const fruitSelect = form.querySelector('#scouting-fruit');
   const plantingSelect = form.querySelector('#scouting-planting');
   const parcelSelect = form.querySelector('#scouting-parcel');
   const bedSelect = form.querySelector('#scouting-bed');
   const syncLocation = () => {
     if (!plantingSelect || !parcelSelect || !bedSelect) return;
+    const fruit = fruitSelect ? (state.fruitTrees || []).find((item) => item.id === fruitSelect.value) : null;
+    if (fruit) {
+      plantingSelect.value = '';
+      plantingSelect.disabled = true;
+      parcelSelect.value = fruit.parcelId;
+      bedSelect.value = '';
+      parcelSelect.disabled = true;
+      bedSelect.disabled = true;
+      return;
+    }
+    plantingSelect.disabled = false;
     const planting = state.plantings.find((item) => item.id === plantingSelect.value);
     if (planting) {
       const bed = state.beds.find((item) => item.id === planting.bedId);
@@ -4151,6 +4399,7 @@ function wireScoutingForm() {
       bedSelect.disabled = false;
     }
   };
+  fruitSelect?.addEventListener('change', syncLocation);
   plantingSelect?.addEventListener('change', syncLocation);
   syncLocation();
 
@@ -5311,7 +5560,7 @@ async function compressNotePhoto(file) {
   return output;
 }
 
-function openNoteModal(noteId = null) {
+function openNoteModal(noteId = null, prefillFruitId = null) {
   const state = getState();
   const existing = noteId ? (state.notes || []).find((note) => note.id === noteId) : null;
   if (noteId && !existing) {
@@ -5320,6 +5569,10 @@ function openNoteModal(noteId = null) {
   }
   const isEdit = Boolean(existing);
   const photo = existing?.photo || '';
+  const wantedFruitId = existing?.fruitId || prefillFruitId || '';
+  const fruitId = wantedFruitId && (state.fruitTrees || []).some((fruit) => fruit.id === wantedFruitId)
+    ? wantedFruitId
+    : '';
   openModal(formModal({
     form: 'note',
     eyebrow: t('notes.title'),
@@ -5359,6 +5612,14 @@ function openNoteModal(noteId = null) {
           </select>
         </label>
       </div>
+      <label class="field">
+        <span>${esc(t('notes.form.fruit'))}</span>
+        <select name="fruitId">
+          <option value="">${esc(t('notes.form.fruitNone'))}</option>
+          ${fruitOptionRows(state, fruitId)}
+        </select>
+        <small class="hint">${esc(t('notes.form.fruitHint'))}</small>
+      </label>
       <label class="field">
         <span>${esc(t('ui.label.title'))}</span>
         <input name="title" type="text" maxlength="100" required autocomplete="off" value="${esc(existing?.title || '')}" placeholder="${esc(t('notes.form.titlePlaceholder'))}">
@@ -5450,10 +5711,12 @@ function openNotePhotoModal(noteId) {
   const planting = note.plantingId ? state.plantings.find((item) => item.id === note.plantingId) : null;
   const bed = note.bedId ? state.beds.find((item) => item.id === note.bedId) : null;
   const task = note.taskId ? allTasks(state, state.settings.season).find((item) => item.id === note.taskId) : null;
+  const fruit = note.fruitId ? (state.fruitTrees || []).find((item) => item.id === note.fruitId) : null;
   const label = [
     planting ? plantingLabel(state, planting) : '',
     bed ? bed.name : '',
     task?.title || note.taskLabel || '',
+    fruit ? t('fruits.linkedName', { name: fruitLabel(fruit) }) : '',
   ].filter(Boolean).join(' · ');
   openModal(`
     ${modalHead(t('notes.title'), note.title, `${formatDate(note.date, { year: true })}${label ? ` · ${label}` : ''}`)}
@@ -6364,6 +6627,9 @@ function resetFilters() {
   ui.harvests.season = today.slice(0, 4);
   ui.fruits = ui.fruits || {};
   ui.fruits.harvestSeason = today.slice(0, 4);
+  ui.fruits.historyFruitId = null;
+  ui.fruits.historyYear = 'all';
+  ui.fruits.historyType = 'all';
   ui.sales.query = '';
   ui.sales.season = 'current';
   ui.notes.query = '';
@@ -6762,7 +7028,7 @@ function handleAction(action, element, event) {
       openIrrigationModal(null, element.dataset.fruitId || null);
       return;
     case 'new-scouting':
-      openScoutingModal();
+      openScoutingModal(null, element.dataset.fruitId ? { fruitId: element.dataset.fruitId } : null);
       return;
     case 'open-scouting-guide':
       openScoutingGuideModal(element.dataset.guide || 'aphid');
@@ -7137,7 +7403,7 @@ function handleAction(action, element, event) {
       return;
     }
     case 'new-note':
-      openNoteModal();
+      openNoteModal(null, element.dataset.fruitId || null);
       return;
     case 'edit-note':
       openNoteModal(element.dataset.id);
@@ -7238,6 +7504,21 @@ function handleAction(action, element, event) {
     case 'edit-fruit':
       openFruitModal(element.dataset.id);
       return;
+    case 'open-fruit-history':
+      openFruitHistoryModal(element.dataset.fruitId || null);
+      return;
+    case 'export-fruit-history': {
+      try {
+        downloadCsv(actions.fruitHistoryCsv(element.dataset.fruitId || ui.fruits.historyFruitId, {
+          year: ui.fruits.historyYear === 'all' ? null : ui.fruits.historyYear,
+          type: ui.fruits.historyType || 'all',
+        }));
+        showToast(t('toast.fruitHistoryExported'));
+      } catch (error) {
+        showToast(error.message || t('errors.fruitHistoryEmpty'), 'danger');
+      }
+      return;
+    }
     case 'new-fruit-harvest':
       openFruitHarvestModal(null, element.dataset.fruitId || null);
       return;
@@ -7808,6 +8089,7 @@ document.addEventListener('submit', (event) => {
         parcelId: data.parcelId,
         bedId: data.bedId || null,
         plantingId: data.plantingId || null,
+        fruitId: data.fruitId || null,
         type: data.type,
         name: data.name,
         unidentified: data.unidentified === '1',
@@ -8265,6 +8547,7 @@ document.addEventListener('submit', (event) => {
         title: data.title,
     text: data.text,
     plantingId: data.plantingId || null,
+    fruitId: data.fruitId || null,
     bedId: data.bedId || null,
     taskId: data.taskId || null,
     photo: data.photo || '',
@@ -8482,6 +8765,16 @@ document.addEventListener('change', (event) => {
     ui.tasks.filter = next;
     if (['today', 'overdue', 'week'].includes(next)) ui.tasks.view = 'list';
     renderApp();
+    return;
+  }
+  if (target.matches?.('select[data-filter="fruit-history-year"]')) {
+    ui.fruits.historyYear = target.value === 'all' ? 'all' : String(target.value);
+    openFruitHistoryModal();
+    return;
+  }
+  if (target.matches?.('select[data-filter="fruit-history-type"]')) {
+    ui.fruits.historyType = FRUIT_HISTORY_TYPES.includes(target.value) ? target.value : 'all';
+    openFruitHistoryModal();
     return;
   }
   const filter = target.dataset?.filter;

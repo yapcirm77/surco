@@ -1536,6 +1536,152 @@ export function fruitHarvestReport(state, { season = null } = {}) {
   };
 }
 
+export function fruitHistory(state, fruitId, { year = null, type = 'all' } = {}) {
+  const fruit = (state?.fruitTrees || []).find((item) => item.id === fruitId);
+  if (!fruit) return null;
+  const events = [];
+
+  for (const task of state.manualTasks || []) {
+    if (task.fruitId !== fruit.id) continue;
+    events.push({
+      key: `task:${task.id}`,
+      id: task.id,
+      type: 'task',
+      date: String(task.dueDate || ''),
+      createdAt: String(task.createdAt || ''),
+      title: task.title || '',
+      notes: task.notes || '',
+      done: Boolean(task.done),
+      doneAt: task.doneAt || null,
+      recurrence: task.recurrence || 'none',
+    });
+  }
+
+  for (const harvest of state.fruitHarvests || []) {
+    if (harvest.fruitId !== fruit.id) continue;
+    events.push({
+      key: `harvest:${harvest.id}`,
+      id: harvest.id,
+      type: 'harvest',
+      date: String(harvest.date || ''),
+      createdAt: String(harvest.createdAt || ''),
+      kg: Math.max(0, Number(harvest.kg) || 0),
+      quality: harvest.quality || '',
+      notes: harvest.notes || '',
+    });
+  }
+
+  for (const irrigation of state.irrigations || []) {
+    if (irrigation.fruitId !== fruit.id) continue;
+    events.push({
+      key: `irrigation:${irrigation.id}`,
+      id: irrigation.id,
+      type: 'irrigation',
+      date: String(irrigation.date || ''),
+      createdAt: String(irrigation.createdAt || ''),
+      minutes: Math.max(0, Number(irrigation.minutes) || 0),
+      liters: Math.max(0, Number(irrigation.liters) || 0),
+      method: irrigation.method || 'otherMethod',
+      source: irrigation.source || '',
+      notes: irrigation.notes || '',
+    });
+  }
+
+  for (const note of state.notes || []) {
+    if (note.fruitId !== fruit.id) continue;
+    events.push({
+      key: `note:${note.id}`,
+      id: note.id,
+      type: 'note',
+      date: String(note.date || ''),
+      createdAt: String(note.createdAt || ''),
+      title: note.title || '',
+      notes: note.text || '',
+      photo: note.photo || '',
+      photoId: note.photoId || '',
+    });
+  }
+
+  for (const observation of state.scouting || []) {
+    if (observation.fruitId !== fruit.id) continue;
+    const photos = Array.isArray(observation.photos) ? observation.photos.filter(Boolean) : [];
+    const photoIds = Array.isArray(observation.photoIds) ? observation.photoIds.filter(Boolean) : [];
+    events.push({
+      key: `scouting:${observation.id}`,
+      id: observation.id,
+      type: 'scouting',
+      date: String(observation.date || ''),
+      createdAt: String(observation.createdAt || observation.updatedAt || ''),
+      title: observation.name || '',
+      unidentified: Boolean(observation.unidentified) || !observation.name,
+      obsType: observation.type || 'otherObservation',
+      severity: observation.severity || 'low',
+      status: observation.status || 'open',
+      nextReview: observation.nextReview || '',
+      notes: observation.notes || '',
+      photos,
+      photoIds,
+    });
+  }
+
+  const allEvents = events.map((event) => ({ ...event, year: harvestSeason(event) }));
+  const availableYears = [...new Set(allEvents
+    .map((event) => event.year)
+    .filter((value) => Number.isInteger(value) && value > 0))]
+    .sort((a, b) => b - a);
+  const selectedYear = year === null || year === undefined || year === 'all' ? null : Number(year);
+  const filtered = allEvents
+    .filter((event) => selectedYear === null || event.year === selectedYear)
+    .filter((event) => type === 'all' || event.type === type)
+    .sort((a, b) => String(b.date).localeCompare(String(a.date))
+      || String(b.createdAt).localeCompare(String(a.createdAt))
+      || String(a.type).localeCompare(String(b.type))
+      || String(b.id).localeCompare(String(a.id)));
+
+  const totals = {
+    harvestKg: 0,
+    harvestCount: 0,
+    taskCount: 0,
+    taskDone: 0,
+    taskPending: 0,
+    irrigationCount: 0,
+    irrigationMinutes: 0,
+    irrigationLiters: 0,
+    noteCount: 0,
+    notePhotoCount: 0,
+    scoutingCount: 0,
+    scoutingOpenCount: 0,
+  };
+  for (const event of filtered) {
+    if (event.type === 'harvest') {
+      totals.harvestKg += event.kg;
+      totals.harvestCount += 1;
+    } else if (event.type === 'task') {
+      totals.taskCount += 1;
+      if (event.done) totals.taskDone += 1;
+      else totals.taskPending += 1;
+    } else if (event.type === 'irrigation') {
+      totals.irrigationCount += 1;
+      totals.irrigationMinutes += event.minutes;
+      totals.irrigationLiters += event.liters;
+    } else if (event.type === 'note') {
+      totals.noteCount += 1;
+      if (event.photo || event.photoId) totals.notePhotoCount += 1;
+    } else if (event.type === 'scouting') {
+      totals.scoutingCount += 1;
+      if (event.status !== 'resolved') totals.scoutingOpenCount += 1;
+    }
+  }
+
+  return {
+    fruit,
+    events: filtered,
+    totals,
+    availableYears,
+    totalEvents: allEvents.length,
+  };
+}
+
 export function harvestReport(state, { season = null, query = '' } = {}) {
   const q = normalizeText(query);
   const records = [];

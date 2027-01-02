@@ -8,6 +8,7 @@ import {
   costReport,
   defaultParcelMapPosition,
   findFruitSpecies,
+  fruitHistory,
   getBed,
   getCrop,
   getParcel,
@@ -310,6 +311,12 @@ export function deleteParcel(id) {
     state.irrigations = (state.irrigations || []).filter((entry) => !entry.fruitId || !removedFruitIds.has(entry.fruitId));
     for (const task of state.manualTasks || []) {
       if (task.fruitId && removedFruitIds.has(task.fruitId)) task.fruitId = null;
+    }
+    for (const note of state.notes || []) {
+      if (note.fruitId && removedFruitIds.has(note.fruitId)) note.fruitId = null;
+    }
+    for (const entry of state.scouting || []) {
+      if (entry.fruitId && removedFruitIds.has(entry.fruitId)) entry.fruitId = null;
     }
     state.parcels = state.parcels.filter((parcel) => parcel.id !== id);
     return { beds: bedIds.size, plantings: affectedPlantings.length, harvests: removedHarvests, fruits: removedFruits.length };
@@ -727,6 +734,9 @@ export function saveFruitTree(data, existingId = null) {
         for (const entry of state.irrigations || []) {
           if (entry.fruitId === existing.id) entry.parcelId = existing.parcelId;
         }
+        for (const entry of state.scouting || []) {
+          if (entry.fruitId === existing.id) entry.parcelId = existing.parcelId;
+        }
       }
       return existing;
     }
@@ -745,6 +755,12 @@ export function deleteFruitTree(id) {
     state.irrigations = (state.irrigations || []).filter((entry) => entry.fruitId !== id);
     for (const task of state.manualTasks || []) {
       if (task.fruitId === id) task.fruitId = null;
+    }
+    for (const note of state.notes || []) {
+      if (note.fruitId === id) note.fruitId = null;
+    }
+    for (const entry of state.scouting || []) {
+      if (entry.fruitId === id) entry.fruitId = null;
     }
     return fruit;
   });
@@ -1244,22 +1260,33 @@ export function saveScouting(input, existingId = null) {
     state.scouting = Array.isArray(state.scouting) ? state.scouting : [];
     const existing = existingId ? state.scouting.find((entry) => entry.id === existingId) : null;
     if (existingId && !existing) throw new Error(t('errors.scoutingMissing'));
-    const plantingId = input.plantingId === undefined
-      ? (existing?.plantingId || null)
-      : (input.plantingId || null);
-    const planting = plantingId ? state.plantings.find((item) => item.id === plantingId) : null;
-    if (plantingId && !planting) throw new Error(t('errors.scoutingPlanting'));
+    const fruitId = input.fruitId === undefined
+      ? (existing?.fruitId || null)
+      : (input.fruitId || null);
+    const fruit = fruitId ? (state.fruitTrees || []).find((item) => item.id === fruitId) : null;
+    if (fruitId && !fruit) throw new Error(t('errors.scoutingFruit'));
+    let planting = null;
     let parcel;
     let bed;
-    if (planting) {
-      bed = state.beds.find((item) => item.id === planting.bedId) || null;
-      parcel = bed ? state.parcels.find((item) => item.id === bed.parcelId) : null;
-      if (!parcel) throw new Error(t('errors.scoutingPlanting'));
-    } else {
-      parcel = state.parcels.find((item) => item.id === input.parcelId);
+    if (fruit) {
+      parcel = state.parcels.find((item) => item.id === fruit.parcelId);
       if (!parcel) throw new Error(t('errors.scoutingParcel'));
-      bed = input.bedId ? state.beds.find((item) => item.id === input.bedId) : null;
-      if (input.bedId && (!bed || bed.parcelId !== parcel.id)) throw new Error(t('errors.scoutingBed'));
+    } else {
+      const plantingId = input.plantingId === undefined
+        ? (existing?.plantingId || null)
+        : (input.plantingId || null);
+      planting = plantingId ? state.plantings.find((item) => item.id === plantingId) : null;
+      if (plantingId && !planting) throw new Error(t('errors.scoutingPlanting'));
+      if (planting) {
+        bed = state.beds.find((item) => item.id === planting.bedId) || null;
+        parcel = bed ? state.parcels.find((item) => item.id === bed.parcelId) : null;
+        if (!parcel) throw new Error(t('errors.scoutingPlanting'));
+      } else {
+        parcel = state.parcels.find((item) => item.id === input.parcelId);
+        if (!parcel) throw new Error(t('errors.scoutingParcel'));
+        bed = input.bedId ? state.beds.find((item) => item.id === input.bedId) : null;
+        if (input.bedId && (!bed || bed.parcelId !== parcel.id)) throw new Error(t('errors.scoutingBed'));
+      }
     }
     const rawName = String(input.name || '').trim().slice(0, 100);
     const unidentified = Boolean(input.unidentified) || !rawName;
@@ -1292,6 +1319,7 @@ export function saveScouting(input, existingId = null) {
       parcelId: parcel.id,
       bedId: bed ? bed.id : null,
       plantingId: planting?.id || null,
+      fruitId: fruit ? fruit.id : null,
       cropId: planting?.cropId || null,
       varietyId: planting?.varietyId || null,
       type: SCOUTING_TYPES.includes(input.type) ? input.type : (existing?.type || 'otherObservation'),
@@ -1940,6 +1968,12 @@ export function saveNote(input, existingId = null) {
     const task = taskId ? allTasks(state, state.settings.season).find((item) => item.id === taskId) : null;
     if (taskId && !task && taskId !== existing?.taskId) throw new Error(t('errors.noteTaskMissing'));
 
+    const fruitId = input.fruitId === undefined
+      ? (existing?.fruitId || null)
+      : (input.fruitId || null);
+    const fruit = fruitId ? (state.fruitTrees || []).find((item) => item.id === fruitId) : null;
+    if (fruitId && !fruit) throw new Error(t('errors.noteFruit'));
+
     const photo = input.photo === undefined ? (existing?.photo || '') : String(input.photo || '');
     if (photo && !/^data:image\//i.test(photo)) {
       throw new Error(t('errors.photoFormat'));
@@ -1963,6 +1997,7 @@ export function saveNote(input, existingId = null) {
       plantingLabel: planting
         ? plantingLabel(state, planting)
         : (existing?.plantingLabel || String(input.plantingLabel || '')),
+      fruitId: fruit ? fruit.id : null,
       bedId: bed?.id || null,
       taskId: task?.id || (taskId && existing?.taskId === taskId ? taskId : null),
       taskLabel: task ? task.title : (taskId ? (existing?.taskLabel || String(input.taskLabel || '')) : ''),
@@ -2430,6 +2465,9 @@ export function clearPlan() {
   state.manualTasks = [];
   state.taskProgress = {};
   state.taskWorkload = {};
+    for (const entry of state.scouting || []) {
+      if (entry.fruitId && fruitIds.has(entry.fruitId)) entry.fruitId = null;
+    }
     state.seedStock = [];
     state.nurseryBatches = [];
     state.bedCovers = [];
@@ -2605,6 +2643,66 @@ export function harvestsCsv({ season = null, query = '' } = {}) {
   }
   return {
     filename: `surco-cosechas-${allSeasons ? 'todas' : selectedSeason}.csv`,
+    content: toCsv(rows),
+  };
+}
+
+export function fruitHistoryCsv(fruitId, { year = null, type = 'all' } = {}) {
+  const report = fruitHistory(getState(), fruitId, { year, type });
+  if (!report) throw new Error(t('errors.fruitMissing'));
+  if (!report.events.length) throw new Error(t('errors.fruitHistoryEmpty'));
+  const rows = [[
+    'Fecha', 'Tipo', 'Detalle', 'Kg', 'Calidad', 'Minutos', 'Litros', 'Estado', 'Notas',
+  ]];
+  const typeLabels = {
+    task: 'Tarea',
+    harvest: 'Cosecha',
+    irrigation: 'Riego',
+    note: 'Nota',
+    scouting: 'Observación',
+  };
+  for (const event of report.events) {
+    let detail = '';
+    let kg = '';
+    let quality = '';
+    let minutes = '';
+    let liters = '';
+    let status = '';
+    let notes = event.notes || '';
+    if (event.type === 'task') {
+      detail = event.title;
+      status = event.done ? 'Hecha' : 'Pendiente';
+    } else if (event.type === 'harvest') {
+      detail = `Cosecha (${event.quality || 'sin calidad'})`;
+      kg = formatNumber(event.kg, 2);
+      quality = event.quality || '';
+    } else if (event.type === 'irrigation') {
+      detail = t(`irrigation.methods.${event.method}`);
+      minutes = Math.round(event.minutes);
+      liters = formatNumber(event.liters, 2);
+    } else if (event.type === 'note') {
+      detail = event.title;
+    } else if (event.type === 'scouting') {
+      detail = event.unidentified ? t('scouting.unidentified') : event.title;
+      status = t(`scouting.status.${event.status}`);
+    }
+    notes = String(notes);
+    rows.push([
+      event.date,
+      typeLabels[event.type] || event.type,
+      detail,
+      kg,
+      quality,
+      minutes,
+      liters,
+      status,
+      notes,
+    ]);
+  }
+  const safeId = String(report.fruit.id).replace(/[^a-z0-9_-]+/gi, '-');
+  const period = year === null || year === undefined || year === 'all' ? 'todo' : String(year);
+  return {
+    filename: `surco-frutal-${safeId}-${period}.csv`,
     content: toCsv(rows),
   };
 }
