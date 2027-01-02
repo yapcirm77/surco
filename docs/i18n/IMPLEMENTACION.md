@@ -1,7 +1,7 @@
 # Estado de la traducción al inglés
 
-**Fecha:** 01/01/2027
-**Versión:** 1.16.1
+**Fecha:** 02/01/2027
+**Versión:** 1.17.0
 **Estado:** traducción completada de interfaz, catálogo y documentación.
 
 ## Hecho
@@ -15,6 +15,7 @@
 - **Tareas**: lista, semana, filtros, acciones, estados vacíos y nombres de tareas automáticas.
 - **Calendario**: meses, días de la semana, filtros, avisos de clima y etiquetas de eventos.
 - **Parcelas y bancales**: tarjetas, medidas, exposición solar, descansos y abonos verdes.
+- **Frutales**: sección propia, fichas por parcela, formulario de especie, variedad, número de árboles, marco, año y notas; capa **Frutales** del mapa con textos, leyenda, estados vacíos e impresión. Nombres de las 11 especies iniciales traducidos (aguacate, naranjo, platanera, granada, papaya, limonero, lima, guayaba, guanábana, peral y mango).
 - **Mapa de campo**: parcelas, camas, leyendas y acciones.
 - **Rotaciones**: resumen, tarjetas por bancal, avisos y estados vacíos.
 - **Plagas y enfermedades**: ayuda para aprender a mirar, formulario guiado, tarjetas, fotos, estados, revisión y ficha orientativa de pulgón.
@@ -39,7 +40,7 @@
 - **Catálogo**: nombres de 59 cultivos, familias, variedades y notas de cultivo traducidos para la interfaz.
 - **Documentación**: `README.en.md`, manual de usuario en inglés y documentación técnica en inglés, con fuentes HTML y PDFs.
 - Fechas relativas, nombres de meses y días, números e importes usan el locales del idioma activo.
-- El service worker precachea los catálogos (incluido el módulo `js/views/hydraulics.js`) y usa la caché `surco-v1.16.1-parcela-1`. La hoja de estilos se enlaza como `css/styles.css?v=1.16.1-parcela-1` y se precachea con esa misma URL versionada para que un iPad con el service worker anterior no siga sirviendo el CSS viejo.
+- El service worker precachea los catálogos (incluidos los módulos `js/views/hydraulics.js` y `js/views/fruits.js`) y usa la caché `surco-v1.17.0-frutales-1`. La hoja de estilos se enlaza como `css/styles.css?v=1.17.0-frutales-1` y se precachea con esa misma URL versionada para que un iPad con el service worker anterior no siga sirviendo el CSS viejo.
 - La revisión 1.11.1 corrige la comparación con QROP en la documentación técnica, actualiza portadas y referencias de versión y mantiene sin cambios la interfaz y las traducciones de 1.11.0.
 - La revisión 1.11.2 corrige el mapa Plano (reflujo de fichas sin solapes, ajuste al ancho y ficha de bancal con todas las siembras de la temporada) y añade los textos `map.inspector.plantingInactive`, `map.inspector.seasonPlantings` y `map.inspector.seasonPlantingsHint`, además de cambiar `map.zoom.fit` a «Ajustar ancho»/«Fit width».
 - La revisión 1.11.3 corrige la ocupación de la cama mixta por líneas y añade `map.inspector.linesLabel` y `map.inspector.mixedLineNote`; actualiza las ayudas de Líneas de la cama y Cama mixta.
@@ -50,6 +51,7 @@
 - La versión 1.12.0 incorpora la estimación de necesidad diaria de riego: perfiles hídricos editables por cultivo y fase, ajuste local, eficiencia, reparto de superficie en camas mixtas y textos en español e inglés para el panel y los formularios.
 - La versión 1.12.1 corrige el teclado en iPad: limita el modal al área visible de `visualViewport`, desplaza el campo enfocado por encima del pie y mantiene la hoja inferior en iPhone. No cambia los textos ni el cálculo.
 - La versión 1.13.0 incorpora la estimación con ET0 y lluvia: añade `forecastWaterForDate()` en `js/climate.js`, los perfiles Kc y manual en la ficha del cultivo, el aprovechamiento de lluvia en el diseño de goteo, textos nuevos en español e inglés y la regresión `test-irrigation-et0.mjs`. Los campos nuevos son opcionales y el perfil manual actúa como respaldo.
+- La versión 1.17.0 añade los textos en español e inglés de la sección **Frutales** y de la capa Frutales del mapa: navegación, fichas, formulario, leyenda, avisos, confirmaciones, toasts, errores y nombres de las especies iniciales. La suite unitaria queda en 179 pruebas y las regresiones de navegador pasan a 12 con `test-fruits.mjs`.
 - La versión 1.16.1 añade los textos en español e inglés del resumen hídrico por parcela: demanda diaria estimada, caudal total de bancales activos y avisos de datos parciales. La suite unitaria queda en 175 pruebas; las regresiones de navegador siguen en 11, con `test-irrigation-needs.mjs` ampliado.
 - La versión 1.16.0 añade los textos en español e inglés de la observación guiada de Plagas y enfermedades: ayuda «Aprende a mirar», señales, partes, gravedad por alcance, estados, próxima revisión, fotos, nombre opcional y la ficha orientativa de pulgón. La suite unitaria quedó en 174 pruebas y las regresiones de navegador en 11, con `test-scouting.mjs` actualizado.
 - La versión 1.15.9 ordena los cultivos de Rotaciones por el inicio real de su ciclo mediante `rotationPlantings()`, sin añadir claves de traducción ni cambiar los avisos. La suite unitaria quedó en 171 pruebas y las regresiones de navegador en 10, con `test-rotation-order.mjs`.
@@ -69,7 +71,7 @@
 
 ## Verificación
 
-- Suite de Surco: **175 pruebas, 175 correctas**.
+- Suite de Surco: **179 pruebas, 179 correctas**.
 - Prueba en navegador: cambio de idioma, persistencia tras recargar, Resumen, Plan y Tareas en inglés, sin errores de consola.
 
 ## Pendiente
