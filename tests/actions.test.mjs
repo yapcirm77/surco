@@ -1436,3 +1436,77 @@ test('guardar, sanear y eliminar el diseño hidráulico de goteo de un bancal', 
   assert.equal(store.getState().beds.find((item) => item.id === bed.id).hydraulic, undefined);
   assert.equal(actions.deleteBedHydraulic(bed.id), false);
 });
+
+test('crear, editar y eliminar frutales dentro de una parcela', () => {
+  const { parcel } = addBasicFarm();
+  assert.deepEqual(store.getState().fruitTrees, []);
+  const created = actions.saveFruitTree({
+    parcelId: parcel.id,
+    species: 'Aguacate',
+    variety: 'Hass',
+    count: 4,
+    spacingM: 6,
+    rowSpacingM: 5,
+    plantedYear: 2020,
+    name: 'Aguacates del fondo',
+    notes: 'Podar en febrero.',
+  });
+  assert.equal(created.speciesId, 'aguacate');
+  assert.equal(created.count, 4);
+  assert.equal(created.spacingM, 6);
+  assert.equal(created.rowSpacingM, 5);
+  assert.equal(created.plantedYear, 2020);
+  assert.equal(created.name, 'Aguacates del fondo');
+  assert.equal(model.fruitLabel(created), 'Aguacates del fondo');
+  assert.equal(model.fruitSpeciesInfo(created).name, 'Aguacate');
+  assert.equal(model.fruitSpeciesInfo(created).icon, '🥑');
+  assert.equal(store.getState().fruitTrees.length, 1);
+
+  const updated = actions.saveFruitTree({
+    parcelId: parcel.id,
+    species: 'Aguacate',
+    variety: 'Fuerte',
+    count: 3,
+    spacingM: 6,
+    rowSpacingM: 4,
+    plantedYear: 2021,
+    name: 'Aguacates',
+  }, created.id);
+  assert.equal(updated.id, created.id);
+  assert.equal(updated.variety, 'Fuerte');
+  assert.equal(updated.count, 3);
+  assert.equal(store.getState().fruitTrees.length, 1);
+
+  const custom = actions.saveFruitTree({ parcelId: parcel.id, species: 'Chirimoya', count: 2 });
+  assert.equal(custom.speciesId, 'custom');
+  assert.equal(custom.species, 'Chirimoya');
+  assert.equal(model.fruitSpeciesInfo(custom).name, 'Chirimoya');
+  assert.equal(custom.spacingM, null);
+
+  assert.equal(model.findFruitSpecies('Mangas')?.id, 'mango');
+  assert.equal(model.findFruitSpecies('Naranjos')?.id, 'naranjo');
+  assert.equal(model.findFruitSpecies('Guanábana')?.id, 'guanabana');
+  assert.equal(model.findFruitSpecies('Lima')?.id, 'lima');
+  assert.throws(() => actions.saveFruitTree({ parcelId: 'no-existe', species: 'Aguacate', count: 1 }), /parcela válida/i);
+  assert.throws(() => actions.saveFruitTree({ parcelId: parcel.id, species: '', count: 1 }), /especie/i);
+  assert.throws(() => actions.saveFruitTree({ parcelId: parcel.id, species: 'Aguacate', count: 0 }), /número de árboles/i);
+  assert.throws(() => actions.saveFruitTree({ parcelId: parcel.id, species: 'Aguacate', count: 1, spacingM: 200 }), /distancias/i);
+
+  actions.deleteFruitTree(created.id);
+  assert.equal(store.getState().fruitTrees.length, 1);
+  assert.equal(store.getState().fruitTrees[0].id, custom.id);
+  assert.throws(() => actions.deleteFruitTree(created.id), /ya no existe/i);
+});
+
+test('eliminar una parcela o vaciar el plan elimina sus frutales', () => {
+  const first = actions.addParcel({ name: 'Con frutales', color: '#4f8a5b', notes: '' });
+  const second = actions.addParcel({ name: 'Sin frutales', color: '#c98a4b', notes: '' });
+  actions.saveFruitTree({ parcelId: first.id, species: 'Mango', count: 2 });
+  actions.saveFruitTree({ parcelId: second.id, species: 'Peral', count: 1 });
+  assert.equal(store.getState().fruitTrees.length, 2);
+  const result = actions.deleteParcel(first.id);
+  assert.equal(result.fruits, 1);
+  assert.deepEqual(store.getState().fruitTrees.map((fruit) => fruit.speciesId), ['peral']);
+  actions.clearPlan();
+  assert.deepEqual(store.getState().fruitTrees, []);
+});

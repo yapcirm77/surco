@@ -13,7 +13,7 @@ Object.defineProperty(globalThis, 'localStorage', { value: mockStorage, configur
 const actions = await import('../js/actions.js');
 const store = await import('../js/store.js');
 const { createInitialState } = await import('../js/seed.js');
-const { decryptJson, encryptJson, mergeStates } = await import('../js/sync.js');
+const { SYNC_COLLECTIONS, decryptJson, encryptJson, mergeStates } = await import('../js/sync.js');
 
 test('cifra y descifra un estado con AES-GCM', async () => {
   const payload = { app: 'surco', state: { settings: { farmName: 'Huerto cifrado' } } };
@@ -58,6 +58,22 @@ test('fusiona estados por entidad, respeta el más reciente y los borrados', () 
   const withTombstone = mergeStates(local, remote);
   assert.ok(!withTombstone.parcels.some((parcel) => parcel.id === 'p2'));
   assert.equal(withTombstone.syncTombstones.parcels.p2, '2027-01-04T10:00:00.000Z');
+});
+
+test('los frutales se fusionan por entidad como el resto de colecciones', () => {
+  assert.ok(SYNC_COLLECTIONS.includes('fruitTrees'));
+  const local = createInitialState({ demo: false });
+  const remote = createInitialState({ demo: false });
+  local.fruitTrees = [{
+    id: 'fruit-local', parcelId: 'p1', speciesId: 'aguacate', species: 'Aguacate',
+    count: 2, updatedAt: '2027-01-02T10:00:00.000Z',
+  }];
+  remote.fruitTrees = [{
+    id: 'fruit-remoto', parcelId: 'p1', speciesId: 'guayaba', species: 'Guayaba',
+    count: 1, updatedAt: '2027-01-02T10:00:00.000Z',
+  }];
+  const merged = mergeStates(local, remote);
+  assert.deepEqual(merged.fruitTrees.map((fruit) => fruit.id).sort(), ['fruit-local', 'fruit-remoto']);
 });
 
 test('el store registra cambios y borrados para la sincronización', () => {

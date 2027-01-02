@@ -93,6 +93,32 @@ function addPlanting(state, overrides = {}) {
   return planting;
 }
 
+test('normaliza los frutales y descarta los de parcelas inexistentes', () => {
+  const normalized = normalizeState({
+    parcels: [{ id: 'p1', name: 'Parcela' }],
+    fruitTrees: [
+      {
+        id: 'f1', parcelId: 'p1', speciesId: 'aguacate', species: 'Aguacate', variety: 'Hass',
+        count: '4', spacingM: '6', rowSpacingM: '5', plantedYear: 2020, name: 'Aguacates del fondo',
+      },
+      { id: 'f2', parcelId: 'p1', speciesId: 'custom', species: 'Chirimoya', count: 0, spacingM: '200' },
+      { id: 'f3', parcelId: 'no-existe', speciesId: 'mango', count: 2 },
+    ],
+  });
+  assert.equal(normalized.fruitTrees.length, 2);
+  assert.equal(normalized.fruitTrees[0].id, 'f1');
+  assert.equal(normalized.fruitTrees[0].speciesId, 'aguacate');
+  assert.equal(normalized.fruitTrees[0].count, 4);
+  assert.equal(normalized.fruitTrees[0].spacingM, 6);
+  assert.equal(normalized.fruitTrees[0].plantedYear, 2020);
+  assert.equal(normalized.fruitTrees[1].speciesId, 'custom');
+  assert.equal(normalized.fruitTrees[1].species, 'Chirimoya');
+  assert.equal(normalized.fruitTrees[1].count, 1);
+  assert.equal(normalized.fruitTrees[1].spacingM, null);
+  assert.equal(createInitialState({ demo: true }).fruitTrees.length, 4);
+  assert.deepEqual(normalizeState({}).fruitTrees, []);
+});
+
 test('computeDates con semillero', () => {
   const dates = computeDates({ sowDate: '2030-02-20', daysNursery: 45, daysToHarvest: 65, harvestDays: 90 });
   assert.deepEqual(dates, {
