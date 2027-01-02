@@ -1,4 +1,4 @@
-import { getBed, getCrop, getParcel } from '../model.js';
+import { fruitLabel, fruitSpeciesInfo, getBed, getCrop, getParcel } from '../model.js';
 import { t, tc } from '../i18n.js';
 import { cropIconContent, esc, formatDate, formatNumber, icon, normalizeText, todayISO } from '../utils.js';
 import { getPhoto } from '../photos.js';
@@ -90,11 +90,14 @@ function scoutingCard(state, entry) {
   const crop = entry.cropId ? getCrop(state, entry.cropId) : null;
   const bed = entry.bedId ? getBed(state, entry.bedId) : null;
   const parcel = getParcel(state, entry.parcelId);
+  const fruit = entry.fruitId ? (state.fruitTrees || []).find((item) => item.id === entry.fruitId) : null;
   const photos = scoutingPhotos(entry);
   const unidentified = Boolean(entry.unidentified) || !entry.name;
   const title = unidentified ? t('scouting.unidentified') : entry.name;
   const guide = unidentified ? null : findScoutingGuide(entry.name);
-  const place = [crop?.name, bed?.name || parcel?.name].filter(Boolean).join(' · ');
+  const place = fruit
+    ? [`${t('scouting.fruitTarget')} · ${fruitLabel(fruit)}`, parcel?.name].filter(Boolean).join(' · ')
+    : [crop?.name, bed?.name || parcel?.name].filter(Boolean).join(' · ');
   const statusClass = entry.status === 'resolved' ? 'badge-ok' : entry.status === 'open' ? 'badge-neutral' : 'badge-warn';
   const reviewOverdue = entry.nextReview && entry.nextReview < todayISO() && entry.status !== 'resolved';
   const reviewLabel = entry.nextReview
@@ -106,8 +109,8 @@ function scoutingCard(state, entry) {
         <span class="scouting-photo-count">${esc(tc('scouting.photos', photos.length))}</span>
       </button>`
     : `<div class="scouting-card-media is-empty">
-        <span class="scouting-empty-crop">${cropIconContent(crop, 40)}</span>
-        <span>${esc(crop?.name || t('scouting.noCrop'))}</span>
+        <span class="scouting-empty-crop">${fruit ? esc(fruitSpeciesInfo(fruit).icon) : cropIconContent(crop, 40)}</span>
+        <span>${esc(fruit ? fruitLabel(fruit) : (crop?.name || t('scouting.noCrop')))}</span>
       </div>`;
   const symptoms = (entry.symptoms || []).slice(0, 3).map((key) => `<span class="scouting-chip">${esc(t(`scouting.symptoms.${key}`))}</span>`).join('');
   const moreSymptoms = (entry.symptoms || []).length > 3 ? `<span class="scouting-chip is-muted">+${(entry.symptoms || []).length - 3}</span>` : '';
@@ -158,7 +161,8 @@ export function renderScouting(state, ui) {
       if (!query) return true;
       const bed = state.beds.find((item) => item.id === entry.bedId);
       const crop = entry.cropId ? getCrop(state, entry.cropId) : null;
-      return normalizeText(`${entry.name} ${entry.notes} ${bed?.name || ''} ${crop?.name || ''}`).includes(query);
+      const fruit = entry.fruitId ? (state.fruitTrees || []).find((item) => item.id === entry.fruitId) : null;
+      return normalizeText(`${entry.name} ${entry.notes} ${bed?.name || ''} ${crop?.name || ''} ${fruit ? fruitLabel(fruit) : ''}`).includes(query);
     })
     .slice()
     .sort((a, b) => String(b.date).localeCompare(String(a.date)) || String(b.id).localeCompare(String(a.id)));

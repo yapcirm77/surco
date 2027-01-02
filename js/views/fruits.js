@@ -51,10 +51,12 @@ function fruitRowHtml(fruit, { pendingTasks = 0, harvestedKg = 0 } = {}) {
         ${fruit.notes ? `<p class="fruit-row-notes">${esc(fruit.notes)}</p>` : ''}
         ${summary.length ? `<div class="fruit-row-summary">${summary.join('')}</div>` : ''}
         <div class="fruit-row-links">
+          <button type="button" class="fruit-row-link" data-action="open-fruit-history" data-fruit-id="${esc(fruit.id)}" aria-label="${esc(t('fruits.quickHistoryAria', { name: title }))}">${icon('clock', 14)} ${esc(t('fruits.quickHistory'))}</button>
           ${profile ? `<button type="button" class="fruit-row-link" data-action="open-fruit-profile" data-species-id="${esc(profile.id)}" aria-label="${esc(t('catalog.fruit.viewProfileAria', { name: profile.name }))}">${icon('book', 14)} ${esc(t('catalog.fruit.viewProfile'))}</button>` : ''}
           <button type="button" class="fruit-row-link" data-action="new-fruit-harvest" data-fruit-id="${esc(fruit.id)}" aria-label="${esc(t('fruits.quickHarvestAria', { name: title }))}">${icon('basket', 14)} ${esc(t('fruits.quickHarvest'))}</button>
           <button type="button" class="fruit-row-link" data-action="new-task" data-fruit-id="${esc(fruit.id)}" aria-label="${esc(t('fruits.quickTaskAria', { name: title }))}">${icon('plus', 14)} ${esc(t('fruits.quickTask'))}</button>
           <button type="button" class="fruit-row-link" data-action="new-irrigation" data-fruit-id="${esc(fruit.id)}" aria-label="${esc(t('fruits.quickIrrigationAria', { name: title }))}">${icon('water', 14)} ${esc(t('fruits.quickIrrigation'))}</button>
+          <button type="button" class="fruit-row-link" data-action="new-note" data-fruit-id="${esc(fruit.id)}" aria-label="${esc(t('fruits.quickNoteAria', { name: title }))}">${icon('notebook', 14)} ${esc(t('fruits.quickNote'))}</button>
         </div>
       </div>
       <div class="row-actions">

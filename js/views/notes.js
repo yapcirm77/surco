@@ -1,5 +1,5 @@
 import { t, tc } from '../i18n.js';
-import { allTasks, plantingLabel } from '../model.js';
+import { allTasks, fruitLabel, plantingLabel } from '../model.js';
 import {
   esc,
   formatDate,
@@ -13,17 +13,20 @@ function noteTarget(state, note) {
     : null;
   const bed = note.bedId ? state.beds.find((item) => item.id === note.bedId) : null;
   const task = note.taskId ? allTasks(state, state.settings.season).find((item) => item.id === note.taskId) : null;
+  const fruit = note.fruitId ? (state.fruitTrees || []).find((item) => item.id === note.fruitId) : null;
   const bedParcel = bed ? state.parcels.find((item) => item.id === bed.parcelId) : null;
   const parts = [];
   if (planting) parts.push(plantingLabel(state, planting));
   if (bed) parts.push(`${bed.name}${bedParcel?.name ? ` · ${bedParcel.name}` : ''}`);
   if (task || note.taskLabel) parts.push(task?.title || note.taskLabel);
+  if (fruit) parts.push(t('fruits.linkedName', { name: fruitLabel(fruit) }));
   return {
     planting,
     bed,
     task,
+    fruit,
     label: parts.length ? parts.join(' · ') : (note.plantingLabel || ''),
-    iconName: planting ? 'sprout' : bed ? 'layers' : (task || note.taskLabel) ? 'checkSquare' : 'notebook',
+    iconName: planting ? 'sprout' : bed ? 'layers' : (task || note.taskLabel) ? 'checkSquare' : fruit ? 'tree' : 'notebook',
   };
 }
 
@@ -52,6 +55,7 @@ function noteCard(state, note) {
         </div>
         ${note.text ? `<p class="note-text">${esc(note.text)}</p>` : ''}
         ${target.planting ? `<button type="button" class="link-btn note-planting-link" data-action="edit-planting" data-id="${esc(target.planting.id)}">${esc(t('notes.viewPlanting'))} ${icon('arrowRight', 13)}</button>` : ''}
+        ${target.fruit ? `<button type="button" class="link-btn note-fruit-link" data-action="open-fruit-history" data-fruit-id="${esc(target.fruit.id)}">${esc(t('notes.viewFruit'))} ${icon('arrowRight', 13)}</button>` : ''}
       </div>
     </article>
   `;
