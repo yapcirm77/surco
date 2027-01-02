@@ -8,7 +8,7 @@
 <body class="doc">
 
   <section class="toc-section">
-    <p class="kicker">Manual de usuario · v1.16.1</p>
+    <p class="kicker">Manual de usuario · v1.17.0</p>
     <h1 class="toc-heading no-toc">Contenido</h1>
   <p class="toc-intro">Esta guía explica paso a paso cómo usar Surco: bienvenida y asistente de inicio, siembras, mapa, riego y diseño hidráulico de goteo, semillero real, stock de semillas, itinerarios, cosechas, ventas de Huerto Mercadillo, costes, rentabilidad, informe de temporada, descanso y abonos verdes, asociaciones, asoleamiento, cuaderno con fotos en IndexedDB, atajos de teclado, tareas repetibles, copias automáticas y sincronización opcional. Las capturas usan el huerto de ejemplo (temporada 2027).</p>
     <div class="toc" id="toc"></div>
@@ -22,8 +22,9 @@
     </div>
     <div class="callout">
       <div class="callout-title">Novedades de esta actualización</div>
-      <p>Surco <strong>1.16.1</strong> añade en Diseño hidráulico un resumen por parcela con la demanda diaria estimada y el caudal total de los bancales con cultivos activos, indicando si faltan datos. Mantiene la observación guiada de Plagas y enfermedades de 1.16.0, el orden de cultivos por ciclo de 1.15.9, la corrección de ingresos sin duplicar cosechas y ventas de 1.15.8, la rotación por fechas reales de 1.15.7, la temporada de cosecha por año de la fecha de 1.15.6, la Kc variable de 1.15.5, el orden único del mapa de 1.15.4, el mapeo de zonas Hydrawise a parcelas de 1.15.2, la elección y el cambio de controlador de 1.15.1, la importación de riegos por zona de 1.15.0, las recargas parciales, el aviso de exceso de riego, el resto de novedades de 1.14.x, la estimación diaria con ET0, Kc y lluvia de 1.13.0 y las novedades de la línea 1.11:</p>
+      <p>Surco <strong>1.17.0</strong> añade la sección <strong>Frutales</strong> y su capa en el mapa para registrar aguacates, cítricos, plataneras, guayabas, mangos y otros árboles frutales dentro de sus parcelas. Mantiene el resumen hídrico por parcela de 1.16.1, la observación guiada de Plagas y enfermedades de 1.16.0 y el resto de mejoras de versiones anteriores:</p>
       <ul>
+        <li><strong>Frutales (1.17.0):</strong> nueva sección en Huerto para guardar fichas de un árbol o de un grupo de árboles iguales dentro de una parcela, con especie, variedad, número de árboles, marco de plantación, año y notas. La capa <strong>Frutales</strong> del mapa muestra solo los frutales de cada parcela, sin bancales ni hortalizas. No entran en el plan de cultivos, las rotaciones ni los cómputos de bancales.</li>
         <li><strong>Resumen hídrico por parcela (1.16.1):</strong> en Diseño hidráulico, la cabecera de cada parcela suma la demanda diaria estimada y el caudal de los bancales con cultivos activos. Los bancales sin cultivos activos no suman. Si faltan datos, muestra la suma disponible y cuántos bancales activos tienen datos o caudal conocido.</li>
         <li><strong>Observación guiada en Plagas y enfermedades (1.16.0):</strong> la vista explica cómo mirar y ofrece un formulario con siembra opcional, señales, parte de la planta, fotos, gravedad por alcance, estado «En observación» y próxima revisión. Si no se sabe el nombre, se guarda como «Sin identificar» para completarlo después. Las observaciones se muestran en tarjetas, las fotos se asocian a cada caso y la primera ficha orientativa ayuda a observar pulgón sin dar dosis ni tratamientos. Las observaciones existentes siguen siendo válidas.</li>
         <li><strong>Orden de cultivos por ciclo en Rotaciones (1.15.9):</strong> dentro de cada temporada, los cultivos se ordenan por la fecha de inicio de su ciclo en el bancal (siembra o plantación; trasplante si viene de semillero), con la fecha de siembra y el identificador como desempate. Las siembras creadas más tarde ya no se intercalan si su fecha es anterior. No cambia ningún dato ni el cálculo de los avisos.</li>
@@ -183,7 +184,7 @@
   </div>
 
   <h1 id="s4" class="section-title" data-toc-num="4" data-toc-title="Parcelas y bancales"><span class="section-num">4</span> Parcelas y bancales</h1>
-  <p class="lead">Antes de añadir siembras conviene describir el terreno. Una parcela agrupa varios bancales; un bancal es la unidad física donde se planta y tiene un largo y un ancho. Con esas parcelas y bancales, la sección Mapa ofrece una vista visual del campo.</p>
+  <p class="lead">Antes de añadir siembras conviene describir el terreno. Una parcela agrupa varios bancales y puede contener frutales; un bancal es la unidad física donde se plantan las hortalizas y tiene un largo y un ancho. Con esas parcelas y bancales, la sección Mapa ofrece una vista visual del campo.</p>
 
   <h2>Crear una parcela</h2>
   <ol>
@@ -205,6 +206,20 @@
   <p>Las parcelas pueden contener <strong>estructuras reales</strong>: túneles e invernaderos con nombre, tipo y notas. En la tarjeta de cada parcela, pulsa <strong>Túnel / Invernadero</strong>, indica el nombre y elige el tipo. Cada estructura aparece como una ficha con sus botones de editar y eliminar. Los bancales se asignan a una estructura desde el selector <strong>Ubicación y protección</strong> de su formulario; la opción exterior significa que el bancal queda al aire libre.</p>
   <p>La tarjeta de la parcela agrupa los bancales por estructura: exterior, túnel o invernadero. Renombrar una estructura o cambiar su tipo actualiza automáticamente los bancales asociados. Al eliminar una estructura, sus bancales <strong>no se borran</strong>: pasan a exterior y conservan sus siembras, tareas y registros. En el plan puedes filtrar por una estructura concreta o por los bancales exterior.</p>
   <p>Las ubicaciones antiguas guardadas como texto en el bancal se migran automáticamente a una estructura real sin duplicarlas. Las estructuras, sus notas y las asociaciones con bancales entran en copias, exportaciones y sincronización.</p>
+
+  <h2>Frutales</h2>
+  <p>La sección <strong>Frutales</strong> del menú Huerto guarda árboles y plantaciones permanentes: aguacates, naranjos, plataneras, granados, papayas, limoneros, limas, guayabas, guanábanas, perales, mangos y otras especies que escribas. No son bancales: cada ficha vive dentro de una parcela y puede representar un árbol concreto o un grupo de árboles iguales de la misma variedad.</p>
+  <ol>
+    <li>Abre <strong>Frutales</strong> y pulsa <strong>Nuevo frutal</strong>.</li>
+    <li>Elige la parcela, escribe o selecciona la especie y, si quieres, indica la variedad (en aguacate, por ejemplo, Hass o Fuerte).</li>
+    <li>Indica el número de árboles, el nombre de la ficha si quieres identificarla, la distancia entre árboles y entre filas, el año de plantación y notas.</li>
+    <li>Guarda. La ficha aparece agrupada por parcela. Los botones de lápiz y papelera permiten editarla o eliminarla.</li>
+  </ol>
+  <p>Los frutales no entran en el plan de cultivos, las rotaciones ni los descansos y abonos verdes de las hortalizas, y no suman en la superficie de los bancales. Se guardan en las copias y en la sincronización; al eliminar una parcela se eliminan también sus frutales.</p>
+  <figure>
+    <img src="captures/desktop-fruits.png" alt="Sección Frutales de Surco con fichas agrupadas por parcela">
+    <figcaption><strong>Frutales.</strong> Cada ficha guarda especie, variedad, número de árboles, marco y año de plantación, y se agrupa por parcela.</figcaption>
+  </figure>
 
 
 <figure>
@@ -250,7 +265,7 @@
     <li><strong>Bancales.</strong> La vista Bancales muestra cada cantero marrón translúcido con sus líneas, los cultivos activos en cada línea y sus iconos.</li>
     <li><strong>Operar sin salir del mapa.</strong> Desde el inspector se añade una siembra, se edita el bancal o el cultivo, se mueve, se duplica o se deshace un movimiento. También se crean parcelas y siembras y se imprime la hoja de campo.</li>
   </ul>
-  <h2>Cuatro formas de mirar el mismo huerto</h2>
+  <h2>Vistas para mirar el mismo huerto</h2>
   <p>Cada vista utiliza los mismos datos y la misma fecha de ocupación, pero está pensada para una tarea distinta:</p>
   <table class="table table-compact">
     <thead><tr><th>Vista</th><th>Para qué sirve</th></tr></thead>
@@ -259,6 +274,7 @@
       <tr><td><strong>Tarjetas</strong></td><td>Consultar y editar toda la información de cada parcela y bancal.</td></tr>
       <tr><td><strong>Real</strong></td><td>Situar la finca sobre una foto o plano y dibujar contornos.</td></tr>
       <tr><td><strong>Bancales</strong></td><td>Ver canteros, líneas y los cultivos activos representados con sus iconos.</td></tr>
+      <tr><td><strong>Frutales</strong></td><td>Ver solo los frutales de cada parcela, agrupados por especie y número de árboles.</td></tr>
     </tbody>
   </table>
   <h2>Rutina recomendada</h2>
@@ -296,6 +312,11 @@
   <p><strong>Fondo de plano real y modo Real.</strong> Pulsa <strong>Fondo de plano</strong> en la cabecera para subir una foto aérea o un plano. La imagen se comprime en el dispositivo. En el formulario indica el ancho del tablero en metros para la barra de escala, el norte dentro de la foto (0° arriba, 90° derecha), la opacidad, la escala y el giro del fondo. Después cambia al modo <strong>Real</strong> en el selector Plano / Tarjetas / Real. En modo Real las tarjetas se ocultan: se ve la foto sin deformar, las etiquetas y los contornos de las parcelas. La foto no se muestra en los modos Plano y Tarjetas. En modo Real pulsa <strong>Ajustar fondo</strong> para arrastrar la foto y encajarla con los contornos; con −/+ se acerca o aleja, con ⟲/⟳ se gira y <strong>Restablecer</strong> vuelve al encaje inicial. La flecha del norte acompaña al giro del fondo y la barra de escala se ajusta a su escala. Puedes ocultar o quitar la foto sin perder el encaje ni la escala configurada.</p>
   <p><strong>Contornos de parcela.</strong> En el modo Real pulsa <strong>Contornos</strong> en la cabecera del mapa para elegir una parcela y dibujar, redibujar o quitar su contorno. Haz clic en el mapa para añadir vértices; en la barra puedes deshacer el último punto, guardar o cancelar, y con Escape se cancela. Al guardar, el modo Real muestra el polígono y la etiqueta de la parcela sobre el fondo; esos contornos y etiquetas no aparecen en Plano ni en Tarjetas. El fondo y los contornos se ven en pantalla; la hoja de impresión mantiene su diseño de parcelas.</p>
   <p><strong>Vista Bancales.</strong> El selector Plano / Tarjetas / Real incluye la pestaña <strong>Bancales</strong>. Muestra cada parcela con su número de bancales y siembras. Cada bancal aparece como un cantero marrón translúcido con sus líneas numeradas; en cada línea se repiten los iconos de los cultivos activos en la fecha de ocupación. No se muestran los nombres: al tocar un icono se abre la ficha de la siembra y al tocar la cabecera del bancal, la del bancal. Respeta la fecha y los filtros, se recuerda como modo y se imprime con <strong>Imprimir mapa</strong>.</p>
+  <p><strong>Capa Frutales.</strong> El selector incluye la vista <strong>Frutales</strong>. Al pulsarla, cada parcela muestra únicamente sus fichas de frutales, con el icono de la especie, el nombre, la variedad y el número de árboles; no aparecen bancales, hortalizas ni los filtros de la capa de cultivos. El botón <strong>Nuevo frutal</strong> abre el formulario y <strong>Añadir a esta parcela</strong> lo abre con esa parcela ya elegida. Si no hay frutales, aparece un aviso con el acceso para añadir el primero. El modo se recuerda en este dispositivo y la hoja de impresión incluye solo las parcelas con frutales.</p>
+  <figure>
+    <img src="captures/desktop-map-fruits.png" alt="Capa Frutales del mapa de Surco mostrando solo los frutales de cada parcela">
+    <figcaption><strong>Capa Frutales.</strong> Las parcelas muestran solo sus fichas de frutales, sin bancales ni cultivos de temporada.</figcaption>
+  </figure>
   <p><strong>Líneas ocupadas.</strong> En el formulario de cada siembra, <strong>Líneas ocupadas</strong> indica qué líneas de la cama ocupa el cultivo. Escribe sus números separados por comas o rangos: <code>1,4</code> para las líneas 1 y 4, o <code>1-2,4</code> para las líneas 1, 2 y 4. Las líneas pueden ser no consecutivas. <strong>Filas</strong> se actualiza con la cantidad de líneas elegidas y se usa para la ocupación. Si un bancal no tiene configurado <strong>Líneas de la cama</strong>, la vista Bancales estima las líneas a partir de las Filas de sus siembras.</p>
   <p><strong>Cama mixta en Bancales.</strong> En un bancal marcado como <strong>Cama mixta</strong>, cada línea alterna los cultivos activos asignados a esa línea (lechuga, col, lechuga, col…). Se usan las líneas elegidas en <strong>Líneas ocupadas</strong>; las líneas que no ocupa ninguna siembra quedan libres. Cada icono alterno sigue abriendo la ficha de su siembra.</p>
   <figure class="figure-medium"><img src="captures/desktop-map-bancales.png" alt="Vista Bancales de una parcela con canteros marrones, líneas numeradas e iconos de cultivos"><figcaption><strong>Vista Bancales.</strong> Cada cantero muestra sus líneas y los iconos de los cultivos activos; la cuarta línea del ejemplo está libre.</figcaption></figure>

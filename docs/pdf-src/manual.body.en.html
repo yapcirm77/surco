@@ -8,7 +8,7 @@
 <body class="doc">
 
   <section class="toc-section">
-    <p class="kicker">User Manual · v1.16.1</p>
+    <p class="kicker">User Manual · v1.17.0</p>
     <h1 class="toc-heading no-toc">Contents</h1>
   <p class="toc-intro">This guide explains step by step how to use Surco: welcome and start wizard, sowing, map, irrigation and drip hydraulic design, real nursery, seed stock, itineraries, harvests, Huerto Mercadillo sales, costs, profitability, season report, rest and green manures, associations, sunlight, notebook with photos in IndexedDB, keyboard shortcuts, repeatable tasks, automatic copies and optional synchronization. Captures use the example orchard (2027 season).</p>
     <p class="hint">Screenshots show the Spanish interface; the English interface uses the same layout and terminology.</p>
@@ -23,8 +23,9 @@
     </div>
     <div class="callout">
       <div class="callout-title">What's new in this update</div>
-      <p>Surco <strong>1.16.1</strong> adds a per-plot summary in Hydraulic design with the estimated daily demand and total flow of beds with active crops, flagging missing data. It keeps the guided observation in Pests and diseases from 1.16.0, crop ordering by cycle from 1.15.9, the revenue correction without double-counting harvests and sales from 1.15.8, rotation by real dates from 1.15.7, harvest season by date year from 1.15.6, Variable Kc from 1.15.5, the single map order from 1.15.4, the Hydrawise zone-to-plot mapping from 1.15.2, the controller selection and switching from 1.15.1, the zone-based irrigation import from 1.15.0, partial recharges, the over-irrigation warning, the other 1.14.x changes, the daily estimate with ET0, Kc and rain from 1.13.0, and the additions of the 1.11 line:</p>
+      <p>Surco <strong>1.17.0</strong> adds the <strong>Fruit trees</strong> section and its map layer to record avocados, citrus, banana plants, guavas, mangoes and other fruit trees within their plots. It keeps the per-plot water summary from 1.16.1, the guided observation in Pests and diseases from 1.16.0 and the other improvements from previous versions:</p>
       <ul>
+        <li><strong>Fruit trees (1.17.0):</strong> a new section under Garden for records of one tree or a group of similar trees within a plot, with species, variety, number of trees, planting spacing, year and notes. The <strong>Fruit trees</strong> map layer shows only the fruit trees of each plot, without beds or vegetables. They do not take part in the crop plan, rotations or bed area totals.</li>
         <li><strong>Per-plot water summary (1.16.1):</strong> in Hydraulic design, each plot header adds the estimated daily demand and total flow of beds with active crops. Beds without active crops do not add to the total. If some data is missing, it shows the available sum and how many active beds have data or known flow.</li>
         <li><strong>Guided observation in Pests and diseases (1.16.0):</strong> the view explains how to look and offers a form with optional planting, signs, plant part, photos, extent-based severity, “Observing” status and next review. If the name is unknown, it is saved as “Unidentified” so it can be completed later. Observations appear as cards, photos are linked to each case and the first indicative guide helps observe aphids without giving doses or treatments. Existing observations remain valid.</li>
         <li><strong>Crops ordered by cycle in Rotations (1.15.9):</strong> within each season, crops are ordered by the start date of their cycle in the bed (sowing or planting; transplant when grown from seed), with sowing date and identifier as tie-breakers. Plantings created later no longer interleave when their date is earlier. No data or warning calculation changes.</li>
@@ -184,7 +185,7 @@
   </div>
 
   <h1 id="s4" class="section-title" data-toc-num="4" data-toc-title="Plots and beds"><span class="section-num">4</span> Plots and beds</h1>
-  <p class="lead">Before adding crops, it is advisable to describe the terrain. A plot groups several beds; A bed is the physical unit where it is planted and has a length and a width. With those plots and beds, the Map section offers a visual view of the field.</p>
+  <p class="lead">Before adding crops, it is advisable to describe the terrain. A plot groups several beds and may contain fruit trees; a bed is the physical unit where vegetables are planted and has a length and a width. With those plots and beds, the Map section offers a visual view of the field.</p>
 
   <h2>Create a plot</h2>
   <ol>
@@ -206,6 +207,20 @@
   <p>Plots can contain <strong>real structures</strong>: polytunnels and greenhouses with a name, type and notes. On each plot card, select <strong>Tunnel / Greenhouse</strong>, enter a name and choose the type. Each structure appears as a card with edit and delete buttons. Beds are assigned to a structure from the <strong>Location and shelter</strong> selector in their form; the outdoors option means the bed remains in the open.</p>
   <p>The plot card groups beds by structure: outdoors, polytunnel or greenhouse. Renaming a structure or changing its type automatically updates its associated beds. Deleting a structure <strong>does not delete its beds</strong>: they become outdoors and keep their plantings, tasks and records. In the crop plan you can filter by a particular structure or by outdoor beds.</p>
   <p>Old locations stored as text on a bed are migrated automatically to a real structure without duplicates. Structures, their notes and bed associations are included in copies, exports and synchronisation.</p>
+
+  <h2>Fruit trees</h2>
+  <p>The <strong>Fruit trees</strong> section under Garden stores trees and permanent plantings: avocados, orange trees, banana plants, pomegranates, papayas, lemon trees, limes, guavas, soursops, pear trees, mangoes and other species you type. They are not beds: each record lives inside a plot and can represent a single tree or a group of similar trees of the same variety.</p>
+  <ol>
+    <li>Open <strong>Fruit trees</strong> and press <strong>New fruit tree</strong>.</li>
+    <li>Choose the plot, type or choose the species and, if you want, enter the variety (for avocado, for example, Hass or Fuerte).</li>
+    <li>Enter the number of trees, the record name if you want to identify it, the distance between trees and rows, the planting year and notes.</li>
+    <li>Save. The record appears grouped by plot. The pencil and bin buttons let you edit or delete it.</li>
+  </ol>
+  <p>Fruit trees do not take part in the crop plan, rotations or the rest and green-manure periods of vegetables, and they do not add to bed area. They are included in backups and synchronisation; deleting a plot also deletes its fruit trees.</p>
+  <figure>
+    <img src="captures/desktop-fruits.png" alt="Surco Fruit trees section with records grouped by plot">
+    <figcaption><strong>Fruit trees.</strong> Each record keeps species, variety, number of trees, spacing and planting year, grouped by plot.</figcaption>
+  </figure>
 
 
 <figure>
@@ -251,7 +266,7 @@
     <li><strong>Beds.</strong> The Beds view shows each bed as a translucent brown bed with its rows, the crops active in each row and icons that open their details.</li>
     <li><strong>Work without leaving the map.</strong> The inspector lets you add a planting, edit a bed or crop, move, duplicate or undo a move. You can also create plots and plantings and print the field sheet.</li>
   </ul>
-  <h2>Four ways to look at the same garden</h2>
+  <h2>Ways to look at the same garden</h2>
   <p>Each view uses the same data and the same occupancy date, but is designed for a different task:</p>
   <table class="table table-compact">
     <thead><tr><th>View</th><th>What it is for</th></tr></thead>
@@ -260,6 +275,7 @@
       <tr><td><strong>Cards</strong></td><td>Consult and edit all the information for each plot and bed.</td></tr>
       <tr><td><strong>Real</strong></td><td>Position the plot on a photo or plan and draw outlines.</td></tr>
       <tr><td><strong>Beds</strong></td><td>See beds, rows and active crops represented by their icons.</td></tr>
+      <tr><td><strong>Fruit trees</strong></td><td>See only the fruit trees of each plot, grouped by species and number of trees.</td></tr>
     </tbody>
   </table>
   <h2>Recommended routine</h2>
@@ -297,6 +313,11 @@
   <p><strong>Real plan background and Real mode.</strong> Press <strong>Plan background</strong> in the header to upload an aerial photo or plan. The image is compressed on the device. In the form enter the board width in metres for the scale bar, the north within the photo (0° up, 90° right), opacity, background scale and rotation. Then switch to <strong>Real</strong> in the Plan / Cards / Real selector. In Real mode the cards are hidden: the undistorted photo, parcel labels and outlines are shown. The photo is not shown in Plan or Cards modes. In Real mode press <strong>Adjust background</strong> to drag the photo and fit it to the outlines; −/+ zoom out or in, ⟲/⟳ rotate and <strong>Reset</strong> returns to the initial fit. The north arrow follows the background rotation and the scale bar adjusts to its scale. You can hide or remove the photo without losing the fit or configured scale.</p>
   <p><strong>Plot outlines.</strong> In Real mode press <strong>Outlines</strong> in the map header to choose a plot and draw, redraw or remove its outline. Click on the map to add vertices; in the bar you can undo the last point, save or cancel, and Escape cancels. Once saved, Real mode shows the polygon and plot label over the background; those outlines and labels do not appear in Plan or Cards modes. The background and outlines are shown on screen; the print sheet keeps its plot-card layout.</p>
   <p><strong>Beds view.</strong> The Plan / Cards / Real selector includes the <strong>Beds</strong> tab. It shows each plot with its number of beds and plantings. Each bed appears as a translucent brown garden bed with numbered rows; on every row the icons of the crops active on the occupancy date are repeated. Names are not shown: tapping an icon opens the planting details and tapping the bed header opens the bed details. It respects the date and filters, is remembered as a mode and prints with <strong>Print map</strong>.</p>
+  <p><strong>Fruit-tree layer.</strong> The selector also includes the <strong>Fruit trees</strong> view. When selected, each plot shows only its fruit-tree records, with the species icon, name, variety and number of trees; beds, vegetables and crop-layer filters are not shown. The <strong>New fruit tree</strong> button opens the form and <strong>Add to this plot</strong> opens it with that plot already selected. If there are no fruit trees, a notice offers a shortcut to add the first one. The mode is remembered on this device and the print sheet includes only plots with fruit trees.</p>
+  <figure>
+    <img src="captures/desktop-map-fruits.png" alt="Surco Fruit-tree layer of the map showing only fruit trees for each plot">
+    <figcaption><strong>Fruit-tree layer.</strong> Plots show only their fruit-tree records, without beds or seasonal crops.</figcaption>
+  </figure>
   <p><strong>Occupied rows.</strong> In each planting form, <strong>Occupied rows</strong> sets which bed rows the crop uses. Enter their numbers separated by commas or ranges: <code>1,4</code> for rows 1 and 4, or <code>1-2,4</code> for rows 1, 2 and 4. Rows do not need to be consecutive. <strong>Rows</strong> updates to the number of selected rows and is used for occupancy. If a bed has no <strong>Bed rows</strong> configured, the Beds view estimates the rows from the Rows of its plantings.</p>
   <p><strong>Mixed bed in Beds view.</strong> In a bed marked as a <strong>Mixed bed</strong>, each row alternates the active crops assigned to that row (lettuce, cabbage, lettuce, cabbage…). The rows selected in <strong>Occupied rows</strong> are used; rows not occupied by any planting remain free. Each alternating icon still opens its planting details.</p>
   <figure class="figure-medium"><img src="captures/desktop-map-bancales.png" alt="Beds view of a plot with brown garden beds, numbered rows and crop icons"><figcaption><strong>Beds view.</strong> Each bed shows its rows and icons of active crops; the fourth row in the example is free.</figcaption></figure>
