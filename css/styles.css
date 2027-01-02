@@ -4808,6 +4808,14 @@ img {
   margin-top: 10px;
 }
 
+.note-fruit-link {
+  margin-top: 10px;
+}
+
+.note-planting-link + .note-fruit-link {
+  margin-left: 12px;
+}
+
 .note-photo-field input[type="file"] {
   display: block;
   width: 100%;
@@ -9816,6 +9824,249 @@ button.scouting-card-media { cursor: zoom-in; }
   line-height: 1.5;
 }
 
+.fruit-history {
+  gap: 16px;
+}
+
+.fruit-history-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.fruit-history-summary {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.fruit-history-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 12px 13px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface-2);
+}
+
+.fruit-history-stat > span {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.35;
+  text-transform: uppercase;
+}
+
+.fruit-history-stat strong {
+  color: var(--green-800);
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.fruit-history-stat small {
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.4;
+}
+
+.fruit-history-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface-2);
+}
+
+.fruit-history-toolbar .field {
+  flex: 1 1 150px;
+  gap: 5px;
+  margin: 0;
+}
+
+.fruit-history-toolbar .field > span {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.fruit-history-count {
+  align-self: center;
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
+.fruit-history-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.fruit-history-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 12px 13px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.fruit-history-item-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--history-color, #4f8a5b) 13%, white);
+  color: var(--history-color, var(--green-700));
+}
+
+.fruit-history-item-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.fruit-history-item-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+
+.fruit-history-type {
+  display: inline-flex;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--green-50);
+  color: var(--green-700);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+.fruit-history-date {
+  color: var(--muted);
+  font-size: 10.5px;
+}
+
+.fruit-history-edit {
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+
+.fruit-history-item-title {
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.fruit-history-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  color: var(--ink-2);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.fruit-history-meta span {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-2);
+}
+
+.fruit-history-notes {
+  margin: 2px 0 0;
+  color: var(--ink-2);
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.fruit-history-photo {
+  position: relative;
+  align-self: flex-start;
+  width: min(210px, 100%);
+  margin-top: 3px;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--surface-2);
+  cursor: pointer;
+}
+
+.fruit-history-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 160px;
+  object-fit: cover;
+}
+
+.fruit-history-photo span {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(17, 33, 24, 0.72);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.fruit-history-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 22px 8px 10px;
+  text-align: center;
+}
+
+.fruit-history-empty h4 {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.fruit-history-empty p {
+  margin: 0;
+  max-width: 440px;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
 .map-fruits {
   display: grid;
   grid-template-columns: 1fr;
@@ -9924,6 +10175,38 @@ button.scouting-card-media { cursor: zoom-in; }
 
   .fruit-harvests-table {
     min-width: 640px;
+  }
+
+  .fruit-history-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .fruit-history-toolbar {
+    align-items: stretch;
+  }
+
+  .fruit-history-toolbar .field {
+    flex-basis: 100%;
+  }
+
+  .fruit-history-count {
+    margin-left: 0;
+  }
+
+  .fruit-history-actions .btn {
+    flex: 1 1 calc(50% - 4px);
+    justify-content: center;
+  }
+
+  .fruit-history-item {
+    gap: 9px;
+    padding: 10px;
+  }
+
+  .fruit-history-item-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
   }
 
   .fruit-species-icon {
