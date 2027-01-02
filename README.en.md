@@ -3,12 +3,13 @@
 **Read this guide in English. [Leer en español](README.md).**
 
 
-**Surco** is an installable web app (PWA) in Spanish and English for planning a garden or a small vegetable farm. It brings together plots and beds, fruit trees, structures, field map, catalogue and varieties, plantings and successions, tasks and workload, nurseries and seeds, harvests, Huerto Mercadillo sales, costs and profitability, reports and season analytics, weather, notebook, supplies, irrigation and drip hydraulic design, crop health and purchasing. It works offline, stores data on the device and can sync it securely with **Surco Cloud** or optional WebDAV.
+**Surco** is an installable web app (PWA) in Spanish and English for planning a garden or a small vegetable farm. It brings together plots and beds, fruit trees, structures, field map, crop and fruit-tree catalogue, plantings and successions, tasks and workload, nurseries and seeds, harvests, Huerto Mercadillo sales, costs and profitability, reports and season analytics, weather, notebook, supplies, irrigation and drip hydraulic design, crop health and purchasing. It works offline, stores data on the device and can sync it securely with **Surco Cloud** or optional WebDAV.
 
-**Status:** actively evolving project. Released version: **Surco 1.17.0**.
+**Status:** actively evolving project. Released version: **Surco 1.18.0**.
 
 **Latest update (January 2027):**
-- **Fruit trees (1.17.0):** new **Fruit trees** section under Garden to store a tree or a group of similar trees within a plot, with species, variety, number of trees, spacing, year and notes. The map adds the **Fruit trees** layer, which shows only the fruit trees of each plot, without beds or vegetables. Fruit trees do not take part in the crop plan, rotations or bed area. The unit suite rises to 179 tests and browser regressions to 12.
+- **Fruit-tree catalogue and guides (1.18.0):** the Catalogue now separates **Vegetables** and **Fruit trees** into two tabs. The **Fruit trees** tab brings together 11 agronomic guides covering climate, pollination, soil, irrigation, pruning, feeding, harvest, pests and varieties; they open from the catalogue, from each recorded fruit tree and from the Fruit trees layer of the map. The guides are available in Spanish and English and do not change any crop or fruit-tree data. The unit suite rises to 181 tests and browser regressions to 13.
+- **Fruit trees (1.17.0):** new **Fruit trees** section under Garden to store a tree or a group of similar trees within a plot, with species, variety, number of trees, spacing, year and notes. The map adds the **Fruit trees** layer, which shows only the fruit trees of each plot, without beds or vegetables. Fruit trees do not take part in the crop plan, rotations or bed area. The unit suite stood at 179 tests and browser regressions at 12.
 - **Per-plot water summary (1.16.1):** in Irrigation → Hydraulic design, each plot header adds the estimated daily demand and total flow of beds with active crops. If some data is missing, it shows the available sum and how many active beds have it. The unit suite rises to 175 tests.
 - **Guided observation in Pests and diseases (1.16.0):** the section adds “Learn to look”, a form with crop or planting, signs, affected part, up to three photos, optional name, “Observing” status and next review, plus a first indicative aphid guide. Observations appear as cards with a photo or crop icon, and existing observations remain valid. The unit suite rises to 174 tests and browser regressions to 11.
 - **Crops ordered by cycle in Rotations (1.15.9):** within each season, a bed's crops are ordered by the actual start of their cycle (sowing or planting; transplant for crops grown from seed), with sowing date and identifier as tie-breakers. Plantings created later no longer interleave with an earlier block. No data or rotation warning changes. The unit suite rises to 171 tests and browser regressions to 10.
@@ -57,6 +58,7 @@ It is inspired by the philosophy of **QROP** and **Brinjel**, free tools created
 - **Plots and beds**: plots with color and notes; beds with length, width and calculated area; real polytunnel and greenhouse structures with create, edit, delete and notes; bed associations, grouping by location and plan filters by structure or outdoors; batch creation of equal beds, quick copy and list grouped by location.
 - **Field map**: visual board with plots placed by position; drag plots from the handle, move plantings between beds, edit or delete a plot from its header and create plots or plantings from the map itself. Includes automatic grid reorganization, zoom, pan, fit to screen, Ctrl + wheel, touch pinch, keyboard shortcuts and a view remembered on the device. The **Plan** mode draws beds to scale, with one section per planting, free gaps, an over-capacity warning and configurable horizontal or vertical orientation. The side inspector (bottom sheet on narrow screens) shows occupancy and allows adding plantings to a bed, editing, moving beds or plantings, duplicating, viewing tasks and undoing moves. For intercropped beds, the **Mixed bed** option keeps the real length and calculates occupancy from the longest planting instead of adding all of them. The **Layers & filters** panel hides plantings, covers or empty beds and filters by family, crop, status and plot; preferences are remembered. **Print map** produces an A4 landscape sheet with header, legend and footer. The **agronomic layer** shows per-bed notices for rotation, pending tasks, next harvest and recorded harvests; “Only what needs attention” gathers beds with rotation conflicts, overdue or upcoming tasks, or an active or imminent harvest. Occupancy is calculated on a reference date (next harvest by default) and can account for bed rows: total bed rows × length × rows of each planting. **Real mode** shows an undistorted aerial photo or plan with an adjustable background (drag, scale, rotate), opacity, metre scale, north, and polygonal plot outlines with labels. The **Beds** view draws each plot as translucent brown garden beds with numbered rows and icons of the crops active on the date; the planting form includes **Occupied rows** to choose arbitrary rows (for example 1,4) and the view can also be printed. In a **Mixed bed**, each row alternates the active crops assigned to that row. The grid fills the whole map frame and remains fixed when plots are moved; zoom and pan are preserved across rotation and reopening on iPad, storing the new frame size without enlarging the image. On tablets Settings switches to one column and fields avoid Safari automatic zoom.
 - **Editable catalog**: 60 example crops with their own illustrated icons, botanical family, nursery days, days until harvest, harvest duration, planting frame, estimated yield, indicative sale price and seed data (seeds per gram, seeds per hole, reserve, cells per tray and nursery loss); 21 varieties. When you update the app, it automatically incorporates new crops and varieties without overwriting the edited ones. It includes 5 example associations with comments and the farmer can add his own.
+- **Fruit-tree catalogue**: **Fruit trees** tab with search by species, family or variety and 11 indicative agronomic guides covering climate, pollination, soil, irrigation, pruning, feeding, harvest, pests and varieties. Each guide opens from the catalogue, from the **View guide** link on each fruit tree and from the information button on its chip in the Fruit trees map layer. Hand-written species are flagged as having no guide yet.
 - **Crop plan**:
   - annual schedule with nursery, growth and harvest bars;
   - list view in table (desktop) and cards (mobile);
@@ -205,7 +207,7 @@ It is inspired by the philosophy of **QROP** and **Brinjel**, free tools created
 - [**Inventory and translation plan into English**](docs/i18n/PLAN-TRADUCCION-EN.md): count of the interface, catalog and documentation texts, and proposed phases to add English.
 - [**Comparison with Excel rotations**](docs/COMPARACION-ROTACION-EXCEL.md): contrast of the files, frames, families, nurseries, green fertilisers and associations of the Rincón book with the Surco catalog.
 
-PDFs include cover, index with page numbers, bookmarks and numbering, and are updated to version 1.17.0. The HTML/CSS sources used to generate them are in `docs/pdf-src/`.
+PDFs include cover, index with page numbers, bookmarks and numbering, and are updated to version 1.18.0. The HTML/CSS sources used to generate them are in `docs/pdf-src/`.
 
 ## Start the application
 
@@ -383,10 +385,11 @@ The tests cover:
 - AES-GCM encryption, state merging, erase tombstones and change tracking;
 - climate profile, frost dates from daily temperatures, alerts and cultivation windows;
 - example status, status normalization and migration of the extended catalog;
+- guides for all 11 fruit trees with complete fields in Spanish and English, varieties and exclusion of custom species;
 - crop water profiles, Kc, roots and depletion, daily need estimates with ET0, Kc and effective rain, water reserve and irrigation scheduling with partial recharges from litres or minutes, most restrictive roots and depletion and bed-area dose, over-irrigation warning, Hydrawise integration with mapping and deduplication, and area allocation in mixed beds;
 - validity of the manifest, icons and resources pre-cached by the service worker.
 
-Result of the verification carried out: **179 tests, 179 correct**.
+Result of the verification carried out: **181 tests, 181 correct**.
 
 ### Browser testing
 
@@ -405,6 +408,7 @@ In `surco-test-tools` there are verification scripts with **Playwright** and **j
 - agronomy: rest, green manure, associations and keyboard shortcuts;
 - map: loading of plots, beds and plantings, reorganization, dragging of plantings and plots, deletion of a plot with confirmation and touch dragging on mobile;
 - fruit trees: creating and editing in a plot, custom species, Fruit trees layer without beds, mode persistence and notice when there are no fruit trees;
+- fruit-tree catalogue: Vegetables and Fruit trees tabs, search, 11 guides, complete guide in Spanish and English, access from Fruit trees and the map and mobile layout without overflow;
 - labour and costs: registration, editing and deletion of labour and expenses, hourly rate and summary;
 - season report: profitability, graphics and printing;
 - plan: batch selection and editing, CSV export, seasonal printing and duplication;
