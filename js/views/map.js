@@ -12,6 +12,8 @@ import {
   bedCoverKindLabel,
   bedCoversForSeason,
   compareParcelMapPosition,
+  fruitLabel,
+  fruitSpeciesInfo,
   getCrop,
   getParcel,
   getVariety,
@@ -56,11 +58,69 @@ function readMapMode() {
     if (stored?.mode === 'plan') return 'plan';
     if (stored?.mode === 'real') return 'real';
     if (stored?.mode === 'beds') return 'beds';
+    if (stored?.mode === 'fruits') return 'fruits';
     if (stored?.mode === 'hydraulic') return 'hydraulic';
     return 'cards';
   } catch {
     return 'cards';
   }
+}
+
+function fruitChipHtml(fruit) {
+  const info = fruitSpeciesInfo(fruit);
+  const count = Math.max(0, Number(fruit.count) || 0);
+  const title = fruitLabel(fruit);
+  const variety = String(fruit.variety || '').trim();
+  const speciesVariety = [info.name, variety].filter(Boolean).join(' · ');
+  return `
+    <button type="button" class="map-fruit" data-action="edit-fruit" data-id="${esc(fruit.id)}"
+      style="--fruit-color:${esc(info.color)}" title="${esc(t('fruits.mapChipTitle', { name: title }))}">
+      <span class="map-fruit-emoji" aria-hidden="true">${esc(info.icon)}</span>
+      <span class="map-fruit-copy">
+        <strong>${esc(title)}</strong>
+        <small>${title !== speciesVariety ? `${esc(speciesVariety)} · ` : ''}${esc(tc('units.tree', count))}</small>
+      </span>
+    </button>
+  `;
+}
+
+function fruitParcelCard(state, parcel, fruits) {
+  const mapX = Math.max(0, Math.min(MAP_BOARD_WIDTH - MAP_CARD_WIDTH, Number(parcel.mapX) || 0));
+  const mapY = Math.max(0, Number(parcel.mapY) || 0);
+  const parcelName = parcel.name || t('map.parcelFallback');
+  const totalTrees = fruits.reduce((total, fruit) => total + (Math.max(0, Number(fruit.count)) || 0), 0);
+  return `
+    <section class="map-parcel map-fruit-parcel"
+      data-parcel-id="${esc(parcel.id)}"
+      data-map-x="${mapX}"
+      data-map-y="${mapY}"
+      style="left:${mapX}px;top:${mapY}px;--parcel-color:${esc(parcel.color || '#4f8a5b')}">
+      <header class="map-parcel-head">
+        <button type="button" class="map-drag-handle" data-map-drag-parcel
+          aria-label="${esc(t('map.moveParcelAria', { name: parcelName }))}" title="${esc(t('map.dragParcelTitle'))}">${icon('grip', 16)}</button>
+        <div class="map-parcel-title">
+          <span class="parcel-dot" style="background:${esc(parcel.color || '#4f8a5b')}"></span>
+          <div>
+            <h3>${esc(parcelName)}</h3>
+            <p class="muted">${esc(t('map.fruits.parcelMeta', {
+              fruits: tc('units.fruit', fruits.length),
+              trees: tc('units.tree', totalTrees),
+            }))}</p>
+          </div>
+        </div>
+        <button type="button" class="icon-btn" data-action="edit-parcel" data-id="${esc(parcel.id)}" title="${esc(t('map.editParcel'))}" aria-label="${esc(t('map.editParcelAria', { name: parcelName }))}">${icon('edit', 14)}</button>
+        <button type="button" class="icon-btn danger" data-action="delete-parcel" data-id="${esc(parcel.id)}" title="${esc(t('map.deleteParcel'))}" aria-label="${esc(t('map.deleteParcelAria', { name: parcelName }))}">${icon('trash', 14)}</button>
+      </header>
+      <div class="map-fruits">${fruits.map(fruitChipHtml).join('')}</div>
+      <div class="map-parcel-foot">
+        <button type="button" class="btn btn-soft btn-sm" data-action="new-fruit" data-parcel-id="${esc(parcel.id)}">${icon('plus', 14)} ${esc(t('fruits.addToParcel'))}</button>
+      </div>
+    </section>
+  `;
+}
+
+function estimatedFruitParcelHeight(fruitCount) {
+  return 150 + Math.max(1, fruitCount) * 58;
 }
 
 const MAP_FILTER_DEFAULTS = {
@@ -755,6 +815,29 @@ function mapPrintHtml(state, mapParcels, season, mode, maxBedLength) {
   `;
 }
 
+function fruitPrintHtml(state, fruitEntries, season) {
+  const farmName = state.settings.farmName || 'Surco';
+  const pageUrl = typeof location !== 'undefined' ? `${location.origin}${location.pathname}` : '';
+  return `
+    <section class="map-print" aria-hidden="true">
+      <header class="map-print-head">
+        <div>
+          <p class="map-print-farm">${esc(farmName)}</p>
+          <h1>${esc(t('map.fruits.printTitle'))}</h1>
+        </div>
+        <p class="map-print-meta">${esc(t('map.legend.season', { season }))} · ${esc(formatLongDate(todayISO()))}</p>
+      </header>
+      <div class="map-print-board">
+        ${fruitEntries.map(({ parcel, fruits }) => fruitParcelCard(state, parcel, fruits)).join('')}
+      </div>
+      <footer class="map-print-foot">
+        <span>Surco · v${esc(APP_VERSION)}</span>
+        <span>${esc(pageUrl)}</span>
+      </footer>
+    </section>
+  `;
+}
+
 function readMapPlan(state) {
   const plan = state.settings?.mapPlan || {};
   return {
@@ -968,6 +1051,7 @@ function hydraulicPrintHtml(state, season, referenceDate) {
 
 export function renderMap(state, ui = {}) {
   const mode = readMapMode();
+  const fruitMode = mode === 'fruits';
   const hydraulicMode = mode === 'hydraulic';
   const season = state.settings.season;
   const seasonPlantingsList = seasonPlantings(state, season);
@@ -980,9 +1064,18 @@ export function renderMap(state, ui = {}) {
     if (!crop || (filters.family && crop.family !== filters.family)) filters.crop = '';
   }
   if (filters.parcelId !== 'all' && !state.parcels.some((parcel) => parcel.id === filters.parcelId)) filters.parcelId = 'all';
-  const activeFilterCount = Object.keys(MAP_FILTER_DEFAULTS).filter((key) => filters[key] !== MAP_FILTER_DEFAULTS[key]).length;
+  const activeFilterCount = fruitMode ? 0 : Object.keys(MAP_FILTER_DEFAULTS).filter((key) => filters[key] !== MAP_FILTER_DEFAULTS[key]).length;
   const layersOpen = Boolean(ui.map?.layersOpen);
-  const mapData = buildMapViewData(state, seasonPlantingsList, season, filters);
+  const fruitParcels = fruitMode
+    ? allParcels.slice().sort(compareParcelMapPosition).map((parcel) => ({
+      parcel,
+      beds: [],
+      fruits: (Array.isArray(state.fruitTrees) ? state.fruitTrees : []).filter((fruit) => fruit.parcelId === parcel.id),
+    })).filter((entry) => entry.fruits.length > 0)
+    : [];
+  const mapData = fruitMode
+    ? { parcels: fruitParcels, today: todayISO(), soonLimit: todayISO(), referenceDate: todayISO(), dateAuto: true }
+    : buildMapViewData(state, seasonPlantingsList, season, filters);
   const hydraulicHasContent = hydraulicMode && state.parcels.some((parcel) => state.beds.some((bed) => bed.parcelId === parcel.id));
   const referenceDate = mapData.referenceDate;
   const mapPlan = readMapPlan(state);
@@ -991,6 +1084,7 @@ export function renderMap(state, ui = {}) {
   const bgAdjust = Boolean(ui.map?.bgAdjust) && realMode;
   const polygonEdit = ui.map?.polygonEdit || null;
   const polygonParcel = polygonEdit ? state.parcels.find((parcel) => parcel.id === polygonEdit.parcelId) : null;
+  if (fruitMode && ui.map) ui.map.selection = null;
   const rawSelection = ui.map?.selection;
   let selectedEntry = null;
   let selectedPlanting = null;
@@ -1005,7 +1099,7 @@ export function renderMap(state, ui = {}) {
   if (rawSelection && !selectedEntry && ui.map) ui.map.selection = null;
   const selectedBed = selectedEntry?.bed || null;
   const selection = selectedBed ? { bedId: selectedBed.id, plantingId: selectedPlanting?.id || '' } : null;
-  const inspectorHtml = hydraulicMode ? '' : (selectedEntry
+  const inspectorHtml = (hydraulicMode || fruitMode) ? '' : (selectedEntry
     ? (selectedPlanting
       ? mapPlantingInspector(state, selectedPlanting, selectedEntry.bed, selectedEntry.parcel, season)
       : mapBedInspector(state, selectedEntry.bed, selectedEntry.parcel, selectedEntry.bedPlantings, season, selectedEntry.agronomy, selectedEntry.seasonPlantings))
@@ -1013,14 +1107,32 @@ export function renderMap(state, ui = {}) {
   const hasParcels = allParcels.length > 0;
   const mapHeight = Math.max(
     MAP_BOARD_MIN_HEIGHT,
-    ...mapData.parcels.map(({ parcel, beds }) => (Number(parcel.mapY) || 0) + Math.max(MAP_ROW_HEIGHT, estimatedParcelHeight(state, parcel, mode, beds.length) + 20)),
+    ...mapData.parcels.map(({ parcel, beds, fruits }) => (Number(parcel.mapY) || 0) + Math.max(MAP_ROW_HEIGHT, (fruitMode
+      ? estimatedFruitParcelHeight(fruits?.length || 0)
+      : estimatedParcelHeight(state, parcel, mode, beds.length)) + 20)),
   );
-  const mapContentHtml = realMode
+  const mapContentHtml = fruitMode
+    ? mapData.parcels.map(({ parcel, fruits }) => fruitParcelCard(state, parcel, fruits)).join('')
+    : realMode
     ? mapRealLabelsHtml(state, mapData.parcels, mapPlan)
     : mapData.parcels.map(({ parcel, beds }) => parcelCard(state, parcel, beds, season, mode, maxBedLength, selection)).join('');
 
-  const pageActions = hasParcels
+  const pageActions = !hasParcels
     ? `
+      <div class="page-actions">
+        <button type="button" class="btn btn-primary" data-action="new-parcel">${icon('plus', 16)} ${esc(t('map.newParcel'))}</button>
+      </div>
+    `
+    : fruitMode
+      ? `
+      <div class="page-actions">
+        <button type="button" class="btn btn-soft" data-action="auto-layout-map">${icon('refresh', 16)} ${esc(t('map.reorganize'))}</button>
+        <button type="button" class="btn btn-soft" data-action="print-map">${icon('print', 16)} ${esc(t('map.print.action'))}</button>
+        <button type="button" class="btn btn-soft" data-action="open-map-plan">${icon('image', 16)} ${esc(t('map.plan.button'))}</button>
+        <button type="button" class="btn btn-primary" data-action="new-fruit">${icon('plus', 16)} ${esc(t('fruits.new'))}</button>
+      </div>
+    `
+      : `
       <div class="page-actions">
         ${(bedsMode || hydraulicMode) ? `
         <button type="button" class="btn btn-soft" data-action="print-map">${icon('print', 16)} ${esc(t('map.print.action'))}</button>
@@ -1033,19 +1145,14 @@ export function renderMap(state, ui = {}) {
         <button type="button" class="btn btn-soft" data-action="new-planting">${icon('plus', 16)} ${esc(t('map.newPlanting'))}</button>
         <button type="button" class="btn btn-primary" data-action="new-parcel">${icon('plus', 16)} ${esc(t('map.newParcel'))}</button>
       </div>
-    `
-    : `
-      <div class="page-actions">
-        <button type="button" class="btn btn-primary" data-action="new-parcel">${icon('plus', 16)} ${esc(t('map.newParcel'))}</button>
-      </div>
     `;
 
   return `
     <section class="page-head map-page-head">
       <div>
-        <p class="eyebrow">${esc(t('map.eyebrow'))}</p>
+        <p class="eyebrow">${esc(t(fruitMode ? 'fruits.eyebrow' : 'map.eyebrow'))}</p>
         <h2>${esc(t('map.title'))}</h2>
-        <p class="page-sub">${esc(t(hydraulicMode ? 'hydraulic.mapSubtitle' : 'map.subtitle', { season }))}</p>
+        <p class="page-sub">${esc(t(fruitMode ? 'map.fruits.subtitle' : hydraulicMode ? 'hydraulic.mapSubtitle' : 'map.subtitle', { season }))}</p>
       </div>
       ${pageActions}
     </section>
@@ -1057,19 +1164,22 @@ export function renderMap(state, ui = {}) {
           <button type="button" class="map-mode-btn ${mode === 'cards' ? 'is-active' : ''}" data-action="set-map-mode" data-mode="cards" aria-pressed="${mode === 'cards'}">${esc(t('map.mode.cards'))}</button>
           <button type="button" class="map-mode-btn ${mode === 'real' ? 'is-active' : ''}" data-action="set-map-mode" data-mode="real" aria-pressed="${mode === 'real'}">${esc(t('map.mode.real'))}</button>
           <button type="button" class="map-mode-btn ${mode === 'beds' ? 'is-active' : ''}" data-action="set-map-mode" data-mode="beds" aria-pressed="${mode === 'beds'}">${esc(t('map.mode.beds'))}</button>
+          <button type="button" class="map-mode-btn ${mode === 'fruits' ? 'is-active' : ''}" data-action="set-map-mode" data-mode="fruits" aria-pressed="${mode === 'fruits'}">${esc(t('map.mode.fruits'))}</button>
           <button type="button" class="map-mode-btn ${mode === 'hydraulic' ? 'is-active' : ''}" data-action="set-map-mode" data-mode="hydraulic" aria-pressed="${mode === 'hydraulic'}">${esc(t('map.mode.hydraulic'))}</button>
         </div>
         <div class="map-legend">
-          ${hydraulicMode ? `<span>${icon('water', 14)} ${esc(t('hydraulic.mapLegendHint'))}</span>` : bedsMode ? `<span>${icon('sprout', 14)} ${esc(t('map.beds.legend'))}</span>
+          ${fruitMode ? `<span>${icon('tree', 14)} ${esc(t('map.fruits.legend'))}</span>` : hydraulicMode ? `<span>${icon('water', 14)} ${esc(t('hydraulic.mapLegendHint'))}</span>` : bedsMode ? `<span>${icon('sprout', 14)} ${esc(t('map.beds.legend'))}</span>
           <span>${icon('grip', 14)} ${esc(t('map.beds.dragHint'))}</span>` : `
           <span>${icon('grip', 14)} ${esc(t('map.legend.dragParcel'))}</span>
           <span>${icon('sprout', 14)} ${esc(t('map.legend.dragPlanting'))}</span>
           `}
+          ${fruitMode ? '' : `
           <span>${icon('calendar', 14)} ${esc(t('map.legend.season', { season }))}</span>
           <span class="map-date-chip">${icon('clock', 14)} ${esc(t('map.date.viewing', { date: formatDate(referenceDate, { year: true }) }))}</span>
+          `}
         </div>
         <div class="map-view-controls">
-          ${hydraulicMode ? '' : `<button type="button" class="map-layers-toggle ${layersOpen ? 'is-open' : ''} ${activeFilterCount ? 'is-active' : ''}" data-action="toggle-map-layers" aria-expanded="${layersOpen}" aria-controls="map-layers-panel">${icon('layers', 15)} ${esc(t('map.layers.toggle'))}${activeFilterCount ? `<span class="map-layers-count">${activeFilterCount}</span>` : ''}</button>`}
+          ${(hydraulicMode || fruitMode) ? '' : `<button type="button" class="map-layers-toggle ${layersOpen ? 'is-open' : ''} ${activeFilterCount ? 'is-active' : ''}" data-action="toggle-map-layers" aria-expanded="${layersOpen}" aria-controls="map-layers-panel">${icon('layers', 15)} ${esc(t('map.layers.toggle'))}${activeFilterCount ? `<span class="map-layers-count">${activeFilterCount}</span>` : ''}</button>`}
           ${(bedsMode || hydraulicMode) ? '' : `
           <span class="map-legend-note">${esc(t('map.legend.save'))}</span>
           <div class="map-zoom" role="group" aria-label="${esc(t('map.zoom.aria'))}">
@@ -1081,7 +1191,7 @@ export function renderMap(state, ui = {}) {
           `}
         </div>
       </div>
-      ${layersOpen && !hydraulicMode ? mapLayersPanel(state, filters, activeFilterCount, referenceDate) : ''}
+      ${layersOpen && !hydraulicMode && !fruitMode ? mapLayersPanel(state, filters, activeFilterCount, referenceDate) : ''}
       ${realMode && mapPlan.photo ? `
         <div class="map-real-tools">
           <span class="map-real-tools-label">${icon('image', 15)} ${esc(t('map.real.toolsLabel'))} · ${formatNumber(mapPlan.bgScale * 100, 0)} % · ${formatNumber(mapPlan.bgRotate, 0)}°</span>
@@ -1128,7 +1238,17 @@ export function renderMap(state, ui = {}) {
           ${inspectorHtml}
         </div>
         ${inspectorHtml ? `<button type="button" class="map-inspector-backdrop" data-action="map-close-inspector" aria-label="${esc(t('map.inspector.close'))}" tabindex="-1"></button>` : ''}
-      `) : `
+      `) : fruitMode ? `
+        <section class="empty-state card map-filter-empty map-fruit-empty">
+          <div class="empty-icon">${icon('tree', 34)}</div>
+          <h3>${esc(t('map.fruits.emptyTitle'))}</h3>
+          <p>${esc(t('map.fruits.emptyText'))}</p>
+          <div class="empty-actions">
+            <button type="button" class="btn btn-primary" data-action="new-fruit">${icon('plus', 16)} ${esc(t('fruits.new'))}</button>
+            <button type="button" class="btn btn-soft" data-action="set-map-mode" data-mode="cards">${esc(t('map.mode.cards'))}</button>
+          </div>
+        </section>
+      ` : `
         <section class="empty-state card map-filter-empty">
           <div class="empty-icon">${icon('filter', 34)}</div>
           <h3>${esc(t('map.layers.noResultsTitle'))}</h3>
@@ -1138,7 +1258,7 @@ export function renderMap(state, ui = {}) {
           </div>
         </section>
       `}
-      ${bedsMode ? bedsPrintHtml(state, mapData, season, referenceDate) : hydraulicMode ? hydraulicPrintHtml(state, season, referenceDate) : mapPrintHtml(state, mapData.parcels, season, mode, maxBedLength)}
+      ${bedsMode ? bedsPrintHtml(state, mapData, season, referenceDate) : hydraulicMode ? hydraulicPrintHtml(state, season, referenceDate) : fruitMode ? fruitPrintHtml(state, mapData.parcels, season) : mapPrintHtml(state, mapData.parcels, season, mode, maxBedLength)}
     ` : `
       <section class="empty-state card">
         <div class="empty-icon">${icon('map', 34)}</div>
