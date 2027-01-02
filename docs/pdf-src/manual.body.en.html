@@ -8,7 +8,7 @@
 <body class="doc">
 
   <section class="toc-section">
-    <p class="kicker">User Manual · v1.17.0</p>
+    <p class="kicker">User Manual · v1.18.0</p>
     <h1 class="toc-heading no-toc">Contents</h1>
   <p class="toc-intro">This guide explains step by step how to use Surco: welcome and start wizard, sowing, map, irrigation and drip hydraulic design, real nursery, seed stock, itineraries, harvests, Huerto Mercadillo sales, costs, profitability, season report, rest and green manures, associations, sunlight, notebook with photos in IndexedDB, keyboard shortcuts, repeatable tasks, automatic copies and optional synchronization. Captures use the example orchard (2027 season).</p>
     <p class="hint">Screenshots show the Spanish interface; the English interface uses the same layout and terminology.</p>
@@ -23,8 +23,9 @@
     </div>
     <div class="callout">
       <div class="callout-title">What's new in this update</div>
-      <p>Surco <strong>1.17.0</strong> adds the <strong>Fruit trees</strong> section and its map layer to record avocados, citrus, banana plants, guavas, mangoes and other fruit trees within their plots. It keeps the per-plot water summary from 1.16.1, the guided observation in Pests and diseases from 1.16.0 and the other improvements from previous versions:</p>
+      <p>Surco <strong>1.18.0</strong> adds the <strong>fruit-tree catalogue</strong>: Vegetables and Fruit trees tabs, 11 agronomic guides and access to the guide from each fruit tree and from the map. It keeps the Fruit trees section and layer from 1.17.0, the per-plot water summary from 1.16.1, the guided observation from 1.16.0 and the other improvements from previous versions:</p>
       <ul>
+        <li><strong>Fruit-tree catalogue and guides (1.18.0):</strong> the Catalogue separates the <strong>Vegetables</strong> and <strong>Fruit trees</strong> tabs. The Fruit trees tab brings together 11 indicative guides —avocado, orange, banana, pomegranate, papaya, lemon, lime, guava, soursop, pear and mango— covering climate, pollination, soil, irrigation, pruning, feeding, harvest, pests and varieties. Each guide opens from the catalogue card, from <strong>View guide</strong> in the Fruit trees section and from the information button on the chip in the Fruit trees map layer. No existing data changes.</li>
         <li><strong>Fruit trees (1.17.0):</strong> a new section under Garden for records of one tree or a group of similar trees within a plot, with species, variety, number of trees, planting spacing, year and notes. The <strong>Fruit trees</strong> map layer shows only the fruit trees of each plot, without beds or vegetables. They do not take part in the crop plan, rotations or bed area totals.</li>
         <li><strong>Per-plot water summary (1.16.1):</strong> in Hydraulic design, each plot header adds the estimated daily demand and total flow of beds with active crops. Beds without active crops do not add to the total. If some data is missing, it shows the available sum and how many active beds have data or known flow.</li>
         <li><strong>Guided observation in Pests and diseases (1.16.0):</strong> the view explains how to look and offers a form with optional planting, signs, plant part, photos, extent-based severity, “Observing” status and next review. If the name is unknown, it is saved as “Unidentified” so it can be completed later. Observations appear as cards, photos are linked to each case and the first indicative guide helps observe aphids without giving doses or treatments. Existing observations remain valid.</li>
@@ -217,9 +218,10 @@
     <li>Save. The record appears grouped by plot. The pencil and bin buttons let you edit or delete it.</li>
   </ol>
   <p>Fruit trees do not take part in the crop plan, rotations or the rest and green-manure periods of vegetables, and they do not add to bed area. They are included in backups and synchronisation; deleting a plot also deletes its fruit trees.</p>
+  <p>Fruit trees of the 11 catalogue species show a <strong>View guide</strong> link that opens their agronomic guide. Hand-written species do not have a guide yet. The guide also opens from <strong>Catalogue → Fruit trees</strong>.</p>
   <figure>
     <img src="captures/desktop-fruits.png" alt="Surco Fruit trees section with records grouped by plot">
-    <figcaption><strong>Fruit trees.</strong> Each record keeps species, variety, number of trees, spacing and planting year, grouped by plot.</figcaption>
+    <figcaption><strong>Fruit trees.</strong> Each record keeps species, variety, number of trees, spacing and planting year, is grouped by plot and links to the species guide with <strong>View guide</strong>.</figcaption>
   </figure>
 
 
@@ -313,7 +315,7 @@
   <p><strong>Real plan background and Real mode.</strong> Press <strong>Plan background</strong> in the header to upload an aerial photo or plan. The image is compressed on the device. In the form enter the board width in metres for the scale bar, the north within the photo (0° up, 90° right), opacity, background scale and rotation. Then switch to <strong>Real</strong> in the Plan / Cards / Real selector. In Real mode the cards are hidden: the undistorted photo, parcel labels and outlines are shown. The photo is not shown in Plan or Cards modes. In Real mode press <strong>Adjust background</strong> to drag the photo and fit it to the outlines; −/+ zoom out or in, ⟲/⟳ rotate and <strong>Reset</strong> returns to the initial fit. The north arrow follows the background rotation and the scale bar adjusts to its scale. You can hide or remove the photo without losing the fit or configured scale.</p>
   <p><strong>Plot outlines.</strong> In Real mode press <strong>Outlines</strong> in the map header to choose a plot and draw, redraw or remove its outline. Click on the map to add vertices; in the bar you can undo the last point, save or cancel, and Escape cancels. Once saved, Real mode shows the polygon and plot label over the background; those outlines and labels do not appear in Plan or Cards modes. The background and outlines are shown on screen; the print sheet keeps its plot-card layout.</p>
   <p><strong>Beds view.</strong> The Plan / Cards / Real selector includes the <strong>Beds</strong> tab. It shows each plot with its number of beds and plantings. Each bed appears as a translucent brown garden bed with numbered rows; on every row the icons of the crops active on the occupancy date are repeated. Names are not shown: tapping an icon opens the planting details and tapping the bed header opens the bed details. It respects the date and filters, is remembered as a mode and prints with <strong>Print map</strong>.</p>
-  <p><strong>Fruit-tree layer.</strong> The selector also includes the <strong>Fruit trees</strong> view. When selected, each plot shows only its fruit-tree records, with the species icon, name, variety and number of trees; beds, vegetables and crop-layer filters are not shown. The <strong>New fruit tree</strong> button opens the form and <strong>Add to this plot</strong> opens it with that plot already selected. If there are no fruit trees, a notice offers a shortcut to add the first one. The mode is remembered on this device and the print sheet includes only plots with fruit trees.</p>
+  <p><strong>Fruit-tree layer.</strong> The selector also includes the <strong>Fruit trees</strong> view. When selected, each plot shows only its fruit-tree records, with the species icon, name, variety and number of trees; beds, vegetables and crop-layer filters are not shown. The <strong>New fruit tree</strong> button opens the form and <strong>Add to this plot</strong> opens it with that plot already selected. Clicking a chip opens the fruit-tree record for editing; the adjacent book button opens the species guide. If there are no fruit trees, a notice offers a shortcut to add the first one. The mode is remembered on this device and the print sheet includes only plots with fruit trees.</p>
   <figure>
     <img src="captures/desktop-map-fruits.png" alt="Surco Fruit-tree layer of the map showing only fruit trees for each plot">
     <figcaption><strong>Fruit-tree layer.</strong> Plots show only their fruit-tree records, without beds or seasonal crops.</figcaption>
@@ -333,9 +335,9 @@
   </div>
 
 
-  <h1 id="s6" class="section-title" data-toc-num="6" data-toc-title="Catalog of crops and varieties"><span class="section-num">6</span> Catalog of crops and varieties</h1>
-  <p class="lead">Surco includes 60 example crops and 21 varieties. The times and yields are indicative and are designed so that you can plan quickly; The important thing is that you adjust to your climate and your experience.</p>
-  <p>Each crop in the catalog has its own illustrated icon. Varieties of red lettuce, <strong>pink lollo</strong> and <strong>oak leaf</strong>, they use a red version of the lettuce icon.</p>
+  <h1 id="s6" class="section-title" data-toc-num="6" data-toc-title="Crop and fruit-tree catalogue"><span class="section-num">6</span> Crop and fruit-tree catalogue</h1>
+  <p class="lead">The Catalogue has two tabs: <strong>Vegetables</strong>, with 60 example crops and 21 varieties, and <strong>Fruit trees</strong>, with 11 agronomic guides. Times, spacings and yields are indicative and are designed so that you can plan quickly; adjust them to your climate and your experience.</p>
+  <p>The <strong>Vegetables</strong> and <strong>Fruit trees</strong> tabs sit below the header. Vegetables keeps its search and family filter; Fruit trees has its own search by name, family or variety. Each crop in Vegetables has its own illustrated icon. Varieties of red lettuce, <strong>pink lollo</strong> and <strong>oak leaf</strong>, use a red version of the lettuce icon.</p>
 
   <h2>What each field means</h2>
   <table class="table table-compact">
@@ -366,7 +368,7 @@
 
   <h2>Edit or create a crop</h2>
   <ol>
-    <li>In <strong>Catalog</strong>, use the search or filter by family to find a crop.</li>
+    <li>In <strong>Catalogue</strong>, open the <strong>Vegetables</strong> tab and use the search or filter by family to find a crop.</li>
     <li>Press the pencil icon to edit it or <strong>New crop</strong> to add one.</li>
     <li>Fill in name, family, icon (a backup emoji), color and, if you want, the days, frames, performance, irrigation needs, seed data and notes. The crops in the catalog use their own illustrated icons; emoji is used in lists and as a backup.</li>
     <li>Save. The changes apply to new plantings; The crops already created retain their own days and measurements.</li>
@@ -397,13 +399,30 @@
   </div>
 
   <h2>Crop associations</h2>
-  <p>At the bottom of the catalog page is the section <strong>Crop associations</strong>. Press <strong>New association</strong>, choose two crops, mark whether the relationship is good or unfavorable and add a note. Associations can be edited or deleted.</p>
+  <p>At the bottom of the Vegetables tab is the section <strong>Crop associations</strong>. Press <strong>New association</strong>, choose two crops, mark whether the relationship is good or unfavourable and add a note. Associations can be edited or deleted.</p>
   <p>The catalog includes <strong>5 example associations with comment</strong> so as not to overload the view; the farmer can add his own from <strong>New association</strong>. The review of the Farmer's Corner Excel rotations is in <code>docs/COMPARACION-ROTACION-EXCEL.md</code>.</p>
   <p>The section is shown closed so as not to lengthen the page. Press <strong>Show associations</strong> to deploy it and <strong>Hide associations</strong> to fold it again.</p>
   <p>When you plan a sowing, Surco reviews the crops that already share a bed and season and shows the registered association. This is a guideline notice: it does not block saving.</p>
   <figure>
     <img src="captures/desktop-associations.png" alt="Good and unfavorable crop associations in Surco">
     <figcaption><strong>Associations.</strong> Each crop pair shows whether the relationship is good or unfavorable and, if so, the associated grade.</figcaption>
+  </figure>
+
+  <h2>Fruit-tree catalogue</h2>
+  <p>The <strong>Fruit trees</strong> tab brings together the 11 initial guides: avocado, orange, banana, pomegranate, papaya, lemon, lime, guava, soursop, pear and mango. The search filters by name, botanical family or variety, for example “Hass” or “Rutaceae”.</p>
+  <p>Each card shows the species, its scientific name and family, plant type, a summary, sun exposure, indicative spacing, first harvest and main varieties. Press <strong>View guide</strong> to open the full guide. You can also open it from the <strong>View guide</strong> link on each fruit tree recorded in Fruit trees and from the book button on the chip in the Fruit trees map layer.</p>
+  <p>The guide is arranged in blocks: climate, pollination, soil, irrigation, pruning and training, feeding, harvest, pests and diseases, varieties of interest and a practical tip. The data are indicative: rootstock, variety and local climate change spacing, irrigation and dates. Hand-written species do not have a guide yet, and the Catalogue says so.</p>
+  <figure>
+    <img src="captures/desktop-catalog-fruits.png" alt="Surco fruit-tree catalogue with cards for the 11 species">
+    <figcaption><strong>Fruit-tree catalogue.</strong> The Fruit trees tab gathers the guides; each card summarises the species and opens the full guide with <strong>View guide</strong>.</figcaption>
+  </figure>
+  <figure>
+    <img src="captures/desktop-fruit-profile.png" alt="Avocado fruit-tree guide with climate, pollination, soil and irrigation">
+    <figcaption><strong>Fruit-tree guide.</strong> Climate, pollination, soil, irrigation, pruning, feeding, harvest and pest blocks are read in a scrollable window.</figcaption>
+  </figure>
+  <figure>
+    <img src="captures/desktop-fruit-profile-varieties.png" alt="End of the avocado guide with Hass, Fuerte, Bacon, Pinkerton and Reed varieties">
+    <figcaption><strong>Varieties and tip.</strong> At the end of the guide are the varieties of interest, an indicative note and a practical tip.</figcaption>
   </figure>
 
   <h1 id="s7" class="section-title" data-toc-num="7" data-toc-title="Create a planting"><span class="section-num">7</span> Create a planting</h1>

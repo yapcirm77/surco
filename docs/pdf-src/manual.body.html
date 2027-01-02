@@ -8,7 +8,7 @@
 <body class="doc">
 
   <section class="toc-section">
-    <p class="kicker">Manual de usuario · v1.17.0</p>
+    <p class="kicker">Manual de usuario · v1.18.0</p>
     <h1 class="toc-heading no-toc">Contenido</h1>
   <p class="toc-intro">Esta guía explica paso a paso cómo usar Surco: bienvenida y asistente de inicio, siembras, mapa, riego y diseño hidráulico de goteo, semillero real, stock de semillas, itinerarios, cosechas, ventas de Huerto Mercadillo, costes, rentabilidad, informe de temporada, descanso y abonos verdes, asociaciones, asoleamiento, cuaderno con fotos en IndexedDB, atajos de teclado, tareas repetibles, copias automáticas y sincronización opcional. Las capturas usan el huerto de ejemplo (temporada 2027).</p>
     <div class="toc" id="toc"></div>
@@ -22,8 +22,9 @@
     </div>
     <div class="callout">
       <div class="callout-title">Novedades de esta actualización</div>
-      <p>Surco <strong>1.17.0</strong> añade la sección <strong>Frutales</strong> y su capa en el mapa para registrar aguacates, cítricos, plataneras, guayabas, mangos y otros árboles frutales dentro de sus parcelas. Mantiene el resumen hídrico por parcela de 1.16.1, la observación guiada de Plagas y enfermedades de 1.16.0 y el resto de mejoras de versiones anteriores:</p>
+      <p>Surco <strong>1.18.0</strong> añade el <strong>catálogo de frutales</strong>: pestañas Hortalizas y Frutales, 11 fichas agronómicas y acceso a la ficha desde cada frutal y desde el mapa. Mantiene la sección y la capa Frutales de 1.17.0, el resumen hídrico por parcela de 1.16.1, la observación guiada de 1.16.0 y el resto de mejoras de versiones anteriores:</p>
       <ul>
+        <li><strong>Catálogo de frutales y fichas (1.18.0):</strong> el Catálogo separa las pestañas <strong>Hortalizas</strong> y <strong>Frutales</strong>. La pestaña Frutales reúne 11 fichas orientativas —aguacate, naranjo, platanera, granada, papaya, limonero, lima, guayaba, guanábana, peral y mango— con clima, polinización, suelo, riego, poda, abonado, cosecha, plagas y variedades. Cada ficha se abre desde la tarjeta del catálogo, desde <strong>Ver ficha</strong> en la sección Frutales y desde el botón de información del chip en la capa Frutales del mapa. No cambia ningún dato existente.</li>
         <li><strong>Frutales (1.17.0):</strong> nueva sección en Huerto para guardar fichas de un árbol o de un grupo de árboles iguales dentro de una parcela, con especie, variedad, número de árboles, marco de plantación, año y notas. La capa <strong>Frutales</strong> del mapa muestra solo los frutales de cada parcela, sin bancales ni hortalizas. No entran en el plan de cultivos, las rotaciones ni los cómputos de bancales.</li>
         <li><strong>Resumen hídrico por parcela (1.16.1):</strong> en Diseño hidráulico, la cabecera de cada parcela suma la demanda diaria estimada y el caudal de los bancales con cultivos activos. Los bancales sin cultivos activos no suman. Si faltan datos, muestra la suma disponible y cuántos bancales activos tienen datos o caudal conocido.</li>
         <li><strong>Observación guiada en Plagas y enfermedades (1.16.0):</strong> la vista explica cómo mirar y ofrece un formulario con siembra opcional, señales, parte de la planta, fotos, gravedad por alcance, estado «En observación» y próxima revisión. Si no se sabe el nombre, se guarda como «Sin identificar» para completarlo después. Las observaciones se muestran en tarjetas, las fotos se asocian a cada caso y la primera ficha orientativa ayuda a observar pulgón sin dar dosis ni tratamientos. Las observaciones existentes siguen siendo válidas.</li>
@@ -216,9 +217,10 @@
     <li>Guarda. La ficha aparece agrupada por parcela. Los botones de lápiz y papelera permiten editarla o eliminarla.</li>
   </ol>
   <p>Los frutales no entran en el plan de cultivos, las rotaciones ni los descansos y abonos verdes de las hortalizas, y no suman en la superficie de los bancales. Se guardan en las copias y en la sincronización; al eliminar una parcela se eliminan también sus frutales.</p>
+  <p>Los frutales de las 11 especies del catálogo muestran el enlace <strong>Ver ficha</strong>, que abre su ficha agronómica. Las especies escritas a mano no tienen ficha todavía. La ficha también se abre desde <strong>Catálogo → Frutales</strong>.</p>
   <figure>
     <img src="captures/desktop-fruits.png" alt="Sección Frutales de Surco con fichas agrupadas por parcela">
-    <figcaption><strong>Frutales.</strong> Cada ficha guarda especie, variedad, número de árboles, marco y año de plantación, y se agrupa por parcela.</figcaption>
+    <figcaption><strong>Frutales.</strong> Cada ficha guarda especie, variedad, número de árboles, marco y año de plantación, se agrupa por parcela y enlaza a la ficha agronómica de la especie con <strong>Ver ficha</strong>.</figcaption>
   </figure>
 
 
@@ -312,7 +314,7 @@
   <p><strong>Fondo de plano real y modo Real.</strong> Pulsa <strong>Fondo de plano</strong> en la cabecera para subir una foto aérea o un plano. La imagen se comprime en el dispositivo. En el formulario indica el ancho del tablero en metros para la barra de escala, el norte dentro de la foto (0° arriba, 90° derecha), la opacidad, la escala y el giro del fondo. Después cambia al modo <strong>Real</strong> en el selector Plano / Tarjetas / Real. En modo Real las tarjetas se ocultan: se ve la foto sin deformar, las etiquetas y los contornos de las parcelas. La foto no se muestra en los modos Plano y Tarjetas. En modo Real pulsa <strong>Ajustar fondo</strong> para arrastrar la foto y encajarla con los contornos; con −/+ se acerca o aleja, con ⟲/⟳ se gira y <strong>Restablecer</strong> vuelve al encaje inicial. La flecha del norte acompaña al giro del fondo y la barra de escala se ajusta a su escala. Puedes ocultar o quitar la foto sin perder el encaje ni la escala configurada.</p>
   <p><strong>Contornos de parcela.</strong> En el modo Real pulsa <strong>Contornos</strong> en la cabecera del mapa para elegir una parcela y dibujar, redibujar o quitar su contorno. Haz clic en el mapa para añadir vértices; en la barra puedes deshacer el último punto, guardar o cancelar, y con Escape se cancela. Al guardar, el modo Real muestra el polígono y la etiqueta de la parcela sobre el fondo; esos contornos y etiquetas no aparecen en Plano ni en Tarjetas. El fondo y los contornos se ven en pantalla; la hoja de impresión mantiene su diseño de parcelas.</p>
   <p><strong>Vista Bancales.</strong> El selector Plano / Tarjetas / Real incluye la pestaña <strong>Bancales</strong>. Muestra cada parcela con su número de bancales y siembras. Cada bancal aparece como un cantero marrón translúcido con sus líneas numeradas; en cada línea se repiten los iconos de los cultivos activos en la fecha de ocupación. No se muestran los nombres: al tocar un icono se abre la ficha de la siembra y al tocar la cabecera del bancal, la del bancal. Respeta la fecha y los filtros, se recuerda como modo y se imprime con <strong>Imprimir mapa</strong>.</p>
-  <p><strong>Capa Frutales.</strong> El selector incluye la vista <strong>Frutales</strong>. Al pulsarla, cada parcela muestra únicamente sus fichas de frutales, con el icono de la especie, el nombre, la variedad y el número de árboles; no aparecen bancales, hortalizas ni los filtros de la capa de cultivos. El botón <strong>Nuevo frutal</strong> abre el formulario y <strong>Añadir a esta parcela</strong> lo abre con esa parcela ya elegida. Si no hay frutales, aparece un aviso con el acceso para añadir el primero. El modo se recuerda en este dispositivo y la hoja de impresión incluye solo las parcelas con frutales.</p>
+  <p><strong>Capa Frutales.</strong> El selector incluye la vista <strong>Frutales</strong>. Al pulsarla, cada parcela muestra únicamente sus fichas de frutales, con el icono de la especie, el nombre, la variedad y el número de árboles; no aparecen bancales, hortalizas ni los filtros de la capa de cultivos. El botón <strong>Nuevo frutal</strong> abre el formulario y <strong>Añadir a esta parcela</strong> lo abre con esa parcela ya elegida. Al pulsar un chip se abre la edición del frutal; el botón contiguo con el icono de libro abre la ficha agronómica de la especie. Si no hay frutales, aparece un aviso con el acceso para añadir el primero. El modo se recuerda en este dispositivo y la hoja de impresión incluye solo las parcelas con frutales.</p>
   <figure>
     <img src="captures/desktop-map-fruits.png" alt="Capa Frutales del mapa de Surco mostrando solo los frutales de cada parcela">
     <figcaption><strong>Capa Frutales.</strong> Las parcelas muestran solo sus fichas de frutales, sin bancales ni cultivos de temporada.</figcaption>
@@ -332,9 +334,9 @@
   </div>
 
 
-  <h1 id="s6" class="section-title" data-toc-num="6" data-toc-title="Catálogo de cultivos y variedades"><span class="section-num">6</span> Catálogo de cultivos y variedades</h1>
-  <p class="lead">Surco incluye 60 cultivos de ejemplo y 21 variedades. Los tiempos y rendimientos son orientativos y están pensados para que puedas planificar rápidamente; lo importante es que los ajustes a tu clima y a tu experiencia.</p>
-  <p>Cada cultivo del catálogo tiene un icono ilustrado propio. Las variedades de lechuga roja, <strong>Lollo rosa</strong> y <strong>Hoja de roble</strong>, usan una versión roja del icono de lechuga.</p>
+  <h1 id="s6" class="section-title" data-toc-num="6" data-toc-title="Catálogo de cultivos y frutales"><span class="section-num">6</span> Catálogo de cultivos y frutales</h1>
+  <p class="lead">El Catálogo tiene dos pestañas: <strong>Hortalizas</strong>, con 60 cultivos de ejemplo y 21 variedades, y <strong>Frutales</strong>, con 11 fichas agronómicas. Los tiempos, marcos y rendimientos son orientativos y están pensados para que puedas planificar rápidamente; ajústalos a tu clima y a tu experiencia.</p>
+  <p>Las pestañas <strong>Hortalizas</strong> y <strong>Frutales</strong> están debajo de la cabecera. Hortalizas conserva su buscador y su filtro por familia; Frutales tiene un buscador propio por nombre, familia o variedad. Cada cultivo de Hortalizas tiene un icono ilustrado propio. Las variedades de lechuga roja, <strong>Lollo rosa</strong> y <strong>Hoja de roble</strong>, usan una versión roja del icono de lechuga.</p>
 
   <h2>Qué significa cada campo</h2>
   <table class="table table-compact">
@@ -365,7 +367,7 @@
 
   <h2>Editar o crear un cultivo</h2>
   <ol>
-    <li>En <strong>Catálogo</strong>, usa la búsqueda o el filtro por familia para encontrar un cultivo.</li>
+    <li>En <strong>Catálogo</strong>, abre la pestaña <strong>Hortalizas</strong> y usa la búsqueda o el filtro por familia para encontrar un cultivo.</li>
     <li>Pulsa el icono de lápiz para editarlo o <strong>Nuevo cultivo</strong> para añadir uno.</li>
     <li>Rellena nombre, familia, icono (un emoji de respaldo), color y, si quieres, los días, marcos, rendimiento, necesidades de riego, datos de semillas y notas. Los cultivos del catálogo usan iconos ilustrados propios; el emoji se usa en listas y como respaldo.</li>
     <li>Guarda. Los cambios se aplican a las siembras nuevas; las siembras ya creadas conservan sus propios días y medidas.</li>
@@ -396,13 +398,30 @@
   </div>
 
   <h2>Asociaciones de cultivos</h2>
-  <p>Al final de la página del catálogo está la sección <strong>Asociaciones de cultivos</strong>. Pulsa <strong>Nueva asociación</strong>, elige dos cultivos, marca si la relación es buena o desfavorable y añade una nota. Las asociaciones se pueden editar o eliminar.</p>
+  <p>En la pestaña Hortalizas, al final de la página, está la sección <strong>Asociaciones de cultivos</strong>. Pulsa <strong>Nueva asociación</strong>, elige dos cultivos, marca si la relación es buena o desfavorable y añade una nota. Las asociaciones se pueden editar o eliminar.</p>
   <p>El catálogo incluye <strong>5 asociaciones de ejemplo con comentario</strong> para no sobrecargar la vista; el agricultor puede añadir las suyas desde <strong>Nueva asociación</strong>. La revisión del Excel de rotaciones del Rincón del Agricultor está en <code>docs/COMPARACION-ROTACION-EXCEL.md</code>.</p>
   <p>La sección se muestra cerrada para no alargar la página. Pulsa <strong>Mostrar asociaciones</strong> para desplegarla y <strong>Ocultar asociaciones</strong> para volver a plegarla.</p>
   <p>Cuando planificas una siembra, Surco revisa los cultivos que ya comparten bancal y temporada y muestra la asociación registrada. Es un aviso orientativo: no bloquea el guardado.</p>
   <figure>
     <img src="captures/desktop-associations.png" alt="Asociaciones de cultivos buenas y desfavorables en Surco">
     <figcaption><strong>Asociaciones.</strong> Cada pareja de cultivos muestra si la relación es buena o desfavorable y, si la hay, la nota asociada.</figcaption>
+  </figure>
+
+  <h2>Catálogo de frutales</h2>
+  <p>La pestaña <strong>Frutales</strong> reúne las 11 fichas iniciales: aguacate, naranjo, platanera, granada, papaya, limonero, lima, guayaba, guanábana, peral y mango. El buscador filtra por nombre, familia botánica o variedad, por ejemplo «Hass» o «Rutaceae».</p>
+  <p>Cada tarjeta muestra la especie, su nombre científico y familia, el tipo de planta, un resumen, la exposición, el marco orientativo, la primera cosecha y las variedades principales. Pulsa <strong>Ver ficha</strong> para abrir la ficha completa. También puedes abrirla desde el enlace <strong>Ver ficha</strong> de cada frutal registrado en Frutales y desde el botón con icono de libro del chip en la capa Frutales del mapa.</p>
+  <p>La ficha se organiza en bloques: clima, polinización, suelo, riego, poda y formación, abonado, cosecha, plagas y enfermedades, variedades de interés y un consejo práctico. Los datos son orientativos: el patrón, la variedad y el clima local modifican marcos, riego y fechas. Las especies escritas a mano no tienen ficha todavía y el Catálogo lo advierte.</p>
+  <figure>
+    <img src="captures/desktop-catalog-fruits.png" alt="Catálogo de frutales de Surco con las tarjetas de las 11 especies">
+    <figcaption><strong>Catálogo de frutales.</strong> La pestaña Frutales reúne las fichas; cada tarjeta resume la especie y abre la ficha completa con <strong>Ver ficha</strong>.</figcaption>
+  </figure>
+  <figure>
+    <img src="captures/desktop-fruit-profile.png" alt="Ficha de frutal de aguacate con clima, polinización, suelo y riego">
+    <figcaption><strong>Ficha de frutal.</strong> Los bloques de clima, polinización, suelo, riego, poda, abonado, cosecha y plagas se leen en una ventana desplazable.</figcaption>
+  </figure>
+  <figure>
+    <img src="captures/desktop-fruit-profile-varieties.png" alt="Final de la ficha del aguacate con las variedades Hass, Fuerte, Bacon, Pinkerton y Reed">
+    <figcaption><strong>Variedades y consejo.</strong> Al final de la ficha aparecen las variedades de interés, una nota orientativa y un consejo práctico.</figcaption>
   </figure>
 
   <h1 id="s7" class="section-title" data-toc-num="7" data-toc-title="Crear una siembra"><span class="section-num">7</span> Crear una siembra</h1>

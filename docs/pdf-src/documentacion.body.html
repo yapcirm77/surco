@@ -8,21 +8,21 @@
 <body class="doc">
 
   <section class="toc-section">
-    <p class="kicker">Documentación · v1.17.0</p>
+<p class="kicker">Documentación · v1.18.0</p>
     <h1 class="toc-heading no-toc">Contenido</h1>
     <p class="toc-intro">Surco es un planificador de cultivos en forma de aplicación web instalable (PWA). Esta documentación explica para qué sirve, en qué modelos se inspira, cómo está construido y qué limitaciones tiene esta versión.</p>
     <div class="toc" id="toc"></div>
     <div class="quick-facts">
-      <div><span>Entrega</span><strong>Surco 1.17.0 · PWA offline</strong></div>
+      <div><span>Entrega</span><strong>Surco 1.18.0 · PWA offline</strong></div>
   <div><span>Interfaz</span><strong>21 secciones · escritorio y móvil</strong></div>
-  <div><span>Catálogo</span><strong>60 cultivos y 21 variedades de ejemplo</strong></div>
-      <div><span>Calidad</span><strong>179 pruebas unitarias + pruebas de navegador</strong></div>
+  <div><span>Catálogo</span><strong>60 cultivos, 21 variedades y 11 fichas de frutales</strong></div>
+      <div><span>Calidad</span><strong>181 pruebas unitarias + pruebas de navegador</strong></div>
       <div><span>Estado</span><strong>En evolución continua</strong></div>
       <div><span>Licencia</span><strong>MIT · © 2026 Yapci Rodríguez Martín</strong></div>
     </div>
     <div class="callout">
       <div class="callout-title">Última actualización</div>
-<p><strong>Conexión local con Huerto Mercadillo, clima, nube compartida y PWA móvil.</strong> Surco incorpora un puente local con Huerto Mercadillo que recibe las facturas simplificadas y normales y los productos del mismo navegador, con actualización de ventas y retirada de anulaciones; una sección de clima con Open-Meteo o datos manuales, heladas, previsión de siete días, avisos y ventanas de cultivo; sincronización WebDAV opcional entre varios dispositivos o personas, con fusión por entidad, propagación de borrados, reintentos con ETag y sincronización automática cada cinco minutos; y barra inferior móvil con <strong>Más</strong>, formularios en hoja inferior, áreas seguras, controles táctiles y campos de 16 px. La copia JSON de Huerto Mercadillo se mantiene como alternativa manual.</p>
+<p><strong>Catálogo de frutales y fichas agronómicas.</strong> Surco 1.18.0 separa Hortalizas y Frutales en el Catálogo, incorpora 11 fichas de frutales en español e inglés y abre cada ficha desde el catálogo, desde cada frutal y desde la capa Frutales del mapa. Mantiene la sección y la capa Frutales de 1.17.0, el resumen hídrico por parcela, el diseño hidráulico de goteo, la sincronización y las demás funciones de las versiones anteriores.</p>
     </div>
   </section>
 
@@ -80,6 +80,251 @@
     <li><strong>Hydrawise (1.15.0; mapeo a parcelas desde 1.15.2):</strong> importación de la duración real de cada riego por zona mediante un puente en Cloudflare, mapeo zona → parcela, estado y próximo riego, y registros de toda la parcela con origen Hydrawise.</li>
     <li>Agronomía del suelo: descanso y abonos verdes por bancal, asociaciones de cultivos y asoleamiento.</li>
 <li>Catálogo editable de 60 cultivos y 21 variedades (incluidos Cúrcuma, Achicoria, Escarola, Borraja y la lechuga Lollo rosa), con iconos ilustrados propios, datos agronómicos y parámetros de semillas orientativos, migración automática de catálogos antiguos y nombres de cultivo únicos. Incluye 5 asociaciones de ejemplo con comentario; el agricultor puede añadir las suyas desde el catálogo.</li>
+<li>Catálogo de frutales: pestaña Frutales con 11 fichas agronómicas orientativas, buscador por nombre, familia o variedad y acceso desde el catálogo, cada frutal registrado y el mapa. Las fichas son estáticas y no modifican los datos.</li>
+ 
+ 
+ 
+ 
+<
+l
+i
+>
+C
+a
+t
+á
+l
+o
+g
+o
+ 
+d
+e
+ 
+f
+r
+u
+t
+a
+l
+e
+s
+:
+ 
+p
+e
+s
+t
+a
+ñ
+a
+ 
+F
+r
+u
+t
+a
+l
+e
+s
+ 
+c
+o
+n
+ 
+1
+1
+ 
+f
+i
+c
+h
+a
+s
+ 
+a
+g
+r
+o
+n
+ó
+m
+i
+c
+a
+s
+ 
+o
+r
+i
+e
+n
+t
+a
+t
+i
+v
+a
+s
+,
+ 
+b
+u
+s
+c
+a
+d
+o
+r
+ 
+p
+o
+r
+ 
+n
+o
+m
+b
+r
+e
+,
+ 
+f
+a
+m
+i
+l
+i
+a
+ 
+o
+ 
+v
+a
+r
+i
+e
+d
+a
+d
+ 
+y
+ 
+a
+c
+c
+e
+s
+o
+ 
+d
+e
+s
+d
+e
+ 
+e
+l
+ 
+c
+a
+t
+á
+l
+o
+g
+o
+,
+ 
+c
+a
+d
+a
+ 
+f
+r
+u
+t
+a
+l
+ 
+r
+e
+g
+i
+s
+t
+r
+a
+d
+o
+ 
+y
+ 
+e
+l
+ 
+m
+a
+p
+a
+.
+ 
+L
+a
+s
+ 
+f
+i
+c
+h
+a
+s
+ 
+s
+o
+n
+ 
+e
+s
+t
+á
+t
+i
+c
+a
+s
+ 
+y
+ 
+n
+o
+ 
+m
+o
+d
+i
+f
+i
+c
+a
+n
+ 
+l
+o
+s
+ 
+d
+a
+t
+o
+s
+.
+<
+/
+l
+i
+>
     <li>Plan de cultivos con cronograma anual y vista de lista/tarjetas, con tres tipos de inicio por siembra.</li>
     <li>Listas de semillas y plantones con cálculo de gramos, plántulas, bandejas y plantones a comprar, con stock de semillas que descuenta lo disponible.</li>
     <li>Semillero real con bandejas, celdas, semillas sembradas, nacimiento, trasplante y trasplante previsto.</li>
@@ -148,7 +393,7 @@
 
   <h2>Comparación de las tres herramientas</h2>
   <table class="table table-comparison table-compact">
-    <caption>Datos de QROP 0.4.6, Brinjel y Surco 1.17.0 consultados en diciembre de 2026.</caption>
+    <caption>Datos de QROP 0.4.6, Brinjel y Surco 1.18.0 consultados en diciembre de 2026 y enero de 2027.</caption>
     <thead>
       <tr>
         <th></th>
@@ -163,7 +408,7 @@
       <tr><td>Plataforma</td><td>Escritorio (Windows, macOS, GNU/Linux); APK Android experimental en 0.4.6</td><td>Navegador (escritorio y móvil)</td><td>Navegador (escritorio, iPad y móvil)</td></tr>
       <tr><td>Idioma</td><td>Francés y español (0.4.6); documentación principalmente en francés</td><td>Francés y traducciones comunitarias</td><td>Español e inglés, incluidos manuales</td></tr>
       <tr><td>Licencia</td><td>GPLv3</td><td>AGPLv3</td><td>Código original; licencia MIT</td></tr>
-      <tr><td>Estado</td><td>Última versión estable 0.4.6 (2021); últimos commits de código en 2022 y traducciones en 2023; sucesor: Brinjel</td><td>Activo</td><td>Versión 1.17.0 (esta entrega), en desarrollo activo</td></tr>
+      <tr><td>Estado</td><td>Última versión estable 0.4.6 (2021); últimos commits de código en 2022 y traducciones en 2023; sucesor: Brinjel</td><td>Activo</td><td>Versión 1.18.0 (esta entrega), en desarrollo activo</td></tr>
       <tr><td>Enfoque</td><td>Planificación por series, tareas semanales, parcelario jerárquico, rotaciones, cuaderno, cosechas, semillas y plantones, ingresos previstos y CSV</td><td>Planificación, tareas, asoleamiento, notas, cosechas y gráficos</td><td>Planificación, mapas, tareas, itinerarios, rotaciones, semillas y semilleros, cosechas, costes y rentabilidad, ventas, clima, inventario, riego y diseño de goteo, cuaderno, copias y sincronización</td></tr>
     </tbody>
   </table>
@@ -204,15 +449,16 @@
       <tr><td><strong>Plagas y enfermedades</strong></td><td>Observaciones de plagas, enfermedades, malas hierbas y fauna beneficiosa en tarjetas, con ayuda para aprender a mirar, formulario guiado, hasta tres fotos locales, estado En observación, próxima revisión, gravedad por alcance, búsqueda y filtros. Incluye una primera ficha orientativa de pulgón.</td></tr>
       <tr><td><strong>Planificación de compras</strong></td><td>Compras con cantidad, proveedor, precio, prioridad, estado y presupuesto; sugerencias automáticas por stock bajo.</td></tr>
             <tr><td><strong>Cuaderno</strong></td><td>Guarda notas fechadas con texto y foto opcional en IndexedDB, vinculadas a una siembra, un bancal y una tarea —o generales—; permite buscar, filtrar, editar y ampliar fotos.</td></tr>
-<tr><td><strong>Catálogo</strong></td><td>Gestiona 60 cultivos, familias, iconos ilustrados, colores, tiempos, marcos, rendimiento, precio de venta orientativo, necesidad de sol, perfiles hídricos (Kc y perfil manual), profundidad de raíces, parámetros de semillas, variedades y asociaciones plegables. Al actualizar la app, añade automáticamente los cultivos nuevos sin sobrescribir los editados, actualiza los iconos antiguos a iconos ilustrados propios y no permite nombres de cultivo duplicados.</td></tr>
+<tr><td><strong>Catálogo</strong></td><td>Dos pestañas: <strong>Hortalizas</strong> para 60 cultivos, familias, iconos ilustrados, colores, tiempos, marcos, rendimiento, precio de venta orientativo, necesidad de sol, perfiles hídricos (Kc y perfil manual), profundidad de raíces, parámetros de semillas, variedades y asociaciones plegables; y <strong>Frutales</strong> con 11 fichas agronómicas orientativas, buscador y ficha completa de clima, polinización, suelo, riego, poda, abonado, cosecha, plagas, variedades y consejo. Al actualizar la app, añade automáticamente los cultivos nuevos sin sobrescribir los editados, actualiza los iconos antiguos a iconos ilustrados propios y no permite nombres de cultivo duplicados.</td></tr>
       <tr><td><strong>Informe de temporada</strong></td><td>Reúne indicadores económicos, rentabilidad, plan, cosechas y notas; añade <strong>evolución mensual</strong> de rendimiento, ventas, costes y tareas, <strong>comparativa entre temporadas</strong>, tarjetas previsto-real y exportación CSV, además de la impresión o PDF.</td></tr>
       <tr><td><strong>Clima</strong></td><td>Configura un perfil local con Open-Meteo o a mano; calcula heladas, muestra una previsión de siete días con temperaturas, lluvia y ET0, guarda los últimos 14 días para el balance de riego, avisa de heladas, calor o lluvia fuerte y muestra ventanas orientativas de cultivo para la temporada activa.</td></tr>
       <tr><td><strong>Ajustes</strong></td><td>Configura huerto, rotación e idioma; gestiona copias, PWA, <strong>Nube Surco</strong> con código y frase, WebDAV opcional y <strong>modo consulta local</strong> para bloquear ediciones accidentales en dispositivos compartidos.</td></tr>
     </tbody>
   </table>
 
-  <h2>Incorporaciones de las evoluciones 1.10.0 a 1.17.0</h2>
+  <h2>Incorporaciones de las evoluciones 1.10.0 a 1.18.0</h2>
   <ul>
+    <li><strong>Catálogo de frutales y fichas agronómicas (1.18.0):</strong> el Catálogo separa las pestañas Hortalizas y Frutales; <code>ui.catalog</code> añade <code>tab</code> y <code>fruitQuery</code>. La pestaña Frutales usa <code>getFruitProfiles()</code> para listar las 11 fichas y un buscador por nombre, familia, tipo, resumen y variedades. <code>getFruitProfile()</code> compone la ficha localizada con los metadatos de <code>js/fruit-profiles.js</code> (nombre científico, familia, exposición y marco) y los textos <code>catalogue.fruit.&lt;id&gt;.profile.*</code> de los catálogos ES/EN. La ficha se abre con <code>openFruitProfileModal()</code> desde el catálogo, desde el enlace de cada frutal y desde el botón de información del chip en el mapa. Las fichas son estáticas y no modifican el estado, las copias ni la sincronización; las especies propias no tienen ficha. Se añade <code>tests/fruit-profiles.test.mjs</code> y la regresión <code>test-fruit-catalog.mjs</code>; la suite queda en 181 pruebas y las regresiones de navegador en 13.</li>
     <li><strong>Frutales (1.17.0):</strong> nueva colección <code>fruitTrees</code> para fichas de árboles o grupos de árboles iguales dentro de una parcela. Guarda <code>parcelId</code>, <code>speciesId</code>, <code>species</code>, <code>variety</code>, <code>count</code>, <code>spacingM</code>, <code>rowSpacingM</code>, <code>plantedYear</code>, <code>name</code>, <code>notes</code>, <code>createdAt</code> y <code>updatedAt</code>. <code>FRUIT_SPECIES</code> contiene las especies iniciales; <code>findFruitSpecies()</code>, <code>getFruitSpecies()</code>, <code>fruitSpeciesInfo()</code> y <code>fruitLabel()</code> resuelven nombres, iconos y colores. <code>saveFruitTree()</code> y <code>deleteFruitTree()</code> validan y guardan; al eliminar una parcela se eliminan sus frutales. La sección <code>views/fruits.js</code> lista por parcela y el mapa incorpora el modo <code>fruits</code>, que muestra solo los frutales. La colección entra en normalización, copias y <code>SYNC_COLLECTIONS</code>. No cambia el modelo de hortalizas ni los cálculos existentes. Se añaden pruebas unitarias y la regresión <code>test-fruits.mjs</code>; la suite queda en 179 pruebas y las regresiones de navegador en 12.</li>
     <li><strong>Resumen hídrico por parcela (1.16.1):</strong> <code>parcelWaterSummary()</code> suma la demanda diaria estimada de los bancales con cultivos activos hoy y el caudal de sus diseños. Usa <code>bedWaterEstimate()</code> por bancal; los bancales sin cultivos activos no participan. Expone <code>activeCount</code>, <code>activeWithDataCount</code>, <code>activeWithFlowCount</code>, <code>demandLitersDay</code>, <code>flowLh</code>, <code>demandComplete</code> y <code>flowComplete</code>. <code>renderHydraulicDesignPage()</code> muestra ambos totales en la cabecera de cada parcela y avisa cuando faltan datos. No cambia ningún diseño ni cálculo existente. Se añade una prueba unitaria y se amplía <code>test-irrigation-needs.mjs</code>; la suite queda en 175 pruebas y las regresiones de navegador en 11.</li>
     <li><strong>Observación guiada en Plagas y enfermedades (1.16.0):</strong> la vista añade la ayuda «Aprende a mirar», tarjetas de observaciones, un formulario guiado y una ficha orientativa de pulgón. El modelo <code>scouting</code> incorpora <code>plantingId</code>, <code>cropId</code>, <code>varietyId</code>, <code>unidentified</code>, <code>symptoms</code>, <code>parts</code>, <code>nextReview</code>, <code>photos</code> y <code>photoIds</code>; los estados incluyen <code>observing</code> y la gravedad incluye <code>unsure</code>. <code>saveScouting()</code> admite hasta tres fotos y deriva la ubicación de la siembra. Las fotos se guardan en IndexedDB desde <code>photos.js</code> y el estado persistente conserva solo las referencias, igual que en las notas. Las observaciones previas se normalizan sin migración manual. Se añaden dos pruebas unitarias de acciones y una de normalización, se amplían las de fotos y se actualiza la regresión <code>test-scouting.mjs</code>; la suite queda en 174 pruebas y las regresiones de navegador en 11.</li>
@@ -250,7 +496,7 @@
     <li><strong>Mapa y navegación:</strong> orientación corregida también para cama mixta, sentidos renombrados, cinco vistas incluida Riego, más módulos en la navegación e iconos distinguibles; Mapa está en la barra inferior fija de tablet.</li>
     <li><strong>Nube Surco:</strong> Worker <code>surco-sync</code> con Cloudflare KV y endpoints <code>/api/state</code>, <code>/api/download</code> y <code>/api/upload</code>. El cliente genera códigos <code>SURCO-…</code>, cifra con AES-GCM, fusiona por entidad y usa revisión optimista con reintentos. WebDAV sigue disponible como proveedor alternativo.</li>
     <li><strong>Permisos:</strong> <code>state.settings.accessMode</code> admite <code>editor</code> y <code>viewer</code>; un envoltorio de <code>update()</code> bloquea mutaciones en consulta, mientras <code>setAccessMode()</code> permite volver a edición. Es un control local, no autenticación de servidor.</li>
-    <li>Las nuevas colecciones y objetos están en <code>SYNC_COLLECTIONS</code>/<code>SYNC_OBJECTS</code>. Los 179 tests unitarios validan el modelo base, incluido el cálculo, las necesidades diarias de riego con ET0, Kc y lluvia efectiva, la reserva de agua del suelo y la programación del riego, la normalización y la persistencia del diseño hidráulico; las pruebas de navegador específicas cubren carga, sucesiones, estructuras, analítica, inventario, riego, sanidad, compras, vínculos de fotos, modo consulta y Nube Surco entre dos dispositivos.</li>
+    <li>Las nuevas colecciones y objetos están en <code>SYNC_COLLECTIONS</code>/<code>SYNC_OBJECTS</code>. Los 181 tests unitarios validan el modelo base, incluido el cálculo, las necesidades diarias de riego con ET0, Kc y lluvia efectiva, la reserva de agua del suelo y la programación del riego, la normalización y la persistencia del diseño hidráulico; las pruebas de navegador específicas cubren carga, sucesiones, estructuras, analítica, inventario, riego, sanidad, compras, vínculos de fotos, modo consulta y Nube Surco entre dos dispositivos.</li>
   </ul>
 
   <h2>Arranque guiado</h2>
@@ -412,17 +658,17 @@
   <h2>Idioma y arquitectura de traducción</h2>
   <p>Surco es bilingüe en tiempo de ejecución: la misma aplicación puede mostrarse en español o en inglés sin recargar ni duplicar datos. El idioma se resuelve en el cliente; no hay servicio externo de traducción ni peticiones de red para traducir. La preferencia se elige en <strong>Ajustes → Idioma de la interfaz</strong> y se aplica de inmediato a la interfaz, al catálogo integrado, a los formatos de fecha y número y al atributo <code>lang</code> del documento.</p>
   <ul>
-    <li><strong>Catálogos:</strong> <code>js/locales/es.json</code> y <code>js/locales/en.json</code> tienen las mismas 2.673 claves. El service worker los precachea. La clave se resuelve en el idioma activo; si falta, se usa el español y, por último, se devuelve la propia clave.</li>
+    <li><strong>Catálogos:</strong> <code>js/locales/es.json</code> y <code>js/locales/en.json</code> tienen las mismas 3.292 claves. El service worker los precachea. La clave se resuelve en el idioma activo; si falta, se usa el español y, por último, se devuelve la propia clave.</li>
     <li><strong>Módulo:</strong> <code>js/i18n.js</code> carga los catálogos al arrancar, guarda la preferencia en <code>localStorage['surco.language.v1']</code>, actualiza <code>document.documentElement.lang</code> y expone <code>t()</code>, <code>tn()</code>, <code>tc()</code>, <code>hasTranslation()</code> y <code>getLocaleTag()</code>. Los idiomas soportados son <code>es</code> y <code>en</code>; el idioma por defecto es español.</li>
     <li><strong>Interpolación y plurales:</strong> <code>t('clave', { variables })</code> sustituye marcadores como <code>{name}</code>. <code>tn()</code> elige la forma <code>.one</code> o <code>.other</code> y <code>tc()</code> añade la cantidad delante. Los catálogos conservan los mismos marcadores en ambos idiomas.</li>
-    <li><strong>Catálogo de cultivos:</strong> <code>getCrop()</code>, <code>getVariety()</code> y <code>familyLabel()</code> devuelven una copia localizada para la interfaz. Incluye 59 nombres y notas de cultivo, 19 familias botánicas más «Otras» y 21 nombres de variedad. La traducción es una capa de presentación: no reescribe el estado guardado.</li>
+    <li><strong>Catálogo de cultivos:</strong> <code>getCrop()</code>, <code>getVariety()</code> y <code>familyLabel()</code> devuelven una copia localizada para la interfaz. Incluye 59 nombres y notas de cultivo, 19 familias botánicas más «Otras» y 21 nombres de variedad. <code>getFruitProfile()</code> y <code>getFruitProfiles()</code> localizan las 11 fichas de frutales con las claves <code>catalogue.fruit.&lt;especie&gt;.profile.*</code> y sus variedades. La traducción es una capa de presentación: no reescribe el estado guardado.</li>
     <li><strong>Fechas y números:</strong> los formatos usan <code>es-ES</code> o <code>en-GB</code> mediante <code>Intl</code>; los nombres cortos de meses y días se generan con el idioma activo.</li>
     <li><strong>Alcance:</strong> navegación, vistas, formularios, validaciones, confirmaciones, avisos, textos de accesibilidad, impresión, informes y tareas automáticas. La documentación tiene edición inglesa: README, manual de usuario y este documento, además de las fuentes HTML y los PDFs.</li>
     <li><strong>Datos no traducidos:</strong> los nombres, notas y textos escritos por el usuario no se traducen: finca, parcelas, bancales, tareas manuales, notas, proveedores, clientes, productos de Huerto Mercadillo, itinerarios personalizados y cultivos o variedades creados por el usuario. Las cabeceras de algunas exportaciones CSV/ICS todavía pueden conservar etiquetas en español.</li>
     <li><strong>Preferencia local:</strong> el idioma es propio de cada navegador o app instalada. No se incluye en las copias JSON ni en la sincronización WebDAV, no se detecta automáticamente el idioma del sistema y no se comparte entre dispositivos. En iPad, una app instalada y una pestaña de Safari tienen almacenamiento separado.</li>
   </ul>
   <p>Para añadir un texto nuevo se añade la misma clave a los dos catálogos y se usa <code>t()</code>, <code>tn()</code> o <code>tc()</code>. Las claves de plural llevan el par <code>.one</code>/<code>.other</code>. Las llamadas estáticas deben escribirse completas —o con plantilla literal cuando la clave sea dinámica— para que la prueba de claves pueda encontrarlas; no conviene concatenar el prefijo con <code>+</code>. Al publicar hay que actualizar la caché del service worker.</p>
-  <p>La prueba <code>tests/i18n.test.mjs</code> comprueba igualdad de claves, marcadores, plurales, interpolación, claves inexistentes y llamadas estáticas. La suite completa suma 179 pruebas. La edición inglesa de los PDFs se revisó como texto independiente, pero sus capturas siguen siendo de la interfaz española y se advierte expresamente en la introducción.</p>
+  <p>La prueba <code>tests/i18n.test.mjs</code> comprueba igualdad de claves, marcadores, plurales, interpolación, claves inexistentes y llamadas estáticas. La suite completa suma 181 pruebas. La edición inglesa de los PDFs se revisó como texto independiente, pero sus capturas siguen siendo de la interfaz española y se advierte expresamente en la introducción.</p>
 
   <h2>Organización del código</h2>
   <table class="table table-compact">
@@ -445,7 +691,8 @@
       <tr><td><code>js/sync.js</code></td><td>Cifrado AES-GCM con PBKDF2, proveedores WebDAV y Nube Surco, fusión por entidad con marcas de tiempo y lápidas, bloqueo optimista con ETag/revisión y configuración de ambos servicios.</td></tr>
       <tr><td><code>js/photos.js</code></td><td>Fotos del cuaderno en IndexedDB, caché en memoria, referencias y migración de fotos antiguas.</td></tr>
       <tr><td><code>js/i18n.js</code></td><td>Carga y resolución de los catálogos de idioma, interpolación, plurales, preferencia local y atributo <code>lang</code> del documento.</td></tr>
-      <tr><td><code>js/locales/es.json</code>, <code>js/locales/en.json</code></td><td>Catálogos paralelos de la interfaz y del catálogo integrado; el service worker los incluye en el precache.</td></tr>
+      <tr><td><code>js/locales/es.json</code>, <code>js/locales/en.json</code></td>
+      <tr><td><code>js/fruit-profiles.js</code></td><td>Metadatos fijos de las 11 fichas de frutales: nombre científico, familia botánica, exposición y marco orientativo. Los textos largos viven en los catálogos de idioma <code>catalogue.fruit.&lt;id&gt;.profile.*</code>.</td></tr><td>Catálogos paralelos de la interfaz y del catálogo integrado; el service worker los incluye en el precache.</td></tr>
       <tr><td><code>js/views/</code></td><td>Una vista por sección: resumen, plan, calendario, tareas, itinerarios, parcelas, mapa, rotaciones, semillas y plantones, cosechas, ventas, mano de obra y costes, cuaderno, catálogo, informe de temporada y ajustes.</td></tr>
       <tr><td><code>surco-sync/worker.js</code>, <code>surco-sync/wrangler.toml</code></td><td>Worker de Nube Surco en Cloudflare: API de estado, descarga y subida, CORS, revisión optimista y almacenamiento KV del bloque cifrado.</td></tr>
       <tr><td><code>js/utils.js</code>, <code>js/constants.js</code></td><td>Fechas y formatos, iconos SVG, utilidades, familias botánicas y constantes.</td></tr>
@@ -500,6 +747,7 @@
       <tr><td><code>settings</code></td><td>Nombre de la finca, temporada activa, años mínimos de rotación y coste general de la hora de trabajo.</td></tr>
       <tr><td><code>parcels</code></td><td>Parcelas: id, nombre, color, notas y posición en el mapa (<code>mapX</code>, <code>mapY</code>).</td></tr>
       <tr><td><code>beds</code></td><td>Bancales: id, parcela, nombre, largo (m), ancho (m), asoleamiento, orientación en el plano (<code>mapOrientation</code>: <code>horizontal</code> o <code>vertical</code>), <code>mapMixed</code> para camas de cultivos intercalados, <code>mapLines</code> (número de líneas disponibles), <code>hydraulic</code> (diseño de goteo opcional, con líneas, eficiencia, ajuste local, aprovechamiento de lluvia, textura del suelo y agotamiento permitido) y notas. <code>parcel.mapPolygon</code> guarda el contorno opcional de la parcela.</td></tr>
+      <tr><td><code>fruitTrees</code></td><td>Frutales: id, <code>parcelId</code>, <code>speciesId</code> (o <code>custom</code>), <code>species</code>, <code>variety</code>, <code>count</code>, <code>spacingM</code>, <code>rowSpacingM</code>, <code>plantedYear</code>, <code>name</code>, <code>notes</code> y marcas de tiempo. Las fichas agronómicas no se guardan en el estado: se resuelven desde <code>FRUIT_PROFILES</code> y los catálogos de idioma.</td></tr>
       <tr><td><code>crops</code></td><td>Catálogo: nombre, familia, icono, archivo de icono ilustrado (<code>iconFile</code>), color, días de semillero, días hasta cosecha, duración de cosecha, separación entre plantas y filas, rendimiento, precio de venta orientativo, necesidad de sol, perfil hídrico editable por fases (<code>water</code> en mm/día y <code>kc</code> para ET0) y profundidad de raíces (<code>rootDepthCm</code>), semillas por gramo, semillas por golpe, reserva, celdas por bandeja, pérdida de semillero y notas.</td></tr>
       <tr><td><code>varieties</code></td><td>Variedades asociadas a un cultivo; pueden tener un archivo de icono propio (<code>iconFile</code>).</td></tr>
       <tr><td><code>plantings</code></td><td>Siembras: cultivo, variedad, bancal, temporada, tipo de inicio, fecha de siembra o plantación, longitud, filas, días, notas e itinerarios aplicados. Incluye también las fechas calculadas de trasplante, inicio y fin de cosecha.</td></tr>
@@ -642,7 +890,7 @@
       </tr>
     </thead>
     <tbody>
-<tr><td><strong>Pruebas unitarias</strong></td><td>Utilidades, CSV, fechas, métricas, semillas y bandejas, stock de semillas, semilleros reales, descansos, abonos verdes, asociaciones, asoleamiento, registro y conversión de cosechas, temporada de cosecha por año de la fecha, rotación por ciclos reales sin falsos avisos por copias o solapes, ordenación de rotaciones por inicio del ciclo, ingresos sin duplicar cosechas y ventas, reparto de ventas por bancal y cultivo, precios de venta, ingresos, margen y rentabilidad, importación de precios CSV, importación de ventas de Huerto Mercadillo, puente local, reconciliación de ventas anuladas, mano de obra y costes, edición por lotes, duplicado de temporada, tareas recurrentes, posposición, exportación `.ics`, cifrado AES-GCM, fusión de estados, lápidas de borrado, seguimiento de cambios, perfil climático, cálculo de heladas, alertas, ventanas de cultivo, itinerarios, notas, fotos en IndexedDB, mapa y posiciones, rotaciones, tareas, diseño hidráulico de goteo, necesidades diarias de riego con ET0, Kc y lluvia efectiva, reserva de agua del suelo y programación del riego con recargas parciales, raíz y agotamiento restrictivos, dosis sobre la superficie del bancal y aviso de exceso de riego, integración de Hydrawise con mapeo de zonas y deduplicación, y reparto de superficies en camas mixtas, normalización y persistencia de su configuración, altas/bajas en cascada, copias JSON, catálogo, migración de asociaciones del Rincón e iconos ilustrados propios, alta por lotes y copia de bancales, manifest y recursos precacheados; internacionalización: catálogos paralelos, marcadores, plurales y claves estáticas.</td><td>179 de 179 correctas</td></tr>
+<tr><td><strong>Pruebas unitarias</strong></td><td>Utilidades, CSV, fechas, métricas, semillas y bandejas, stock de semillas, semilleros reales, descansos, abonos verdes, asociaciones, asoleamiento, registro y conversión de cosechas, temporada de cosecha por año de la fecha, rotación por ciclos reales sin falsos avisos por copias o solapes, ordenación de rotaciones por inicio del ciclo, ingresos sin duplicar cosechas y ventas, reparto de ventas por bancal y cultivo, precios de venta, ingresos, margen y rentabilidad, importación de precios CSV, importación de ventas de Huerto Mercadillo, puente local, reconciliación de ventas anuladas, mano de obra y costes, edición por lotes, duplicado de temporada, tareas recurrentes, posposición, exportación `.ics`, cifrado AES-GCM, fusión de estados, lápidas de borrado, seguimiento de cambios, perfil climático, cálculo de heladas, alertas, ventanas de cultivo, itinerarios, notas, fotos en IndexedDB, mapa y posiciones, rotaciones, tareas, diseño hidráulico de goteo, necesidades diarias de riego con ET0, Kc y lluvia efectiva, reserva de agua del suelo y programación del riego con recargas parciales, raíz y agotamiento restrictivos, dosis sobre la superficie del bancal y aviso de exceso de riego, integración de Hydrawise con mapeo de zonas y deduplicación, y reparto de superficies en camas mixtas, normalización y persistencia de su configuración, altas/bajas en cascada, copias JSON, catálogo, migración de asociaciones del Rincón e iconos ilustrados propios, alta por lotes y copia de bancales, manifest y recursos precacheados, fichas de frutales en español e inglés; internacionalización: catálogos paralelos, marcadores, plurales y claves estáticas.</td><td>181 de 181 correctas</td></tr>
       <tr><td><strong>Pruebas DOM (jsdom)</strong></td><td>Navegación por las 21 secciones, alta de parcela/bancal, siembra, tarea, tarea repetida, posposición y filtros, variedad, cultivo, agronomía y atajos de teclado, ajustes, sincronización WebDAV, clima, calendario, stock y semillero real, cosechas con precio, labor, gasto, informe de temporada, edición por lotes, duplicado de temporada, itinerarios, cuaderno, mapa y exportación.</td><td>25 de 25 flujos correctos</td></tr>
       <tr><td><strong>Pruebas end-to-end</strong></td><td>Chrome real: bienvenida y arranque desde cero, carga sin errores de consola, alta de siembra, tarea repetida, cosecha con precio, agronomía y atajos de teclado, itinerario, nota con foto persistida en IndexedDB tras recargar, arrastre de siembras y parcelas en el mapa, registro, edición y borrado de labores y costes, edición por lotes, exportación CSV de plan/cosechas/costes, impresión de plan, costes e informe, duplicado de temporada, exportación JSON, copias automáticas, stock y semillero real, rentabilidad, histórico de cosechas, vistas móviles a 390 px sin desbordamiento y arrastre táctil en el mapa. Comprobaciones específicas: alta de 60 bancales iguales, copia de bancal, plegado de la lista de bancales, actualización de la longitud al cambiar de bancal, catálogo con Cúrcuma y Achicoria y botón Actualizar app. También se comprobó la importación de ventas de Huerto Mercadillo, la asignación de productos a cultivos, su suma en el informe de temporada, la sincronización WebDAV entre dos dispositivos con fusión y propagación de un borrado, la barra inferior con <strong>Más</strong> y los formularios en hoja inferior, la configuración de clima manual y con Open-Meteo, la conexión local con Huerto Mercadillo con actualización y anulación de ventas, y el mapa Plano con 9 parcelas y 4 bancales por parcela en escritorio e iPad: sin solapes, tablero completo, ajuste al ancho y ficha de bancal con siembras activas y no activas. También se verificó una cama mixta de 3 líneas de 12 m con dos cultivos de 6 m en las líneas 2-3: 24 de 36 m de línea (67 %), línea 1 libre, filas y líneas en las fichas de bancal y siembra, y que el hueco libre de una barra de 4 líneas con 12 m libres muestra los metros libres («12 m») y conserva «Libre 12 m de línea» en el pie y el tooltip. También se verificó la estimación de necesidades diarias de riego en un cultivo y en una cama mixta, con el reparto de superficie por líneas, el tiempo conjunto y el tiempo medio. La regresión de 1.13.0 comprobó ET0 y lluvia previstas, Kc editable, aprovechamiento de lluvia y respaldo manual. La regresión de 1.14.0 comprobó la reserva con raíces, textura y agotamiento, el próximo riego, la dosis, el tiempo y el aviso sin datos recientes. La regresión de 1.14.1 comprobó una recarga parcial de solo minutos con caudal y eficiencia, la suposición de reserva llena sin recarga completa, el agotamiento por cultivo, el ciclo teórico, la referencia diaria y los avisos de raíces superficiales. La regresión de 1.14.2 comprobó que un riego de 600 min con 100 L/h y eficiencia del 90 % aporta 900 L y activa el aviso frente a 150 L de demanda más 150 L de déficit inicial, y que un riego dentro del margen no lo activa. La regresión de 1.15.0 comprobó la conexión con un puente simulado, el mapeo zona → bancal, la importación de 7 min como 10,5 L con caudal de zona, la deduplicación y que la API key no llega al estado ni a la exportación.</td><td>Correctas</td></tr>
       <tr><td><strong>Sin conexión</strong></td><td>Service worker activo y recarga completa de la aplicación con la red desactivada.</td><td>Correcta</td></tr>
@@ -653,7 +901,7 @@
   <p>La comprobación de instalabilidad se realizó primero en un contexto de incógnito y después en un perfil persistente para descartar el error <code>in-incognito</code>, propio de los contextos anónimos. En el perfil persistente no aparecieron errores de instalabilidad y el botón de instalación se mostró correctamente.</p>
 
   <h1 id="s7" class="section-title" data-toc-num="7" data-toc-title="Limitaciones y próximos pasos"><span class="section-num">7</span> Limitaciones y próximos pasos</h1>
-  <p class="lead">Surco 1.17.0 es un MVP de planificación, seguimiento, cuaderno básico y control de costes. Cubre el ciclo de planificar, visualizar, organizar tareas e itinerarios, preparar compras y semilleros reales, planificar descansos y abonos verdes, revisar asociaciones y asoleamiento, registrar cosechas, horas y gastos, estimar ingresos y margen, imprimir un informe de temporada, anotar observaciones con fotos, exportar o duplicar temporadas y guardar copias locales, pero no pretende ser un cuaderno de campo completo ni un sustituto del asesoramiento agronómico.</p>
+  <p class="lead">Surco 1.18.0 es un MVP de planificación, seguimiento, cuaderno básico y control de costes. Cubre el ciclo de planificar, visualizar, organizar tareas e itinerarios, preparar compras y semilleros reales, planificar descansos y abonos verdes, revisar asociaciones y asoleamiento, registrar cosechas, horas y gastos, estimar ingresos y margen, imprimir un informe de temporada, anotar observaciones con fotos, exportar o duplicar temporadas y guardar copias locales, pero no pretende ser un cuaderno de campo completo ni un sustituto del asesoramiento agronómico.</p>
 
   <h2>Qué no incluye esta versión</h2>
   <ul>
@@ -661,6 +909,7 @@
     <li><strong>Cuaderno y fotos:</strong> cada nota admite una foto y se puede vincular a siembra, bancal y tarea; no hay álbum con varias fotos por nota. Las imágenes se reducen a 900 px y viven en IndexedDB.</li>
     <li><strong>Fotos del cuaderno:</strong> viven en IndexedDB y se cargan al arrancar; el estado local solo guarda referencias. Las imágenes de notas eliminadas no se borran automáticamente para no romper copias y restauraciones anteriores, por lo que el almacenamiento puede crecer con el uso.</li>
     <li><strong>Asociaciones y asoleamiento:</strong> son recomendaciones orientativas por bancal y temporada; no modelan horas exactas de sol, orientación, sombra estacional ni asociaciones de más de dos cultivos.</li>
+    <li><strong>Fichas de frutales:</strong> son orientativas y estáticas; las especies escritas a mano no tienen ficha y las fichas no se editan desde la interfaz.</li>
     <li><strong>Ajustes de semillas por variedad o por siembra:</strong> los parámetros de semillas y semillero son del cultivo; no se pueden variar por variedad ni por siembra concreta.</li>
     <li><strong>Unidades no ponderales:</strong> las cosechas en unidades, manojos o litros se registran, pero no se convierten a kilos ni se comparan con el rendimiento estimado.</li>
 <li><strong>Integración con Huerto Mercadillo:</strong> hay una conexión local opcional en el mismo dispositivo y navegador, además de la copia JSON. La conexión local no viaja entre dispositivos, no importa clientes completos, caja ni PIN, y no sustituye a la sincronización WebDAV de Surco. Las facturas que nunca se importaron por el puente no se reconcilian automáticamente; se pueden importar por JSON. La asignación de productos a cultivos es automática cuando el nombre coincide y se puede corregir a mano.</li>
@@ -716,7 +965,7 @@
   </ul>
 
   <h2>Sobre esta documentación</h2>
-  <p>Surco 1.17.0 se ha desarrollado como una PWA independiente, con código original y licencia MIT. La documentación y el manual de usuario se entregan como archivos PDF separados. El código, la licencia, los iconos, las pruebas y las instrucciones de uso están en la carpeta <code>surco</code> del proyecto.</p>
+  <p>Surco 1.18.0 se ha desarrollado como una PWA independiente, con código original y licencia MIT. La documentación y el manual de usuario se entregan como archivos PDF separados. El código, la licencia, los iconos, las pruebas y las instrucciones de uso están en la carpeta <code>surco</code> del proyecto.</p>
   <p>QROP y Brinjel pertenecen a sus autores y se mantienen como proyectos libres; Surco no está afiliada a ellos. Las menciones a sus funcionalidades se basan en su documentación pública y se ofrecen como contexto, no como descripción contractual de esos productos.</p>
 
 </body>

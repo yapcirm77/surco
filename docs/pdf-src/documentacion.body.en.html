@@ -8,22 +8,22 @@
 <body class="doc">
 
   <section class="toc-section">
-    <p class="kicker">Documentation · v1.17.0</p>
+<p class="kicker">Documentation · v1.18.0</p>
     <h1 class="toc-heading no-toc">Contents</h1>
     <p class="toc-intro">Surco is a crop planner in the form of an installable web application (PWA). This documentation explains what it is for, what models it is inspired by, how it is built and what limitations this version has.</p>
     <p class="hint">Screenshots show the Spanish interface; the English interface uses the same layout and terminology.</p>
     <div class="toc" id="toc"></div>
     <div class="quick-facts">
-      <div><span>Delivery</span><strong>Surco 1.17.0 · Offline PWA</strong></div>
+      <div><span>Delivery</span><strong>Surco 1.18.0 · Offline PWA</strong></div>
   <div><span>Interface</span><strong>21 sections · desktop and mobile</strong></div>
-  <div><span>Catalog</span><strong>60 crops and 21 example varieties</strong></div>
-      <div><span>Quality</span><strong>179 unit tests + browser tests</strong></div>
+  <div><span>Catalog</span><strong>60 crops, 21 varieties and 11 fruit-tree guides</strong></div>
+      <div><span>Quality</span><strong>181 unit tests + browser tests</strong></div>
       <div><span>Status</span><strong>In continuous evolution</strong></div>
       <div><span>License</span><strong>MIT · © 2026 Yapci Rodríguez Martín</strong></div>
     </div>
     <div class="callout">
       <div class="callout-title">Last update</div>
-<p><strong>Local connection with Huerto Mercadillo, weather, shared cloud and mobile PWA.</strong> Surco incorporates a local bridge with Huerto Mercadillo that receives simplified and normal invoices and products from the same browser, with sales updates and withdrawal of cancellations; a climate section with Open-Meteo or manual data, frost, seven-day forecast, warnings and growing windows; Optional WebDAV sync between multiple devices or people, with entity merging, deletion propagation, ETag retries, and automatic sync every five minutes; and mobile lower bar with <strong>More</strong>, forms on the bottom sheet, safe areas, touch controls and 16 px fields. The JSON copy of Huerto Mercadillo is maintained as a manual alternative.</p>
+<p><strong>Fruit-tree catalogue and agronomic guides.</strong> Surco 1.18.0 separates Vegetables and Fruit trees in the Catalogue, adds 11 fruit-tree guides in Spanish and English and opens each guide from the catalogue, from each fruit tree and from the Fruit trees layer of the map. It keeps the Fruit trees section and layer from 1.17.0, the per-plot water summary, drip hydraulic design, synchronisation and the other features of previous versions.</p>
     </div>
   </section>
 
@@ -81,6 +81,239 @@
     <li><strong>Hydrawise (1.15.0; plot mapping since 1.15.2):</strong> import of each zone's actual irrigation duration through a Cloudflare bridge, zone → plot mapping, status and next run, and whole-plot records marked as Hydrawise.</li>
     <li>Soil agronomy: rest and green manures per bed, crop associations and sunlight.</li>
 <li>Editable catalog of 60 crops and 21 varieties (including Turmeric, Chicory, Endive, Borage and Lollo Rosa lettuce), with own illustrated icons, agronomic data and indicative seed parameters, automatic migration of old catalogs and unique crop names. Includes 5 example associations with comment; the farmer can add his own from the catalogue.</li>
+<li>Fruit-tree catalogue: Fruit trees tab with 11 indicative agronomic guides, search by name, family or variety, and access from the catalogue, each recorded fruit tree and the map. Guides are static and do not change data.</li>
+ 
+ 
+ 
+ 
+<
+l
+i
+>
+F
+r
+u
+i
+t
+-
+t
+r
+e
+e
+ 
+c
+a
+t
+a
+l
+o
+g
+u
+e
+:
+ 
+F
+r
+u
+i
+t
+ 
+t
+r
+e
+e
+s
+ 
+t
+a
+b
+ 
+w
+i
+t
+h
+ 
+1
+1
+ 
+i
+n
+d
+i
+c
+a
+t
+i
+v
+e
+ 
+a
+g
+r
+o
+n
+o
+m
+i
+c
+ 
+g
+u
+i
+d
+e
+s
+,
+ 
+s
+e
+a
+r
+c
+h
+ 
+b
+y
+ 
+n
+a
+m
+e
+,
+ 
+f
+a
+m
+i
+l
+y
+ 
+o
+r
+ 
+v
+a
+r
+i
+e
+t
+y
+ 
+a
+n
+d
+ 
+a
+c
+c
+e
+s
+s
+ 
+f
+r
+o
+m
+ 
+t
+h
+e
+ 
+c
+a
+t
+a
+l
+o
+g
+u
+e
+,
+ 
+e
+a
+c
+h
+ 
+r
+e
+c
+o
+r
+d
+e
+d
+ 
+f
+r
+u
+i
+t
+ 
+t
+r
+e
+e
+ 
+a
+n
+d
+ 
+t
+h
+e
+ 
+m
+a
+p
+.
+ 
+G
+u
+i
+d
+e
+s
+ 
+a
+r
+e
+ 
+s
+t
+a
+t
+i
+c
+ 
+a
+n
+d
+ 
+d
+o
+ 
+n
+o
+t
+ 
+c
+h
+a
+n
+g
+e
+ 
+d
+a
+t
+a
+.
+<
+/
+l
+i
+>
     <li>Crop plan with annual schedule and list/card view, with three types of start per sowing.</li>
     <li>Lists of seeds and seedlings with calculation of grams, seedlings, trays and seedlings to buy, with seed stock that discounts what is available.</li>
     <li>Royal nursery with trays, cells, sown seeds, birth, transplant and planned transplant.</li>
@@ -149,7 +382,7 @@
 
   <h2>Comparison of the three tools</h2>
   <table class="table table-comparison table-compact">
-    <caption>Data from QROP 0.4.6, Brinjel and Surco 1.17.0 consulted in December 2026.</caption>
+    <caption>Data from QROP 0.4.6, Brinjel and Surco 1.18.0 consulted in December 2026 and January 2027.</caption>
     <thead>
       <tr>
         <th></th>
@@ -164,7 +397,7 @@
       <tr><td>Platform</td><td>Desktop (Windows, macOS, GNU/Linux); experimental Android APK in 0.4.6</td><td>Browser (desktop and mobile)</td><td>Browser (desktop, iPad and mobile)</td></tr>
       <tr><td>Language</td><td>French and Spanish (0.4.6); documentation mainly in French</td><td>French and community translations</td><td>Spanish and English, manuals included</td></tr>
       <tr><td>License</td><td>GPLv3</td><td>AGPLv3</td><td>Original code; MIT license</td></tr>
-      <tr><td>Status</td><td>Latest stable release 0.4.6 (2021); last code commits in 2022 and translations in 2023; successor: Brinjel</td><td>Active</td><td>Version 1.17.0 (this release), under active development</td></tr>
+      <tr><td>Status</td><td>Latest stable release 0.4.6 (2021); last code commits in 2022 and translations in 2023; successor: Brinjel</td><td>Active</td><td>Version 1.18.0 (this release), under active development</td></tr>
       <tr><td>Focus</td><td>Planning by series, weekly tasks, hierarchical field layout, rotations, notebook, harvests, seeds and seedlings, projected revenue and CSV</td><td>Planning, tasks, sunlight, notes, harvests and charts</td><td>Planning, maps, tasks, itineraries, rotations, seeds and nurseries, harvests, costs and profitability, sales, weather, inventory, irrigation and drip design, notebook, backups and sync</td></tr>
     </tbody>
   </table>
@@ -205,15 +438,16 @@
       <tr><td><strong>Pests and diseases</strong></td><td>Observations of pests, diseases, weeds and beneficial fauna as cards, with help for learning to look, a guided form, up to three local photos, Observing status, next review, extent-based severity, search and filters. Includes a first indicative aphid guide.</td></tr>
       <tr><td><strong>Purchase planning</strong></td><td>Purchases with quantity, supplier, price, priority, status and budget; automatic suggestions from low stock.</td></tr>
             <tr><td><strong>Notebook</strong></td><td>Dated notes with optional photo in IndexedDB linked to a planting, bed and task —or general— with search, filters, editing and photo enlargement.</td></tr>
-<tr><td><strong>Catalog</strong></td><td>Manage 60 crops, families, illustrated icons, colors, times, frames, yield, indicative selling price, sun need, water profiles (Kc and manual profile), root depth, seed parameters, varieties and folding associations. When you update the app, it automatically adds new crops without overwriting edited ones, updates old icons to your own illustrated icons, and does not allow duplicate crop names.</td></tr>
+<tr><td><strong>Catalogue</strong></td><td>Two tabs: <strong>Vegetables</strong> for 60 crops, families, illustrated icons, colours, times, spacings, yield, indicative sale price, sun needs, water profiles (Kc and manual profile), root depth, seed parameters, varieties and collapsible associations; and <strong>Fruit trees</strong> with 11 indicative agronomic guides, search and a full guide covering climate, pollination, soil, irrigation, pruning, feeding, harvest, pests, varieties and a practical tip. On update, new crops are added automatically without overwriting edited ones, old icons are upgraded to the built-in illustrated icons and duplicate crop names are not allowed.</td></tr>
       <tr><td><strong>season report</strong></td><td>Economic indicators, profitability, plan, harvests and notes; adds <strong>monthly evolution</strong> of yield, sales, costs and tasks, <strong>season comparison</strong>, planned-versus-actual cards and CSV exports alongside printing or PDF.</td></tr>
       <tr><td><strong>Climate</strong></td><td>Set up a local profile with Open-Meteo or by hand; It calculates frost, shows a seven-day forecast with temperatures, rain and ET0, keeps the last 14 days for the irrigation balance, warns of frost, heat or heavy rain and shows indicative cultivation windows for the active season.</td></tr>
       <tr><td><strong>Settings</strong></td><td>Garden, rotation and language; backups, PWA, <strong>Surco Cloud</strong> with code and passphrase, optional WebDAV and a local <strong>read-only mode</strong> to prevent accidental edits on shared devices.</td></tr>
     </tbody>
   </table>
 
-  <h2>Additions in the 1.10.0–1.17.0 evolutions</h2>
+  <h2>Additions in the 1.10.0–1.18.0 evolutions</h2>
   <ul>
+    <li><strong>Fruit-tree catalogue and agronomic guides (1.18.0):</strong> the Catalogue separates the Vegetables and Fruit trees tabs; <code>ui.catalog</code> gains <code>tab</code> and <code>fruitQuery</code>. The Fruit trees tab uses <code>getFruitProfiles()</code> to list the 11 guides and a search over name, family, type, summary and varieties. <code>getFruitProfile()</code> composes the localized guide from the metadata in <code>js/fruit-profiles.js</code> (scientific name, family, sun exposure and spacing) and the <code>catalogue.fruit.&lt;id&gt;.profile.*</code> strings in the ES/EN catalogues. The guide opens through <code>openFruitProfileModal()</code> from the catalogue, from the link on each fruit tree and from the information button on the map chip. Guides are static and do not change state, backups or synchronisation; custom species have no guide. <code>tests/fruit-profiles.test.mjs</code> and the <code>test-fruit-catalog.mjs</code> regression are added; the suite reaches 181 tests and browser regressions 13.</li>
     <li><strong>Fruit trees (1.17.0):</strong> new <code>fruitTrees</code> collection for records of one tree or a group of similar trees within a plot. It stores <code>parcelId</code>, <code>speciesId</code>, <code>species</code>, <code>variety</code>, <code>count</code>, <code>spacingM</code>, <code>rowSpacingM</code>, <code>plantedYear</code>, <code>name</code>, <code>notes</code>, <code>createdAt</code> and <code>updatedAt</code>. <code>FRUIT_SPECIES</code> holds the initial species; <code>findFruitSpecies()</code>, <code>getFruitSpecies()</code>, <code>fruitSpeciesInfo()</code> and <code>fruitLabel()</code> resolve names, icons and colours. <code>saveFruitTree()</code> and <code>deleteFruitTree()</code> validate and save; deleting a plot removes its fruit trees. The <code>views/fruits.js</code> section lists records by plot and the map adds the <code>fruits</code> mode, which shows only fruit trees. The collection is included in normalisation, backups and <code>SYNC_COLLECTIONS</code>. The vegetable model and existing calculations do not change. Unit tests and the <code>test-fruits.mjs</code> regression are added; the suite reaches 179 tests and browser regressions 12.</li>
     <li><strong>Per-plot water summary (1.16.1):</strong> <code>parcelWaterSummary()</code> adds the estimated daily demand of beds with active crops today and the flow of their designs. It uses <code>bedWaterEstimate()</code> per bed; beds without active crops do not participate. It exposes <code>activeCount</code>, <code>activeWithDataCount</code>, <code>activeWithFlowCount</code>, <code>demandLitersDay</code>, <code>flowLh</code>, <code>demandComplete</code> and <code>flowComplete</code>. <code>renderHydraulicDesignPage()</code> shows both totals in each plot header and warns when data is missing. No existing design or calculation changes. One unit test is added and <code>test-irrigation-needs.mjs</code> is extended; the suite reaches 175 tests and browser regressions 11.</li>
     <li><strong>Guided observation in Pests and diseases (1.16.0):</strong> the view adds the “Learn to look” help, observation cards, a guided form and an indicative aphid guide. The <code>scouting</code> model gains <code>plantingId</code>, <code>cropId</code>, <code>varietyId</code>, <code>unidentified</code>, <code>symptoms</code>, <code>parts</code>, <code>nextReview</code>, <code>photos</code> and <code>photoIds</code>; statuses include <code>observing</code> and severity includes <code>unsure</code>. <code>saveScouting()</code> accepts up to three photos and derives the location from the planting. Photos are stored in IndexedDB from <code>photos.js</code> and the persisted state keeps only references, as with notes. Existing observations are normalised without manual migration. Two action unit tests and one normalisation test are added, the photo tests are extended and the <code>test-scouting.mjs</code> regression is updated; the suite reaches 174 tests and browser regressions 11.</li>
@@ -251,7 +485,7 @@
     <li><strong>Map and navigation:</strong> orientation corrected for mixed beds too, renamed drawing direction, five views including Irrigation, more modules in navigation and distinctive icons; Map is in the fixed bottom bar on tablets.</li>
     <li><strong>Surco Cloud:</strong> Worker <code>surco-sync</code> with Cloudflare KV and <code>/api/state</code>, <code>/api/download</code>, <code>/api/upload</code>. The client generates <code>SURCO-…</code> codes, encrypts with AES-GCM, merges per entity and uses optimistic revision with retries. WebDAV remains an alternative provider.</li>
     <li><strong>Permissions:</strong> <code>state.settings.accessMode</code> supports <code>editor</code> and <code>viewer</code>; an <code>update()</code> wrapper blocks mutations in read-only mode while <code>setAccessMode()</code> allows returning to editing. It is a local lock, not server authentication.</li>
-    <li>New collections and objects are listed in <code>SYNC_COLLECTIONS</code>/<code>SYNC_OBJECTS</code>. The 179 unit tests validate the base model, including drip-design calculations, daily water-need estimates with ET0, Kc and effective rain, soil water reserve and irrigation scheduling, normalisation and persistence; browser tests cover workload, successions, structures, analytics, inventory, irrigation, health, purchases, photo links, read-only mode and Surco Cloud between two devices.</li>
+    <li>New collections and objects are listed in <code>SYNC_COLLECTIONS</code>/<code>SYNC_OBJECTS</code>. The 181 unit tests validate the base model, including drip-design calculations, daily water-need estimates with ET0, Kc and effective rain, soil water reserve and irrigation scheduling, normalisation and persistence; browser tests cover workload, successions, structures, analytics, inventory, irrigation, health, purchases, photo links, read-only mode and Surco Cloud between two devices.</li>
   </ul>
 
   <h2>Guided start</h2>
@@ -413,7 +647,7 @@
   <h2>Language and translation architecture</h2>
   <p>Surco is bilingual at runtime: the same application can be displayed in Spanish or English without reloading or duplicating data. Language is resolved on the client; there is no external translation service and no network request is made to translate. The preference is chosen in <strong>Settings → Interface language</strong> and applies immediately to the interface, the built-in catalogue, date and number formats, and the document <code>lang</code> attribute.</p>
   <ul>
-    <li><strong>Catalogues:</strong> <code>js/locales/es.json</code> and <code>js/locales/en.json</code> have the same 2,673 keys. The service worker pre-caches them. A key is resolved in the active language; if it is missing, Spanish is used and, finally, the key itself is returned.</li>
+    <li><strong>Catalogues:</strong> <code>js/locales/es.json</code> and <code>js/locales/en.json</code> have the same 3,292 keys. The service worker pre-caches them. A key is resolved in the active language; if it is missing, Spanish is used and, finally, the key itself is returned.</li>
     <li><strong>Module:</strong> <code>js/i18n.js</code> loads the catalogues at startup, saves the preference in <code>localStorage['surco.language.v1']</code>, updates <code>document.documentElement.lang</code> and exports <code>t()</code>, <code>tn()</code>, <code>tc()</code>, <code>hasTranslation()</code> and <code>getLocaleTag()</code>. Supported languages are <code>es</code> and <code>en</code>; the default is Spanish.</li>
     <li><strong>Interpolation and plurals:</strong> <code>t('key', { variables })</code> replaces placeholders such as <code>{name}</code>. <code>tn()</code> chooses the <code>.one</code> or <code>.other</code> form, and <code>tc()</code> adds the count in front. Both catalogues keep the same placeholders.</li>
     <li><strong>Crop catalogue:</strong> <code>getCrop()</code>, <code>getVariety()</code> and <code>familyLabel()</code> return a localized copy for display. This covers 59 crop names and notes, 19 botanical families plus “Other”, and 21 variety names. Translation is a presentation layer: it does not rewrite stored state.</li>
@@ -423,7 +657,7 @@
     <li><strong>Local preference:</strong> language belongs to each browser or installed app. It is not included in JSON backups or WebDAV sync, is not automatically detected from the system language and is not shared between devices. On iPad, an installed app and a Safari tab have separate storage.</li>
   </ul>
   <p>To add a new string, add the same key to both catalogues and use <code>t()</code>, <code>tn()</code> or <code>tc()</code>. Plural keys use the <code>.one</code>/<code>.other</code> pair. Static calls should be written in full — or with a template literal when the key is dynamic — so the key test can find them; do not concatenate the prefix with <code>+</code>. The service worker cache must be updated when publishing.</p>
-  <p>The <code>tests/i18n.test.mjs</code> test checks catalogue parity, placeholders, plurals, interpolation, missing keys and static calls. The complete suite now totals 179 tests. The English edition of the PDFs was reviewed as an independent text, but its screenshots still show the Spanish interface and the introduction says so explicitly.</p>
+  <p>The <code>tests/i18n.test.mjs</code> test checks catalogue parity, placeholders, plurals, interpolation, missing keys and static calls. The complete suite now totals 181 tests. The English edition of the PDFs was reviewed as an independent text, but its screenshots still show the Spanish interface and the introduction says so explicitly.</p>
 
   <h2>Code organization</h2>
   <table class="table table-compact">
@@ -446,7 +680,8 @@
       <tr><td><code>js/sync.js</code></td><td>AES-GCM encryption with PBKDF2, optional WebDAV upload/download, entity merging with timestamps and tombstones, optimistic locking with ETag, and shared cloud configuration.</td></tr>
       <tr><td><code>js/photos.js</code></td><td>Notebook photos in IndexedDB, in-memory cache, references and migration of old photos.</td></tr>
       <tr><td><code>js/i18n.js</code></td><td>Loads and resolves the language catalogues, interpolation, plurals, local preference and the document <code>lang</code> attribute.</td></tr>
-      <tr><td><code>js/locales/es.json</code>, <code>js/locales/en.json</code></td><td>Parallel interface and built-in catalogue catalogues; the service worker pre-caches them.</td></tr>
+      <tr><td><code>js/locales/es.json</code>, <code>js/locales/en.json</code></td>
+      <tr><td><code>js/fruit-profiles.js</code></td><td>Fixed metadata for the 11 fruit-tree guides: scientific name, botanical family, sun exposure and indicative spacing. Long texts live in the language catalogues under <code>catalogue.fruit.&lt;id&gt;.profile.*</code>.</td></tr><td>Parallel interface and built-in catalogue catalogues; the service worker pre-caches them.</td></tr>
       <tr><td><code>js/views/</code></td><td>A view by section: summary, plan, calendar, tasks, itineraries, plots, map, rotations, seeds and seedlings, harvests, sales, labor and costs, notebook, catalog, season report and adjustments.</td></tr>
       <tr><td><code>surco-sync/worker.js</code>, <code>surco-sync/wrangler.toml</code></td><td>Surco Cloud Worker on Cloudflare: state, download and upload API, CORS, optimistic revision and KV storage for the encrypted block.</td></tr>
       <tr><td><code>js/utils.js</code>, <code>js/constants.js</code></td><td>Dates and formats, SVG icons, utilities, botanical families and constants.</td></tr>
@@ -501,6 +736,7 @@
       <tr><td><code>settings</code></td><td>Name of the farm, active season, minimum years of rotation and general cost of the hour of work.</td></tr>
       <tr><td><code>parcels</code></td><td>Plots: id, name, color, notes and position on the map (<code>mapX</code>, <code>mapY</code>).</td></tr>
       <tr><td><code>beds</code></td><td>Beds: id, plot, name, length (m), width (m), sunlight, orientation on the plan (<code>mapOrientation</code>: <code>horizontal</code> or <code>vertical</code>), <code>mapMixed</code> for intercropped beds, <code>mapLines</code> (number of available rows), <code>hydraulic</code> (optional drip design with lines, efficiency, local adjustment, rain use, soil texture and allowed depletion) and notes. <code>parcel.mapPolygon</code> stores the optional plot outline.</td></tr>
+      <tr><td><code>fruitTrees</code></td><td>Fruit trees: id, <code>parcelId</code>, <code>speciesId</code> (or <code>custom</code>), <code>species</code>, <code>variety</code>, <code>count</code>, <code>spacingM</code>, <code>rowSpacingM</code>, <code>plantedYear</code>, <code>name</code>, <code>notes</code> and timestamps. Agronomic guides are not stored in state: they are resolved from <code>FRUIT_PROFILES</code> and the language catalogues.</td></tr>
       <tr><td><code>crops</code></td><td>Catalog: name, family, icon, illustrated icon file (<code>iconFile</code>), color, days of nursery, days until harvest, duration of harvest, separation between plants and rows, yield, indicative sales price, need for sun, editable water profile by stage (<code>water</code> in mm/day and <code>kc</code> for ET0) and root depth (<code>rootDepthCm</code>), seeds per gram, seeds per hit, reserve, cells per tray, loss of nursery and notes.</td></tr>
       <tr><td><code>varieties</code></td><td>Varieties associated with a crop; they can have their own icon file (<code>iconFile</code>).</td></tr>
       <tr><td><code>plantings</code></td><td>Sowing: crop, variety, bed, season, type of start, sowing or planting date, length, rows, days, notes and applied itineraries. It also includes the calculated dates of transplant, start and end of harvest.</td></tr>
@@ -643,7 +879,7 @@
       </tr>
     </thead>
     <tbody>
-<tr><td><strong>Unit tests</strong></td><td>Utilities, CSV, dates, metrics, seeds and trays, seed stock, real nurseries, rest periods, green manures, associations, sun exposure, crop registration and conversion, harvest season by date year, rotation by real cycles without false notices from copies or overlaps, rotation ordering by cycle start, revenue without double-counting harvests and sales, allocation of sales to beds and crops, sales prices, income, margin and profitability, CSV price import, Huerto Mercadillo sales import, local bridge, canceled sales reconciliation, labor and costs, batch editing, season duplicate, recurring tasks, postponement, `.ics` export, encryption AES-GCM, state fusion, deletion tombstones, change tracking, climate profile, frost calculation, alerts, cultivation windows, itineraries, notes, photos in IndexedDB, map and positions, rotations, tasks, drip hydraulic design, daily irrigation needs with ET0, Kc and effective rain, soil water reserve and irrigation scheduling with partial recharges, most restrictive roots and depletion, bed-area dose and over-irrigation warning, Hydrawise integration with zone mapping and deduplication, and area allocation in mixed beds, normalisation and persistence of its configuration, cascading registrations/deletions, JSON copies, catalog, migration of Rincón associations and own illustrated icons, batch registration and copy of beds, manifest and pre-cached resources; internationalization: catalogue parity, placeholders, plurals and static keys.</td><td>179 out of 179 correct</td></tr>
+<tr><td><strong>Unit tests</strong></td><td>Utilities, CSV, dates, metrics, seeds and trays, seed stock, real nurseries, rest periods, green manures, associations, sun exposure, crop registration and conversion, harvest season by date year, rotation by real cycles without false notices from copies or overlaps, rotation ordering by cycle start, revenue without double-counting harvests and sales, allocation of sales to beds and crops, sales prices, income, margin and profitability, CSV price import, Huerto Mercadillo sales import, local bridge, canceled sales reconciliation, labor and costs, batch editing, season duplicate, recurring tasks, postponement, `.ics` export, encryption AES-GCM, state fusion, deletion tombstones, change tracking, climate profile, frost calculation, alerts, cultivation windows, itineraries, notes, photos in IndexedDB, map and positions, rotations, tasks, drip hydraulic design, daily irrigation needs with ET0, Kc and effective rain, soil water reserve and irrigation scheduling with partial recharges, most restrictive roots and depletion, bed-area dose and over-irrigation warning, Hydrawise integration with zone mapping and deduplication, and area allocation in mixed beds, normalisation and persistence of its configuration, cascading registrations/deletions, JSON copies, catalog, migration of Rincón associations and own illustrated icons, batch registration and copy of beds, manifest and pre-cached resources, fruit-tree guides in Spanish and English; internationalization: catalogue parity, placeholders, plurals and static keys.</td><td>181 out of 181 correct</td></tr>
       <tr><td><strong>DOM tests (jsdom)</strong></td><td>Navigation through the 21 sections, plot/bed registration, sowing, task, repeated task, postponement and filters, variety, cultivation, agronomy and keyboard shortcuts, settings, WebDAV synchronization, weather, calendar, stock and real nursery, crops with price, labor, expense, season report, batch editing, season duplicate, itineraries, notebook, map and export.</td><td>25 out of 25 correct flows</td></tr>
       <tr><td><strong>End-to-end testing</strong></td><td>Real Chrome: welcome and start from scratch, loading without console errors, registration of sowing, repeated task, harvest with price, agronomy and keyboard shortcuts, itinerary, note with photo persisted in IndexedDB after reloading, dragging of sowing and plots on the map, registration, editing and deleting of tasks and costs, batch editing, CSV export of plan/crops/costs, printing of plan, costs and report, season duplicate, JSON export, automatic copies, stock and real nursery, profitability, harvest history, mobile views at 390 px without overflow and touch drag on the map. Specific checks: registration of 60 identical beds, copy of the bed, folding the list of beds, updating the length when changing beds, catalog with Turmeric and Chicory and Update app button. The import of Huerto Mercadillo sales, the assignment of products to crops, their sum in the season report, WebDAV synchronization between two devices with fusion and propagation of a deletion, the bottom bar with <strong>More</strong> and the forms on the bottom page, the manual climate configuration and with Open-Meteo, the local connection with Huerto Mercadillo with updating and cancellation of sales, and the Plan map with 9 plots and 4 beds per plot on desktop and iPad: no overlaps, complete board, width fit and bed details with active and inactive plantings. A mixed bed with 3 rows of 12 m and two 6 m crops on rows 2-3 was also verified: 24 of 36 row-m (67 %), row 1 free, and that rows and lines are shown in the bed and planting details; the free gap of a 4-row bar with 12 m free shows the free metres (“12 m”) while keeping “Libre 12 m de línea” in the footer and tooltip. The daily irrigation need estimate was also verified for one crop and for a mixed bed, including area allocation by rows, joint time and average time. The 1.13.0 regression checked forecast ET0 and rain, editable Kc, rain use and manual fallback. The 1.14.0 regression checked the reserve with roots, texture and depletion, next irrigation, dose, time and the no-recent-data warning. The 1.14.1 regression checked a partial recharge from minutes only with flow and efficiency, the initial full-reserve assumption without a full recharge, depletion per crop, the theoretical cycle, the daily reference and the shallow-root warnings. The 1.14.2 regression checked that a 600 min irrigation at 100 L/h and 90 % efficiency applies 900 L and triggers the warning against 150 L of demand plus 150 L of initial deficit, and that an irrigation within the margin does not trigger it. The 1.15.0 regression checked connection to a simulated bridge, zone → bed mapping, importing 7 min as 10.5 L with zone flow, deduplication and that the API key does not reach the state or export.</td><td>Correct</td></tr>
       <tr><td><strong>Offline</strong></td><td>Service worker active and complete application reload with network disabled.</td><td>Correct</td></tr>
@@ -654,7 +890,7 @@
   <p>The installability check was performed first in an incognito context and then in a persistent profile to rule out the error <code>in-incognito</code>, typical of anonymous contexts. No installability errors appeared in the persistent profile and the install button was displayed correctly.</p>
 
   <h1 id="s7" class="section-title" data-toc-num="7" data-toc-title="Limitations and next steps"><span class="section-num">7</span> Limitations and next steps</h1>
-  <p class="lead">Surco 1.17.0 is an MVP for planning, tracking, basic notebook and cost control. It covers the cycle of planning, visualizing, organizing tasks and itineraries, preparing actual purchases and nurseries, planning rest periods and green manures, reviewing associations and sunlight, recording crops, hours and expenses, estimating income and margin, printing a season report, recording observations with photos, exporting or duplicating seasons and saving local copies, but is not intended to be a complete field notebook or a substitute for agronomic advice.</p>
+  <p class="lead">Surco 1.18.0 is an MVP for planning, tracking, basic notebook and cost control. It covers the cycle of planning, visualizing, organizing tasks and itineraries, preparing actual purchases and nurseries, planning rest periods and green manures, reviewing associations and sunlight, recording crops, hours and expenses, estimating income and margin, printing a season report, recording observations with photos, exporting or duplicating seasons and saving local copies, but is not intended to be a complete field notebook or a substitute for agronomic advice.</p>
 
   <h2>What this version does not include</h2>
   <ul>
@@ -662,6 +898,7 @@
     <li><strong>Notebook and photos:</strong> each note supports one photo and can be linked to a planting, bed and task; there is no multi-photo album per note. Images are resized to 900 px and live in IndexedDB.</li>
     <li><strong>Notebook photos:</strong> they live in IndexedDB and are loaded at boot; local state only saves references. Deleted note images are not automatically deleted to avoid breaking previous copies and restores, so storage may grow with use.</li>
     <li><strong>Associations and sunlight:</strong> They are indicative recommendations by bed and season; They do not model exact hours of sunshine, orientation, seasonal shade, or associations of more than two crops.</li>
+    <li><strong>Fruit-tree guides:</strong> they are indicative and static; hand-written species have no guide and guides cannot be edited in the interface.</li>
     <li><strong>Seed adjustments by variety or by sowing:</strong> the seed and nursery parameters are from the crop; They cannot be varied by variety or by specific planting.</li>
     <li><strong>Non-weight units:</strong> Harvests in units, bunches or liters are recorded, but are not converted to kilos or compared to the estimated yield.</li>
 <li><strong>Integration with Huerto Mercadillo:</strong> there is an optional local connection on the same device and browser, in addition to the JSON copy. The local connection does not travel between devices, does not import full clients, box or PIN, and is not a substitute for Surco WebDAV synchronization. Invoices that were never imported over the bridge are not automatically reconciled; They can be imported by JSON. Assignment of products to crops is automatic when the name matches and can be corrected by hand.</li>
@@ -717,7 +954,7 @@
   </ul>
 
   <h2>About this documentation</h2>
-  <p>Surco 1.17.0 has been developed as an independent PWA, with original code and MIT license. Documentation and user manual are delivered as separate PDF files. The code, license, icons, tests and instructions for use are in the folder <code>surco</code> of the project.</p>
+  <p>Surco 1.18.0 has been developed as an independent PWA, with original code and MIT license. Documentation and user manual are delivered as separate PDF files. The code, license, icons, tests and instructions for use are in the folder <code>surco</code> of the project.</p>
   <p>QROP and Brinjel belong to their authors and remain free projects; Surco is not affiliated with them. References to their functionality are based on their public documentation and are provided for context, not as a contractual description of those products.</p>
 
 </body>
