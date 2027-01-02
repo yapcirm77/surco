@@ -3,11 +3,12 @@
 **Read this guide in English. [Leer en español](README.md).**
 
 
-**Surco** is an installable web app (PWA) in Spanish and English for planning a garden or a small vegetable farm. It brings together plots and beds, structures, field map, catalogue and varieties, plantings and successions, tasks and workload, nurseries and seeds, harvests, Huerto Mercadillo sales, costs and profitability, reports and season analytics, weather, notebook, supplies, irrigation and drip hydraulic design, crop health and purchasing. It works offline, stores data on the device and can sync it securely with **Surco Cloud** or optional WebDAV.
+**Surco** is an installable web app (PWA) in Spanish and English for planning a garden or a small vegetable farm. It brings together plots and beds, fruit trees, structures, field map, catalogue and varieties, plantings and successions, tasks and workload, nurseries and seeds, harvests, Huerto Mercadillo sales, costs and profitability, reports and season analytics, weather, notebook, supplies, irrigation and drip hydraulic design, crop health and purchasing. It works offline, stores data on the device and can sync it securely with **Surco Cloud** or optional WebDAV.
 
-**Status:** actively evolving project. Released version: **Surco 1.16.1**.
+**Status:** actively evolving project. Released version: **Surco 1.17.0**.
 
 **Latest update (January 2027):**
+- **Fruit trees (1.17.0):** new **Fruit trees** section under Garden to store a tree or a group of similar trees within a plot, with species, variety, number of trees, spacing, year and notes. The map adds the **Fruit trees** layer, which shows only the fruit trees of each plot, without beds or vegetables. Fruit trees do not take part in the crop plan, rotations or bed area. The unit suite rises to 179 tests and browser regressions to 12.
 - **Per-plot water summary (1.16.1):** in Irrigation → Hydraulic design, each plot header adds the estimated daily demand and total flow of beds with active crops. If some data is missing, it shows the available sum and how many active beds have it. The unit suite rises to 175 tests.
 - **Guided observation in Pests and diseases (1.16.0):** the section adds “Learn to look”, a form with crop or planting, signs, affected part, up to three photos, optional name, “Observing” status and next review, plus a first indicative aphid guide. Observations appear as cards with a photo or crop icon, and existing observations remain valid. The unit suite rises to 174 tests and browser regressions to 11.
 - **Crops ordered by cycle in Rotations (1.15.9):** within each season, a bed's crops are ordered by the actual start of their cycle (sowing or planting; transplant for crops grown from seed), with sowing date and identifier as tie-breakers. Plantings created later no longer interleave with an earlier block. No data or rotation warning changes. The unit suite rises to 171 tests and browser regressions to 10.
@@ -204,7 +205,7 @@ It is inspired by the philosophy of **QROP** and **Brinjel**, free tools created
 - [**Inventory and translation plan into English**](docs/i18n/PLAN-TRADUCCION-EN.md): count of the interface, catalog and documentation texts, and proposed phases to add English.
 - [**Comparison with Excel rotations**](docs/COMPARACION-ROTACION-EXCEL.md): contrast of the files, frames, families, nurseries, green fertilisers and associations of the Rincón book with the Surco catalog.
 
-PDFs include cover, index with page numbers, bookmarks and numbering, and are updated to version 1.16.1. The HTML/CSS sources used to generate them are in `docs/pdf-src/`.
+PDFs include cover, index with page numbers, bookmarks and numbering, and are updated to version 1.17.0. The HTML/CSS sources used to generate them are in `docs/pdf-src/`.
 
 ## Start the application
 
@@ -385,7 +386,7 @@ The tests cover:
 - crop water profiles, Kc, roots and depletion, daily need estimates with ET0, Kc and effective rain, water reserve and irrigation scheduling with partial recharges from litres or minutes, most restrictive roots and depletion and bed-area dose, over-irrigation warning, Hydrawise integration with mapping and deduplication, and area allocation in mixed beds;
 - validity of the manifest, icons and resources pre-cached by the service worker.
 
-Result of the verification carried out: **175 tests, 175 correct**.
+Result of the verification carried out: **179 tests, 179 correct**.
 
 ### Browser testing
 
@@ -403,6 +404,7 @@ In `surco-test-tools` there are verification scripts with **Playwright** and **j
 - persistence of the photo in IndexedDB after reloading the application;
 - agronomy: rest, green manure, associations and keyboard shortcuts;
 - map: loading of plots, beds and plantings, reorganization, dragging of plantings and plots, deletion of a plot with confirmation and touch dragging on mobile;
+- fruit trees: creating and editing in a plot, custom species, Fruit trees layer without beds, mode persistence and notice when there are no fruit trees;
 - labour and costs: registration, editing and deletion of labour and expenses, hourly rate and summary;
 - season report: profitability, graphics and printing;
 - plan: batch selection and editing, CSV export, seasonal printing and duplication;

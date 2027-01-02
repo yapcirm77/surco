@@ -2,11 +2,12 @@
 
 **English:** [README.en.md](README.en.md)
 
-**Surco** es una aplicación web instalable (PWA), en español e inglés, para planificar un huerto o una pequeña finca de hortalizas. Reúne parcelas y bancales, estructuras, mapa de campo, catálogo y variedades, siembras y sucesiones, tareas y carga laboral, semilleros y semillas, cosechas, ventas de Huerto Mercadillo, costes y rentabilidad, informe y analítica de temporada, clima, cuaderno, insumos, riego y diseño hidráulico de goteo, sanidad vegetal y compras. Funciona sin conexión, guarda los datos en el dispositivo y puede sincronizarlos de forma cifrada con **Nube Surco** o WebDAV opcional.
+**Surco** es una aplicación web instalable (PWA), en español e inglés, para planificar un huerto o una pequeña finca de hortalizas. Reúne parcelas y bancales, frutales, estructuras, mapa de campo, catálogo y variedades, siembras y sucesiones, tareas y carga laboral, semilleros y semillas, cosechas, ventas de Huerto Mercadillo, costes y rentabilidad, informe y analítica de temporada, clima, cuaderno, insumos, riego y diseño hidráulico de goteo, sanidad vegetal y compras. Funciona sin conexión, guarda los datos en el dispositivo y puede sincronizarlos de forma cifrada con **Nube Surco** o WebDAV opcional.
 
-**Estado:** proyecto en evolución continua. Versión publicada: **Surco 1.16.1**.
+**Estado:** proyecto en evolución continua. Versión publicada: **Surco 1.17.0**.
 
 **Última actualización (enero de 2027):**
+- **Frutales (1.17.0):** nueva sección **Frutales** en el menú Huerto para guardar un árbol o un grupo de árboles iguales dentro de una parcela, con especie, variedad, número de árboles, marco, año y notas. El mapa añade la capa **Frutales**, que muestra solo los frutales de cada parcela, sin bancales ni hortalizas. Los frutales no entran en el plan de cultivos, las rotaciones ni la superficie de bancales. La suite unitaria pasa a 179 pruebas y las regresiones de navegador a 12.
 - **Resumen hídrico por parcela (1.16.1):** en Riego → Diseño hidráulico, la cabecera de cada parcela suma la demanda diaria estimada y el caudal total de los bancales con cultivos activos. Si faltan datos, muestra la suma disponible y cuántos bancales activos los tienen. La suite unitaria pasa a 175 pruebas.
 - **Observación guiada en Plagas y enfermedades (1.16.0):** la sección añade «Aprende a mirar», un formulario con cultivo o siembra, señales, parte afectada, hasta tres fotos, nombre opcional, estado «En observación» y próxima revisión, y una primera ficha orientativa de pulgón. Las observaciones se muestran en tarjetas con foto o icono del cultivo y las existentes siguen siendo válidas. La suite unitaria pasa a 174 pruebas y las regresiones de navegador a 11.
 - **Cultivos ordenados por ciclo en Rotaciones (1.15.9):** dentro de cada temporada, los cultivos de un bancal se ordenan por el inicio real de su ciclo (siembra o plantación; trasplante si viene de semillero), con la fecha de siembra y el identificador como desempate. Las siembras creadas más tarde ya no se intercalan con un bloque anterior. No cambia ningún dato ni el aviso de rotación. La suite unitaria pasa a 171 pruebas y las regresiones de navegador a 10.
@@ -205,7 +206,7 @@ Está inspirada en la filosofía de **QROP** y **Brinjel**, herramientas libres 
 - [**Inventario y plan de traducción al inglés**](docs/i18n/PLAN-TRADUCCION-EN.md): recuento de los textos de la interfaz, el catálogo y la documentación, y fases propuestas para añadir inglés.
 - [**Comparación con el Excel de rotaciones**](docs/COMPARACION-ROTACION-EXCEL.md): contraste de las fichas, marcos, familias, semilleros, abonos verdes y asociaciones del libro del Rincón con el catálogo de Surco.
 
-Los PDF incluyen portada, índice con números de página, marcadores y numeración, y están actualizados a la versión 1.16.1. Las fuentes HTML/CSS usadas para generarlos están en `docs/pdf-src/`.
+Los PDF incluyen portada, índice con números de página, marcadores y numeración, y están actualizados a la versión 1.17.0. Las fuentes HTML/CSS usadas para generarlos están en `docs/pdf-src/`.
 
 ## Arrancar la aplicación
 
@@ -386,7 +387,7 @@ Las pruebas cubren:
 - perfiles hídricos, Kc, raíces y agotamiento por cultivo, estimación de necesidades diarias con ET0, Kc y lluvia efectiva, reserva de agua y programación del riego con recargas parciales por litros o minutos, raíz y agotamiento restrictivos y dosis sobre la superficie del bancal, aviso de exceso de riego, integración de Hydrawise con mapeo y deduplicación, y reparto de superficies en camas mixtas;
 - validez del manifest, iconos y recursos precacheados por el service worker.
 
-Resultado en la verificación realizada: **175 pruebas, 175 correctas**.
+Resultado en la verificación realizada: **179 pruebas, 179 correctas**.
 
 ### Pruebas de navegador
 
@@ -404,6 +405,7 @@ En `surco-test-tools` hay scripts de verificación con **Playwright** y **jsdom*
 - persistencia de la foto en IndexedDB tras recargar la aplicación;
 - agronomía: descanso, abono verde, asociaciones y atajos de teclado;
 - mapa: carga de parcelas, bancales y siembras, reorganización, arrastre de siembras y parcelas, eliminación de una parcela con confirmación y arrastre táctil en móvil;
+- frutales: alta y edición en una parcela, especies personalizadas, capa Frutales sin bancales, persistencia del modo y aviso cuando no hay frutales;
 - mano de obra y costes: alta, edición y borrado de labores y gastos, tarifa horaria y resumen;
 - informe de temporada: rentabilidad, gráficos e impresión;
 - plan: selección y edición por lotes, exportación CSV, impresión y duplicado de temporada;
