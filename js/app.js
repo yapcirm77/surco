@@ -88,6 +88,7 @@ import {
   fruitSpeciesInfo,
   getBed,
   getCrop,
+  getFruitProfile,
   getFruitSpecies,
   getItinerary,
   getParcel,
@@ -298,7 +299,7 @@ const ui = {
     selectionMode: false,
     selected: [],
   },
-  catalog: { query: '', family: 'all', associationsOpen: false },
+  catalog: { tab: 'crops', query: '', family: 'all', associationsOpen: false, fruitQuery: '' },
   seeds: { query: '' },
   harvests: { query: '', season: initialToday.slice(0, 4) },
   sales: { query: '', season: 'current' },
@@ -2172,6 +2173,69 @@ function openFruitModal(fruitId = null, parcelId = null) {
     `,
     submitLabel: fruit ? t('forms.saveChanges') : t('forms.fruit.create'),
   }));
+}
+
+function openFruitProfileModal(speciesId) {
+  const profile = getFruitProfile(speciesId);
+  if (!profile) {
+    showToast(t('errors.fruitProfile'), 'danger');
+    return;
+  }
+  const sections = [
+    { title: t('fruitProfile.section.climate'), text: profile.climate },
+    { title: t('fruitProfile.section.pollination'), text: profile.pollination },
+    { title: t('fruitProfile.section.soil'), text: profile.soil },
+    { title: t('fruitProfile.section.irrigation'), text: profile.irrigation },
+    { title: t('fruitProfile.section.pruning'), text: profile.pruning },
+    { title: t('fruitProfile.section.feeding'), text: profile.feeding },
+    { title: t('fruitProfile.section.harvest'), text: profile.harvest },
+    { title: t('fruitProfile.section.pests'), text: profile.pests },
+  ].filter((section) => section.text);
+  const varietyChips = profile.varieties
+    .map((name) => `<span class="variety-chip">${esc(name)}</span>`)
+    .join('');
+  openModal(`
+    ${modalHead(t('fruitProfile.eyebrow'), profile.name, `${profile.scientificName} · ${profile.family}`)}
+    <div class="modal-body fruit-profile" data-fruit-profile="${esc(profile.id)}">
+      <div class="fruit-profile-intro">
+        <span class="fruit-species-icon fruit-profile-icon" style="--fruit-color:${esc(profile.color)}" aria-hidden="true">${esc(profile.icon)}</span>
+        <div>
+          <span class="fruit-profile-type">${esc(profile.type)}</span>
+          <p class="fruit-profile-summary">${esc(profile.summary)}</p>
+        </div>
+      </div>
+      <div class="crop-facts fruit-profile-facts">
+        <span class="fact"><span class="fact-label">${esc(t('catalog.fruit.fact.sun'))}</span><strong>${esc(profile.sunLabel)}</strong></span>
+        <span class="fact"><span class="fact-label">${esc(t('catalog.fruit.fact.spacing'))}</span><strong>${esc(profile.spacing)}</strong></span>
+        <span class="fact"><span class="fact-label">${esc(t('catalog.fruit.fact.years'))}</span><strong>${esc(profile.years)}</strong></span>
+      </div>
+      ${sections.length ? `
+        <div class="fruit-profile-sections">
+          ${sections.map((section) => `<section class="fruit-profile-section"><h4>${esc(section.title)}</h4><p>${esc(section.text)}</p></section>`).join('')}
+        </div>
+      ` : ''}
+      ${profile.varieties.length || profile.varietyNote ? `
+        <section class="fruit-profile-varieties">
+          <h4>${esc(t('fruitProfile.section.varieties'))}</h4>
+          ${profile.varieties.length ? `<div class="variety-chips">${varietyChips}</div>` : ''}
+          ${profile.varietyNote ? `<p class="hint">${esc(profile.varietyNote)}</p>` : ''}
+        </section>
+      ` : ''}
+      ${profile.tip ? `
+        <section class="fruit-profile-tip">
+          ${icon('sprout', 17)}
+          <div>
+            <h4>${esc(t('fruitProfile.section.tip'))}</h4>
+            <p>${esc(profile.tip)}</p>
+          </div>
+        </section>
+      ` : ''}
+      <p class="catalog-note fruit-profile-note">${icon('info', 15)} ${esc(t('fruitProfile.note'))}</p>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-primary" data-action="close-modal">${esc(t('forms.close'))}</button>
+    </div>
+  `);
 }
 
 function openBedModal(bedId = null, parcelId = null) {
@@ -6174,6 +6238,7 @@ function resetFilters() {
   ui.plan.parcelId = 'all';
   ui.catalog.query = '';
   ui.catalog.family = 'all';
+  ui.catalog.fruitQuery = '';
   ui.seeds.query = '';
   ui.harvests.query = '';
   ui.harvests.season = today.slice(0, 4);
@@ -6256,6 +6321,10 @@ function handleAction(action, element, event) {
     }
     case 'new-association':
       openAssociationModal();
+      return;
+    case 'catalog-tab':
+      ui.catalog.tab = element.dataset.tab === 'fruits' ? 'fruits' : 'crops';
+      renderApp();
       return;
     case 'toggle-associations':
       ui.catalog.associationsOpen = !ui.catalog.associationsOpen;
@@ -7062,6 +7131,9 @@ function handleAction(action, element, event) {
       });
       return;
     }
+    case 'open-fruit-profile':
+      openFruitProfileModal(element.dataset.speciesId);
+      return;
     case 'open-fruits-map':
       saveMapMode('fruits');
       ui.map.selection = null;
@@ -8103,6 +8175,7 @@ document.addEventListener('input', (event) => {
     ui.plan.selected = [];
   }
   else if (search === 'catalog') ui.catalog.query = target.value;
+  else if (search === 'catalog-fruits') ui.catalog.fruitQuery = target.value;
   else if (search === 'seeds') ui.seeds.query = target.value;
   else if (search === 'harvests') ui.harvests.query = target.value;
   else if (search === 'sales') ui.sales.query = target.value;

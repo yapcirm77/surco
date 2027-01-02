@@ -24,6 +24,7 @@ import { addDays, diffDays, normalizeText, todayISO, sum } from './utils.js';
 import { hasTranslation, t, tn } from './i18n.js';
 import { salesReport } from './sales.js';
 import { forecastWaterForDate } from './climate.js';
+import { FRUIT_PROFILES } from './fruit-profiles.js';
 
 export const TASK_TYPE_LABELS = {
   semillero: 'Semillero',
@@ -77,6 +78,50 @@ export function findFruitSpecies(value) {
     ];
     return names.some((name) => normalizeText(name) === target);
   }) || null;
+}
+
+const FRUIT_PROFILE_FIELDS = [
+  'type',
+  'summary',
+  'years',
+  'climate',
+  'soil',
+  'pollination',
+  'irrigation',
+  'pruning',
+  'feeding',
+  'harvest',
+  'pests',
+  'varietyNote',
+  'tip',
+];
+
+function fruitProfileText(id, field) {
+  const key = `catalogue.fruit.${id}.profile.${field}`;
+  return hasTranslation(key) ? t(key) : '';
+}
+
+export function getFruitProfile(id) {
+  const species = getFruitSpecies(id);
+  const raw = FRUIT_PROFILES[id];
+  if (!species || !raw) return null;
+  const fields = Object.fromEntries(
+    FRUIT_PROFILE_FIELDS.map((field) => [field, fruitProfileText(id, field)]),
+  );
+  return {
+    ...species,
+    ...raw,
+    ...fields,
+    varieties: fruitProfileText(id, 'varieties')
+      .split(',')
+      .map((name) => name.trim())
+      .filter(Boolean),
+    sunLabel: sunExposureLabel(raw.sun),
+  };
+}
+
+export function getFruitProfiles() {
+  return FRUIT_SPECIES.map((species) => getFruitProfile(species.id)).filter(Boolean);
 }
 
 export function fruitSpeciesInfo(fruit) {
