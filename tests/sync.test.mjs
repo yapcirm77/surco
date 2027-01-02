@@ -76,6 +76,20 @@ test('los frutales se fusionan por entidad como el resto de colecciones', () => 
   assert.deepEqual(merged.fruitTrees.map((fruit) => fruit.id).sort(), ['fruit-local', 'fruit-remoto']);
 });
 
+test('las cosechas de frutales se sincronizan y fusionan como el resto de colecciones', () => {
+  assert.ok(SYNC_COLLECTIONS.includes('fruitHarvests'));
+  const local = createInitialState({ demo: false });
+  const remote = createInitialState({ demo: false });
+  local.fruitHarvests = [{
+    id: 'harvest-local', fruitId: 'fruit-local', date: '2030-11-01', kg: 2, updatedAt: '2031-01-02T10:00:00.000Z',
+  }];
+  remote.fruitHarvests = [{
+    id: 'harvest-remoto', fruitId: 'fruit-remoto', date: '2030-11-02', kg: 3, updatedAt: '2031-01-02T10:00:00.000Z',
+  }];
+  const merged = mergeStates(local, remote);
+  assert.deepEqual(merged.fruitHarvests.map((item) => item.id).sort(), ['harvest-local', 'harvest-remoto']);
+});
+
 test('el store registra cambios y borrados para la sincronización', () => {
   memory.clear();
   store.resetToInitial({ demo: false });

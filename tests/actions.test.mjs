@@ -1510,3 +1510,158 @@ test('eliminar una parcela o vaciar el plan elimina sus frutales', () => {
   actions.clearPlan();
   assert.deepEqual(store.getState().fruitTrees, []);
 });
+
+test('registrar, editar y eliminar cosechas de frutales sin mezclarlas con las hortalizas', () => {
+  const { parcel } = addBasicFarm();
+  const fruit = actions.saveFruitTree({ parcelId: parcel.id, species: 'Naranjo', variety: 'Navel', count: 2 });
+  const other = actions.saveFruitTree({ parcelId: parcel.id, species: 'Peral', count: 1 });
+  const created = actions.saveFruitHarvest({
+    fruitId: fruit.id, date: '2030-11-12', kg: '12.346', quality: 'Buena', notes: 'Primera cesta',
+  });
+  assert.equal(created.fruitId, fruit.id);
+  assert.equal(created.kg, 12.35);
+  assert.equal(created.quality, 'Buena');
+  assert.equal(created.notes, 'Primera cesta');
+  let state = store.getState();
+  assert.equal(state.fruitHarvests.length, 1);
+  assert.equal(state.harvests.length, 0);
+  assert.ok(state.syncMeta.fruitHarvests[created.id]);
+
+  const report = model.fruitHarvestReport(state, { season: 2030 });
+  assert.equal(report.records.length, 1);
+  assert.equal(report.records[0].fruitName, model.fruitLabel(fruit));
+  assert.equal(report.totals.kg, 12.35);
+
+  const updated = actions.saveFruitHarvest({
+    fruitId: other.id, date: '2031-01-08', kg: 3, quality: 'Inventada', notes: 'x'.repeat(1200),
+  }, created.id);
+  assert.equal(updated.id, created.id);
+  assert.equal(updated.fruitId, other.id);
+  assert.equal(updated.kg, 3);
+  assert.equal(updated.quality, '');
+  assert.equal(updated.notes.length, 1000);
+  state = store.getState();
+  assert.equal(model.fruitHarvestReport(state, { season: 2030 }).records.length, 0);
+  assert.equal(model.fruitHarvestReport(state, { season: 2031 }).totals.kg, 3);
+
+  assert.throws(() => actions.saveFruitHarvest({ fruitId: 'no-existe', date: '2030-01-01', kg: 1 }), /frutal/i);
+  assert.throws(() => actions.saveFruitHarvest({ fruitId: fruit.id, date: '04/07/2030', kg: 1 }), /fecha de la cosecha no es válida/i);
+  assert.throws(() => actions.saveFruitHarvest({ fruitId: fruit.id, date: '2030-01-01', kg: 0 }), /mayor que cero/i);
+  assert.throws(() => actions.saveFruitHarvest({ fruitId: fruit.id, date: '2030-01-01', kg: 1000001 }), /mayor que cero/i);
+  assert.throws(() => actions.saveFruitHarvest({ fruitId: fruit.id, date: '2030-01-01', kg: 1 }, 'no-existe'), /no existe/i);
+
+  const removed = actions.deleteFruitHarvest(created.id);
+  assert.equal(removed.id, created.id);
+  assert.deepEqual(store.getState().fruitHarvests, []);
+  assert.throws(() => actions.deleteFruitHarvest(created.id), /no existe/i);
+});
+
+test('las tareas manuales pueden vincularse a un frutal y la recurrencia conserva el vínculo', () => {
+  const { parcel } = addBasicFarm();
+  const fruit = actions.saveFruitTree({ parcelId: parcel.id, species: 'Limonero', variety: 'Verna', count: 1 });
+  const info = model.fruitSpeciesInfo(fruit);
+  const task = actions.addManualTask({
+    title: 'Podar limonero', dueDate: '2030-02-10', notes: '', recurrence: 'weekly', repeatUntil: '2030-03-31', fruitId: fruit.id,
+  });
+  assert.equal(task.fruitId, fruit.id);
+  const listed = model.allTasks(store.getState(), 2030).find((item) => item.id === task.id);
+  assert.equal(listed.fruitId, fruit.id);
+  assert.equal(listed.fruitName, model.fruitLabel(fruit));
+  assert.equal(listed.fruitIcon, info.icon);
+  assert.equal(listed.fruitColor, info.color);
+  assert.equal(listed.manual, true);
+
+  actions.toggleTask(listed);
+  const state = store.getState();
+  const occurrences = state.manualTasks.filter((item) => item.title === 'Podar limonero');
+  assert.equal(occurrences.length, 2);
+  const next = occurrences.find((item) => item.id !== task.id);
+  assert.equal(next.fruitId, fruit.id);
+  assert.equal(next.dueDate, '2030-02-17');
+  assert.equal(next.previousId, task.id);
+
+  const plain = actions.addManualTask({ title: 'Regar', dueDate: '2030-02-11', notes: '' });
+  assert.equal(plain.fruitId, null);
+  assert.equal(actions.updateManualTask(plain.id, { fruitId: fruit.id }).fruitId, fruit.id);
+  assert.equal(actions.updateManualTask(plain.id, { fruitId: null }).fruitId, null);
+  assert.throws(() => actions.updateManualTask(plain.id, { fruitId: 'no-existe' }), /no existe/i);
+  assert.throws(() => actions.addManualTask({ title: 'Otra', dueDate: '2030-02-11', fruitId: 'no-existe' }), /no existe/i);
+});
+
+test('los riegos de frutales toman la parcela del frutal y se guardan sin bancal', () => {
+  const { parcel, bed } = addBasicFarm();
+  const second = actions.addParcel({ name: 'Fruta', color: '#c98a4b', notes: '' });
+  const fruit = actions.saveFruitTree({ parcelId: second.id, species: 'Aguacate', count: 2 });
+  const entry = actions.saveIrrigation({
+    date: '2030-07-04', parcelId: parcel.id, bedId: bed.id, fruitId: fruit.id, method: 'drip', minutes: 45, liters: 0, notes: 'Aguacate',
+  });
+  assert.equal(entry.fruitId, fruit.id);
+  assert.equal(entry.parcelId, second.id);
+  assert.equal(entry.bedId, null);
+  assert.equal(entry.minutes, 45);
+  assert.equal(entry.source, 'manual');
+
+  const moved = actions.saveFruitTree({
+    parcelId: parcel.id, species: fruit.species, variety: fruit.variety, count: fruit.count,
+  }, fruit.id);
+  assert.equal(moved.parcelId, parcel.id);
+  assert.equal(store.getState().irrigations.find((item) => item.id === entry.id).parcelId, parcel.id);
+  assert.equal(store.getState().irrigations.find((item) => item.id === entry.id).bedId, null);
+
+  const relinked = actions.saveIrrigation({
+    date: '2030-07-05', parcelId: parcel.id, bedId: bed.id, fruitId: null, method: 'hose', minutes: 20, liters: 100,
+  }, entry.id);
+  assert.equal(relinked.fruitId, null);
+  assert.equal(relinked.bedId, bed.id);
+  assert.equal(relinked.parcelId, parcel.id);
+
+  const regular = actions.saveIrrigation({
+    date: '2030-07-06', parcelId: parcel.id, bedId: bed.id, method: 'drip', minutes: 15, liters: 80,
+  });
+  assert.equal(regular.fruitId, null);
+  assert.equal(regular.bedId, bed.id);
+  assert.throws(() => actions.saveIrrigation({ date: '2030-07-06', fruitId: 'no-existe', minutes: 10 }), /frutal/i);
+  assert.throws(() => actions.saveIrrigation({ date: '2030-07-06', fruitId: fruit.id, minutes: 0, liters: 0 }), /duración|litros/i);
+});
+
+test('borrar un frutal, su parcela o vaciar el plan limpia cosechas, riegos y vínculos sin borrar tareas', () => {
+  const first = actions.addParcel({ name: 'Parcela A', color: '#4f8a5b', notes: '' });
+  const second = actions.addParcel({ name: 'Parcela B', color: '#c98a4b', notes: '' });
+  const fruitA = actions.saveFruitTree({ parcelId: first.id, species: 'Naranjo', count: 1 });
+  const fruitB = actions.saveFruitTree({ parcelId: second.id, species: 'Peral', count: 1 });
+  actions.saveFruitHarvest({ fruitId: fruitA.id, date: '2030-11-01', kg: 10 });
+  const harvestB = actions.saveFruitHarvest({ fruitId: fruitB.id, date: '2030-11-02', kg: 4 });
+  actions.saveIrrigation({ date: '2030-07-01', fruitId: fruitA.id, method: 'drip', minutes: 30 });
+  actions.saveIrrigation({ date: '2030-07-02', fruitId: fruitB.id, method: 'drip', minutes: 30 });
+  const bedIrrigation = actions.saveIrrigation({ date: '2030-07-03', parcelId: first.id, method: 'hose', minutes: 10 });
+  const taskA = actions.addManualTask({ title: 'Revisar naranjo', dueDate: '2030-03-01', notes: '', fruitId: fruitA.id });
+  const taskB = actions.addManualTask({ title: 'Revisar peral', dueDate: '2030-03-01', notes: '', fruitId: fruitB.id });
+
+  actions.deleteFruitTree(fruitA.id);
+  let state = store.getState();
+  assert.deepEqual(state.fruitHarvests.map((item) => item.id), [harvestB.id]);
+  assert.ok(!state.irrigations.some((item) => item.fruitId === fruitA.id));
+  assert.ok(state.irrigations.some((item) => item.fruitId === fruitB.id));
+  assert.ok(state.irrigations.some((item) => item.id === bedIrrigation.id));
+  assert.equal(state.manualTasks.find((item) => item.id === taskA.id).fruitId, null);
+  assert.equal(state.manualTasks.find((item) => item.id === taskB.id).fruitId, fruitB.id);
+
+  const result = actions.deleteParcel(second.id);
+  assert.equal(result.fruits, 1);
+  state = store.getState();
+  assert.deepEqual(state.fruitHarvests, []);
+  assert.ok(!state.irrigations.some((item) => item.fruitId === fruitB.id));
+  assert.equal(state.manualTasks.find((item) => item.id === taskB.id).fruitId, null);
+  assert.equal(state.manualTasks.length, 2);
+  assert.ok(state.irrigations.some((item) => item.id === bedIrrigation.id));
+
+  const fruitC = actions.saveFruitTree({ parcelId: first.id, species: 'Mango', count: 1 });
+  actions.saveFruitHarvest({ fruitId: fruitC.id, date: '2030-11-03', kg: 2 });
+  actions.saveIrrigation({ date: '2030-07-04', fruitId: fruitC.id, method: 'drip', minutes: 30 });
+  actions.clearPlan();
+  state = store.getState();
+  assert.deepEqual(state.fruitTrees, []);
+  assert.deepEqual(state.fruitHarvests, []);
+  assert.deepEqual(state.manualTasks, []);
+  assert.ok(!state.irrigations.some((item) => item.fruitId === fruitC.id));
+});
