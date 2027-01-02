@@ -8,7 +8,7 @@
 <body class="doc">
 
   <section class="toc-section">
-    <p class="kicker">User Manual · v1.19.0</p>
+    <p class="kicker">User Manual · v1.20.0</p>
     <h1 class="toc-heading no-toc">Contents</h1>
   <p class="toc-intro">This guide explains step by step how to use Surco: welcome and start wizard, sowing, map, irrigation and drip hydraulic design, real nursery, seed stock, itineraries, harvests, Huerto Mercadillo sales, costs, profitability, season report, rest and green manures, associations, sunlight, notebook with photos in IndexedDB, keyboard shortcuts, repeatable tasks, automatic copies and optional synchronization. Captures use the example orchard (2027 season).</p>
     <p class="hint">Screenshots show the Spanish interface; the English interface uses the same layout and terminology.</p>
@@ -23,8 +23,9 @@
     </div>
     <div class="callout">
       <div class="callout-title">What's new in this update</div>
-      <p>Surco <strong>1.19.0</strong> adds <strong>fruit-tree follow-up</strong>: linked tasks, their own harvests with a yearly summary and fruit-tree irrigations integrated into Irrigation. It keeps the fruit-tree catalogue and guides from 1.18.0, the Fruit trees section and layer from 1.17.0, the per-plot water summary from 1.16.1, the guided observation from 1.16.0 and the other improvements from previous versions:</p>
+      <p>Surco <strong>1.20.0</strong> adds <strong>fruit-tree history</strong> and fruit-tree links in the notebook and in Pests and diseases. It keeps the task, harvest and irrigation follow-up from 1.19.0, the fruit-tree catalogue and guides from 1.18.0, the Fruit trees section and layer from 1.17.0, the per-plot water summary from 1.16.1, the guided observation from 1.16.0 and the other improvements from previous versions:</p>
       <ul>
+        <li><strong>Fruit-tree history, notebook and crop health (1.20.0):</strong> each fruit tree has <strong>View history</strong>, with its tasks, harvests, irrigations, notes and photos, and Pests and diseases observations, filters by year and type, totals, editing and CSV export. <strong>Notebook</strong> and <strong>Pests and diseases</strong> let you choose an optional fruit tree: notes and photos appear as “Fruit tree: …” and observations in the fruit tree's plot as “Fruit tree · …”, without a bed. Deleting a fruit tree or its plot keeps notes and observations without the link. Crop yield and the bed water balance do not change.</li>
         <li><strong>Fruit-tree tasks, harvests and irrigation (1.19.0):</strong> each fruit tree has quick links to <strong>Record harvest</strong>, <strong>Add task</strong> and <strong>Record irrigation</strong>. Manual tasks can be linked to a fruit tree, appear as “Fruit tree: …” and keep the link when they repeat. Fruit-tree harvests are recorded with date, kilograms, quality and notes, are summarised by year in the Fruit trees section and are not mixed with crop harvests or yields. Fruit-tree irrigations appear in Irrigation with their plot and fruit tree, without a bed, and are not added to the bed water balance. Deleting a fruit tree removes its harvests and irrigations, and its tasks remain without the fruit-tree link.</li>
         <li><strong>Fruit-tree catalogue and guides (1.18.0):</strong> the Catalogue separates the <strong>Vegetables</strong> and <strong>Fruit trees</strong> tabs. The Fruit trees tab brings together 11 indicative guides —avocado, orange, banana, pomegranate, papaya, lemon, lime, guava, soursop, pear and mango— covering climate, pollination, soil, irrigation, pruning, feeding, harvest, pests and varieties. Each guide opens from the catalogue card, from <strong>View guide</strong> in the Fruit trees section and from the information button on the chip in the Fruit trees map layer. No existing data changes.</li>
         <li><strong>Fruit trees (1.17.0):</strong> a new section under Garden for records of one tree or a group of similar trees within a plot, with species, variety, number of trees, planting spacing, year and notes. The <strong>Fruit trees</strong> map layer shows only the fruit trees of each plot, without beds or vegetables. They do not take part in the crop plan, rotations or bed area totals.</li>
@@ -226,7 +227,7 @@
   </figure>
 
   <h2>Fruit-tree tasks, harvests and irrigation</h2>
-  <p>Each fruit tree in the section has quick links below its record: <strong>View guide</strong>, <strong>Record harvest</strong>, <strong>Add task</strong> and <strong>Record irrigation</strong>. You can also record harvests from the <strong>Record harvest</strong> button in the <strong>Fruit-tree harvests</strong> card, and add tasks or irrigations from their own sections by choosing the fruit tree in the corresponding selector.</p>
+  <p>Each fruit tree in the section has quick links below its record: <strong>View history</strong>, <strong>View guide</strong>, <strong>Record harvest</strong>, <strong>Add task</strong>, <strong>Record irrigation</strong> and <strong>Add note</strong>. You can also record harvests from the <strong>Record harvest</strong> button in the <strong>Fruit-tree harvests</strong> card, and add tasks or irrigations from their own sections by choosing the fruit tree in the corresponding selector.</p>
   <ul>
     <li><strong>Fruit-tree harvests.</strong> Store the date, the fruit tree, the kilograms (greater than zero and up to two decimals), the optional quality and notes. They appear in the <strong>Fruit-tree harvests</strong> table, with a filter by year and totals of kilograms and records. Each fruit-tree record shows how many kilograms have been harvested and how many tasks are pending.</li>
     <li><strong>Linked tasks.</strong> A manual task can belong to a fruit tree. In Tasks and on the calendar it appears as “Fruit tree: …” and every repetition keeps the link. You can change or remove the fruit tree when editing the task.</li>
@@ -243,6 +244,27 @@
     <figcaption><strong>Fruit-tree harvest.</strong> The fruit tree, date, kilograms, quality and notes are recorded; the total is updated in Fruit trees and does not affect crop yield.</figcaption>
   </figure>
 
+
+  <h2>Fruit-tree history, notebook and crop health</h2>
+  <p>Press <strong>View history</strong> under any fruit tree to open its activity record. It brings together in one timeline its tasks, harvests, irrigations, notes and photos, and <strong>Pests and diseases</strong> observations. The top buttons let you record a harvest, a task, an irrigation, a note or an observation without leaving the record.</p>
+  <p>The history can be filtered by year and by activity type. The cards above summarise harvested kilograms, completed and pending tasks, irrigations with their minutes and litres, notes with a photo and open observations. <strong>Export CSV</strong> downloads the visible activity with the applied filters, and the pencil on each activity opens its editor.</p>
+  <ul>
+    <li><strong>Notes and photos.</strong> In the notebook, the <strong>Fruit tree (optional)</strong> selector links the note and its photo to a fruit tree. The card shows “Fruit tree: …” and the <strong>View fruit-tree history</strong> link. If the fruit tree or its plot is deleted, the note is kept without the link.</li>
+    <li><strong>Pests and diseases.</strong> The form adds a <strong>Fruit tree (optional)</strong> selector. When chosen, the plot is taken from the fruit tree and the planting and bed are disabled; the card appears as “Fruit tree · …”. Deleting the fruit tree or its plot keeps the observation without the link.</li>
+  </ul>
+  <p>Fruit-tree notes and observations are not vegetable harvests: they do not change crop yield or the bed water balance.</p>
+  <figure>
+    <img src="captures/desktop-fruit-history.png" alt="History of an avocado tree with tasks, irrigations, observations, filters and totals">
+    <figcaption><strong>Fruit-tree history.</strong> The record brings together tasks, harvests, irrigations, notes and observations; the year and type filters update the totals and CSV export.</figcaption>
+  </figure>
+  <figure>
+    <img src="captures/desktop-fruit-note.png" alt="Notebook note with a photo linked to a fruit tree">
+    <figcaption><strong>Notebook.</strong> The note and its photo are linked to the fruit tree, shown as “Fruit tree: …” and linked to the history.</figcaption>
+  </figure>
+  <figure>
+    <img src="captures/desktop-scouting-fruit.png" alt="Pest observation associated with a fruit tree">
+    <figcaption><strong>Pests and diseases.</strong> The observation linked to the fruit tree shows its plot as “Fruit tree · …” and is added to the tree's history.</figcaption>
+  </figure>
 
 <figure>
 <img src="captures/desktop-parcels-structures.png" alt="Plots and beds with real polytunnel and greenhouse structures">
@@ -919,6 +941,7 @@
   <p>The <strong>Pests and diseases</strong> section is for noting what you see, even if you do not know what it is yet. The <strong>Learn to look</strong> help summarises three ideas to avoid acting blindly and links to an indicative aphid guide. The guided form lets you choose the crop or planting —plot and bed fill in automatically—, tick signs and the affected part of the plant, add up to three photos and propose a next review. The name is optional: if you do not know it, tick <strong>Not sure</strong> and save the observation as <strong>Unidentified</strong> so you can complete it later.</p>
   <p>The summary shows open cases, those being observed, those being treated and resolved cases. The <strong>Observing</strong> status lets you wait and look again before treating. Severity is expressed as extent —isolated, several plants, large part or not sure— and the next review is flagged when its date has passed. Observations appear as cards with their photo or the crop icon; they can be searched by name, crop, notes or bed and filtered by type, status and plot. Each observation can be edited or deleted with confirmation and is kept in backups, exports and synchronisation. The guides are indicative: they help you observe and ask better questions, but they do not replace a diagnosis or prescribe treatments.</p>
 
+  <p>The <strong>Fruit tree (optional)</strong> selector links the observation to a tree. The plot is taken from the fruit tree and the planting and bed are disabled; the card appears as “Fruit tree · …” and the observation appears in the fruit-tree history. If the fruit tree or its plot is deleted, the observation is kept without the link.</p>
 
 <figure>
 <img src="captures/desktop-scouting.png" alt="Pests and diseases with the Learn to look help, the summary and observations as cards">
@@ -1007,6 +1030,8 @@
   <h2>What does each note store?</h2>
   <p>Each note has a date, a title, a text and, if you want, a photo. You can also link it to a specific planting or leave it as a general note. The notes are ordered from the most recent to the oldest and the counter in the header summarizes how many there are and how many have a photo.</p>
   <p>The linked notes show the crop, variety and bed. The general ones appear with the label "General note." Example notes from the demonstration garden are in previous seasons.</p>
+
+  <p>In the note form, <strong>Fruit tree (optional)</strong> links the note and its photo to a fruit tree. The card shows “Fruit tree: …” and the <strong>View fruit-tree history</strong> link. If the fruit tree or its plot is deleted, the note is kept without the link.</p>
 
   <figure>
     <img src="captures/desktop-notebook.png" alt="Surco field notebook with dated notes and photo">

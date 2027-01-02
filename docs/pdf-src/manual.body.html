@@ -8,7 +8,7 @@
 <body class="doc">
 
   <section class="toc-section">
-    <p class="kicker">Manual de usuario · v1.19.0</p>
+    <p class="kicker">Manual de usuario · v1.20.0</p>
     <h1 class="toc-heading no-toc">Contenido</h1>
   <p class="toc-intro">Esta guía explica paso a paso cómo usar Surco: bienvenida y asistente de inicio, siembras, mapa, riego y diseño hidráulico de goteo, semillero real, stock de semillas, itinerarios, cosechas, ventas de Huerto Mercadillo, costes, rentabilidad, informe de temporada, descanso y abonos verdes, asociaciones, asoleamiento, cuaderno con fotos en IndexedDB, atajos de teclado, tareas repetibles, copias automáticas y sincronización opcional. Las capturas usan el huerto de ejemplo (temporada 2027).</p>
     <div class="toc" id="toc"></div>
@@ -22,8 +22,9 @@
     </div>
     <div class="callout">
       <div class="callout-title">Novedades de esta actualización</div>
-      <p>Surco <strong>1.19.0</strong> añade el <strong>seguimiento de los frutales</strong>: tareas vinculadas, cosechas propias con resumen anual y riegos de frutales integrados en Riego. Mantiene el catálogo de frutales y fichas de 1.18.0, la sección y la capa Frutales de 1.17.0, el resumen hídrico por parcela de 1.16.1, la observación guiada de 1.16.0 y el resto de mejoras de versiones anteriores:</p>
+      <p>Surco <strong>1.20.0</strong> añade el <strong>historial del frutal</strong> y el vínculo al frutal en el cuaderno y en Plagas y enfermedades. Mantiene el seguimiento de tareas, cosechas y riegos de 1.19.0, el catálogo de frutales y fichas de 1.18.0, la sección y la capa Frutales de 1.17.0, el resumen hídrico por parcela de 1.16.1, la observación guiada de 1.16.0 y el resto de mejoras de versiones anteriores:</p>
       <ul>
+        <li><strong>Historial del frutal, cuaderno y sanidad (1.20.0):</strong> cada frutal tiene <strong>Ver historial</strong>, con sus tareas, cosechas, riegos, notas y fotos y observaciones de Plagas y enfermedades, filtros por año y tipo, totales, edición y exportación CSV. El <strong>Cuaderno</strong> y <strong>Plagas y enfermedades</strong> permiten elegir un frutal opcional: las notas y fotos se muestran como «Frutal: …» y las observaciones en la parcela del frutal como «Frutal · …», sin bancal. Al borrar un frutal o su parcela, notas y observaciones se conservan sin el vínculo. No cambia el rendimiento de cultivos ni el balance de agua de los bancales.</li>
         <li><strong>Tareas, cosechas y riego de frutales (1.19.0):</strong> cada frutal tiene accesos rápidos para <strong>Registrar cosecha</strong>, <strong>Añadir tarea</strong> y <strong>Registrar riego</strong>. Las tareas manuales pueden vincularse a un frutal, se muestran como «Frutal: …» y conservan el vínculo al repetirse. Las cosechas de frutales se registran con fecha, kilos, calidad y notas, se resumen por año en la sección Frutales y no se mezclan con las cosechas ni el rendimiento de los cultivos. Los riegos de frutales aparecen en Riego con su parcela y frutal, sin bancal, y no se suman al balance de agua de los bancales. Al borrar un frutal se eliminan sus cosechas y riegos y sus tareas quedan sin frutal.</li>
         <li><strong>Catálogo de frutales y fichas (1.18.0):</strong> el Catálogo separa las pestañas <strong>Hortalizas</strong> y <strong>Frutales</strong>. La pestaña Frutales reúne 11 fichas orientativas —aguacate, naranjo, platanera, granada, papaya, limonero, lima, guayaba, guanábana, peral y mango— con clima, polinización, suelo, riego, poda, abonado, cosecha, plagas y variedades. Cada ficha se abre desde la tarjeta del catálogo, desde <strong>Ver ficha</strong> en la sección Frutales y desde el botón de información del chip en la capa Frutales del mapa. No cambia ningún dato existente.</li>
         <li><strong>Frutales (1.17.0):</strong> nueva sección en Huerto para guardar fichas de un árbol o de un grupo de árboles iguales dentro de una parcela, con especie, variedad, número de árboles, marco de plantación, año y notas. La capa <strong>Frutales</strong> del mapa muestra solo los frutales de cada parcela, sin bancales ni hortalizas. No entran en el plan de cultivos, las rotaciones ni los cómputos de bancales.</li>
@@ -225,7 +226,7 @@
   </figure>
 
   <h2>Tareas, cosechas y riego de frutales</h2>
-  <p>Cada frutal de la sección tiene accesos rápidos bajo la ficha: <strong>Ver ficha</strong>, <strong>Registrar cosecha</strong>, <strong>Añadir tarea</strong> y <strong>Registrar riego</strong>. También puedes registrar cosechas desde el botón <strong>Registrar cosecha</strong> de la tarjeta <strong>Cosechas de frutales</strong>, y añadir tareas o riegos desde sus propias secciones eligiendo el frutal en el selector correspondiente.</p>
+  <p>Cada frutal de la sección tiene accesos rápidos bajo la ficha: <strong>Ver historial</strong>, <strong>Ver ficha</strong>, <strong>Registrar cosecha</strong>, <strong>Añadir tarea</strong>, <strong>Registrar riego</strong> y <strong>Añadir nota</strong>. También puedes registrar cosechas desde el botón <strong>Registrar cosecha</strong> de la tarjeta <strong>Cosechas de frutales</strong>, y añadir tareas o riegos desde sus propias secciones eligiendo el frutal en el selector correspondiente.</p>
   <ul>
     <li><strong>Cosechas de frutales.</strong> Guarda la fecha, el frutal, los kilogramos (mayor que cero y hasta dos decimales), la calidad opcional y notas. Aparecen en la tabla de <strong>Cosechas de frutales</strong>, con filtro por año y total de kilogramos y registros. La ficha de cada frutal muestra cuántos kilogramos se han cosechado y cuántas tareas tiene pendientes.</li>
     <li><strong>Tareas vinculadas.</strong> Una tarea manual puede pertenecer a un frutal. En Tareas y en el calendario se muestra como «Frutal: …» y cada repetición conserva el vínculo. Puedes cambiar o quitar el frutal al editar la tarea.</li>
@@ -242,6 +243,27 @@
     <figcaption><strong>Cosecha de frutal.</strong> Se anota el frutal, la fecha, los kilos, la calidad y las notas; el total se actualiza en Frutales y no afecta al rendimiento de los cultivos.</figcaption>
   </figure>
 
+
+  <h2>Historial del frutal, cuaderno y sanidad</h2>
+  <p>Pulsa <strong>Ver historial</strong> bajo cualquier frutal para abrir su ficha de actividad. Reúne en una línea temporal sus tareas, cosechas, riegos, notas y fotos y observaciones de <strong>Plagas y enfermedades</strong>. Los botones superiores permiten registrar una cosecha, una tarea, un riego, una nota o una observación sin salir de la ficha.</p>
+  <p>El historial se puede filtrar por año y por tipo de actividad. Las tarjetas superiores resumen los kilogramos cosechados, las tareas hechas y pendientes, los riegos con sus minutos y litros, las notas con foto y las observaciones abiertas. <strong>Exportar CSV</strong> descarga la actividad visible con los filtros aplicados y el lápiz de cada actividad abre su edición.</p>
+  <ul>
+    <li><strong>Notas y fotos.</strong> En el cuaderno, el selector <strong>Frutal (opcional)</strong> vincula la nota y su foto a un frutal. La tarjeta muestra «Frutal: …» y el enlace <strong>Ver historial del frutal</strong>. Si se borra el frutal o su parcela, la nota se conserva sin el vínculo.</li>
+    <li><strong>Plagas y enfermedades.</strong> El formulario añade <strong>Frutal (opcional)</strong>. Al elegirlo, la parcela se toma del frutal y la siembra y el bancal quedan deshabilitados; la tarjeta se muestra como «Frutal · …». Al borrar el frutal o la parcela, la observación se conserva sin el vínculo.</li>
+  </ul>
+  <p>Las notas y observaciones de frutales no son cosechas de hortalizas: no cambian el rendimiento de cultivos ni el balance de agua de los bancales.</p>
+  <figure>
+    <img src="captures/desktop-fruit-history.png" alt="Historial de un aguacate con tareas, riegos, observaciones, filtros y totales">
+    <figcaption><strong>Historial del frutal.</strong> La ficha reúne tareas, cosechas, riegos, notas y observaciones; los filtros por año y tipo actualizan los totales y la exportación CSV.</figcaption>
+  </figure>
+  <figure>
+    <img src="captures/desktop-fruit-note.png" alt="Nota del cuaderno con foto vinculada a un frutal">
+    <figcaption><strong>Cuaderno.</strong> La nota y su foto se vinculan al frutal, se muestran como «Frutal: …» y enlazan con el historial.</figcaption>
+  </figure>
+  <figure>
+    <img src="captures/desktop-scouting-fruit.png" alt="Observación de plaga asociada a un frutal">
+    <figcaption><strong>Plagas y enfermedades.</strong> La observación vinculada al frutal muestra su parcela como «Frutal · …» y se incorpora al historial del árbol.</figcaption>
+  </figure>
 
 <figure>
 <img src="captures/desktop-parcels-structures.png" alt="Parcelas y bancales con estructuras reales de túnel e invernadero">
@@ -918,6 +940,7 @@
   <p>La sección <strong>Plagas y enfermedades</strong> sirve para anotar lo que se ve, aunque todavía no se sepa qué es. La ayuda <strong>Aprende a mirar</strong> resume tres ideas para no actuar a ciegas y enlaza con una ficha orientativa de pulgón. El formulario guiado permite elegir el cultivo o la siembra —la parcela y el bancal se rellenan automáticamente—, marcar señales y la parte de la planta afectada, añadir hasta tres fotos y proponer una próxima revisión. El nombre es opcional: si no se sabe, se puede marcar <strong>No estoy seguro</strong> y guardar la observación como <strong>Sin identificar</strong> para completarla más adelante.</p>
   <p>El resumen muestra los casos abiertos, los que están en observación, los que están en tratamiento y los resueltos. El estado <strong>En observación</strong> permite esperar y volver a mirar antes de tratar. La gravedad se expresa como alcance —aislado, varias plantas, gran parte o no estoy seguro— y la próxima revisión se marca con un aviso cuando ha pasado la fecha. Las observaciones se muestran en tarjetas con su foto o el icono del cultivo, se pueden buscar por nombre, cultivo, notas o bancal y filtrar por tipo, estado y parcela. Cada observación se edita o elimina con confirmación y se conserva en copias, exportación y sincronización. Las fichas son orientativas: ayudan a observar y a hacer mejores preguntas, pero no sustituyen un diagnóstico ni prescriben tratamientos.</p>
 
+  <p>El selector <strong>Frutal (opcional)</strong> permite asociar la observación a un árbol. La parcela se toma del frutal y la siembra y el bancal quedan deshabilitados; la tarjeta se muestra como «Frutal · …» y la observación aparece en el historial del frutal. Si se borra el frutal o su parcela, la observación se conserva sin el vínculo.</p>
 
 <figure>
 <img src="captures/desktop-scouting.png" alt="Plagas y enfermedades con la ayuda Aprende a mirar, el resumen y las observaciones en tarjetas">
@@ -1006,6 +1029,8 @@
   <h2>Qué guarda cada nota</h2>
   <p>Cada nota tiene una fecha, un título, un texto y, si quieres, una foto. También puedes vincularla a una siembra concreta o dejarla como nota general. Las notas se ordenan de la más reciente a la más antigua y el contador de la cabecera resume cuántas hay y cuántas tienen foto.</p>
   <p>Las notas vinculadas muestran el cultivo, la variedad y el bancal. Las generales aparecen con la etiqueta «Nota general». Las notas de ejemplo del huerto de demostración están en temporadas anteriores.</p>
+
+  <p>En el formulario de nota, <strong>Frutal (opcional)</strong> vincula la nota y su foto a un frutal. La tarjeta muestra «Frutal: …» y el enlace <strong>Ver historial del frutal</strong>. Si se borra el frutal o su parcela, la nota se conserva sin el vínculo.</p>
 
   <figure>
     <img src="captures/desktop-notebook.png" alt="Cuaderno de campo de Surco con notas fechadas y foto">
