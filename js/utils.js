@@ -28,6 +28,7 @@ const ICONS = {
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   leaf: '<path d="M11 20A7 7 0 0 1 4 13c0-5 4-9 16-10-1 12-5 17-9 17Z"/><path d="M4 21c3-5 7-8 12-10"/>',
   sprout: '<path d="M12 22V10"/><path d="M12 10C12 6 9 4 5 4c0 4 3 6 7 6Z"/><path d="M12 13c0-3.5 2.5-5.5 7-5.5 0 3.5-2.5 5.5-7 5.5Z"/>',
+  tree: '<path d="M12 22v-6"/><path d="M8.5 16h7l3.5-4.8-2.4-2.7L18 4.5H6l1.4 4-2.4 2.7L8.5 16Z"/><path d="M9.5 22h5"/>',
   install: '<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
   mapPin: '<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',

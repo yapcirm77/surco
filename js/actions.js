@@ -7,6 +7,7 @@ import {
   costCategoryLabel,
   costReport,
   defaultParcelMapPosition,
+  findFruitSpecies,
   getBed,
   getCrop,
   getParcel,
@@ -302,8 +303,10 @@ export function deleteParcel(id) {
     state.bedCovers = (state.bedCovers || []).filter((cover) => !bedIds.has(cover.bedId));
     state.beds = state.beds.filter((bed) => !bedIds.has(bed.id));
     state.structures = (state.structures || []).filter((structure) => structure.parcelId !== id);
+    const removedFruits = (state.fruitTrees || []).filter((fruit) => fruit.parcelId === id).length;
+    state.fruitTrees = (state.fruitTrees || []).filter((fruit) => fruit.parcelId !== id);
     state.parcels = state.parcels.filter((parcel) => parcel.id !== id);
-    return { beds: bedIds.size, plantings: affectedPlantings.length, harvests: removedHarvests };
+    return { beds: bedIds.size, plantings: affectedPlantings.length, harvests: removedHarvests, fruits: removedFruits };
   });
 }
 
@@ -667,6 +670,66 @@ export function deleteCrop(id) {
       seedStock: removedStock,
       nurseryBatches: removedNursery,
     };
+  });
+}
+
+export function saveFruitTree(data, existingId = null) {
+  return update((state) => {
+    const parcel = state.parcels.find((item) => item.id === data.parcelId);
+    if (!parcel) throw new Error(t('errors.fruitParcel'));
+    const speciesText = String(data.species || '').trim();
+    if (!speciesText) throw new Error(t('errors.fruitSpecies'));
+    const species = findFruitSpecies(speciesText);
+    const count = Math.round(Number(data.count));
+    if (!Number.isFinite(count) || count < 1 || count > 9999) throw new Error(t('errors.fruitCount'));
+    const measure = (value) => {
+      if (value === '' || value === null || value === undefined) return null;
+      const number = Number(value);
+      if (!Number.isFinite(number) || number <= 0 || number > 100) throw new Error(t('errors.fruitFrame'));
+      return Math.round(number * 100) / 100;
+    };
+    let plantedYear = null;
+    if (data.plantedYear !== '' && data.plantedYear !== null && data.plantedYear !== undefined) {
+      const year = Number(data.plantedYear);
+      const currentYear = new Date().getFullYear();
+      if (!Number.isFinite(year) || year < 1900 || year > currentYear + 2) {
+        throw new Error(t('errors.fruitYear'));
+      }
+      plantedYear = Math.round(year);
+    }
+    const now = new Date().toISOString();
+    const payload = {
+      parcelId: parcel.id,
+      speciesId: species ? species.id : 'custom',
+      species: species ? species.name : speciesText.slice(0, 60),
+      variety: String(data.variety || '').trim().slice(0, 80),
+      count,
+      spacingM: measure(data.spacingM),
+      rowSpacingM: measure(data.rowSpacingM),
+      plantedYear,
+      name: String(data.name || '').trim().slice(0, 80),
+      notes: String(data.notes || '').slice(0, 2000),
+      updatedAt: now,
+    };
+    state.fruitTrees = Array.isArray(state.fruitTrees) ? state.fruitTrees : [];
+    if (existingId) {
+      const existing = state.fruitTrees.find((item) => item.id === existingId);
+      if (!existing) throw new Error(t('errors.fruitMissing'));
+      Object.assign(existing, payload);
+      return existing;
+    }
+    const fruit = { id: uid('fruit'), ...payload, createdAt: now };
+    state.fruitTrees.push(fruit);
+    return fruit;
+  });
+}
+
+export function deleteFruitTree(id) {
+  return update((state) => {
+    const fruit = (state.fruitTrees || []).find((item) => item.id === id) || null;
+    if (!fruit) throw new Error(t('errors.fruitMissing'));
+    state.fruitTrees = state.fruitTrees.filter((item) => item.id !== id);
+    return fruit;
   });
 }
 
@@ -2282,6 +2345,7 @@ export function clearPlan() {
   return update((state) => {
     state.parcels = [];
     state.beds = [];
+    state.fruitTrees = [];
     state.plantings = [];
     state.harvests = [];
     state.labor = [];

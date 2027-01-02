@@ -1,6 +1,22 @@
 export const APP_NAME = 'Surco';
-export const APP_VERSION = '1.16.1';
+export const APP_VERSION = '1.17.0';
 export const APP_TAGLINE = 'Planificador de cultivos';
+
+// Frutales y otros leñosos. Se guardan aparte de los cultivos estacionales:
+// cada ficha vive en una parcela y puede representar uno o varios árboles.
+export const FRUIT_SPECIES = [
+  { id: 'aguacate', name: 'Aguacate', icon: '🥑', color: '#4f7a3f', aliases: ['Aguacates'], varieties: ['Hass', 'Fuerte'] },
+  { id: 'naranjo', name: 'Naranjo', icon: '🍊', color: '#df882c', aliases: ['Naranja', 'Naranjas', 'Naranjos', 'Naranjero'] },
+  { id: 'platanera', name: 'Platanera', icon: '🍌', color: '#d6b53c', aliases: ['Plátano', 'Plataneras', 'Banana', 'Banano'] },
+  { id: 'granada', name: 'Granada', icon: '🍎', color: '#b5444a', aliases: ['Granado', 'Granados', 'Granadas'] },
+  { id: 'papaya', name: 'Papaya', icon: '🍈', color: '#e3a63f', aliases: ['Papayas', 'Papayero'] },
+  { id: 'limonero', name: 'Limonero', icon: '🍋', color: '#d8be3f', aliases: ['Limón', 'Limones', 'Limoneros'] },
+  { id: 'lima', name: 'Lima', icon: '🍋', color: '#86b95a', aliases: ['Limas', 'Limonero lima'] },
+  { id: 'guayaba', name: 'Guayaba', icon: '🍐', color: '#9dbb5c', aliases: ['Guayabo', 'Guayabas'] },
+  { id: 'guanabana', name: 'Guanábana', icon: '🍏', color: '#5f9a5f', aliases: ['Guanábano', 'Guanábanas', 'Guanabana', 'Guanabano'] },
+  { id: 'peral', name: 'Peral', icon: '🍐', color: '#b7c65e', aliases: ['Pera', 'Peras', 'Perales'] },
+  { id: 'mango', name: 'Mango', icon: '🥭', color: '#e59a32', aliases: ['Manga', 'Mangas', 'Mangos'] },
+];
 
 export const START_TYPES = ['direct', 'self', 'bought'];
 

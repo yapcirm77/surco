@@ -3,6 +3,7 @@ import {
   DEFAULT_ROOT_DEPTH_CM,
   DEFAULT_LABOR_RATE,
   DEFAULT_TASK_MINUTES,
+  FRUIT_SPECIES,
   SUPPLY_CATEGORIES,
   SUPPLY_UNITS,
   IRRIGATION_METHODS,
@@ -668,6 +669,29 @@ function seedDemo(state) {
     { id: 'bed-4', parcelId: 'parcel-pueblo', name: 'Bancal 4', lengthM: 10, widthM: 1.2, notes: '', sunExposure: 'full' },
   ];
 
+  state.fruitTrees = [
+    {
+      id: 'fruit-aguacate-demo', parcelId: 'parcel-casa', speciesId: 'aguacate', species: 'Aguacate',
+      variety: 'Hass', count: 4, spacingM: 6, rowSpacingM: 5, plantedYear: year - 6,
+      name: 'Aguacates del fondo', notes: 'Riego por goteo y acolchado alrededor del tronco.',
+    },
+    {
+      id: 'fruit-naranjo-demo', parcelId: 'parcel-casa', speciesId: 'naranjo', species: 'Naranjo',
+      variety: '', count: 2, spacingM: 5, rowSpacingM: 4, plantedYear: year - 10,
+      name: '', notes: '',
+    },
+    {
+      id: 'fruit-limonero-demo', parcelId: 'parcel-pueblo', speciesId: 'limonero', species: 'Limonero',
+      variety: '', count: 3, spacingM: 5, rowSpacingM: 4, plantedYear: year - 4,
+      name: 'Limoneros del bancal alto', notes: '',
+    },
+    {
+      id: 'fruit-mango-demo', parcelId: 'parcel-pueblo', speciesId: 'mango', species: 'Mango',
+      variety: '', count: 2, spacingM: 6, rowSpacingM: 5, plantedYear: year - 3,
+      name: '', notes: '',
+    },
+  ];
+
   state.bedCovers = [
     {
       id: 'cover-b1-rest', bedId: 'bed-1', season: year, kind: 'rest', species: '',
@@ -1010,6 +1034,7 @@ export function createInitialState({ demo = true } = {}) {
     parcels: [],
     structures: [],
     beds: [],
+    fruitTrees: [],
     crops: clone(BUILTIN_CROPS),
     varieties: clone(BUILTIN_VARIETIES),
     plantings: [],
@@ -1205,6 +1230,47 @@ function normalizeHydraulicDesign(value) {
   };
 }
 
+function normalizeFruitTree(input) {
+  if (!input || typeof input !== 'object') return null;
+  const parcelId = String(input.parcelId || '').trim();
+  const speciesIdRaw = String(input.speciesId || '').trim();
+  const builtin = FRUIT_SPECIES.find((item) => item.id === speciesIdRaw) || null;
+  const customSpecies = String(input.species || '').trim().slice(0, 60);
+  if (!parcelId || (!builtin && !customSpecies)) return null;
+  const measure = (value) => {
+    if (value === '' || value === null || value === undefined) return null;
+    const number = Number(value);
+    return Number.isFinite(number) && number > 0 && number <= 100
+      ? Math.round(number * 100) / 100
+      : null;
+  };
+  const countRaw = Math.round(Number(input.count));
+  const count = Number.isFinite(countRaw) ? Math.max(1, Math.min(9999, countRaw)) : 1;
+  const yearRaw = Number(input.plantedYear);
+  const currentYear = new Date().getFullYear();
+  const plantedYear = Number.isFinite(yearRaw) && yearRaw >= 1900 && yearRaw <= currentYear + 2
+    ? Math.round(yearRaw)
+    : null;
+  const createdAt = typeof input.createdAt === 'string' && input.createdAt
+    ? input.createdAt
+    : new Date().toISOString();
+  return {
+    id: String(input.id || uid('fruit')),
+    parcelId,
+    speciesId: builtin ? builtin.id : 'custom',
+    species: builtin ? String(input.species || builtin.name).trim().slice(0, 60) : customSpecies,
+    variety: String(input.variety || '').trim().slice(0, 80),
+    count,
+    spacingM: measure(input.spacingM),
+    rowSpacingM: measure(input.rowSpacingM),
+    plantedYear,
+    name: String(input.name || '').trim().slice(0, 80),
+    notes: String(input.notes || '').slice(0, 2000),
+    createdAt,
+    updatedAt: typeof input.updatedAt === 'string' && input.updatedAt ? input.updatedAt : createdAt,
+  };
+}
+
 export function normalizeState(input) {
   const base = createInitialState({ demo: false });
   if (!input || typeof input !== 'object') return base;
@@ -1341,6 +1407,7 @@ export function normalizeState(input) {
         structureId: bed?.structureId ? String(bed.structureId) : null,
       }))
       : [],
+    fruitTrees: [],
     crops,
     varieties,
     itineraries,
@@ -1430,6 +1497,10 @@ export function normalizeState(input) {
     syncMeta: input.syncMeta && typeof input.syncMeta === 'object' ? input.syncMeta : {},
     syncTombstones: input.syncTombstones && typeof input.syncTombstones === 'object' ? input.syncTombstones : {},
   };
+  const fruitParcelIds = new Set(state.parcels.map((parcel) => parcel.id));
+  state.fruitTrees = (Array.isArray(input.fruitTrees) ? input.fruitTrees : [])
+    .map(normalizeFruitTree)
+    .filter((item) => item && fruitParcelIds.has(item.parcelId));
   const rawMapPlan = input.settings?.mapPlan && typeof input.settings.mapPlan === 'object' ? input.settings.mapPlan : {};
   const baseMapPlan = base.settings.mapPlan || {};
   const mapPlan = { ...baseMapPlan, ...rawMapPlan };

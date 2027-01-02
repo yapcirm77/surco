@@ -22,6 +22,7 @@ import {
   DEFAULT_SOIL_TEXTURE,
   DEFAULT_DEPLETION_PCT,
   DEFAULT_ROOT_DEPTH_CM,
+  FRUIT_SPECIES,
   MAP_BOARD_MIN_HEIGHT,
   SCOUTING_TYPES,
   SCOUTING_SEVERITIES,
@@ -83,8 +84,11 @@ import {
   DEFAULT_IRRIGATION_FACTOR,
   DEFAULT_RAIN_FACTOR,
   eventsBetween,
+  fruitLabel,
+  fruitSpeciesInfo,
   getBed,
   getCrop,
+  getFruitSpecies,
   getItinerary,
   getParcel,
   getStartType,
@@ -142,6 +146,7 @@ import {
 } from './utils.js';
 import { renderDashboard } from './views/dashboard.js';
 import { renderParcels } from './views/parcels.js';
+import { renderFruits } from './views/fruits.js';
 import { renderMap } from './views/map.js';
 import { renderCatalog } from './views/catalog.js';
 import { renderPlan } from './views/plan.js';
@@ -238,6 +243,7 @@ const ROUTES = [
   { id: 'tareas', icon: 'checkSquare', render: renderTasks, bottom: true },
   { id: 'itinerarios', icon: 'timeline', render: renderItineraries },
   { id: 'parcelas', icon: 'layers', render: renderParcels },
+  { id: 'frutales', icon: 'tree', render: renderFruits },
   { id: 'mapa', icon: 'map', render: renderMap, bottom: true },
   { id: 'rotaciones', icon: 'refresh', render: renderRotations },
   { id: 'semillas', icon: 'seed', render: renderSeeds },
@@ -257,7 +263,7 @@ const ROUTES = [
 
 const NAV_GROUPS = [
   { titleKey: 'nav.group.planning', ids: ['resumen', 'plan', 'calendario', 'tareas', 'itinerarios'] },
-  { titleKey: 'nav.group.garden', ids: ['parcelas', 'mapa', 'rotaciones', 'semillas', 'cosechas', 'ventas', 'costes', 'insumos', 'riego', 'sanidad', 'compras', 'cuaderno', 'catalogo'] },
+  { titleKey: 'nav.group.garden', ids: ['parcelas', 'frutales', 'mapa', 'rotaciones', 'semillas', 'cosechas', 'ventas', 'costes', 'insumos', 'riego', 'sanidad', 'compras', 'cuaderno', 'catalogo'] },
   { titleKey: 'nav.group.system', ids: ['informe', 'clima', 'ajustes'] },
 ];
 
@@ -806,7 +812,7 @@ function saveMapMode(mode) {
     if (typeof current !== 'object' || Array.isArray(current)) current = {};
     localStorage.setItem(MAP_VIEW_PREFS_KEY, JSON.stringify({
       ...current,
-    mode: mode === 'plan' ? 'plan' : mode === 'real' ? 'real' : mode === 'beds' ? 'beds' : mode === 'hydraulic' ? 'hydraulic' : 'cards',
+    mode: mode === 'plan' ? 'plan' : mode === 'real' ? 'real' : mode === 'beds' ? 'beds' : mode === 'fruits' ? 'fruits' : mode === 'hydraulic' ? 'hydraulic' : 'cards',
     }));
   } catch {
     // Sin almacenamiento, el modo sigue funcionando en memoria.
@@ -2085,6 +2091,86 @@ function openStructureModal(structureId = null, parcelId = null) {
       <p class="hint">${esc(t('forms.structure.note'))}</p>
     `,
     submitLabel: structure ? t('forms.saveChanges') : t('forms.structure.create'),
+  }));
+}
+
+function openFruitModal(fruitId = null, parcelId = null) {
+  const state = getState();
+  const fruit = fruitId ? (state.fruitTrees || []).find((item) => item.id === fruitId) : null;
+  if (fruitId && !fruit) {
+    showToast(t('errors.fruitMissing'), 'danger');
+    return;
+  }
+  if (!fruit && state.parcels.length === 0) {
+    showToast(t('toast.auto0'), 'danger');
+    return;
+  }
+  const selectedParcel = fruit?.parcelId || parcelId || state.parcels[0]?.id;
+  const speciesName = fruit ? fruitSpeciesInfo(fruit).name : '';
+  const speciesOptions = FRUIT_SPECIES
+    .map((item) => getFruitSpecies(item.id)?.name || item.name)
+    .filter(Boolean);
+  const currentYear = new Date().getFullYear();
+  openModal(formModal({
+    form: 'fruit',
+    eyebrow: t('forms.fruit.eyebrow'),
+    title: fruit ? t('forms.fruit.editTitle') : t('forms.fruit.newTitle'),
+    subtitle: t('forms.fruit.subtitle'),
+    body: `
+      <input type="hidden" name="id" value="${esc(fruit?.id || '')}">
+      <div class="form-grid form-grid-2">
+        <label class="field">
+          <span>${esc(t('ui.label.plot'))}</span>
+          <select name="parcelId" required>
+            ${state.parcels.map((parcel) => `<option value="${esc(parcel.id)}" ${parcel.id === selectedParcel ? 'selected' : ''}>${esc(parcel.name)}</option>`).join('')}
+          </select>
+        </label>
+        <label class="field">
+          <span>${esc(t('forms.fruit.species'))}</span>
+          <input name="species" type="text" value="${esc(speciesName)}" list="fruit-species-list" maxlength="60" required autocomplete="off" placeholder="${esc(t('forms.fruit.speciesPlaceholder'))}">
+          <datalist id="fruit-species-list">
+            ${speciesOptions.map((name) => `<option value="${esc(name)}"></option>`).join('')}
+          </datalist>
+        </label>
+      </div>
+      <div class="form-grid form-grid-2">
+        <label class="field">
+          <span>${esc(t('forms.fruit.variety'))}</span>
+          <input name="variety" type="text" value="${esc(fruit?.variety || '')}" maxlength="80" autocomplete="off" placeholder="${esc(t('forms.fruit.varietyPlaceholder'))}">
+          <small class="hint">${esc(t('forms.fruit.varietyHint'))}</small>
+        </label>
+        <label class="field">
+          <span>${esc(t('forms.fruit.count'))}</span>
+          <input name="count" type="number" value="${esc(fruit?.count ?? 1)}" min="1" max="9999" step="1" required>
+        </label>
+      </div>
+      <label class="field">
+        <span>${esc(t('forms.fruit.name'))}</span>
+        <input name="name" type="text" value="${esc(fruit?.name || '')}" maxlength="80" autocomplete="off" placeholder="${esc(t('forms.fruit.namePlaceholder'))}">
+        <small class="hint">${esc(t('forms.fruit.nameHint'))}</small>
+      </label>
+      <div class="form-grid form-grid-2">
+        <label class="field">
+          <span>${esc(t('forms.fruit.spacing'))}</span>
+          <input name="spacingM" type="number" value="${esc(fruit?.spacingM ?? '')}" min="0.1" max="100" step="0.1" placeholder="6">
+        </label>
+        <label class="field">
+          <span>${esc(t('forms.fruit.rowSpacing'))}</span>
+          <input name="rowSpacingM" type="number" value="${esc(fruit?.rowSpacingM ?? '')}" min="0.1" max="100" step="0.1" placeholder="5">
+        </label>
+      </div>
+      <small class="hint">${esc(t('forms.fruit.frameHint'))}</small>
+      <label class="field">
+        <span>${esc(t('forms.fruit.plantedYear'))}</span>
+        <input name="plantedYear" type="number" value="${esc(fruit?.plantedYear ?? '')}" min="1900" max="${currentYear + 2}" step="1" placeholder="${currentYear - 5}">
+        <small class="hint">${esc(t('forms.fruit.plantedYearHint'))}</small>
+      </label>
+      <label class="field">
+        <span>${esc(t('ui.label.notes'))}</span>
+        <textarea name="notes" rows="2" placeholder="${esc(t('forms.fruit.notesPlaceholder'))}">${esc(fruit?.notes || '')}</textarea>
+      </label>
+    `,
+    submitLabel: fruit ? t('forms.saveChanges') : t('forms.fruit.create'),
   }));
 }
 
@@ -6955,6 +7041,33 @@ function handleAction(action, element, event) {
     case 'new-structure':
       openStructureModal(null, element.dataset.parcelId);
       return;
+    case 'new-fruit':
+      openFruitModal(null, element.dataset.parcelId || null);
+      return;
+    case 'edit-fruit':
+      openFruitModal(element.dataset.id);
+      return;
+    case 'delete-fruit': {
+      const fruit = (state.fruitTrees || []).find((item) => item.id === element.dataset.id);
+      if (!fruit) return;
+      const title = fruitLabel(fruit);
+      askConfirm({
+        title: t('confirm.fruit.title'),
+        message: t('confirm.fruit.message', { name: title }),
+        confirmLabel: t('confirm.delete'),
+        onConfirm: () => {
+          actions.deleteFruitTree(fruit.id);
+          showToast(t('toast.fruitDeleted', { name: title }));
+        },
+      });
+      return;
+    }
+    case 'open-fruits-map':
+      saveMapMode('fruits');
+      ui.map.selection = null;
+      if (location.hash === '#/mapa') renderApp();
+      else location.hash = '#/mapa';
+      return;
     case 'edit-structure':
       openStructureModal(element.dataset.id);
       return;
@@ -7556,6 +7669,22 @@ document.addEventListener('submit', (event) => {
       }, data.id || null);
       showToast(t(data.id ? 'toast.structureUpdated' : 'toast.structureAdded', { name: data.name }));
       closeModal();
+      return;
+    }
+    if (type === 'fruit') {
+      const saved = actions.saveFruitTree({
+        parcelId: data.parcelId,
+        species: data.species,
+        variety: data.variety,
+        count: data.count,
+        spacingM: data.spacingM,
+        rowSpacingM: data.rowSpacingM,
+        plantedYear: data.plantedYear,
+        name: data.name,
+        notes: data.notes,
+      }, data.id || null);
+      closeModal();
+      showToast(t(data.id ? 'toast.fruitUpdated' : 'toast.fruitAdded', { name: fruitLabel(saved) }));
       return;
     }
     if (type === 'succession') {

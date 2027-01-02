@@ -366,6 +366,7 @@ export async function downloadSnapshotWithMeta(config) {
 export const SYNC_COLLECTIONS = [
   'parcels',
   'beds',
+  'fruitTrees',
   'crops',
   'varieties',
   'itineraries',

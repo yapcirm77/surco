@@ -7,6 +7,7 @@ import {
   DEFAULT_DEPLETION_PCT,
   DEFAULT_ROOT_DEPTH_CM,
   DEFAULT_SOIL_TEXTURE,
+  FRUIT_SPECIES,
   HARVEST_UNITS,
   ITINERARY_ANCHORS,
   MAP_CARD_WIDTH,
@@ -51,6 +52,51 @@ export function getVariety(state, id) {
   if (!variety) return null;
   const key = `catalogue.variety.${variety.id}.name`;
   return hasTranslation(key) ? { ...variety, name: t(key) } : variety;
+}
+
+export function getFruitSpecies(id) {
+  const species = FRUIT_SPECIES.find((item) => item.id === id) || null;
+  if (!species) return null;
+  const key = `catalogue.fruit.${species.id}.name`;
+  return {
+    ...species,
+    name: hasTranslation(key) ? t(key) : species.name,
+  };
+}
+
+export function findFruitSpecies(value) {
+  const target = normalizeText(value || '');
+  if (!target) return null;
+  return FRUIT_SPECIES.find((item) => {
+    const key = `catalogue.fruit.${item.id}.name`;
+    const names = [
+      item.id,
+      item.name,
+      ...(Array.isArray(item.aliases) ? item.aliases : []),
+      hasTranslation(key) ? t(key) : '',
+    ];
+    return names.some((name) => normalizeText(name) === target);
+  }) || null;
+}
+
+export function fruitSpeciesInfo(fruit) {
+  const species = getFruitSpecies(fruit?.speciesId);
+  if (species) {
+    return { id: species.id, name: species.name, icon: species.icon, color: species.color };
+  }
+  return {
+    id: 'custom',
+    name: String(fruit?.species || '').trim() || t('fruits.customSpecies'),
+    icon: '🌳',
+    color: '#5f8a52',
+  };
+}
+
+export function fruitLabel(fruit) {
+  const info = fruitSpeciesInfo(fruit);
+  const variety = String(fruit?.variety || '').trim();
+  const speciesLabel = [info.name, variety].filter(Boolean).join(' · ');
+  return String(fruit?.name || '').trim() || speciesLabel || t('fruits.fallback');
 }
 
 export function familyLabel(family) {
