@@ -1,9 +1,43 @@
 import { FAMILY_LIST, familyColor } from '../constants.js';
 import { getLocaleTag, t, tc, tn } from '../i18n.js';
 import { cropIconContent, esc, formatNumber, icon, normalizeText } from '../utils.js';
-import { associationTypeLabel, familyLabel, getCrop, getVariety, sunExposureLabel } from '../model.js';
+import { associationTypeLabel, familyLabel, getCrop, getFruitProfiles, getVariety, sunExposureLabel } from '../model.js';
+
+function fruitCatalogCardHtml(profile) {
+  const shownVarieties = profile.varieties.slice(0, 4);
+  const extraVarieties = profile.varieties.length - shownVarieties.length;
+  return `
+    <article class="card fruit-catalog-card" data-fruit-catalog="${esc(profile.id)}">
+      <div class="fruit-catalog-head">
+        <span class="fruit-species-icon fruit-catalog-icon" style="--fruit-color:${esc(profile.color)}" aria-hidden="true">${esc(profile.icon)}</span>
+        <div class="fruit-catalog-title">
+          <h3>${esc(profile.name)}</h3>
+          <p class="fruit-catalog-taxonomy"><em>${esc(profile.scientificName)}</em> · ${esc(profile.family)}</p>
+        </div>
+      </div>
+      <span class="fruit-catalog-type">${esc(profile.type)}</span>
+      <p class="fruit-catalog-summary">${esc(profile.summary)}</p>
+      <div class="crop-facts fruit-catalog-facts">
+        <span class="fact"><span class="fact-label">${esc(t('catalog.fruit.fact.sun'))}</span><strong>${esc(profile.sunLabel)}</strong></span>
+        <span class="fact"><span class="fact-label">${esc(t('catalog.fruit.fact.spacing'))}</span><strong>${esc(profile.spacing)}</strong></span>
+        <span class="fact"><span class="fact-label">${esc(t('catalog.fruit.fact.years'))}</span><strong>${esc(profile.years)}</strong></span>
+      </div>
+      <div class="variety-row fruit-catalog-varieties">
+        <span class="variety-title">${esc(t('catalog.varieties'))}</span>
+        <div class="variety-chips">
+          ${shownVarieties.map((name) => `<span class="variety-chip">${esc(name)}</span>`).join('')}
+          ${extraVarieties > 0 ? `<span class="muted small">+${extraVarieties}</span>` : ''}
+        </div>
+      </div>
+      <div class="fruit-catalog-foot">
+        <button type="button" class="btn btn-soft btn-sm" data-action="open-fruit-profile" data-species-id="${esc(profile.id)}" aria-label="${esc(t('catalog.fruit.viewProfileAria', { name: profile.name }))}">${icon('book', 15)} ${esc(t('catalog.fruit.viewProfile'))}</button>
+      </div>
+    </article>
+  `;
+}
 
 export function renderCatalog(state, ui) {
+  const tab = ui.catalog.tab === 'fruits' ? 'fruits' : 'crops';
   const query = ui.catalog.query || '';
   const familyFilter = ui.catalog.family || 'all';
   const families = [...new Set([...FAMILY_LIST, ...state.crops.map((crop) => crop.family).filter(Boolean)])];
@@ -75,18 +109,26 @@ export function renderCatalog(state, ui) {
   const associations = associationItems.join('');
   const associationsOpen = Boolean(ui.catalog.associationsOpen);
 
-  return `
-    <section class="page-head">
-      <div>
-        <p class="eyebrow">${esc(t('catalog.eyebrow'))}</p>
-        <h2>${esc(t('catalog.title'))}</h2>
-        <p class="page-sub">${esc(t('catalog.subtitle', { crops: tc('units.crop', state.crops.length) }))}</p>
-      </div>
-      <div class="page-actions">
-        <button class="btn btn-primary" data-action="new-crop">${icon('plus', 16)} ${esc(t('catalog.newCrop'))}</button>
-      </div>
-    </section>
+  const allFruitProfiles = getFruitProfiles();
+  const fruitQuery = ui.catalog.fruitQuery || '';
+  const fruitQ = normalizeText(fruitQuery);
+  const fruitProfiles = allFruitProfiles
+    .filter((profile) => !fruitQ || normalizeText([
+      profile.name,
+      profile.scientificName,
+      profile.family,
+      profile.type,
+      profile.summary,
+      profile.varieties.join(' '),
+    ].join(' ')).includes(fruitQ))
+    .sort((a, b) => String(a.name).localeCompare(String(b.name), getLocaleTag()));
+  const fruitCards = fruitProfiles.map(fruitCatalogCardHtml).join('');
 
+  const pageSubtitle = tab === 'fruits'
+    ? t('catalog.fruit.subtitle', { species: tc('units.species', allFruitProfiles.length) })
+    : t('catalog.subtitle', { crops: tc('units.crop', state.crops.length) });
+
+  const cropPanel = `
     <div class="toolbar">
       <label class="search-box">
         ${icon('search', 17)}
@@ -137,5 +179,53 @@ export function renderCatalog(state, ui) {
     </section>
 
     <p class="catalog-note">${icon('info', 15)} ${esc(t('catalog.note'))}</p>
+  `;
+
+  const fruitPanel = `
+    <div class="toolbar">
+      <label class="search-box">
+        ${icon('search', 17)}
+        <input id="catalog-fruit-search" type="search" data-search="catalog-fruits" value="${esc(fruitQuery)}" placeholder="${esc(t('catalog.fruit.searchPlaceholder'))}" aria-label="${esc(t('catalog.fruit.searchAria'))}" autocomplete="off">
+      </label>
+      <span class="toolbar-count">${esc(tc('catalog.fruit.results', fruitProfiles.length))}</span>
+    </div>
+
+    ${fruitProfiles.length === 0 ? `
+      <section class="empty-state card">
+        <div class="empty-icon">${icon('tree', 34)}</div>
+        <h3>${esc(t('catalog.fruit.emptyTitle'))}</h3>
+        <p>${esc(t('catalog.fruit.emptyText'))}</p>
+      </section>
+    ` : `
+      <div class="fruit-catalog-grid">
+        ${fruitCards}
+      </div>
+    `}
+
+    <p class="catalog-note">${icon('info', 15)} ${esc(t('catalog.fruit.note'))}</p>
+  `;
+
+  return `
+    <section class="page-head">
+      <div>
+        <p class="eyebrow">${esc(t('catalog.eyebrow'))}</p>
+        <h2>${esc(t('catalog.title'))}</h2>
+        <p class="page-sub">${esc(pageSubtitle)}</p>
+      </div>
+      <div class="page-actions">
+        ${tab === 'fruits'
+          ? `<a class="btn btn-soft" href="#/frutales">${icon('tree', 16)} ${esc(t('catalog.fruit.mine'))}</a>`
+          : `<button class="btn btn-primary" data-action="new-crop">${icon('plus', 16)} ${esc(t('catalog.newCrop'))}</button>`}
+      </div>
+    </section>
+
+    <div class="catalog-tabs">
+      <div class="segmented" role="group" aria-label="${esc(t('catalog.tab.aria'))}">
+        <button type="button" class="seg-btn ${tab === 'crops' ? 'is-active' : ''}" data-action="catalog-tab" data-tab="crops" aria-pressed="${tab === 'crops'}">${icon('sprout', 16)} ${esc(t('catalog.tab.crops'))}</button>
+        <button type="button" class="seg-btn ${tab === 'fruits' ? 'is-active' : ''}" data-action="catalog-tab" data-tab="fruits" aria-pressed="${tab === 'fruits'}">${icon('tree', 16)} ${esc(t('catalog.tab.fruits'))}</button>
+      </div>
+    </div>
+
+    ${tab === 'fruits' ? fruitPanel : cropPanel}
   `;
 }

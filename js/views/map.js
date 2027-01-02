@@ -15,6 +15,7 @@ import {
   fruitLabel,
   fruitSpeciesInfo,
   getCrop,
+  getFruitProfile,
   getParcel,
   getVariety,
   rotationConflict,
@@ -68,19 +69,23 @@ function readMapMode() {
 
 function fruitChipHtml(fruit) {
   const info = fruitSpeciesInfo(fruit);
+  const profile = getFruitProfile(fruit.speciesId);
   const count = Math.max(0, Number(fruit.count) || 0);
   const title = fruitLabel(fruit);
   const variety = String(fruit.variety || '').trim();
   const speciesVariety = [info.name, variety].filter(Boolean).join(' · ');
   return `
-    <button type="button" class="map-fruit" data-action="edit-fruit" data-id="${esc(fruit.id)}"
-      style="--fruit-color:${esc(info.color)}" title="${esc(t('fruits.mapChipTitle', { name: title }))}">
-      <span class="map-fruit-emoji" aria-hidden="true">${esc(info.icon)}</span>
-      <span class="map-fruit-copy">
-        <strong>${esc(title)}</strong>
-        <small>${title !== speciesVariety ? `${esc(speciesVariety)} · ` : ''}${esc(tc('units.tree', count))}</small>
-      </span>
-    </button>
+    <div class="map-fruit-row">
+      <button type="button" class="map-fruit" data-action="edit-fruit" data-id="${esc(fruit.id)}"
+        style="--fruit-color:${esc(info.color)}" title="${esc(t('fruits.mapChipTitle', { name: title }))}">
+        <span class="map-fruit-emoji" aria-hidden="true">${esc(info.icon)}</span>
+        <span class="map-fruit-copy">
+          <strong>${esc(title)}</strong>
+          <small>${title !== speciesVariety ? `${esc(speciesVariety)} · ` : ''}${esc(tc('units.tree', count))}</small>
+        </span>
+      </button>
+      ${profile ? `<button type="button" class="map-fruit-info" data-action="open-fruit-profile" data-species-id="${esc(profile.id)}" title="${esc(t('catalog.fruit.viewProfileAria', { name: profile.name }))}" aria-label="${esc(t('catalog.fruit.viewProfileAria', { name: profile.name }))}">${icon('book', 15)}</button>` : ''}
+    </div>
   `;
 }
 

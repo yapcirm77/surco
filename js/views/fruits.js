@@ -2,6 +2,7 @@ import {
   compareParcelMapPosition,
   fruitLabel,
   fruitSpeciesInfo,
+  getFruitProfile,
 } from '../model.js';
 import { t, tc } from '../i18n.js';
 import { esc, formatNumber, icon } from '../utils.js';
@@ -23,6 +24,7 @@ function fruitDetails(fruit) {
 
 function fruitRowHtml(fruit) {
   const { info, speciesVariety, meta } = fruitDetails(fruit);
+  const profile = getFruitProfile(fruit.speciesId);
   const title = fruitLabel(fruit);
   const count = Math.max(0, Number(fruit.count) || 0);
   return `
@@ -36,6 +38,7 @@ function fruitRowHtml(fruit) {
           ${meta.map((item) => `<span>${esc(item)}</span>`).join('')}
         </span>
         ${fruit.notes ? `<p class="fruit-row-notes">${esc(fruit.notes)}</p>` : ''}
+        ${profile ? `<button type="button" class="fruit-profile-link" data-action="open-fruit-profile" data-species-id="${esc(profile.id)}" aria-label="${esc(t('catalog.fruit.viewProfileAria', { name: profile.name }))}">${icon('book', 14)} ${esc(t('catalog.fruit.viewProfile'))}</button>` : ''}
       </div>
       <div class="row-actions">
         <button type="button" class="icon-btn" data-action="edit-fruit" data-id="${esc(fruit.id)}" title="${esc(t('fruits.edit'))}" aria-label="${esc(t('fruits.editAria', { name: title }))}">${icon('edit', 16)}</button>
