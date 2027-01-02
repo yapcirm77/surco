@@ -28,7 +28,7 @@ function taskTitle(task) {
 function taskMeta(task, state) {
   let meta;
   if (!task.auto) {
-    meta = t('common.manualTask');
+    meta = task.fruitName ? t('tasks.fruitTask', { name: task.fruitName }) : t('common.manualTask');
     if (task.recurrence && task.recurrence !== 'none') {
       meta += ` · ${t(`tasks.recurrence.${task.recurrence}`)}`;
     }
@@ -43,6 +43,16 @@ function taskMeta(task, state) {
     meta += ` · ${t('tasks.doneOn', { date: formatDateTime(task.doneAt) })}`;
   }
   return meta;
+}
+
+function taskIconMarkup(task, status, size = 16) {
+  if (task.auto && task.cropIcon) {
+    return `<span class="task-crop-icon" style="--crop-color:${esc(task.cropColor || '#4f8a5b')}">${cropIconContent({ icon: task.cropIcon, iconFile: task.cropIconFile }, size)}</span>`;
+  }
+  if (task.fruitIcon) {
+    return `<span class="task-crop-icon" style="--crop-color:${esc(task.fruitColor || '#4f8a5b')}">${esc(task.fruitIcon)}</span>`;
+  }
+  return `<span class="task-crop-icon type-${status}">${icon('checkSquare', size)}</span>`;
 }
 
 function postponeButtons(task) {
@@ -65,9 +75,7 @@ function taskBadge(task, today) {
 
 function taskItem(state, task, today) {
   const status = taskStatus(task, today);
-  const iconMarkup = task.auto && task.cropIcon
-    ? `<span class="task-crop-icon" style="--crop-color:${esc(task.cropColor || '#4f8a5b')}">${cropIconContent({ icon: task.cropIcon, iconFile: task.cropIconFile }, 16)}</span>`
-    : `<span class="task-crop-icon type-${status}">${icon('checkSquare', 17)}</span>`;
+  const iconMarkup = taskIconMarkup(task, status, 17);
   const markLabel = task.done ? t('tasks.markPending') : t('tasks.markDone');
   return `
     <li class="task-item ${status === 'done' ? 'is-done' : ''} ${status === 'overdue' ? 'is-overdue' : ''}">
@@ -181,9 +189,9 @@ function renderWeek(state, tasks, today, weekStart) {
               ${dateTasks.length === 0 ? `<p class="week-empty">${esc(t('tasks.week.empty'))}</p>` : dateTasks.map((task) => {
                 const status = taskStatus(task, today);
                 return `
-                  <article class="week-task ${status === 'done' ? 'is-done' : ''} ${status === 'overdue' ? 'is-overdue' : ''}" style="--crop-color:${esc(task.cropColor || '#4f8a5b')}">
+                  <article class="week-task ${status === 'done' ? 'is-done' : ''} ${status === 'overdue' ? 'is-overdue' : ''}" style="--crop-color:${esc(task.cropColor || task.fruitColor || '#4f8a5b')}">
                     <div class="week-task-head">
-    ${task.auto && task.cropIcon ? `<span class="task-crop-icon">${cropIconContent({ icon: task.cropIcon, iconFile: task.cropIconFile }, 16)}</span>` : `<span class="task-crop-icon">${icon('checkSquare', 16)}</span>`}
+    ${taskIconMarkup(task, status, 16)}
                       <div class="week-task-title">${taskTitle(task)}</div>
                     </div>
                     <div class="week-task-meta">${esc(taskMeta(task, state))}</div>
@@ -350,11 +358,9 @@ function renderWorkload(state, all, today, weekStart) {
               ${dateTasks.length === 0 ? `<p class="week-empty">${esc(t('tasks.workload.noTasks'))}</p>` : dateTasks.map((task) => {
                 const workload = workloadFor(state, task);
                 const status = taskStatus(task, today);
-                const iconMarkup = task.auto && task.cropIcon
-                  ? `<span class="task-crop-icon" style="--crop-color:${esc(task.cropColor || '#4f8a5b')}">${cropIconContent({ icon: task.cropIcon, iconFile: task.cropIconFile }, 16)}</span>`
-                  : `<span class="task-crop-icon type-${status}">${icon('checkSquare', 16)}</span>`;
+                const iconMarkup = taskIconMarkup(task, status, 16);
                 return `
-                  <article class="workload-task ${status === 'done' ? 'is-done' : ''} ${status === 'overdue' ? 'is-overdue' : ''}" data-workload-task-id="${esc(task.id)}" draggable="${task.done ? 'false' : 'true'}" style="--crop-color:${esc(task.cropColor || '#4f8a5b')}">
+                  <article class="workload-task ${status === 'done' ? 'is-done' : ''} ${status === 'overdue' ? 'is-overdue' : ''}" data-workload-task-id="${esc(task.id)}" draggable="${task.done ? 'false' : 'true'}" style="--crop-color:${esc(task.cropColor || task.fruitColor || '#4f8a5b')}">
                     <div class="workload-task-head">
                       <span class="workload-drag" aria-hidden="true">${icon('grip', 13)}</span>
                       ${iconMarkup}

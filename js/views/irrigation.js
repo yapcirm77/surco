@@ -1,5 +1,6 @@
 import { t, tc } from '../i18n.js';
 import { irrigationTabsHtml, renderHydraulicDesignPage } from './hydraulics.js';
+import { fruitLabel } from '../model.js';
 import {
   esc,
   formatDate,
@@ -21,7 +22,8 @@ export function renderIrrigation(state, ui) {
     .filter((entry) => {
       if (!query) return true;
       const bed = state.beds.find((item) => item.id === entry.bedId);
-      return normalizeText(`${entry.notes} ${bed?.name || ''}`).includes(query);
+      const fruit = entry.fruitId ? (state.fruitTrees || []).find((item) => item.id === entry.fruitId) : null;
+      return normalizeText(`${entry.notes} ${bed?.name || ''} ${fruit ? fruitLabel(fruit) : ''}`).includes(query);
     })
     .slice()
     .sort((a, b) => String(b.date).localeCompare(String(a.date)) || String(b.id).localeCompare(String(a.id)));
@@ -103,11 +105,13 @@ export function renderIrrigation(state, ui) {
             ${filtered.map((entry) => {
               const parcel = state.parcels.find((item) => item.id === entry.parcelId);
               const bed = state.beds.find((item) => item.id === entry.bedId);
+              const fruit = entry.fruitId ? (state.fruitTrees || []).find((item) => item.id === entry.fruitId) : null;
+              const targetName = fruit ? `${t('irrigation.fruitTarget')} · ${fruitLabel(fruit)}` : (bed?.name || t('irrigation.wholeParcel'));
               return `<tr>
                 <td><strong>${formatDate(entry.date, { year: true })}</strong></td>
                 <td>
                   <span>${esc(parcel?.name || t('irrigation.noParcel'))}</span>
-                  <span class="table-sub">${esc(bed?.name || t('irrigation.wholeParcel'))}</span>
+                  <span class="table-sub">${esc(targetName)}</span>
                 </td>
                 <td><span class="badge badge-neutral">${icon('leaf', 12)} ${esc(t(`irrigation.methods.${entry.method}`))}</span></td>
                 <td>${entry.minutes > 0 ? formatMinutes(entry.minutes) : '—'}</td>
