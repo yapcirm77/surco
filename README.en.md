@@ -5,9 +5,10 @@
 
 **Surco** is an installable web app (PWA) in Spanish and English for planning a garden or a small vegetable farm. It brings together plots and beds, fruit trees, structures, field map, crop and fruit-tree catalogue, plantings and successions, tasks and workload, nurseries and seeds, harvests, Huerto Mercadillo sales, costs and profitability, reports and season analytics, weather, notebook, supplies, irrigation and drip hydraulic design, crop health and purchasing. It works offline, stores data on the device and can sync it securely with **Surco Cloud** or optional WebDAV.
 
-**Status:** actively evolving project. Released version: **Surco 1.18.0**.
+**Status:** actively evolving project. Released version: **Surco 1.19.0**.
 
 **Latest update (January 2027):**
+- **Fruit-tree tasks, harvests and irrigation (1.19.0):** each recorded fruit tree has quick links to record a harvest, add a task or log an irrigation. Manual tasks can be linked to a fruit tree and appear in Tasks and on the calendar as “Fruit tree: …”; repeating tasks keep the link. Fruit-tree harvests are stored in their own collection with date, kilograms, quality and notes, and are summarised by year in the Fruit trees section, separately from vegetable yields. Fruit-tree irrigations appear in Irrigation with their plot and fruit tree, without a bed, and are not added to the bed water balance. Deleting a fruit tree removes its harvests and irrigations, and its tasks remain without the fruit-tree link. The unit suite rises to 190 tests and browser regressions to 14.
 - **Fruit-tree catalogue and guides (1.18.0):** the Catalogue now separates **Vegetables** and **Fruit trees** into two tabs. The **Fruit trees** tab brings together 11 agronomic guides covering climate, pollination, soil, irrigation, pruning, feeding, harvest, pests and varieties; they open from the catalogue, from each recorded fruit tree and from the Fruit trees layer of the map. The guides are available in Spanish and English and do not change any crop or fruit-tree data. The unit suite rises to 181 tests and browser regressions to 13.
 - **Fruit trees (1.17.0):** new **Fruit trees** section under Garden to store a tree or a group of similar trees within a plot, with species, variety, number of trees, spacing, year and notes. The map adds the **Fruit trees** layer, which shows only the fruit trees of each plot, without beds or vegetables. Fruit trees do not take part in the crop plan, rotations or bed area. The unit suite stood at 179 tests and browser regressions at 12.
 - **Per-plot water summary (1.16.1):** in Irrigation → Hydraulic design, each plot header adds the estimated daily demand and total flow of beds with active crops. If some data is missing, it shows the available sum and how many active beds have it. The unit suite rises to 175 tests.
@@ -207,7 +208,7 @@ It is inspired by the philosophy of **QROP** and **Brinjel**, free tools created
 - [**Inventory and translation plan into English**](docs/i18n/PLAN-TRADUCCION-EN.md): count of the interface, catalog and documentation texts, and proposed phases to add English.
 - [**Comparison with Excel rotations**](docs/COMPARACION-ROTACION-EXCEL.md): contrast of the files, frames, families, nurseries, green fertilisers and associations of the Rincón book with the Surco catalog.
 
-PDFs include cover, index with page numbers, bookmarks and numbering, and are updated to version 1.18.0. The HTML/CSS sources used to generate them are in `docs/pdf-src/`.
+PDFs include cover, index with page numbers, bookmarks and numbering, and are updated to version 1.19.0. The HTML/CSS sources used to generate them are in `docs/pdf-src/`.
 
 ## Start the application
 
@@ -386,10 +387,12 @@ The tests cover:
 - climate profile, frost dates from daily temperatures, alerts and cultivation windows;
 - example status, status normalization and migration of the extended catalog;
 - guides for all 11 fruit trees with complete fields in Spanish and English, varieties and exclusion of custom species;
+- fruit-tree tasks, harvests and irrigation: link to the fruit tree, recurrence, yearly summary, validation, normalisation and cascades when deleting the fruit tree, its plot or clearing the plan;
+- synchronisation of the `fruitHarvests` collection and exclusion of fruit-tree irrigations from the bed water balance;
 - crop water profiles, Kc, roots and depletion, daily need estimates with ET0, Kc and effective rain, water reserve and irrigation scheduling with partial recharges from litres or minutes, most restrictive roots and depletion and bed-area dose, over-irrigation warning, Hydrawise integration with mapping and deduplication, and area allocation in mixed beds;
 - validity of the manifest, icons and resources pre-cached by the service worker.
 
-Result of the verification carried out: **181 tests, 181 correct**.
+Result of the verification carried out: **190 tests, 190 correct**.
 
 ### Browser testing
 
@@ -409,6 +412,7 @@ In `surco-test-tools` there are verification scripts with **Playwright** and **j
 - map: loading of plots, beds and plantings, reorganization, dragging of plantings and plots, deletion of a plot with confirmation and touch dragging on mobile;
 - fruit trees: creating and editing in a plot, custom species, Fruit trees layer without beds, mode persistence and notice when there are no fruit trees;
 - fruit-tree catalogue: Vegetables and Fruit trees tabs, search, 11 guides, complete guide in Spanish and English, access from Fruit trees and the map and mobile layout without overflow;
+- fruit-tree tasks, harvests and irrigation: quick links from each fruit tree, creating and editing harvests with totals and year filter, linked tasks with recurrence, fruit-tree irrigation with plot and bed locked, persistence, English labels, mobile layout without overflow and cascade when deleting the fruit tree;
 - labour and costs: registration, editing and deletion of labour and expenses, hourly rate and summary;
 - season report: profitability, graphics and printing;
 - plan: batch selection and editing, CSV export, seasonal printing and duplication;
