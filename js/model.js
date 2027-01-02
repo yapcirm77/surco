@@ -684,6 +684,8 @@ export function bedWaterSchedule(state, bedId, date = todayISO()) {
 
   const irrigationRecords = (state?.irrigations || [])
     .filter((entry) => entry && /^\d{4}-\d{2}-\d{2}$/.test(String(entry.date || '')) && entry.date <= date
+      // Los riegos dirigidos a un frutal no son una recarga de todos los bancales.
+      && !entry.fruitId
       && (entry.bedId === bed.id || (!entry.bedId && entry.parcelId === bed.parcelId)))
     .sort((left, right) => String(left.date).localeCompare(String(right.date))
       || String(left.createdAt || '').localeCompare(String(right.createdAt || ''))
@@ -1506,6 +1508,34 @@ export function harvestSeason(record) {
   return Number.isInteger(year) && year > 0 ? year : null;
 }
 
+export function fruitHarvestReport(state, { season = null } = {}) {
+  const fruitById = new Map((state?.fruitTrees || []).map((fruit) => [fruit.id, fruit]));
+  const records = (state?.fruitHarvests || [])
+    .filter((harvest) => harvest && fruitById.has(harvest.fruitId))
+    .map((harvest) => {
+      const fruit = fruitById.get(harvest.fruitId);
+      const info = fruitSpeciesInfo(fruit);
+      return {
+        ...harvest,
+        year: harvestSeason(harvest),
+        fruit,
+        fruitName: fruitLabel(fruit),
+        speciesName: info.name,
+      };
+    })
+    .filter((harvest) => season === null || season === undefined || harvest.year === Number(season))
+    .sort((a, b) => String(b.date).localeCompare(String(a.date))
+      || String(b.createdAt || '').localeCompare(String(a.createdAt || ''))
+      || String(b.id).localeCompare(String(a.id)));
+  return {
+    records,
+    totals: {
+      count: records.length,
+      kg: records.reduce((total, record) => total + Math.max(0, Number(record.kg) || 0), 0),
+    },
+  };
+}
+
 export function harvestReport(state, { season = null, query = '' } = {}) {
   const q = normalizeText(query);
   const records = [];
@@ -2259,6 +2289,8 @@ export function allTasks(state, season) {
   }
 
   for (const task of state.manualTasks || []) {
+    const fruit = task.fruitId ? (state.fruitTrees || []).find((item) => item.id === task.fruitId) : null;
+    const fruitInfo = fruit ? fruitSpeciesInfo(fruit) : null;
     tasks.push({
       id: task.id,
       kind: 'tarea',
@@ -2272,6 +2304,10 @@ export function allTasks(state, season) {
       recurrence: task.recurrence || 'none',
       repeatUntil: task.repeatUntil || null,
       seriesId: task.seriesId || null,
+      fruitId: fruit ? fruit.id : null,
+      fruitName: fruit ? fruitLabel(fruit) : '',
+      fruitIcon: fruitInfo?.icon || '',
+      fruitColor: fruitInfo?.color || '',
     });
   }
 

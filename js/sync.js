@@ -367,6 +367,7 @@ export const SYNC_COLLECTIONS = [
   'parcels',
   'beds',
   'fruitTrees',
+  'fruitHarvests',
   'crops',
   'varieties',
   'itineraries',

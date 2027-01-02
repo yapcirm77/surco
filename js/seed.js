@@ -4,6 +4,7 @@ import {
   DEFAULT_LABOR_RATE,
   DEFAULT_TASK_MINUTES,
   FRUIT_SPECIES,
+  HARVEST_QUALITIES,
   SUPPLY_CATEGORIES,
   SUPPLY_UNITS,
   IRRIGATION_METHODS,
@@ -1035,6 +1036,7 @@ export function createInitialState({ demo = true } = {}) {
     structures: [],
     beds: [],
     fruitTrees: [],
+    fruitHarvests: [],
     crops: clone(BUILTIN_CROPS),
     varieties: clone(BUILTIN_VARIETIES),
     plantings: [],
@@ -1197,6 +1199,7 @@ function normalizeManualTask(entry) {
     seriesId: raw.seriesId ? String(raw.seriesId) : null,
     previousId: raw.previousId ? String(raw.previousId) : null,
     nextTaskId: raw.nextTaskId ? String(raw.nextTaskId) : null,
+    fruitId: raw.fruitId ? String(raw.fruitId) : null,
     createdAt: raw.createdAt || now,
   };
 }
@@ -1266,6 +1269,28 @@ function normalizeFruitTree(input) {
     plantedYear,
     name: String(input.name || '').trim().slice(0, 80),
     notes: String(input.notes || '').slice(0, 2000),
+    createdAt,
+    updatedAt: typeof input.updatedAt === 'string' && input.updatedAt ? input.updatedAt : createdAt,
+  };
+}
+
+function normalizeFruitHarvest(input) {
+  if (!input || typeof input !== 'object') return null;
+  const fruitId = String(input.fruitId || '').trim();
+  const date = String(input.date || '').trim();
+  if (!fruitId || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+  const kg = Math.round((Number(input.kg) || 0) * 100) / 100;
+  if (!Number.isFinite(kg) || kg <= 0 || kg > 1000000) return null;
+  const createdAt = typeof input.createdAt === 'string' && input.createdAt
+    ? input.createdAt
+    : new Date().toISOString();
+  return {
+    id: String(input.id || uid('fruitHarvest')),
+    fruitId,
+    date,
+    kg,
+    quality: HARVEST_QUALITIES.includes(input.quality) ? input.quality : '',
+    notes: String(input.notes || '').slice(0, 1000),
     createdAt,
     updatedAt: typeof input.updatedAt === 'string' && input.updatedAt ? input.updatedAt : createdAt,
   };
@@ -1408,6 +1433,7 @@ export function normalizeState(input) {
       }))
       : [],
     fruitTrees: [],
+    fruitHarvests: [],
     crops,
     varieties,
     itineraries,
@@ -1501,6 +1527,13 @@ export function normalizeState(input) {
   state.fruitTrees = (Array.isArray(input.fruitTrees) ? input.fruitTrees : [])
     .map(normalizeFruitTree)
     .filter((item) => item && fruitParcelIds.has(item.parcelId));
+  const fruitIds = new Set(state.fruitTrees.map((item) => item.id));
+  for (const task of state.manualTasks) {
+    if (task.fruitId && !fruitIds.has(task.fruitId)) task.fruitId = null;
+  }
+  state.fruitHarvests = (Array.isArray(input.fruitHarvests) ? input.fruitHarvests : [])
+    .map(normalizeFruitHarvest)
+    .filter((item) => item && fruitIds.has(item.fruitId));
   const rawMapPlan = input.settings?.mapPlan && typeof input.settings.mapPlan === 'object' ? input.settings.mapPlan : {};
   const baseMapPlan = base.settings.mapPlan || {};
   const mapPlan = { ...baseMapPlan, ...rawMapPlan };
@@ -1540,23 +1573,28 @@ export function normalizeState(input) {
     }));
   state.irrigations = (Array.isArray(input.irrigations) ? input.irrigations : [])
     .filter((entry) => entry && /^\d{4}-\d{2}-\d{2}$/.test(String(entry.date || '')))
-    .map((entry) => ({
-      id: String(entry.id || uid('irrigation')),
-      date: String(entry.date),
-      season: Number(entry.season) || Number(String(entry.date).slice(0, 4)) || Number(state.settings.season),
-      parcelId: String(entry.parcelId || ''),
-      bedId: entry.bedId ? String(entry.bedId) : null,
-      method: IRRIGATION_METHODS.includes(entry.method) ? entry.method : 'otherMethod',
-      minutes: Math.max(0, Number(entry.minutes) || 0),
-      liters: Math.max(0, Number(entry.liters) || 0),
-      notes: String(entry.notes || '').slice(0, 500),
-      source: entry.source === 'hydrawise' ? 'hydrawise' : 'manual',
-      externalId: entry.externalId ? String(entry.externalId) : '',
-      zoneId: entry.zoneId !== null && entry.zoneId !== undefined ? String(entry.zoneId) : '',
-      estimated: Boolean(entry.estimated),
-      createdAt: typeof entry.createdAt === 'string' ? entry.createdAt : '',
-      updatedAt: entry.updatedAt || new Date().toISOString(),
-    }));
+    .map((entry) => {
+      const fruitId = entry.fruitId && fruitIds.has(String(entry.fruitId)) ? String(entry.fruitId) : null;
+      const fruit = fruitId ? state.fruitTrees.find((item) => item.id === fruitId) : null;
+      return {
+        id: String(entry.id || uid('irrigation')),
+        date: String(entry.date),
+        season: Number(entry.season) || Number(String(entry.date).slice(0, 4)) || Number(state.settings.season),
+        parcelId: fruit ? fruit.parcelId : String(entry.parcelId || ''),
+        bedId: fruit ? null : (entry.bedId ? String(entry.bedId) : null),
+        fruitId,
+        method: IRRIGATION_METHODS.includes(entry.method) ? entry.method : 'otherMethod',
+        minutes: Math.max(0, Number(entry.minutes) || 0),
+        liters: Math.max(0, Number(entry.liters) || 0),
+        notes: String(entry.notes || '').slice(0, 500),
+        source: entry.source === 'hydrawise' ? 'hydrawise' : 'manual',
+        externalId: entry.externalId ? String(entry.externalId) : '',
+        zoneId: entry.zoneId !== null && entry.zoneId !== undefined ? String(entry.zoneId) : '',
+        estimated: Boolean(entry.estimated),
+        createdAt: typeof entry.createdAt === 'string' ? entry.createdAt : '',
+        updatedAt: entry.updatedAt || new Date().toISOString(),
+      };
+    });
   state.scouting = (Array.isArray(input.scouting) ? input.scouting : [])
     .filter((entry) => entry && /^\d{4}-\d{2}-\d{2}$/.test(String(entry.date || '')))
     .map((entry) => {

@@ -1,5 +1,5 @@
 export const APP_NAME = 'Surco';
-export const APP_VERSION = '1.18.0';
+export const APP_VERSION = '1.19.0';
 export const APP_TAGLINE = 'Planificador de cultivos';
 
 // Frutales y otros leñosos. Se guardan aparte de los cultivos estacionales:

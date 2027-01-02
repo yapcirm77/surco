@@ -303,10 +303,16 @@ export function deleteParcel(id) {
     state.bedCovers = (state.bedCovers || []).filter((cover) => !bedIds.has(cover.bedId));
     state.beds = state.beds.filter((bed) => !bedIds.has(bed.id));
     state.structures = (state.structures || []).filter((structure) => structure.parcelId !== id);
-    const removedFruits = (state.fruitTrees || []).filter((fruit) => fruit.parcelId === id).length;
+    const removedFruits = (state.fruitTrees || []).filter((fruit) => fruit.parcelId === id);
+    const removedFruitIds = new Set(removedFruits.map((fruit) => fruit.id));
     state.fruitTrees = (state.fruitTrees || []).filter((fruit) => fruit.parcelId !== id);
+    state.fruitHarvests = (state.fruitHarvests || []).filter((harvest) => !removedFruitIds.has(harvest.fruitId));
+    state.irrigations = (state.irrigations || []).filter((entry) => !entry.fruitId || !removedFruitIds.has(entry.fruitId));
+    for (const task of state.manualTasks || []) {
+      if (task.fruitId && removedFruitIds.has(task.fruitId)) task.fruitId = null;
+    }
     state.parcels = state.parcels.filter((parcel) => parcel.id !== id);
-    return { beds: bedIds.size, plantings: affectedPlantings.length, harvests: removedHarvests, fruits: removedFruits };
+    return { beds: bedIds.size, plantings: affectedPlantings.length, harvests: removedHarvests, fruits: removedFruits.length };
   });
 }
 
@@ -715,7 +721,13 @@ export function saveFruitTree(data, existingId = null) {
     if (existingId) {
       const existing = state.fruitTrees.find((item) => item.id === existingId);
       if (!existing) throw new Error(t('errors.fruitMissing'));
+      const previousParcelId = existing.parcelId;
       Object.assign(existing, payload);
+      if (existing.parcelId !== previousParcelId) {
+        for (const entry of state.irrigations || []) {
+          if (entry.fruitId === existing.id) entry.parcelId = existing.parcelId;
+        }
+      }
       return existing;
     }
     const fruit = { id: uid('fruit'), ...payload, createdAt: now };
@@ -729,7 +741,51 @@ export function deleteFruitTree(id) {
     const fruit = (state.fruitTrees || []).find((item) => item.id === id) || null;
     if (!fruit) throw new Error(t('errors.fruitMissing'));
     state.fruitTrees = state.fruitTrees.filter((item) => item.id !== id);
+    state.fruitHarvests = (state.fruitHarvests || []).filter((harvest) => harvest.fruitId !== id);
+    state.irrigations = (state.irrigations || []).filter((entry) => entry.fruitId !== id);
+    for (const task of state.manualTasks || []) {
+      if (task.fruitId === id) task.fruitId = null;
+    }
     return fruit;
+  });
+}
+
+export function saveFruitHarvest(input, existingId = null) {
+  return update((state) => {
+    const fruit = (state.fruitTrees || []).find((item) => item.id === input.fruitId);
+    if (!fruit) throw new Error(t('errors.fruitHarvestFruit'));
+    const date = String(input.date || '');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error(t('errors.fruitHarvestDate'));
+    const kg = Math.round((Number(input.kg) || 0) * 100) / 100;
+    if (!Number.isFinite(kg) || kg <= 0 || kg > 1000000) throw new Error(t('errors.fruitHarvestKg'));
+    const now = new Date().toISOString();
+    const payload = {
+      fruitId: fruit.id,
+      date,
+      kg,
+      quality: HARVEST_QUALITIES.includes(input.quality) ? input.quality : '',
+      notes: String(input.notes || '').slice(0, 1000),
+      updatedAt: now,
+    };
+    state.fruitHarvests = Array.isArray(state.fruitHarvests) ? state.fruitHarvests : [];
+    const existing = existingId ? state.fruitHarvests.find((item) => item.id === existingId) : null;
+    if (existingId && !existing) throw new Error(t('errors.fruitHarvestMissing'));
+    if (existing) {
+      Object.assign(existing, payload);
+      return existing;
+    }
+    const record = { id: uid('fruitHarvest'), ...payload, createdAt: now };
+    state.fruitHarvests.push(record);
+    return record;
+  });
+}
+
+export function deleteFruitHarvest(id) {
+  return update((state) => {
+    const record = (state.fruitHarvests || []).find((item) => item.id === id) || null;
+    if (!record) throw new Error(t('errors.fruitHarvestMissing'));
+    state.fruitHarvests = state.fruitHarvests.filter((item) => item.id !== id);
+    return record;
   });
 }
 
@@ -1279,10 +1335,12 @@ export function saveIrrigation(input, existingId = null) {
   return update((state) => {
     const date = String(input.date || '');
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error(t('errors.irrigationDate'));
-    const parcel = state.parcels.find((item) => item.id === input.parcelId);
+    const fruit = input.fruitId ? (state.fruitTrees || []).find((item) => item.id === input.fruitId) : null;
+    if (input.fruitId && !fruit) throw new Error(t('errors.irrigationFruit'));
+    const parcel = state.parcels.find((item) => item.id === (fruit ? fruit.parcelId : input.parcelId));
     if (!parcel) throw new Error(t('errors.irrigationParcel'));
-    const bed = input.bedId ? state.beds.find((item) => item.id === input.bedId) : null;
-    if (input.bedId && (!bed || bed.parcelId !== parcel.id)) throw new Error(t('errors.irrigationBed'));
+    const bed = !fruit && input.bedId ? state.beds.find((item) => item.id === input.bedId) : null;
+    if (!fruit && input.bedId && (!bed || bed.parcelId !== parcel.id)) throw new Error(t('errors.irrigationBed'));
     const minutes = Math.max(0, Number(input.minutes) || 0);
     const liters = Math.max(0, Number(input.liters) || 0);
     if (minutes <= 0 && liters <= 0) throw new Error(t('errors.irrigationAmount'));
@@ -1292,6 +1350,7 @@ export function saveIrrigation(input, existingId = null) {
       season: Number(date.slice(0, 4)) || Number(state.settings.season),
       parcelId: parcel.id,
       bedId: bed ? bed.id : null,
+      fruitId: fruit ? fruit.id : null,
       method: IRRIGATION_METHODS.includes(input.method) ? input.method : 'otherMethod',
       minutes,
       liters,
@@ -2125,9 +2184,11 @@ function nextRecurrenceDate(dateStr, recurrence) {
   return null;
 }
 
-export function addManualTask({ title, dueDate, notes, recurrence = 'none', repeatUntil = null }) {
+export function addManualTask({ title, dueDate, notes, recurrence = 'none', repeatUntil = null, fruitId = null }) {
   return update((state) => {
     const taskId = uid('task');
+    const fruit = fruitId ? (state.fruitTrees || []).find((item) => item.id === fruitId) : null;
+    if (fruitId && !fruit) throw new Error(t('errors.taskFruit'));
     const normalizedRecurrence = normalizeRecurrence(recurrence);
     const task = {
       id: taskId,
@@ -2141,6 +2202,7 @@ export function addManualTask({ title, dueDate, notes, recurrence = 'none', repe
       seriesId: taskId,
       previousId: null,
       nextTaskId: null,
+      fruitId: fruit ? fruit.id : null,
       createdAt: new Date().toISOString(),
     };
     if (!task.title) throw new Error(t('errors.taskTitle'));
@@ -2161,6 +2223,16 @@ export function updateManualTask(id, patch) {
     if (patch.dueDate !== undefined) task.dueDate = patch.dueDate || task.dueDate;
     if (patch.notes !== undefined) task.notes = String(patch.notes || '');
     if (patch.recurrence !== undefined) task.recurrence = normalizeRecurrence(patch.recurrence);
+    if (patch.fruitId !== undefined) {
+      const requested = String(patch.fruitId || '').trim();
+      if (requested) {
+        const fruit = (state.fruitTrees || []).find((item) => item.id === requested);
+        if (!fruit) throw new Error(t('errors.taskFruit'));
+        task.fruitId = fruit.id;
+      } else {
+        task.fruitId = null;
+      }
+    }
     if (patch.repeatUntil !== undefined) {
       task.repeatUntil = task.recurrence !== 'none' && isISODate(patch.repeatUntil)
         ? patch.repeatUntil
@@ -2228,6 +2300,7 @@ export function toggleTask(task) {
               seriesId: manual.seriesId || manual.id,
               previousId: manual.id,
               nextTaskId: null,
+              fruitId: manual.fruitId || null,
               createdAt: new Date().toISOString(),
             };
             state.manualTasks.push(next);
@@ -2343,9 +2416,12 @@ export function postponeTask(task, days) {
 
 export function clearPlan() {
   return update((state) => {
+    const fruitIds = new Set((state.fruitTrees || []).map((fruit) => fruit.id));
     state.parcels = [];
     state.beds = [];
     state.fruitTrees = [];
+    state.fruitHarvests = [];
+    state.irrigations = (state.irrigations || []).filter((entry) => !entry.fruitId || !fruitIds.has(entry.fruitId));
     state.plantings = [];
     state.harvests = [];
     state.labor = [];

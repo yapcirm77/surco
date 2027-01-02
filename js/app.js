@@ -109,7 +109,7 @@ import {
 } from './model.js';
 import { getState, hadStoredState, hydratePhotos, subscribe } from './store.js';
 import { getPhoto } from './photos.js';
-import { initI18n, setLocale, t, tc, tn } from './i18n.js';
+import { getLocaleTag, initI18n, setLocale, t, tc, tn } from './i18n.js';
 import {
   HYDRAWISE_API_KEY_URL,
   HYDRAWISE_CODE_PATTERN,
@@ -300,6 +300,7 @@ const ui = {
     selected: [],
   },
   catalog: { tab: 'crops', query: '', family: 'all', associationsOpen: false, fruitQuery: '' },
+  fruits: { harvestSeason: String(initialToday.slice(0, 4)) },
   seeds: { query: '' },
   harvests: { query: '', season: initialToday.slice(0, 4) },
   sales: { query: '', season: 'current' },
@@ -2172,6 +2173,64 @@ function openFruitModal(fruitId = null, parcelId = null) {
       </label>
     `,
     submitLabel: fruit ? t('forms.saveChanges') : t('forms.fruit.create'),
+  }));
+}
+
+function openFruitHarvestModal(harvestId = null, prefillFruitId = null) {
+  const state = getState();
+  const existing = harvestId ? (state.fruitHarvests || []).find((item) => item.id === harvestId) : null;
+  if (harvestId && !existing) {
+    showToast(t('errors.fruitHarvestMissing'), 'danger');
+    return;
+  }
+  const fruits = sortedFruitTrees(state);
+  if (!fruits.length) {
+    showToast(t('errors.fruitHarvestNoFruits'), 'danger');
+    return;
+  }
+  const wanted = existing?.fruitId || prefillFruitId || '';
+  const fruitId = fruits.some((fruit) => fruit.id === wanted) ? wanted : fruits[0].id;
+  const date = existing?.date || todayISO();
+  const kg = existing?.kg ?? '';
+  const quality = existing?.quality || '';
+  const notes = existing?.notes || '';
+  openModal(formModal({
+    form: 'fruit-harvest',
+    eyebrow: t('fruits.title'),
+    title: existing ? t('fruits.harvestFormEditTitle') : t('fruits.harvestFormNewTitle'),
+    subtitle: t('fruits.harvestFormSubtitle'),
+    body: `
+      <input type="hidden" name="id" value="${esc(existing?.id || '')}">
+      <label class="field">
+        <span>${esc(t('fruits.harvestFruit'))}</span>
+        <select name="fruitId" required>
+          ${fruitOptionRows(state, fruitId)}
+        </select>
+      </label>
+      <div class="form-grid form-grid-2">
+        <label class="field">
+          <span>${esc(t('ui.label.harvestDate'))}</span>
+          <input name="date" type="date" value="${esc(date)}" required>
+        </label>
+        <label class="field">
+          <span>${esc(t('fruits.harvestKg'))}</span>
+          <input name="kg" type="number" value="${esc(kg)}" min="0.01" max="1000000" step="0.01" placeholder="0" required>
+        </label>
+      </div>
+      <label class="field">
+        <span>${esc(t('ui.label.qualityOptional'))}</span>
+        <select name="quality">
+          <option value="">${esc(t('harvest.quality.unset'))}</option>
+          ${HARVEST_QUALITIES.map((item) => `<option value="${esc(item)}" ${item === quality ? 'selected' : ''}>${esc(harvestQualityLabel(item))}</option>`).join('')}
+        </select>
+      </label>
+      <label class="field">
+        <span>${esc(t('ui.label.notes'))}</span>
+        <textarea name="notes" rows="2" placeholder="${esc(t('harvest.notesPlaceholder'))}">${esc(notes)}</textarea>
+      </label>
+      <p class="hint">${esc(t('fruits.harvestFormHint'))}</p>
+    `,
+    submitLabel: existing ? t('forms.saveChanges') : t('fruits.harvestAdd'),
   }));
 }
 
@@ -4212,14 +4271,36 @@ function openScoutingPhotoModal(scoutingId) {
   `);
 }
 
-function openIrrigationModal(irrigationId = null) {
+function sortedFruitTrees(state) {
+  return (state.fruitTrees || []).slice().sort((a, b) => {
+    const parcelA = getParcel(state, a.parcelId)?.name || '';
+    const parcelB = getParcel(state, b.parcelId)?.name || '';
+    return parcelA.localeCompare(parcelB, getLocaleTag())
+      || fruitLabel(a).localeCompare(fruitLabel(b), getLocaleTag())
+      || String(a.id).localeCompare(String(b.id));
+  });
+}
+
+function fruitOptionRows(state, selectedId = '') {
+  return sortedFruitTrees(state).map((fruit) => {
+    const parcel = getParcel(state, fruit.parcelId);
+    return `<option value="${esc(fruit.id)}" ${fruit.id === selectedId ? 'selected' : ''}>${esc(fruitLabel(fruit))}${parcel?.name ? ` — ${esc(parcel.name)}` : ''}</option>`;
+  }).join('');
+}
+
+function openIrrigationModal(irrigationId = null, prefillFruitId = null) {
   const state = getState();
   const existing = irrigationId ? (state.irrigations || []).find((item) => item.id === irrigationId) : null;
   if (irrigationId && !existing) {
     showToast(t('errors.irrigationMissing'), 'danger');
     return;
   }
-  const parcelId = existing?.parcelId || state.parcels[0]?.id || '';
+  const wantedFruitId = existing?.fruitId || prefillFruitId || '';
+  const fruitId = wantedFruitId && (state.fruitTrees || []).some((fruit) => fruit.id === wantedFruitId)
+    ? wantedFruitId
+    : '';
+  const selectedFruit = fruitId ? (state.fruitTrees || []).find((fruit) => fruit.id === fruitId) : null;
+  const parcelId = selectedFruit?.parcelId || existing?.parcelId || state.parcels[0]?.id || '';
   openModal(formModal({
     form: 'irrigation',
     eyebrow: t('irrigation.eyebrow'),
@@ -4239,16 +4320,24 @@ function openIrrigationModal(irrigationId = null) {
           </select>
         </label>
       </div>
+      <label class="field">
+        <span>${esc(t('irrigation.form.fruit'))}</span>
+        <select id="if-fruit" name="fruitId">
+          <option value="">${esc(t('irrigation.form.fruitNone'))}</option>
+          ${fruitOptionRows(state, fruitId)}
+        </select>
+        <small class="hint">${esc(t('irrigation.form.fruitHint'))}</small>
+      </label>
       <div class="form-grid form-grid-2">
         <label class="field">
           <span>${esc(t('ui.label.plot'))}</span>
-          <select name="parcelId" required>
+          <select id="if-parcel" name="parcelId" required>
             ${state.parcels.map((parcel) => `<option value="${esc(parcel.id)}" ${parcel.id === parcelId ? 'selected' : ''}>${esc(parcel.name)}</option>`).join('')}
           </select>
         </label>
         <label class="field">
           <span>${esc(t('irrigation.form.bed'))}</span>
-          <select name="bedId">
+          <select id="if-bed" name="bedId">
             <option value="">${esc(t('irrigation.wholeParcel'))}</option>
             ${state.beds.map((bed) => {
               const parcelName = state.parcels.find((parcel) => parcel.id === bed.parcelId)?.name || '';
@@ -4275,6 +4364,28 @@ function openIrrigationModal(irrigationId = null) {
     `,
     submitLabel: existing ? t('forms.saveChanges') : t('irrigation.form.save'),
   }));
+  wireIrrigationForm();
+}
+
+function wireIrrigationForm() {
+  const form = modalRoot.querySelector('form[data-form="irrigation"]');
+  if (!form) return;
+  const fruitSelect = form.querySelector('#if-fruit');
+  const parcelSelect = form.querySelector('#if-parcel');
+  const bedSelect = form.querySelector('#if-bed');
+  if (!fruitSelect || !parcelSelect || !bedSelect) return;
+  const state = getState();
+  const update = () => {
+    const fruit = (state.fruitTrees || []).find((item) => item.id === fruitSelect.value);
+    if (fruit) {
+      parcelSelect.value = fruit.parcelId;
+      bedSelect.value = '';
+    }
+    parcelSelect.disabled = Boolean(fruit);
+    bedSelect.disabled = Boolean(fruit);
+  };
+  fruitSelect.addEventListener('change', update);
+  update();
 }
 
 function hydraulicLineEditRowHtml(line = {}, index = 1) {
@@ -4670,7 +4781,7 @@ function openDuplicateSeasonModal() {
   }));
 }
 
-function openTaskModal(prefillDate = todayISO(), taskId = null) {
+function openTaskModal(prefillDate = todayISO(), taskId = null, prefillFruitId = null) {
   const state = getState();
   const existing = taskId ? state.manualTasks.find((task) => task.id === taskId) : null;
   if (taskId && !existing) {
@@ -4681,6 +4792,7 @@ function openTaskModal(prefillDate = todayISO(), taskId = null) {
   const recurrence = existing?.recurrence || 'none';
   const repeatUntil = existing?.repeatUntil || '';
   const dueDate = existing?.dueDate || prefillDate;
+  const fruitId = existing?.fruitId || (prefillFruitId && (state.fruitTrees || []).some((fruit) => fruit.id === prefillFruitId) ? prefillFruitId : '');
   openModal(formModal({
     form: 'task',
     eyebrow: t('tasks.title'),
@@ -4691,6 +4803,14 @@ function openTaskModal(prefillDate = todayISO(), taskId = null) {
       <label class="field">
         <span>${esc(t('ui.label.taskTitle'))}</span>
         <input name="title" type="text" maxlength="80" required autocomplete="off" placeholder="${esc(t('task.form.titlePlaceholder'))}" value="${esc(existing?.title || '')}">
+      </label>
+      <label class="field">
+        <span>${esc(t('task.form.fruit'))}</span>
+        <select name="fruitId">
+          <option value="">${esc(t('task.form.fruitNone'))}</option>
+          ${fruitOptionRows(state, fruitId)}
+        </select>
+        <small class="hint">${esc(t('task.form.fruitHint'))}</small>
       </label>
       <div class="form-grid form-grid-2">
         <label class="field">
@@ -6242,6 +6362,8 @@ function resetFilters() {
   ui.seeds.query = '';
   ui.harvests.query = '';
   ui.harvests.season = today.slice(0, 4);
+  ui.fruits = ui.fruits || {};
+  ui.fruits.harvestSeason = today.slice(0, 4);
   ui.sales.query = '';
   ui.sales.season = 'current';
   ui.notes.query = '';
@@ -6637,7 +6759,7 @@ function handleAction(action, element, event) {
       openSupplyModal();
       return;
     case 'new-irrigation':
-      openIrrigationModal();
+      openIrrigationModal(null, element.dataset.fruitId || null);
       return;
     case 'new-scouting':
       openScoutingModal();
@@ -6972,7 +7094,7 @@ function handleAction(action, element, event) {
       return;
     }
     case 'new-task':
-      openTaskModal();
+      openTaskModal(todayISO(), null, element.dataset.fruitId || null);
       return;
     case 'new-task-day':
       openTaskModal(element.dataset.date || todayISO());
@@ -7116,6 +7238,30 @@ function handleAction(action, element, event) {
     case 'edit-fruit':
       openFruitModal(element.dataset.id);
       return;
+    case 'new-fruit-harvest':
+      openFruitHarvestModal(null, element.dataset.fruitId || null);
+      return;
+    case 'edit-fruit-harvest':
+      openFruitHarvestModal(element.dataset.id);
+      return;
+    case 'delete-fruit-harvest': {
+      const harvest = (state.fruitHarvests || []).find((item) => item.id === element.dataset.id);
+      if (!harvest) return;
+      const fruit = (state.fruitTrees || []).find((item) => item.id === harvest.fruitId);
+      askConfirm({
+        title: t('confirm.fruitHarvest.title'),
+        message: t('confirm.fruitHarvest.message', {
+          name: fruit ? fruitLabel(fruit) : t('fruits.fallback'),
+          date: formatDate(harvest.date, { year: true }),
+        }),
+        confirmLabel: t('confirm.delete'),
+        onConfirm: () => {
+          actions.deleteFruitHarvest(harvest.id);
+          showToast(t('toast.fruitHarvestDeleted'));
+        },
+      });
+      return;
+    }
     case 'delete-fruit': {
       const fruit = (state.fruitTrees || []).find((item) => item.id === element.dataset.id);
       if (!fruit) return;
@@ -7703,8 +7849,9 @@ document.addEventListener('submit', (event) => {
     if (type === 'irrigation') {
       actions.saveIrrigation({
         date: data.date,
-        parcelId: data.parcelId,
+        parcelId: data.parcelId || null,
         bedId: data.bedId || null,
+        fruitId: data.fruitId || null,
         method: data.method,
         minutes: toNum(data.minutes),
         liters: toNum(data.liters),
@@ -7741,6 +7888,21 @@ document.addEventListener('submit', (event) => {
       }, data.id || null);
       showToast(t(data.id ? 'toast.structureUpdated' : 'toast.structureAdded', { name: data.name }));
       closeModal();
+      return;
+    }
+    if (type === 'fruit-harvest') {
+      const saved = actions.saveFruitHarvest({
+        fruitId: data.fruitId,
+        date: data.date,
+        kg: toNum(data.kg),
+        quality: data.quality || '',
+        notes: data.notes,
+      }, data.id || null);
+      ui.fruits = ui.fruits || {};
+      ui.fruits.harvestSeason = String(saved.date.slice(0, 4));
+      closeModal();
+      showToast(t(data.id ? 'toast.fruitHarvestUpdated' : 'toast.fruitHarvestAdded'));
+      renderApp();
       return;
     }
     if (type === 'fruit') {
@@ -7996,6 +8158,7 @@ document.addEventListener('submit', (event) => {
         notes: data.notes,
         recurrence: data.recurrence || 'none',
         repeatUntil: data.repeatUntil || null,
+        fruitId: data.fruitId || null,
       };
       if (data.id) {
         actions.updateManualTask(data.id, payload);
@@ -8333,6 +8496,7 @@ document.addEventListener('change', (event) => {
     ui.plan.selected = [];
   }
   else if (filter === 'catalog-family') ui.catalog.family = target.value;
+  else if (filter === 'fruit-harvest-season') ui.fruits.harvestSeason = target.value === 'all' ? 'all' : String(target.value);
   else if (filter === 'calendar-parcel') ui.calendar.parcelId = target.value;
   else if (filter === 'calendar-type') ui.calendar.type = target.value;
   else if (filter === 'harvest-season') ui.harvests.season = target.value === 'all' ? 'all' : String(target.value);
