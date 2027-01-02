@@ -22,6 +22,7 @@ import {
   defaultParcelMapPosition,
   eventsBetween,
   familySummary,
+  fruitHistory,
   fruitHarvestReport,
   fruitLabel,
   fruitSpeciesInfo,
@@ -1713,4 +1714,144 @@ test('normalizar estado conserva cosechas de frutales válidas y limpia vínculo
   assert.equal(i2.bedId, 'b1');
   assert.equal(i2.parcelId, 'p1');
   assert.equal(normalizeState({}).fruitHarvests.length, 0);
+});
+
+test('el historial del frutal reúne sus actividades con filtros por año y tipo y totales', () => {
+  const state = blankState();
+  state.fruitTrees = [
+    {
+      id: 'f1', parcelId: 'p1', speciesId: 'aguacate', species: 'Aguacate', variety: 'Hass', count: 2,
+      name: 'Aguacates', createdAt: '2030-01-01T00:00:00.000Z', updatedAt: '2030-01-01T00:00:00.000Z',
+    },
+    {
+      id: 'f2', parcelId: 'p1', speciesId: 'peral', species: 'Peral', count: 1,
+      createdAt: '2030-01-01T00:00:00.000Z', updatedAt: '2030-01-01T00:00:00.000Z',
+    },
+  ];
+  state.manualTasks = [
+    {
+      id: 't1', title: 'Podar', dueDate: '2030-02-10', done: true, recurrence: 'weekly', fruitId: 'f1',
+      notes: '', createdAt: '2030-01-01T00:00:00.000Z',
+    },
+    {
+      id: 't2', title: 'Abonar', dueDate: '2031-01-05', done: false, recurrence: 'none', fruitId: 'f1',
+      notes: '', createdAt: '2030-12-01T00:00:00.000Z',
+    },
+    { id: 't-otro', title: 'Regar hortalizas', dueDate: '2030-02-11', done: false, recurrence: 'none', fruitId: null },
+  ];
+  state.fruitHarvests = [
+    {
+      id: 'h1', fruitId: 'f1', date: '2030-11-20', kg: 12.5, quality: 'Buena', notes: '',
+      createdAt: '2030-11-20T10:00:00.000Z',
+    },
+    {
+      id: 'h2', fruitId: 'f1', date: '2031-01-03', kg: 3, quality: '', notes: '',
+      createdAt: '2031-01-03T10:00:00.000Z',
+    },
+    { id: 'h-otro', fruitId: 'f2', date: '2030-11-21', kg: 99, quality: '', notes: '' },
+  ];
+  state.irrigations = [
+    {
+      id: 'i1', fruitId: 'f1', date: '2030-07-01', minutes: 30, liters: 120, method: 'drip', notes: '',
+    },
+    { id: 'i-otro', fruitId: null, date: '2030-07-02', minutes: 20, liters: 100, method: 'drip', notes: '' },
+  ];
+  state.notes = [
+    {
+      id: 'n1', fruitId: 'f1', date: '2030-05-01', title: 'Hojas amarillas', text: 'Revisar riego',
+      photo: 'data:image/png;base64,AAA', photoId: 'ph1', createdAt: '2030-05-01T10:00:00.000Z',
+    },
+    {
+      id: 'n2', fruitId: 'f1', date: '2030-05-02', title: 'Sin foto', text: '',
+      photo: '', photoId: '', createdAt: '2030-05-02T10:00:00.000Z',
+    },
+    { id: 'n-otro', fruitId: null, date: '2030-05-03', title: 'General', text: '', photo: '', photoId: '' },
+  ];
+  state.scouting = [
+    {
+      id: 's1', fruitId: 'f1', date: '2030-06-01', name: 'Pulgón', unidentified: false, type: 'pest',
+      severity: 'high', status: 'observing', nextReview: '2030-06-05', notes: '',
+      photos: ['data:image/png;base64,BBB'], photoIds: [], updatedAt: '2030-06-01T10:00:00.000Z',
+    },
+    {
+      id: 's2', fruitId: 'f1', date: '2030-06-02', name: '', unidentified: true, type: 'otherObservation',
+      severity: 'low', status: 'resolved', notes: '', photos: [], photoIds: [],
+      updatedAt: '2030-06-02T10:00:00.000Z',
+    },
+    { id: 's-otro', fruitId: null, date: '2030-06-03', name: 'General', type: 'pest', severity: 'low', status: 'open', photos: [], photoIds: [] },
+  ];
+
+  const all = fruitHistory(state, 'f1');
+  assert.equal(all.events.length, 9);
+  assert.deepEqual(all.availableYears, [2031, 2030]);
+  assert.deepEqual(all.events.map((event) => event.id), ['t2', 'h2', 'h1', 'i1', 's2', 's1', 'n2', 'n1', 't1']);
+  assert.deepEqual(all.totals, {
+    harvestKg: 15.5,
+    harvestCount: 2,
+    taskCount: 2,
+    taskDone: 1,
+    taskPending: 1,
+    irrigationCount: 1,
+    irrigationMinutes: 30,
+    irrigationLiters: 120,
+    noteCount: 2,
+    notePhotoCount: 1,
+    scoutingCount: 2,
+    scoutingOpenCount: 1,
+  });
+
+  const year2030 = fruitHistory(state, 'f1', { year: 2030 });
+  assert.equal(year2030.events.length, 7);
+  assert.equal(year2030.totals.harvestKg, 12.5);
+  assert.equal(year2030.totals.harvestCount, 1);
+  assert.equal(year2030.totals.taskDone, 1);
+  assert.equal(year2030.totals.taskPending, 0);
+  assert.deepEqual(year2030.events.map((event) => event.id), ['h1', 'i1', 's2', 's1', 'n2', 'n1', 't1']);
+
+  const tasks = fruitHistory(state, 'f1', { type: 'task' });
+  assert.deepEqual(tasks.events.map((event) => event.id), ['t2', 't1']);
+  assert.equal(tasks.totals.taskCount, 2);
+  assert.equal(tasks.totals.harvestCount, 0);
+
+  const notes2030 = fruitHistory(state, 'f1', { year: '2030', type: 'note' });
+  assert.deepEqual(notes2030.events.map((event) => event.id), ['n2', 'n1']);
+  assert.equal(notes2030.totals.notePhotoCount, 1);
+  assert.equal(fruitHistory(state, 'f1', { type: 'note', year: 2031 }).events.length, 0);
+  assert.equal(fruitHistory(state, 'f2').events.length, 1);
+  assert.equal(fruitHistory(state, 'no-existe'), null);
+});
+
+test('normalizar estado conserva los frutales en notas y observaciones y limpia vínculos huérfanos', () => {
+  const normalized = normalizeState({
+    parcels: [{ id: 'p1', name: 'Parcela' }, { id: 'p2', name: 'Otra' }],
+    beds: [{ id: 'b1', parcelId: 'p1', name: 'Bancal', lengthM: 5, widthM: 1 }],
+    fruitTrees: [{ id: 'f1', parcelId: 'p1', speciesId: 'aguacate', species: 'Aguacate', count: 2 }],
+    notes: [
+      { id: 'n1', date: '2030-05-01', title: 'Nota frutal', text: 'x', fruitId: 'f1' },
+      { id: 'n2', date: '2030-05-02', title: 'Nota huérfana', text: '', fruitId: 'f-perdido' },
+    ],
+    scouting: [
+      {
+        id: 's1', date: '2030-06-01', name: 'Pulgón', fruitId: 'f1', parcelId: 'p2', bedId: 'b1',
+        plantingId: 'no-existe', cropId: 'tomate', varietyId: 'v1', type: 'pest', severity: 'high', status: 'observing',
+      },
+      {
+        id: 's2', date: '2030-06-02', name: 'Mancha', parcelId: 'p1', bedId: 'b1',
+        fruitId: 'f-perdido', type: 'disease',
+      },
+    ],
+  });
+  assert.equal(normalized.notes.find((note) => note.id === 'n1').fruitId, 'f1');
+  assert.equal(normalized.notes.find((note) => note.id === 'n2').fruitId, null);
+  const s1 = normalized.scouting.find((entry) => entry.id === 's1');
+  assert.equal(s1.fruitId, 'f1');
+  assert.equal(s1.parcelId, 'p1');
+  assert.equal(s1.bedId, null);
+  assert.equal(s1.plantingId, null);
+  assert.equal(s1.cropId, null);
+  assert.equal(s1.varietyId, null);
+  const s2 = normalized.scouting.find((entry) => entry.id === 's2');
+  assert.equal(s2.fruitId, null);
+  assert.equal(s2.parcelId, 'p1');
+  assert.equal(s2.bedId, 'b1');
 });

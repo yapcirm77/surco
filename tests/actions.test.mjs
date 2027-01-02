@@ -1665,3 +1665,105 @@ test('borrar un frutal, su parcela o vaciar el plan limpia cosechas, riegos y v�
   assert.deepEqual(state.manualTasks, []);
   assert.ok(!state.irrigations.some((item) => item.fruitId === fruitC.id));
 });
+
+test('vincular notas y observaciones a un frutal con ubicación derivada', () => {
+  const { parcel, bed } = addBasicFarm();
+  const second = actions.addParcel({ name: 'Fruta', color: '#c98a4b', notes: '' });
+  actions.addBed({ parcelId: second.id, name: 'Bancal fruta', lengthM: 6, widthM: 1.2, notes: '' });
+  const fruit = actions.saveFruitTree({ parcelId: second.id, species: 'Aguacate', count: 2 });
+
+  const note = actions.saveNote({
+    title: 'Hojas amarillas', date: '2030-05-01', text: 'Revisar riego', fruitId: fruit.id,
+  });
+  assert.equal(note.fruitId, fruit.id);
+  assert.equal(actions.saveNote({ title: 'Hojas amarillas', date: '2030-05-01', text: 'Revisar riego', fruitId: null }, note.id).fruitId, null);
+  assert.throws(() => actions.saveNote({ title: 'Mala', date: '2030-05-01', fruitId: 'no-existe' }), /frutal seleccionado no existe/i);
+  const linkedNote = actions.saveNote({
+    title: 'Nota del frutal', date: '2030-05-02', text: 'Con foto', fruitId: fruit.id, photo: 'data:image/png;base64,AAA',
+  });
+  assert.equal(linkedNote.fruitId, fruit.id);
+
+  const observation = actions.saveScouting({
+    date: '2030-06-01', fruitId: fruit.id, parcelId: parcel.id, bedId: bed.id,
+    name: 'Pulgón', type: 'pest', severity: 'high', status: 'observing',
+  });
+  assert.equal(observation.fruitId, fruit.id);
+  assert.equal(observation.parcelId, second.id);
+  assert.equal(observation.bedId, null);
+  assert.equal(observation.plantingId, null);
+  assert.equal(observation.cropId, null);
+  assert.throws(() => actions.saveScouting({ date: '2030-06-01', fruitId: 'no-existe', name: 'Falsa' }), /frutal seleccionado no existe/i);
+
+  actions.saveFruitTree({
+    parcelId: parcel.id, species: fruit.species, variety: fruit.variety, count: fruit.count,
+  }, fruit.id);
+  const state = store.getState();
+  assert.equal(state.scouting.find((entry) => entry.id === observation.id).parcelId, parcel.id);
+  const history = model.fruitHistory(state, fruit.id, { year: 2030 });
+  assert.equal(history.totals.noteCount, 1);
+  assert.equal(history.totals.notePhotoCount, 1);
+  assert.equal(history.totals.scoutingCount, 1);
+  assert.equal(history.totals.scoutingOpenCount, 1);
+});
+
+test('borrar un frutal o su parcela conserva notas y observaciones sin el vínculo', () => {
+  const first = actions.addParcel({ name: 'Frutales A', color: '#4f8a5b', notes: '' });
+  const second = actions.addParcel({ name: 'Frutales B', color: '#c98a4b', notes: '' });
+  const fruitA = actions.saveFruitTree({ parcelId: first.id, species: 'Naranjo', count: 1 });
+  const fruitB = actions.saveFruitTree({ parcelId: second.id, species: 'Peral', count: 1 });
+  const noteA = actions.saveNote({ title: 'Nota A', date: '2030-05-01', fruitId: fruitA.id });
+  const noteB = actions.saveNote({ title: 'Nota B', date: '2030-05-02', fruitId: fruitB.id });
+  const observationA = actions.saveScouting({ date: '2030-06-01', name: 'Obs A', fruitId: fruitA.id, type: 'pest' });
+  const observationB = actions.saveScouting({ date: '2030-06-02', name: 'Obs B', fruitId: fruitB.id, type: 'disease' });
+
+  actions.deleteFruitTree(fruitA.id);
+  let state = store.getState();
+  assert.equal(state.notes.length, 2);
+  assert.equal(state.notes.find((entry) => entry.id === noteA.id).fruitId, null);
+  assert.equal(state.notes.find((entry) => entry.id === noteB.id).fruitId, fruitB.id);
+  assert.equal(state.scouting.find((entry) => entry.id === observationA.id).fruitId, null);
+  assert.equal(state.scouting.find((entry) => entry.id === observationB.id).fruitId, fruitB.id);
+
+  actions.deleteParcel(second.id);
+  state = store.getState();
+  assert.equal(state.notes.find((entry) => entry.id === noteB.id).fruitId, null);
+  assert.equal(state.scouting.find((entry) => entry.id === observationB.id).fruitId, null);
+  assert.equal(state.notes.length, 2);
+  assert.equal(state.scouting.length, 2);
+
+  const fruitC = actions.saveFruitTree({ parcelId: first.id, species: 'Mango', count: 1 });
+  actions.saveNote({ title: 'Nota C', date: '2030-07-01', fruitId: fruitC.id });
+  const observationC = actions.saveScouting({ date: '2030-07-02', name: 'Obs C', fruitId: fruitC.id, type: 'weed' });
+  actions.clearPlan();
+  state = store.getState();
+  assert.deepEqual(state.notes, []);
+  assert.equal(state.scouting.find((entry) => entry.id === observationC.id).fruitId, null);
+  assert.equal(state.scouting.length, 3);
+});
+
+test('exportar el historial del frutal a CSV respeta filtros y falla si no hay actividad', () => {
+  const { parcel } = addBasicFarm();
+  const fruit = actions.saveFruitTree({ parcelId: parcel.id, species: 'Aguacate', count: 2 });
+  actions.saveFruitHarvest({ fruitId: fruit.id, date: '2030-11-01', kg: 2.5, quality: 'Buena' });
+  actions.saveFruitHarvest({ fruitId: fruit.id, date: '2031-01-01', kg: 1 });
+  actions.saveNote({ title: 'Nota del frutal', date: '2030-05-01', fruitId: fruit.id });
+  actions.saveScouting({ date: '2030-06-01', fruitId: fruit.id, name: 'Pulgón', type: 'pest', severity: 'high' });
+
+  const all = actions.fruitHistoryCsv(fruit.id);
+  assert.match(all.filename, /^surco-frutal-fruit-.*-todo\.csv$/);
+  assert.ok(all.content.startsWith('Fecha;Tipo;Detalle;Kg;Calidad;Minutos;Litros;Estado;Notas\r\n'));
+  assert.ok(all.content.includes('2030-11-01;Cosecha;'));
+  assert.ok(all.content.includes('Nota del frutal'));
+  assert.ok(all.content.includes('Observación'));
+
+  const year2030 = actions.fruitHistoryCsv(fruit.id, { year: 2030 });
+  assert.match(year2030.filename, /-2030\.csv$/);
+  assert.ok(year2030.content.includes('2030-11-01'));
+  assert.ok(!year2030.content.includes('2031-01-01'));
+
+  const notes = actions.fruitHistoryCsv(fruit.id, { type: 'note' });
+  assert.ok(notes.content.includes('Nota del frutal'));
+  assert.ok(!notes.content.includes('Cosecha'));
+  assert.throws(() => actions.fruitHistoryCsv(fruit.id, { year: 2020 }), /no hay actividad/i);
+  assert.throws(() => actions.fruitHistoryCsv('no-existe'), /no existe/i);
+});
