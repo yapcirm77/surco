@@ -8,21 +8,21 @@
 <body class="doc">
 
   <section class="toc-section">
-<p class="kicker">Documentación · v1.18.0</p>
+<p class="kicker">Documentación · v1.19.0</p>
     <h1 class="toc-heading no-toc">Contenido</h1>
     <p class="toc-intro">Surco es un planificador de cultivos en forma de aplicación web instalable (PWA). Esta documentación explica para qué sirve, en qué modelos se inspira, cómo está construido y qué limitaciones tiene esta versión.</p>
     <div class="toc" id="toc"></div>
     <div class="quick-facts">
-      <div><span>Entrega</span><strong>Surco 1.18.0 · PWA offline</strong></div>
+      <div><span>Entrega</span><strong>Surco 1.19.0 · PWA offline</strong></div>
   <div><span>Interfaz</span><strong>21 secciones · escritorio y móvil</strong></div>
   <div><span>Catálogo</span><strong>60 cultivos, 21 variedades y 11 fichas de frutales</strong></div>
-      <div><span>Calidad</span><strong>181 pruebas unitarias + pruebas de navegador</strong></div>
+      <div><span>Calidad</span><strong>190 pruebas unitarias + pruebas de navegador</strong></div>
       <div><span>Estado</span><strong>En evolución continua</strong></div>
       <div><span>Licencia</span><strong>MIT · © 2026 Yapci Rodríguez Martín</strong></div>
     </div>
     <div class="callout">
       <div class="callout-title">Última actualización</div>
-<p><strong>Catálogo de frutales y fichas agronómicas.</strong> Surco 1.18.0 separa Hortalizas y Frutales en el Catálogo, incorpora 11 fichas de frutales en español e inglés y abre cada ficha desde el catálogo, desde cada frutal y desde la capa Frutales del mapa. Mantiene la sección y la capa Frutales de 1.17.0, el resumen hídrico por parcela, el diseño hidráulico de goteo, la sincronización y las demás funciones de las versiones anteriores.</p>
+<p><strong>Tareas, cosechas y riego de frutales.</strong> Surco 1.19.0 vincula tareas manuales a un frutal, añade un registro propio de cosechas de frutales con resumen anual y lleva los riegos de frutales a Riego sin sumarlos al balance de bancales. Mantiene el catálogo de frutales y fichas de 1.18.0, la sección y la capa Frutales de 1.17.0, el resumen hídrico por parcela, el diseño hidráulico de goteo, la sincronización y las demás funciones de las versiones anteriores.</p>
     </div>
   </section>
 
@@ -80,251 +80,8 @@
     <li><strong>Hydrawise (1.15.0; mapeo a parcelas desde 1.15.2):</strong> importación de la duración real de cada riego por zona mediante un puente en Cloudflare, mapeo zona → parcela, estado y próximo riego, y registros de toda la parcela con origen Hydrawise.</li>
     <li>Agronomía del suelo: descanso y abonos verdes por bancal, asociaciones de cultivos y asoleamiento.</li>
 <li>Catálogo editable de 60 cultivos y 21 variedades (incluidos Cúrcuma, Achicoria, Escarola, Borraja y la lechuga Lollo rosa), con iconos ilustrados propios, datos agronómicos y parámetros de semillas orientativos, migración automática de catálogos antiguos y nombres de cultivo únicos. Incluye 5 asociaciones de ejemplo con comentario; el agricultor puede añadir las suyas desde el catálogo.</li>
+<li><strong>Tareas, cosechas y riego de frutales:</strong> cada frutal tiene accesos rápidos para registrar una cosecha, añadir una tarea o anotar un riego. Las tareas manuales pueden llevar un <code>fruitId</code> opcional y se muestran como «Frutal: …»; las cosechas de frutales se guardan en <code>fruitHarvests</code> y se resumen por año en Frutales, separadas del rendimiento de las hortalizas; los riegos de frutales llevan <code>fruitId</code>, derivan su parcela del frutal, no tienen bancal y quedan fuera del balance de agua de los bancales.</li>
 <li>Catálogo de frutales: pestaña Frutales con 11 fichas agronómicas orientativas, buscador por nombre, familia o variedad y acceso desde el catálogo, cada frutal registrado y el mapa. Las fichas son estáticas y no modifican los datos.</li>
- 
- 
- 
- 
-<
-l
-i
->
-C
-a
-t
-á
-l
-o
-g
-o
- 
-d
-e
- 
-f
-r
-u
-t
-a
-l
-e
-s
-:
- 
-p
-e
-s
-t
-a
-ñ
-a
- 
-F
-r
-u
-t
-a
-l
-e
-s
- 
-c
-o
-n
- 
-1
-1
- 
-f
-i
-c
-h
-a
-s
- 
-a
-g
-r
-o
-n
-ó
-m
-i
-c
-a
-s
- 
-o
-r
-i
-e
-n
-t
-a
-t
-i
-v
-a
-s
-,
- 
-b
-u
-s
-c
-a
-d
-o
-r
- 
-p
-o
-r
- 
-n
-o
-m
-b
-r
-e
-,
- 
-f
-a
-m
-i
-l
-i
-a
- 
-o
- 
-v
-a
-r
-i
-e
-d
-a
-d
- 
-y
- 
-a
-c
-c
-e
-s
-o
- 
-d
-e
-s
-d
-e
- 
-e
-l
- 
-c
-a
-t
-á
-l
-o
-g
-o
-,
- 
-c
-a
-d
-a
- 
-f
-r
-u
-t
-a
-l
- 
-r
-e
-g
-i
-s
-t
-r
-a
-d
-o
- 
-y
- 
-e
-l
- 
-m
-a
-p
-a
-.
- 
-L
-a
-s
- 
-f
-i
-c
-h
-a
-s
- 
-s
-o
-n
- 
-e
-s
-t
-á
-t
-i
-c
-a
-s
- 
-y
- 
-n
-o
- 
-m
-o
-d
-i
-f
-i
-c
-a
-n
- 
-l
-o
-s
- 
-d
-a
-t
-o
-s
-.
-<
-/
-l
-i
->
     <li>Plan de cultivos con cronograma anual y vista de lista/tarjetas, con tres tipos de inicio por siembra.</li>
     <li>Listas de semillas y plantones con cálculo de gramos, plántulas, bandejas y plantones a comprar, con stock de semillas que descuenta lo disponible.</li>
     <li>Semillero real con bandejas, celdas, semillas sembradas, nacimiento, trasplante y trasplante previsto.</li>
@@ -393,7 +150,7 @@ i
 
   <h2>Comparación de las tres herramientas</h2>
   <table class="table table-comparison table-compact">
-    <caption>Datos de QROP 0.4.6, Brinjel y Surco 1.18.0 consultados en diciembre de 2026 y enero de 2027.</caption>
+    <caption>Datos de QROP 0.4.6, Brinjel y Surco 1.19.0 consultados en diciembre de 2026 y enero de 2027.</caption>
     <thead>
       <tr>
         <th></th>
@@ -408,7 +165,7 @@ i
       <tr><td>Plataforma</td><td>Escritorio (Windows, macOS, GNU/Linux); APK Android experimental en 0.4.6</td><td>Navegador (escritorio y móvil)</td><td>Navegador (escritorio, iPad y móvil)</td></tr>
       <tr><td>Idioma</td><td>Francés y español (0.4.6); documentación principalmente en francés</td><td>Francés y traducciones comunitarias</td><td>Español e inglés, incluidos manuales</td></tr>
       <tr><td>Licencia</td><td>GPLv3</td><td>AGPLv3</td><td>Código original; licencia MIT</td></tr>
-      <tr><td>Estado</td><td>Última versión estable 0.4.6 (2021); últimos commits de código en 2022 y traducciones en 2023; sucesor: Brinjel</td><td>Activo</td><td>Versión 1.18.0 (esta entrega), en desarrollo activo</td></tr>
+      <tr><td>Estado</td><td>Última versión estable 0.4.6 (2021); últimos commits de código en 2022 y traducciones en 2023; sucesor: Brinjel</td><td>Activo</td><td>Versión 1.19.0 (esta entrega), en desarrollo activo</td></tr>
       <tr><td>Enfoque</td><td>Planificación por series, tareas semanales, parcelario jerárquico, rotaciones, cuaderno, cosechas, semillas y plantones, ingresos previstos y CSV</td><td>Planificación, tareas, asoleamiento, notas, cosechas y gráficos</td><td>Planificación, mapas, tareas, itinerarios, rotaciones, semillas y semilleros, cosechas, costes y rentabilidad, ventas, clima, inventario, riego y diseño de goteo, cuaderno, copias y sincronización</td></tr>
     </tbody>
   </table>
@@ -456,8 +213,9 @@ i
     </tbody>
   </table>
 
-  <h2>Incorporaciones de las evoluciones 1.10.0 a 1.18.0</h2>
+  <h2>Incorporaciones de las evoluciones 1.10.0 a 1.19.0</h2>
   <ul>
+    <li><strong>Tareas, cosechas y riego de frutales (1.19.0):</strong> las tareas manuales admiten un <code>fruitId</code> opcional, conservado en las repeticiones, y <code>allTasks()</code> añade el nombre, icono y color del frutal. Nueva colección <code>fruitHarvests</code> con <code>fruitId</code>, <code>date</code>, <code>kg</code>, <code>quality</code>, <code>notes</code> y marcas de tiempo, separada de <code>harvests</code>; <code>saveFruitHarvest()</code>, <code>deleteFruitHarvest()</code> y <code>fruitHarvestReport()</code> validan, guardan y resumen por año y frutal. <code>irrigations</code> añade <code>fruitId</code> opcional: la parcela se deriva del frutal, <code>bedId</code> queda <code>null</code> y <code>bedWaterSchedule()</code> excluye esos riegos. <code>deleteFruitTree()</code>, <code>deleteParcel()</code> y <code>clearPlan()</code> aplican las cascadas sobre cosechas, riegos y vínculos de tareas. <code>SYNC_COLLECTIONS</code> incorpora <code>fruitHarvests</code>; la interfaz añade selectores de frutal, un modal de cosecha, accesos rápidos en cada fila y la tarjeta de cosechas con filtro y totales. Se añaden pruebas unitarias y la regresión <code>test-fruit-followup.mjs</code>; la suite queda en 190 pruebas y las regresiones de navegador en 14.</li>
     <li><strong>Catálogo de frutales y fichas agronómicas (1.18.0):</strong> el Catálogo separa las pestañas Hortalizas y Frutales; <code>ui.catalog</code> añade <code>tab</code> y <code>fruitQuery</code>. La pestaña Frutales usa <code>getFruitProfiles()</code> para listar las 11 fichas y un buscador por nombre, familia, tipo, resumen y variedades. <code>getFruitProfile()</code> compone la ficha localizada con los metadatos de <code>js/fruit-profiles.js</code> (nombre científico, familia, exposición y marco) y los textos <code>catalogue.fruit.&lt;id&gt;.profile.*</code> de los catálogos ES/EN. La ficha se abre con <code>openFruitProfileModal()</code> desde el catálogo, desde el enlace de cada frutal y desde el botón de información del chip en el mapa. Las fichas son estáticas y no modifican el estado, las copias ni la sincronización; las especies propias no tienen ficha. Se añade <code>tests/fruit-profiles.test.mjs</code> y la regresión <code>test-fruit-catalog.mjs</code>; la suite queda en 181 pruebas y las regresiones de navegador en 13.</li>
     <li><strong>Frutales (1.17.0):</strong> nueva colección <code>fruitTrees</code> para fichas de árboles o grupos de árboles iguales dentro de una parcela. Guarda <code>parcelId</code>, <code>speciesId</code>, <code>species</code>, <code>variety</code>, <code>count</code>, <code>spacingM</code>, <code>rowSpacingM</code>, <code>plantedYear</code>, <code>name</code>, <code>notes</code>, <code>createdAt</code> y <code>updatedAt</code>. <code>FRUIT_SPECIES</code> contiene las especies iniciales; <code>findFruitSpecies()</code>, <code>getFruitSpecies()</code>, <code>fruitSpeciesInfo()</code> y <code>fruitLabel()</code> resuelven nombres, iconos y colores. <code>saveFruitTree()</code> y <code>deleteFruitTree()</code> validan y guardan; al eliminar una parcela se eliminan sus frutales. La sección <code>views/fruits.js</code> lista por parcela y el mapa incorpora el modo <code>fruits</code>, que muestra solo los frutales. La colección entra en normalización, copias y <code>SYNC_COLLECTIONS</code>. No cambia el modelo de hortalizas ni los cálculos existentes. Se añaden pruebas unitarias y la regresión <code>test-fruits.mjs</code>; la suite queda en 179 pruebas y las regresiones de navegador en 12.</li>
     <li><strong>Resumen hídrico por parcela (1.16.1):</strong> <code>parcelWaterSummary()</code> suma la demanda diaria estimada de los bancales con cultivos activos hoy y el caudal de sus diseños. Usa <code>bedWaterEstimate()</code> por bancal; los bancales sin cultivos activos no participan. Expone <code>activeCount</code>, <code>activeWithDataCount</code>, <code>activeWithFlowCount</code>, <code>demandLitersDay</code>, <code>flowLh</code>, <code>demandComplete</code> y <code>flowComplete</code>. <code>renderHydraulicDesignPage()</code> muestra ambos totales en la cabecera de cada parcela y avisa cuando faltan datos. No cambia ningún diseño ni cálculo existente. Se añade una prueba unitaria y se amplía <code>test-irrigation-needs.mjs</code>; la suite queda en 175 pruebas y las regresiones de navegador en 11.</li>
@@ -496,7 +254,7 @@ i
     <li><strong>Mapa y navegación:</strong> orientación corregida también para cama mixta, sentidos renombrados, cinco vistas incluida Riego, más módulos en la navegación e iconos distinguibles; Mapa está en la barra inferior fija de tablet.</li>
     <li><strong>Nube Surco:</strong> Worker <code>surco-sync</code> con Cloudflare KV y endpoints <code>/api/state</code>, <code>/api/download</code> y <code>/api/upload</code>. El cliente genera códigos <code>SURCO-…</code>, cifra con AES-GCM, fusiona por entidad y usa revisión optimista con reintentos. WebDAV sigue disponible como proveedor alternativo.</li>
     <li><strong>Permisos:</strong> <code>state.settings.accessMode</code> admite <code>editor</code> y <code>viewer</code>; un envoltorio de <code>update()</code> bloquea mutaciones en consulta, mientras <code>setAccessMode()</code> permite volver a edición. Es un control local, no autenticación de servidor.</li>
-    <li>Las nuevas colecciones y objetos están en <code>SYNC_COLLECTIONS</code>/<code>SYNC_OBJECTS</code>. Los 181 tests unitarios validan el modelo base, incluido el cálculo, las necesidades diarias de riego con ET0, Kc y lluvia efectiva, la reserva de agua del suelo y la programación del riego, la normalización y la persistencia del diseño hidráulico; las pruebas de navegador específicas cubren carga, sucesiones, estructuras, analítica, inventario, riego, sanidad, compras, vínculos de fotos, modo consulta y Nube Surco entre dos dispositivos.</li>
+    <li>Las nuevas colecciones y objetos están en <code>SYNC_COLLECTIONS</code>/<code>SYNC_OBJECTS</code>. Los 190 tests unitarios validan el modelo base, incluido el cálculo, las tareas vinculadas a frutales, las cosechas de frutales y su resumen anual, los riegos de frutales fuera del balance de bancales, las necesidades diarias de riego con ET0, Kc y lluvia efectiva, la reserva de agua del suelo y la programación del riego, la normalización y la persistencia del diseño hidráulico; las pruebas de navegador específicas cubren carga, sucesiones, estructuras, analítica, inventario, riego, sanidad, compras, vínculos de fotos, modo consulta y Nube Surco entre dos dispositivos.</li>
   </ul>
 
   <h2>Arranque guiado</h2>
@@ -658,7 +416,7 @@ i
   <h2>Idioma y arquitectura de traducción</h2>
   <p>Surco es bilingüe en tiempo de ejecución: la misma aplicación puede mostrarse en español o en inglés sin recargar ni duplicar datos. El idioma se resuelve en el cliente; no hay servicio externo de traducción ni peticiones de red para traducir. La preferencia se elige en <strong>Ajustes → Idioma de la interfaz</strong> y se aplica de inmediato a la interfaz, al catálogo integrado, a los formatos de fecha y número y al atributo <code>lang</code> del documento.</p>
   <ul>
-    <li><strong>Catálogos:</strong> <code>js/locales/es.json</code> y <code>js/locales/en.json</code> tienen las mismas 3.292 claves. El service worker los precachea. La clave se resuelve en el idioma activo; si falta, se usa el español y, por último, se devuelve la propia clave.</li>
+    <li><strong>Catálogos:</strong> <code>js/locales/es.json</code> y <code>js/locales/en.json</code> tienen las mismas 3.346 claves. El service worker los precachea. La clave se resuelve en el idioma activo; si falta, se usa el español y, por último, se devuelve la propia clave.</li>
     <li><strong>Módulo:</strong> <code>js/i18n.js</code> carga los catálogos al arrancar, guarda la preferencia en <code>localStorage['surco.language.v1']</code>, actualiza <code>document.documentElement.lang</code> y expone <code>t()</code>, <code>tn()</code>, <code>tc()</code>, <code>hasTranslation()</code> y <code>getLocaleTag()</code>. Los idiomas soportados son <code>es</code> y <code>en</code>; el idioma por defecto es español.</li>
     <li><strong>Interpolación y plurales:</strong> <code>t('clave', { variables })</code> sustituye marcadores como <code>{name}</code>. <code>tn()</code> elige la forma <code>.one</code> o <code>.other</code> y <code>tc()</code> añade la cantidad delante. Los catálogos conservan los mismos marcadores en ambos idiomas.</li>
     <li><strong>Catálogo de cultivos:</strong> <code>getCrop()</code>, <code>getVariety()</code> y <code>familyLabel()</code> devuelven una copia localizada para la interfaz. Incluye 59 nombres y notas de cultivo, 19 familias botánicas más «Otras» y 21 nombres de variedad. <code>getFruitProfile()</code> y <code>getFruitProfiles()</code> localizan las 11 fichas de frutales con las claves <code>catalogue.fruit.&lt;especie&gt;.profile.*</code> y sus variedades. La traducción es una capa de presentación: no reescribe el estado guardado.</li>
@@ -668,7 +426,7 @@ i
     <li><strong>Preferencia local:</strong> el idioma es propio de cada navegador o app instalada. No se incluye en las copias JSON ni en la sincronización WebDAV, no se detecta automáticamente el idioma del sistema y no se comparte entre dispositivos. En iPad, una app instalada y una pestaña de Safari tienen almacenamiento separado.</li>
   </ul>
   <p>Para añadir un texto nuevo se añade la misma clave a los dos catálogos y se usa <code>t()</code>, <code>tn()</code> o <code>tc()</code>. Las claves de plural llevan el par <code>.one</code>/<code>.other</code>. Las llamadas estáticas deben escribirse completas —o con plantilla literal cuando la clave sea dinámica— para que la prueba de claves pueda encontrarlas; no conviene concatenar el prefijo con <code>+</code>. Al publicar hay que actualizar la caché del service worker.</p>
-  <p>La prueba <code>tests/i18n.test.mjs</code> comprueba igualdad de claves, marcadores, plurales, interpolación, claves inexistentes y llamadas estáticas. La suite completa suma 181 pruebas. La edición inglesa de los PDFs se revisó como texto independiente, pero sus capturas siguen siendo de la interfaz española y se advierte expresamente en la introducción.</p>
+  <p>La prueba <code>tests/i18n.test.mjs</code> comprueba igualdad de claves, marcadores, plurales, interpolación, claves inexistentes y llamadas estáticas. La suite completa suma 190 pruebas. La edición inglesa de los PDFs se revisó como texto independiente, pero sus capturas siguen siendo de la interfaz española y se advierte expresamente en la introducción.</p>
 
   <h2>Organización del código</h2>
   <table class="table table-compact">
@@ -747,12 +505,14 @@ i
       <tr><td><code>settings</code></td><td>Nombre de la finca, temporada activa, años mínimos de rotación y coste general de la hora de trabajo.</td></tr>
       <tr><td><code>parcels</code></td><td>Parcelas: id, nombre, color, notas y posición en el mapa (<code>mapX</code>, <code>mapY</code>).</td></tr>
       <tr><td><code>beds</code></td><td>Bancales: id, parcela, nombre, largo (m), ancho (m), asoleamiento, orientación en el plano (<code>mapOrientation</code>: <code>horizontal</code> o <code>vertical</code>), <code>mapMixed</code> para camas de cultivos intercalados, <code>mapLines</code> (número de líneas disponibles), <code>hydraulic</code> (diseño de goteo opcional, con líneas, eficiencia, ajuste local, aprovechamiento de lluvia, textura del suelo y agotamiento permitido) y notas. <code>parcel.mapPolygon</code> guarda el contorno opcional de la parcela.</td></tr>
+      <tr><td><code>fruitHarvests</code></td><td>Cosechas de frutales: <code>fruitId</code>, fecha, <code>kg</code> (mayor que 0, hasta dos decimales), calidad opcional (<code>Excelente</code>, <code>Buena</code>, <code>Regular</code> o <code>Baja</code>), notas y marcas de tiempo. Están separadas de <code>harvests</code> y no entran en el rendimiento de cultivos, el informe, la comparativa ni el CSV de cosechas.</td></tr>
+      <tr><td><code>irrigations</code></td><td>Riegos: fecha, <code>parcelId</code>, <code>bedId</code> opcional, <code>fruitId</code> opcional, método, minutos, litros, notas, origen, <code>externalId</code>, <code>zoneId</code>, <code>estimated</code> y marcas de tiempo. Si hay <code>fruitId</code>, la parcela se deriva del frutal y <code>bedId</code> es <code>null</code>; esos riegos no se suman al balance de agua de los bancales.</td></tr>
       <tr><td><code>fruitTrees</code></td><td>Frutales: id, <code>parcelId</code>, <code>speciesId</code> (o <code>custom</code>), <code>species</code>, <code>variety</code>, <code>count</code>, <code>spacingM</code>, <code>rowSpacingM</code>, <code>plantedYear</code>, <code>name</code>, <code>notes</code> y marcas de tiempo. Las fichas agronómicas no se guardan en el estado: se resuelven desde <code>FRUIT_PROFILES</code> y los catálogos de idioma.</td></tr>
       <tr><td><code>crops</code></td><td>Catálogo: nombre, familia, icono, archivo de icono ilustrado (<code>iconFile</code>), color, días de semillero, días hasta cosecha, duración de cosecha, separación entre plantas y filas, rendimiento, precio de venta orientativo, necesidad de sol, perfil hídrico editable por fases (<code>water</code> en mm/día y <code>kc</code> para ET0) y profundidad de raíces (<code>rootDepthCm</code>), semillas por gramo, semillas por golpe, reserva, celdas por bandeja, pérdida de semillero y notas.</td></tr>
       <tr><td><code>varieties</code></td><td>Variedades asociadas a un cultivo; pueden tener un archivo de icono propio (<code>iconFile</code>).</td></tr>
       <tr><td><code>plantings</code></td><td>Siembras: cultivo, variedad, bancal, temporada, tipo de inicio, fecha de siembra o plantación, longitud, filas, días, notas e itinerarios aplicados. Incluye también las fechas calculadas de trasplante, inicio y fin de cosecha.</td></tr>
       <tr><td><code>itineraries</code></td><td>Plantillas de tareas: nombre, descripción y tareas con título, hito, desplazamiento de días y notas.</td></tr>
-      <tr><td><code>manualTasks</code></td><td>Tareas escritas por el usuario: título, fecha, notas, estado, repetición, fecha límite y enlaces con la siguiente aparición.</td></tr>
+      <tr><td><code>manualTasks</code></td><td>Tareas escritas por el usuario: título, fecha, notas, estado, repetición, fecha límite, enlaces con la siguiente aparición y <code>fruitId</code> opcional.</td></tr>
       <tr><td><code>taskProgress</code></td><td>Estado de las tareas automáticas, indexado por identificador de tarea; puede guardar la fecha pospuesta.</td></tr>
       <tr><td><code>seedStock</code></td><td>Lotes de semillas: cultivo, variedad, etiqueta, cantidad, unidad (gramos o semillas), proveedor, caducidad y notas.</td></tr>
       <tr><td><code>nurseryBatches</code></td><td>Semilleros reales: cultivo, variedad, temporada, fecha de siembra, bandejas, celdas, semillas sembradas, nacidas, trasplantadas y notas.</td></tr>
@@ -770,6 +530,11 @@ i
     </tbody>
   </table>
 
+  <h2>Tareas, cosechas y riegos de frutales</h2>
+  <p><strong>Modelo.</strong> Las tareas manuales guardan un <code>fruitId</code> opcional. Al normalizar se limpia si el frutal ya no existe. <code>allTasks()</code> añade a cada tarea manual <code>fruitId</code>, <code>fruitName</code>, <code>fruitIcon</code> y <code>fruitColor</code>; la interfaz muestra «Frutal: …» y la siguiente aparición de una tarea recurrente copia el vínculo. Las cosechas de frutales viven en la colección <code>fruitHarvests</code>, separada de <code>harvests</code>: <code>id</code>, <code>fruitId</code>, <code>date</code>, <code>kg</code>, <code>quality</code>, <code>notes</code>, <code>createdAt</code> y <code>updatedAt</code>. <code>fruitHarvestReport(state, { season })</code> filtra por frutal existente y por año de la fecha, enriquece cada registro con el frutal y la especie y devuelve <code>records</code> y <code>totals</code> (<code>count</code> y <code>kg</code>).</p>
+  <p><strong>Validación y riegos.</strong> <code>saveFruitHarvest()</code> exige frutal existente, fecha ISO y <code>kg</code> mayor que 0 hasta 1.000.000, redondeado a dos decimales; la calidad debe pertenecer a <code>HARVEST_QUALITIES</code> o queda vacía y las notas se limitan a 1.000 caracteres. <code>saveIrrigation()</code> admite un <code>fruitId</code>; si existe, deriva <code>parcelId</code> del frutal y fuerza <code>bedId: null</code>. La normalización aplica la misma regla y limpia un <code>fruitId</code> huérfano. <code>bedWaterSchedule()</code> excluye expresamente los riegos con <code>fruitId</code>, de modo que no se suman al balance, la reserva ni el aviso de exceso de los bancales.</p>
+  <p><strong>Persistencia e interfaz.</strong> <code>fruitHarvests</code> se incluye en <code>SYNC_COLLECTIONS</code>, copias y exportación. En <code>views/fruits.js</code>, cada fila muestra tareas pendientes, kilogramos cosechados y accesos rápidos; la tarjeta <strong>Cosechas de frutales</strong> ofrece filtro por año, totales, edición y borrado, y los modales <code>fruit-harvest</code>, <code>task</code> e <code>irrigation</code> permiten elegir el frutal. En <code>views/irrigation.js</code> el lugar se muestra como «Frutal · …».</p>
+  <p><strong>Cascadas.</strong> <code>deleteFruitTree()</code> elimina las cosechas y los riegos del frutal y limpia el vínculo de sus tareas, que se conservan. <code>deleteParcel()</code> aplica la misma limpieza a todos los frutales de la parcela. <code>clearPlan()</code> vacía <code>fruitHarvests</code>, elimina los riegos de frutales y limpia árboles y tareas. Los estados anteriores sin la colección se normalizan con <code>fruitHarvests: []</code>.</p>
   <h2>Diseño hidráulico de goteo</h2>
   <p><strong>Modelo.</strong> El diseño es una propiedad del bancal, no un registro de la colección <code>irrigations</code>. Se guarda en <code>bed.hydraulic</code> porque describe una instalación estable, independiente de la temporada, que debe viajar con el bancal en copias y sincronización y eliminarse cuando se elimina el bancal. Forma:</p>
   <pre><code>bed.hydraulic = {
@@ -890,7 +655,7 @@ i
       </tr>
     </thead>
     <tbody>
-<tr><td><strong>Pruebas unitarias</strong></td><td>Utilidades, CSV, fechas, métricas, semillas y bandejas, stock de semillas, semilleros reales, descansos, abonos verdes, asociaciones, asoleamiento, registro y conversión de cosechas, temporada de cosecha por año de la fecha, rotación por ciclos reales sin falsos avisos por copias o solapes, ordenación de rotaciones por inicio del ciclo, ingresos sin duplicar cosechas y ventas, reparto de ventas por bancal y cultivo, precios de venta, ingresos, margen y rentabilidad, importación de precios CSV, importación de ventas de Huerto Mercadillo, puente local, reconciliación de ventas anuladas, mano de obra y costes, edición por lotes, duplicado de temporada, tareas recurrentes, posposición, exportación `.ics`, cifrado AES-GCM, fusión de estados, lápidas de borrado, seguimiento de cambios, perfil climático, cálculo de heladas, alertas, ventanas de cultivo, itinerarios, notas, fotos en IndexedDB, mapa y posiciones, rotaciones, tareas, diseño hidráulico de goteo, necesidades diarias de riego con ET0, Kc y lluvia efectiva, reserva de agua del suelo y programación del riego con recargas parciales, raíz y agotamiento restrictivos, dosis sobre la superficie del bancal y aviso de exceso de riego, integración de Hydrawise con mapeo de zonas y deduplicación, y reparto de superficies en camas mixtas, normalización y persistencia de su configuración, altas/bajas en cascada, copias JSON, catálogo, migración de asociaciones del Rincón e iconos ilustrados propios, alta por lotes y copia de bancales, manifest y recursos precacheados, fichas de frutales en español e inglés; internacionalización: catálogos paralelos, marcadores, plurales y claves estáticas.</td><td>181 de 181 correctas</td></tr>
+<tr><td><strong>Pruebas unitarias</strong></td><td>Utilidades, CSV, fechas, métricas, semillas y bandejas, stock de semillas, semilleros reales, descansos, abonos verdes, asociaciones, asoleamiento, registro y conversión de cosechas, temporada de cosecha por año de la fecha, rotación por ciclos reales sin falsos avisos por copias o solapes, ordenación de rotaciones por inicio del ciclo, ingresos sin duplicar cosechas y ventas, reparto de ventas por bancal y cultivo, precios de venta, ingresos, margen y rentabilidad, importación de precios CSV, importación de ventas de Huerto Mercadillo, puente local, reconciliación de ventas anuladas, mano de obra y costes, edición por lotes, duplicado de temporada, tareas recurrentes, posposición, exportación `.ics`, cifrado AES-GCM, fusión de estados, lápidas de borrado, seguimiento de cambios, perfil climático, cálculo de heladas, alertas, ventanas de cultivo, itinerarios, notas, fotos en IndexedDB, mapa y posiciones, rotaciones, tareas, diseño hidráulico de goteo, necesidades diarias de riego con ET0, Kc y lluvia efectiva, reserva de agua del suelo y programación del riego con recargas parciales, raíz y agotamiento restrictivos, dosis sobre la superficie del bancal y aviso de exceso de riego, integración de Hydrawise con mapeo de zonas y deduplicación, y reparto de superficies en camas mixtas, normalización y persistencia de su configuración, altas/bajas en cascada, copias JSON, catálogo, migración de asociaciones del Rincón e iconos ilustrados propios, alta por lotes y copia de bancales, manifest y recursos precacheados, fichas de frutales en español e inglés, tareas vinculadas a frutales, cosechas de frutales con validaciones, filtro anual y totales, riegos de frutales que no alimentan el balance de bancales, normalización de vínculos huérfanos y fusión de la colección <code>fruitHarvests</code>; internacionalización: catálogos paralelos, marcadores, plurales y claves estáticas.</td><td>190 de 190 correctas</td></tr>
       <tr><td><strong>Pruebas DOM (jsdom)</strong></td><td>Navegación por las 21 secciones, alta de parcela/bancal, siembra, tarea, tarea repetida, posposición y filtros, variedad, cultivo, agronomía y atajos de teclado, ajustes, sincronización WebDAV, clima, calendario, stock y semillero real, cosechas con precio, labor, gasto, informe de temporada, edición por lotes, duplicado de temporada, itinerarios, cuaderno, mapa y exportación.</td><td>25 de 25 flujos correctos</td></tr>
       <tr><td><strong>Pruebas end-to-end</strong></td><td>Chrome real: bienvenida y arranque desde cero, carga sin errores de consola, alta de siembra, tarea repetida, cosecha con precio, agronomía y atajos de teclado, itinerario, nota con foto persistida en IndexedDB tras recargar, arrastre de siembras y parcelas en el mapa, registro, edición y borrado de labores y costes, edición por lotes, exportación CSV de plan/cosechas/costes, impresión de plan, costes e informe, duplicado de temporada, exportación JSON, copias automáticas, stock y semillero real, rentabilidad, histórico de cosechas, vistas móviles a 390 px sin desbordamiento y arrastre táctil en el mapa. Comprobaciones específicas: alta de 60 bancales iguales, copia de bancal, plegado de la lista de bancales, actualización de la longitud al cambiar de bancal, catálogo con Cúrcuma y Achicoria y botón Actualizar app. También se comprobó la importación de ventas de Huerto Mercadillo, la asignación de productos a cultivos, su suma en el informe de temporada, la sincronización WebDAV entre dos dispositivos con fusión y propagación de un borrado, la barra inferior con <strong>Más</strong> y los formularios en hoja inferior, la configuración de clima manual y con Open-Meteo, la conexión local con Huerto Mercadillo con actualización y anulación de ventas, y el mapa Plano con 9 parcelas y 4 bancales por parcela en escritorio e iPad: sin solapes, tablero completo, ajuste al ancho y ficha de bancal con siembras activas y no activas. También se verificó una cama mixta de 3 líneas de 12 m con dos cultivos de 6 m en las líneas 2-3: 24 de 36 m de línea (67 %), línea 1 libre, filas y líneas en las fichas de bancal y siembra, y que el hueco libre de una barra de 4 líneas con 12 m libres muestra los metros libres («12 m») y conserva «Libre 12 m de línea» en el pie y el tooltip. También se verificó la estimación de necesidades diarias de riego en un cultivo y en una cama mixta, con el reparto de superficie por líneas, el tiempo conjunto y el tiempo medio. La regresión de 1.13.0 comprobó ET0 y lluvia previstas, Kc editable, aprovechamiento de lluvia y respaldo manual. La regresión de 1.14.0 comprobó la reserva con raíces, textura y agotamiento, el próximo riego, la dosis, el tiempo y el aviso sin datos recientes. La regresión de 1.14.1 comprobó una recarga parcial de solo minutos con caudal y eficiencia, la suposición de reserva llena sin recarga completa, el agotamiento por cultivo, el ciclo teórico, la referencia diaria y los avisos de raíces superficiales. La regresión de 1.14.2 comprobó que un riego de 600 min con 100 L/h y eficiencia del 90 % aporta 900 L y activa el aviso frente a 150 L de demanda más 150 L de déficit inicial, y que un riego dentro del margen no lo activa. La regresión de 1.15.0 comprobó la conexión con un puente simulado, el mapeo zona → bancal, la importación de 7 min como 10,5 L con caudal de zona, la deduplicación y que la API key no llega al estado ni a la exportación.</td><td>Correctas</td></tr>
       <tr><td><strong>Sin conexión</strong></td><td>Service worker activo y recarga completa de la aplicación con la red desactivada.</td><td>Correcta</td></tr>
@@ -901,7 +666,7 @@ i
   <p>La comprobación de instalabilidad se realizó primero en un contexto de incógnito y después en un perfil persistente para descartar el error <code>in-incognito</code>, propio de los contextos anónimos. En el perfil persistente no aparecieron errores de instalabilidad y el botón de instalación se mostró correctamente.</p>
 
   <h1 id="s7" class="section-title" data-toc-num="7" data-toc-title="Limitaciones y próximos pasos"><span class="section-num">7</span> Limitaciones y próximos pasos</h1>
-  <p class="lead">Surco 1.18.0 es un MVP de planificación, seguimiento, cuaderno básico y control de costes. Cubre el ciclo de planificar, visualizar, organizar tareas e itinerarios, preparar compras y semilleros reales, planificar descansos y abonos verdes, revisar asociaciones y asoleamiento, registrar cosechas, horas y gastos, estimar ingresos y margen, imprimir un informe de temporada, anotar observaciones con fotos, exportar o duplicar temporadas y guardar copias locales, pero no pretende ser un cuaderno de campo completo ni un sustituto del asesoramiento agronómico.</p>
+  <p class="lead">Surco 1.19.0 es un MVP de planificación, seguimiento, cuaderno básico y control de costes. Cubre el ciclo de planificar, visualizar, organizar tareas e itinerarios, preparar compras y semilleros reales, planificar descansos y abonos verdes, revisar asociaciones y asoleamiento, registrar cosechas, horas y gastos, estimar ingresos y margen, imprimir un informe de temporada, anotar observaciones con fotos, exportar o duplicar temporadas y guardar copias locales, pero no pretende ser un cuaderno de campo completo ni un sustituto del asesoramiento agronómico.</p>
 
   <h2>Qué no incluye esta versión</h2>
   <ul>
@@ -910,6 +675,7 @@ i
     <li><strong>Fotos del cuaderno:</strong> viven en IndexedDB y se cargan al arrancar; el estado local solo guarda referencias. Las imágenes de notas eliminadas no se borran automáticamente para no romper copias y restauraciones anteriores, por lo que el almacenamiento puede crecer con el uso.</li>
     <li><strong>Asociaciones y asoleamiento:</strong> son recomendaciones orientativas por bancal y temporada; no modelan horas exactas de sol, orientación, sombra estacional ni asociaciones de más de dos cultivos.</li>
     <li><strong>Fichas de frutales:</strong> son orientativas y estáticas; las especies escritas a mano no tienen ficha y las fichas no se editan desde la interfaz.</li>
+    <li><strong>Cosechas y riego de frutales:</strong> las cosechas de frutales no se mezclan con las de hortalizas ni entran en el rendimiento, el informe, la comparativa o el CSV de Cosechas; los riegos de frutales no se suman al balance de agua, la reserva ni el aviso de exceso de los bancales. El seguimiento es de tareas manuales, cosechas y riegos: no hay planificación de poda por frutal.</li>
     <li><strong>Ajustes de semillas por variedad o por siembra:</strong> los parámetros de semillas y semillero son del cultivo; no se pueden variar por variedad ni por siembra concreta.</li>
     <li><strong>Unidades no ponderales:</strong> las cosechas en unidades, manojos o litros se registran, pero no se convierten a kilos ni se comparan con el rendimiento estimado.</li>
 <li><strong>Integración con Huerto Mercadillo:</strong> hay una conexión local opcional en el mismo dispositivo y navegador, además de la copia JSON. La conexión local no viaja entre dispositivos, no importa clientes completos, caja ni PIN, y no sustituye a la sincronización WebDAV de Surco. Las facturas que nunca se importaron por el puente no se reconcilian automáticamente; se pueden importar por JSON. La asignación de productos a cultivos es automática cuando el nombre coincide y se puede corregir a mano.</li>
@@ -965,7 +731,7 @@ i
   </ul>
 
   <h2>Sobre esta documentación</h2>
-  <p>Surco 1.18.0 se ha desarrollado como una PWA independiente, con código original y licencia MIT. La documentación y el manual de usuario se entregan como archivos PDF separados. El código, la licencia, los iconos, las pruebas y las instrucciones de uso están en la carpeta <code>surco</code> del proyecto.</p>
+  <p>Surco 1.19.0 se ha desarrollado como una PWA independiente, con código original y licencia MIT. La documentación y el manual de usuario se entregan como archivos PDF separados. El código, la licencia, los iconos, las pruebas y las instrucciones de uso están en la carpeta <code>surco</code> del proyecto.</p>
   <p>QROP y Brinjel pertenecen a sus autores y se mantienen como proyectos libres; Surco no está afiliada a ellos. Las menciones a sus funcionalidades se basan en su documentación pública y se ofrecen como contexto, no como descripción contractual de esos productos.</p>
 
 </body>

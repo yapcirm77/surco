@@ -8,7 +8,7 @@
 <body class="doc">
 
   <section class="toc-section">
-    <p class="kicker">Manual de usuario · v1.18.0</p>
+    <p class="kicker">Manual de usuario · v1.19.0</p>
     <h1 class="toc-heading no-toc">Contenido</h1>
   <p class="toc-intro">Esta guía explica paso a paso cómo usar Surco: bienvenida y asistente de inicio, siembras, mapa, riego y diseño hidráulico de goteo, semillero real, stock de semillas, itinerarios, cosechas, ventas de Huerto Mercadillo, costes, rentabilidad, informe de temporada, descanso y abonos verdes, asociaciones, asoleamiento, cuaderno con fotos en IndexedDB, atajos de teclado, tareas repetibles, copias automáticas y sincronización opcional. Las capturas usan el huerto de ejemplo (temporada 2027).</p>
     <div class="toc" id="toc"></div>
@@ -22,8 +22,9 @@
     </div>
     <div class="callout">
       <div class="callout-title">Novedades de esta actualización</div>
-      <p>Surco <strong>1.18.0</strong> añade el <strong>catálogo de frutales</strong>: pestañas Hortalizas y Frutales, 11 fichas agronómicas y acceso a la ficha desde cada frutal y desde el mapa. Mantiene la sección y la capa Frutales de 1.17.0, el resumen hídrico por parcela de 1.16.1, la observación guiada de 1.16.0 y el resto de mejoras de versiones anteriores:</p>
+      <p>Surco <strong>1.19.0</strong> añade el <strong>seguimiento de los frutales</strong>: tareas vinculadas, cosechas propias con resumen anual y riegos de frutales integrados en Riego. Mantiene el catálogo de frutales y fichas de 1.18.0, la sección y la capa Frutales de 1.17.0, el resumen hídrico por parcela de 1.16.1, la observación guiada de 1.16.0 y el resto de mejoras de versiones anteriores:</p>
       <ul>
+        <li><strong>Tareas, cosechas y riego de frutales (1.19.0):</strong> cada frutal tiene accesos rápidos para <strong>Registrar cosecha</strong>, <strong>Añadir tarea</strong> y <strong>Registrar riego</strong>. Las tareas manuales pueden vincularse a un frutal, se muestran como «Frutal: …» y conservan el vínculo al repetirse. Las cosechas de frutales se registran con fecha, kilos, calidad y notas, se resumen por año en la sección Frutales y no se mezclan con las cosechas ni el rendimiento de los cultivos. Los riegos de frutales aparecen en Riego con su parcela y frutal, sin bancal, y no se suman al balance de agua de los bancales. Al borrar un frutal se eliminan sus cosechas y riegos y sus tareas quedan sin frutal.</li>
         <li><strong>Catálogo de frutales y fichas (1.18.0):</strong> el Catálogo separa las pestañas <strong>Hortalizas</strong> y <strong>Frutales</strong>. La pestaña Frutales reúne 11 fichas orientativas —aguacate, naranjo, platanera, granada, papaya, limonero, lima, guayaba, guanábana, peral y mango— con clima, polinización, suelo, riego, poda, abonado, cosecha, plagas y variedades. Cada ficha se abre desde la tarjeta del catálogo, desde <strong>Ver ficha</strong> en la sección Frutales y desde el botón de información del chip en la capa Frutales del mapa. No cambia ningún dato existente.</li>
         <li><strong>Frutales (1.17.0):</strong> nueva sección en Huerto para guardar fichas de un árbol o de un grupo de árboles iguales dentro de una parcela, con especie, variedad, número de árboles, marco de plantación, año y notas. La capa <strong>Frutales</strong> del mapa muestra solo los frutales de cada parcela, sin bancales ni hortalizas. No entran en el plan de cultivos, las rotaciones ni los cómputos de bancales.</li>
         <li><strong>Resumen hídrico por parcela (1.16.1):</strong> en Diseño hidráulico, la cabecera de cada parcela suma la demanda diaria estimada y el caudal de los bancales con cultivos activos. Los bancales sin cultivos activos no suman. Si faltan datos, muestra la suma disponible y cuántos bancales activos tienen datos o caudal conocido.</li>
@@ -221,6 +222,24 @@
   <figure>
     <img src="captures/desktop-fruits.png" alt="Sección Frutales de Surco con fichas agrupadas por parcela">
     <figcaption><strong>Frutales.</strong> Cada ficha guarda especie, variedad, número de árboles, marco y año de plantación, se agrupa por parcela y enlaza a la ficha agronómica de la especie con <strong>Ver ficha</strong>.</figcaption>
+  </figure>
+
+  <h2>Tareas, cosechas y riego de frutales</h2>
+  <p>Cada frutal de la sección tiene accesos rápidos bajo la ficha: <strong>Ver ficha</strong>, <strong>Registrar cosecha</strong>, <strong>Añadir tarea</strong> y <strong>Registrar riego</strong>. También puedes registrar cosechas desde el botón <strong>Registrar cosecha</strong> de la tarjeta <strong>Cosechas de frutales</strong>, y añadir tareas o riegos desde sus propias secciones eligiendo el frutal en el selector correspondiente.</p>
+  <ul>
+    <li><strong>Cosechas de frutales.</strong> Guarda la fecha, el frutal, los kilogramos (mayor que cero y hasta dos decimales), la calidad opcional y notas. Aparecen en la tabla de <strong>Cosechas de frutales</strong>, con filtro por año y total de kilogramos y registros. La ficha de cada frutal muestra cuántos kilogramos se han cosechado y cuántas tareas tiene pendientes.</li>
+    <li><strong>Tareas vinculadas.</strong> Una tarea manual puede pertenecer a un frutal. En Tareas y en el calendario se muestra como «Frutal: …» y cada repetición conserva el vínculo. Puedes cambiar o quitar el frutal al editar la tarea.</li>
+    <li><strong>Riegos de frutales.</strong> Elige fecha, frutal, método, duración o litros y notas. La parcela se toma automáticamente del frutal y los selectores de parcela y bancal quedan bloqueados. En Riego aparece como «Frutal · …»; no es un riego de bancal.</li>
+  </ul>
+  <p>Las <strong>cosechas de frutales</strong> se guardan en su propia colección y no se mezclan con las cosechas de hortalizas: no aparecen en Cosechas, el informe de temporada, la comparativa ni el rendimiento de cultivos. Los <strong>riegos de frutales</strong> tampoco se suman al balance de agua de los bancales ni a su aviso de exceso.</p>
+  <p>Al eliminar un frutal se eliminan sus cosechas y sus riegos, y sus tareas manuales se conservan sin el vínculo al frutal. Al eliminar la parcela se aplica la misma limpieza a todos sus frutales. Vaciar el plan elimina todos los frutales, sus cosechas y sus riegos.</p>
+  <figure>
+    <img src="captures/desktop-fruits-followup.png" alt="Frutales de Surco con cosechas por año, totales y accesos rápidos">
+    <figcaption><strong>Seguimiento de frutales.</strong> Cada fila reúne accesos rápidos, tareas pendientes y kilogramos cosechados; la tarjeta inferior resume las cosechas del año y permite editarlas o eliminarlas.</figcaption>
+  </figure>
+  <figure>
+    <img src="captures/desktop-fruit-harvest-modal.png" alt="Formulario para registrar una cosecha de frutal en Surco">
+    <figcaption><strong>Cosecha de frutal.</strong> Se anota el frutal, la fecha, los kilos, la calidad y las notas; el total se actualiza en Frutales y no afecta al rendimiento de los cultivos.</figcaption>
   </figure>
 
 
@@ -581,7 +600,7 @@
   <p>Además de estos hitos, cada itinerario aplicado a una siembra añade sus propias tareas con la fecha que resulte de su hito y su desplazamiento. Las tareas de itinerario se muestran con el icono del cultivo y el nombre del itinerario en la línea de detalle.</p>
 
   <h2>Tareas manuales</h2>
-  <p>Pulsa <strong>Nueva tarea</strong>, escribe un título, elige una fecha y añade notas si quieres. Las tareas manuales son independientes de los cultivos y de la temporada: se muestran en cualquier temporada activa y se pueden eliminar desde su fila.</p>
+  <p>Pulsa <strong>Nueva tarea</strong>, escribe un título, elige una fecha y añade notas si quieres. Las tareas manuales son independientes de los cultivos y de la temporada: se muestran en cualquier temporada activa y se pueden eliminar desde su fila. En el selector <strong>Frutal (opcional)</strong> puedes vincular la tarea a un frutal; se mostrará como «Frutal: …» en Tareas y en el calendario, y las repeticiones conservan el vínculo.</p>
 
   <h2>Repetir, posponer y exportar</h2>
   <p>En una tarea manual puedes elegir <strong>Repetir</strong>: no repetir, cada día, cada semana, cada dos semanas o cada mes, con una fecha límite opcional. Al marcarla como hecha, Surco crea automáticamente la siguiente aparición; si deshaces la marca y la siguiente aún está pendiente, se retira. La fecha real de realización se muestra en la tarea completada.</p>
@@ -765,6 +784,7 @@
   <p>El formulario muestra la ventana de cosecha de la siembra, el rendimiento estimado y lo ya cosechado. Si la fecha queda fuera de la ventana prevista, aparece un aviso, pero puedes guardar igualmente. En kg y gramos el precio se interpreta como €/kg; en unidades, manojos o litros, como €/unidad. Si dejas el precio vacío, se usa el precio orientativo del cultivo para las cosechas en kg o g. Este precio sirve para valorar la cosecha cuando no hay ventas importadas del cultivo; si el cultivo tiene ventas de Huerto Mercadillo, el informe usa las ventas reales y no suma este precio.</p>
   <p><strong>La temporada de la cosecha es el año de su fecha.</strong> Una recolección del 31 de diciembre de 2026 pertenece a la temporada 2026, aunque su siembra sea de la temporada 2027. La temporada de la siembra no se modifica. Al guardar, la vista cambia al año de la fecha de cosecha para que el registro quede visible; el selector superior de temporada puede seguir en 2027. La misma regla se aplica al CSV, al informe de temporada, a la comparativa entre temporadas y a la valoración del tiempo de trabajo de las cosechas. Si editas la fecha y cambias de año, la cosecha pasa a la nueva temporada.</p>
   <p><strong>El bancal queda guardado con cada cosecha.</strong> En una cosecha nueva, las casillas <strong>Bancales de la cosecha</strong> permiten marcar uno o varios bancales; el formulario propone el bancal actual de la siembra. Al guardar una recolección repartida, cada bancal recibe su propio registro con la cantidad y los minutos de trabajo que le corresponden, agrupados internamente, por lo que los totales de kilos, tiempo e ingresos no se duplican. En la edición de una cosecha ya guardada, el campo <strong>Bancal de la cosecha</strong> conserva su registro histórico. Si más adelante mueves esa siembra a otro bancal, las cosechas anteriores conservan el bancal de origen en el historial, el buscador y los informes; las nuevas recolecciones usan el bancal actual. Si un registro antiguo se movió antes de esta mejora, puedes corregir su bancal con el lápiz de edición.</p>
+  <p><strong>Los frutales tienen su propio registro.</strong> Las cosechas de frutales se anotan en <strong>Frutales → Cosechas de frutales</strong> con fecha, frutal, kilos, calidad y notas; se resumen por año y no aparecen en esta vista ni en el rendimiento de cultivos, el informe de temporada o la comparativa. Consulta <strong>Tareas, cosechas y riego de frutales</strong> en el capítulo de parcelas y bancales.</p>
 
   <figure>
     <img src="captures/desktop-harvest-modal.png" alt="Formulario para registrar una cosecha en Surco">
@@ -965,8 +985,9 @@
   </figure>
   <p><strong>Límites del cálculo.</strong> Surco no calcula presión, pérdidas de carga, diámetros de tubería, filtros, válvulas ni sectores. La necesidad diaria usa la ET0 y la lluvia previstas; el diseño supone que la línea recorre el largo indicado del bancal sin tramos sin goteros y usa el caudal nominal del gotero. Para un cálculo hidráulico completo hay que seguir los datos del fabricante y la instalación real. El diseño se guarda dentro del bancal, viaja en copias y sincronización y se elimina con el bancal.</p>
   <h2>Registros de riego</h2>
-  <p>La pestaña <strong>Registros</strong> anota cada riego con su fecha, parcela, bancal opcional, método, duración en minutos, agua aplicada en litros y notas. Un riego puede ser de toda la parcela o de un bancal concreto. Indica al menos duración o litros; la cantidad puede ser estimada.</p>
-  <p>El resumen suma los riegos, el agua total, el tiempo total y la media de litros por riego. La tabla se ordena del más reciente al más antiguo y permite buscar por notas o bancal y filtrar por parcela y método: goteo, aspersión, manguera, inundación u otro. Cada registro se puede editar o eliminar con confirmación y se incluye en copias, exportación y sincronización. El diseño hidráulico y los registros son independientes: guardar o borrar uno no modifica el otro. Para que el balance haga recargas parciales, anota el riego en el bancal con litros o minutos; los riegos de toda la parcela se tratan como recarga completa.</p>
+  <p>La pestaña <strong>Registros</strong> anota cada riego con su fecha, parcela, bancal o frutal opcional, método, duración en minutos, agua aplicada en litros y notas. Un riego puede ser de toda la parcela, de un bancal concreto o de un frutal. Indica al menos duración o litros; la cantidad puede ser estimada.</p>
+  <p>El resumen suma los riegos, el agua total, el tiempo total y la media de litros por riego. La tabla se ordena del más reciente al más antiguo y permite buscar por notas, bancal o frutal y filtrar por parcela y método: goteo, aspersión, manguera, inundación u otro. Cada registro se puede editar o eliminar con confirmación y se incluye en copias, exportación y sincronización. El diseño hidráulico y los registros son independientes: guardar o borrar uno no modifica el otro. Para que el balance haga recargas parciales, anota el riego en el bancal con litros o minutos; los riegos de toda la parcela se tratan como recarga completa.</p>
+  <p><strong>Riegos de frutales.</strong> En el selector <strong>Frutal (opcional)</strong> puedes vincular el riego a un frutal. La parcela se toma del frutal, los selectores de parcela y bancal quedan bloqueados y el registro se muestra como «Frutal · …». No es un riego de bancal: no se suma al balance de agua, la reserva ni el aviso de exceso. Puedes añadirlo desde la ficha del frutal con <strong>Registrar riego</strong> o desde Riego.</p>
 
 
 <figure>

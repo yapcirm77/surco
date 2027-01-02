@@ -8,7 +8,7 @@
 <body class="doc">
 
   <section class="toc-section">
-    <p class="kicker">User Manual · v1.18.0</p>
+    <p class="kicker">User Manual · v1.19.0</p>
     <h1 class="toc-heading no-toc">Contents</h1>
   <p class="toc-intro">This guide explains step by step how to use Surco: welcome and start wizard, sowing, map, irrigation and drip hydraulic design, real nursery, seed stock, itineraries, harvests, Huerto Mercadillo sales, costs, profitability, season report, rest and green manures, associations, sunlight, notebook with photos in IndexedDB, keyboard shortcuts, repeatable tasks, automatic copies and optional synchronization. Captures use the example orchard (2027 season).</p>
     <p class="hint">Screenshots show the Spanish interface; the English interface uses the same layout and terminology.</p>
@@ -23,8 +23,9 @@
     </div>
     <div class="callout">
       <div class="callout-title">What's new in this update</div>
-      <p>Surco <strong>1.18.0</strong> adds the <strong>fruit-tree catalogue</strong>: Vegetables and Fruit trees tabs, 11 agronomic guides and access to the guide from each fruit tree and from the map. It keeps the Fruit trees section and layer from 1.17.0, the per-plot water summary from 1.16.1, the guided observation from 1.16.0 and the other improvements from previous versions:</p>
+      <p>Surco <strong>1.19.0</strong> adds <strong>fruit-tree follow-up</strong>: linked tasks, their own harvests with a yearly summary and fruit-tree irrigations integrated into Irrigation. It keeps the fruit-tree catalogue and guides from 1.18.0, the Fruit trees section and layer from 1.17.0, the per-plot water summary from 1.16.1, the guided observation from 1.16.0 and the other improvements from previous versions:</p>
       <ul>
+        <li><strong>Fruit-tree tasks, harvests and irrigation (1.19.0):</strong> each fruit tree has quick links to <strong>Record harvest</strong>, <strong>Add task</strong> and <strong>Record irrigation</strong>. Manual tasks can be linked to a fruit tree, appear as “Fruit tree: …” and keep the link when they repeat. Fruit-tree harvests are recorded with date, kilograms, quality and notes, are summarised by year in the Fruit trees section and are not mixed with crop harvests or yields. Fruit-tree irrigations appear in Irrigation with their plot and fruit tree, without a bed, and are not added to the bed water balance. Deleting a fruit tree removes its harvests and irrigations, and its tasks remain without the fruit-tree link.</li>
         <li><strong>Fruit-tree catalogue and guides (1.18.0):</strong> the Catalogue separates the <strong>Vegetables</strong> and <strong>Fruit trees</strong> tabs. The Fruit trees tab brings together 11 indicative guides —avocado, orange, banana, pomegranate, papaya, lemon, lime, guava, soursop, pear and mango— covering climate, pollination, soil, irrigation, pruning, feeding, harvest, pests and varieties. Each guide opens from the catalogue card, from <strong>View guide</strong> in the Fruit trees section and from the information button on the chip in the Fruit trees map layer. No existing data changes.</li>
         <li><strong>Fruit trees (1.17.0):</strong> a new section under Garden for records of one tree or a group of similar trees within a plot, with species, variety, number of trees, planting spacing, year and notes. The <strong>Fruit trees</strong> map layer shows only the fruit trees of each plot, without beds or vegetables. They do not take part in the crop plan, rotations or bed area totals.</li>
         <li><strong>Per-plot water summary (1.16.1):</strong> in Hydraulic design, each plot header adds the estimated daily demand and total flow of beds with active crops. Beds without active crops do not add to the total. If some data is missing, it shows the available sum and how many active beds have data or known flow.</li>
@@ -222,6 +223,24 @@
   <figure>
     <img src="captures/desktop-fruits.png" alt="Surco Fruit trees section with records grouped by plot">
     <figcaption><strong>Fruit trees.</strong> Each record keeps species, variety, number of trees, spacing and planting year, is grouped by plot and links to the species guide with <strong>View guide</strong>.</figcaption>
+  </figure>
+
+  <h2>Fruit-tree tasks, harvests and irrigation</h2>
+  <p>Each fruit tree in the section has quick links below its record: <strong>View guide</strong>, <strong>Record harvest</strong>, <strong>Add task</strong> and <strong>Record irrigation</strong>. You can also record harvests from the <strong>Record harvest</strong> button in the <strong>Fruit-tree harvests</strong> card, and add tasks or irrigations from their own sections by choosing the fruit tree in the corresponding selector.</p>
+  <ul>
+    <li><strong>Fruit-tree harvests.</strong> Store the date, the fruit tree, the kilograms (greater than zero and up to two decimals), the optional quality and notes. They appear in the <strong>Fruit-tree harvests</strong> table, with a filter by year and totals of kilograms and records. Each fruit-tree record shows how many kilograms have been harvested and how many tasks are pending.</li>
+    <li><strong>Linked tasks.</strong> A manual task can belong to a fruit tree. In Tasks and on the calendar it appears as “Fruit tree: …” and every repetition keeps the link. You can change or remove the fruit tree when editing the task.</li>
+    <li><strong>Fruit-tree irrigation.</strong> Choose the date, fruit tree, method, duration or litres and notes. The plot is taken automatically from the fruit tree and the plot and bed selectors are locked. It appears in Irrigation as “Fruit tree · …”; it is not a bed irrigation.</li>
+  </ul>
+  <p><strong>Fruit-tree harvests</strong> are stored in their own collection and are not mixed with vegetable harvests: they do not appear in Harvests, the season report, the comparison or crop yield. <strong>Fruit-tree irrigations</strong> are not added to the bed water balance or its over-irrigation warning either.</p>
+  <p>Deleting a fruit tree removes its harvests and irrigations, and its manual tasks remain without the fruit-tree link. Deleting the plot applies the same cleanup to all its fruit trees. Clearing the plan deletes all fruit trees, their harvests and their irrigations.</p>
+  <figure>
+    <img src="captures/desktop-fruits-followup.png" alt="Surco Fruit trees with harvests by year, totals and quick links">
+    <figcaption><strong>Fruit-tree follow-up.</strong> Each row brings together quick links, pending tasks and harvested kilograms; the lower card summarises the year's harvests and lets you edit or delete them.</figcaption>
+  </figure>
+  <figure>
+    <img src="captures/desktop-fruit-harvest-modal.png" alt="Form to record a fruit-tree harvest in Surco">
+    <figcaption><strong>Fruit-tree harvest.</strong> The fruit tree, date, kilograms, quality and notes are recorded; the total is updated in Fruit trees and does not affect crop yield.</figcaption>
   </figure>
 
 
@@ -582,7 +601,7 @@
   <p>In addition to these milestones, each itinerary applied to a sowing adds its own tasks with the date resulting from its milestone and its displacement. Itinerary tasks are displayed with the crop icon and the itinerary name on the detail line.</p>
 
   <h2>Manual tasks</h2>
-  <p>Press <strong>New task</strong>, write a title, choose a date and add notes if you want. Manual tasks are crop and season independent: they appear in any active season and can be deleted from their queue.</p>
+  <p>Press <strong>New task</strong>, write a title, choose a date and add notes if you want. Manual tasks are crop and season independent: they appear in any active season and can be deleted from their queue. In the <strong>Fruit tree (optional)</strong> selector you can link the task to a fruit tree; it appears as “Fruit tree: …” in Tasks and on the calendar, and repetitions keep the link.</p>
 
   <h2>Repeat, snooze and export</h2>
   <p>In a manual task you can choose <strong>repeat</strong>: do not repeat, every day, every week, every two weeks or every month, with an optional deadline. When you mark it as done, Surco automatically creates the next occurrence; If you undo the mark and the next one is still pending, it is removed. The actual completion date is displayed on the completed task.</p>
@@ -766,6 +785,7 @@
   <p>The form shows the harvest window of the sowing, the estimated yield and what has already been harvested. If the date falls outside the expected window, a warning appears, but you can still save. In kg and grams the price is interpreted as €/kg; in units, bunches or liters, as €/unit. If you leave the price empty, the indicative price of the crop is used for crops in kg or g. This price values the harvest when there are no imported sales for the crop; if the crop has Huerto Mercadillo sales, the report uses the actual sales and does not add this price.</p>
   <p><strong>The harvest season is the year of its date.</strong> A harvest on 31 December 2026 belongs to the 2026 season, even if its planting is in the 2027 season. The planting's season is not changed. After saving, the view switches to the year of the harvest date so the record stays visible; the season selector at the top may still show 2027. The same rule applies to the CSV, season report, season comparison and the valuation of harvest work time. If you edit the date and change year, the harvest moves to the new season.</p>
   <p><strong>The bed is stored with each harvest.</strong> In a new harvest, the <strong>Harvest beds</strong> checkboxes let you select one or several beds; the form suggests the planting's current bed. When you save a shared harvest, each bed gets its own record with its assigned quantity and work minutes, grouped internally, so total kilograms, time and income are not double-counted. When editing an existing harvest, the <strong>Harvest bed</strong> field keeps its historical record. If you later move that planting to another bed, earlier harvests keep their original bed in the history, search and reports; new collections use the current bed. If an older record was moved before this improvement, you can correct its bed with the edit pencil.</p>
+  <p><strong>Fruit trees have their own record.</strong> Fruit-tree harvests are recorded in <strong>Fruit trees → Fruit-tree harvests</strong> with date, fruit tree, kilograms, quality and notes; they are summarised by year and do not appear in this view, crop yield, the season report or the comparison. See <strong>Fruit-tree tasks, harvests and irrigation</strong> in the plots and beds chapter.</p>
 
   <figure>
     <img src="captures/desktop-harvest-modal.png" alt="Form to register a harvest in Surco">
@@ -966,8 +986,9 @@
   </figure>
   <p><strong>Calculation limits.</strong> Surco does not calculate pressure, friction loss, pipe diameters, filters, valves or sectors. The daily need uses forecast ET0 and rain; the estimate assumes the line spans the entered bed length without gaps and uses nominal emitter flow. For a complete hydraulic calculation, follow the manufacturer's data and the actual installation. The design is stored inside the bed, travels in copies and synchronization and is deleted with the bed.</p>
   <h2>Irrigation records</h2>
-  <p>The <strong>Records</strong> tab notes each irrigation with its date, plot, optional bed, method, duration in minutes, water in litres and notes. An irrigation can cover the whole plot or a specific bed. Enter at least duration or litres; the amount may be estimated.</p>
-  <p>The summary adds up the number of irrigations, total water, total time and average litres per irrigation. The table is sorted newest first and allows searching by notes or bed and filtering by plot and method: drip, sprinkler, hose, flood or other. Each record can be edited or deleted with confirmation and is included in backups, exports and synchronisation. Hydraulic design and records are independent: saving or deleting one does not change the other. For the balance to apply partial recharges, log the irrigation on the bed with litres or minutes; whole-plot irrigations are treated as a full recharge.</p>
+  <p>The <strong>Records</strong> tab notes each irrigation with its date, plot, optional bed or fruit tree, method, duration in minutes, water in litres and notes. An irrigation can cover the whole plot, a specific bed or a fruit tree. Enter at least duration or litres; the amount may be estimated.</p>
+  <p>The summary adds up the number of irrigations, total water, total time and average litres per irrigation. The table is sorted newest first and allows searching by notes, bed or fruit tree and filtering by plot and method: drip, sprinkler, hose, flood or other. Each record can be edited or deleted with confirmation and is included in backups, exports and synchronisation. Hydraulic design and records are independent: saving or deleting one does not change the other. For the balance to apply partial recharges, log the irrigation on the bed with litres or minutes; whole-plot irrigations are treated as a full recharge.</p>
+  <p><strong>Fruit-tree irrigations.</strong> In the <strong>Fruit tree (optional)</strong> selector you can link the irrigation to a fruit tree. The plot is taken from the fruit tree, the plot and bed selectors are locked and the record appears as “Fruit tree · …”. It is not a bed irrigation: it is not added to the water balance, reserve or over-irrigation warning. You can add it from the fruit-tree record with <strong>Record irrigation</strong> or from Irrigation.</p>
 
 
 <figure>
